@@ -121,5 +121,23 @@ const RULES = {
     ["C16", "SWAP braid relation", 3, "W01 W12 W01", "W12 W01 W12"],
     ["C17", "Permuting both CZ wires", 3, "CZ12 W01 W12", "W01 W12 CZ01"],
     ["C18", "Propagating CZ through addition", 3, "CX01 CZ12", "CZ12 CX01 CZ02"]
+  ],
+  "makqubit": [
+    ["C1", "Scalar of order eight", 0, "w8", ""],
+    ["C2", "Hadamard cancellation", 1, "H0 H0", ""],
+    ["C3", "Four S gates cancel", 1, "S0 S0 S0 S0", ""],
+    ["C4", "Three SH pairs give a scalar", 1, "S0 H0 S0 H0 S0 H0", "w"],
+    ["B0", "Swap followed by controlled Z", 2, "H0 H1 CZ01 H0 H1 CZ01 H0 H1", "W01 CZ01"],
+    ["BC", "Reduce a controlled Z sequence to local gates", 2, "CZ01 H0 S0 S0 S0 CZ01 H0 CZ01", "w7 S0 S1 H0 S0"],
+    ["C14", "Three repetitions of a three-wire block", 3, "CZ01 H0 H1 CZ01 H0 H1 CZ12 CZ01 H0 H1 CZ01 H0 H1 CZ12 CZ01 H0 H1 CZ01 H0 H1 CZ12", ""]
+  ],
+  "makreal": [
+    ["R1", "Two signs cancel", 0, "m2", ""],
+    ["R2", "Pauli Z cancellation", 1, "Z0 Z0", ""],
+    ["R3", "Hadamard cancellation", 1, "H0 H0", ""],
+    ["R4", "Four ZH pairs give a minus sign", 1, "Z0 H0 Z0 H0 Z0 H0 Z0 H0", "m"],
+    ["B0", "Swap followed by controlled Z", 2, "H0 H1 CZ01 H0 H1 CZ01 H0 H1", "W01 CZ01"],
+    ["BR", "Four Hadamard and controlled Z pairs give a Pauli Z", 2, "H0 CZ01 H0 CZ01 H0 CZ01 H0 CZ01", "Z1"],
+    ["R*", "Three-wire controlled Z interaction", 3, "CZ01 CZ12 H1 H2 CZ12 H1 CZ01 H0 H1 CZ01 H0 H1 CZ01", "CZ12 H0 H1 H2 CZ12 CZ01 H0 H1 CZ01 H1 CZ12 H1"]
   ]
 };

@@ -64,5 +64,13 @@ const SETS = [
   {id:'li',name:'Multi-qutrit Clifford',family:'Clifford',dim:'Qutrits',paper:'li',figure:1,page:2,
    complete:Infinity,minimal:null,example:'C9',gates:'−ω, H, S, CZ',
    note:'These eighteen equations give a normal form for any number of qutrits. This presentation uses different scalar and gate conventions from Blake’s ten-rule presentation.',
-   notation:'ω = exp(2πi/3). H is i times the positive Fourier transform. S = diag(ω, ω, 1) and S′ = H²SH². The derived swap carries a minus sign. The circled plus adds the control modulo 3.'}
+   notation:'ω = exp(2πi/3). H is i times the positive Fourier transform. S = diag(ω, ω, 1) and S′ = H²SH². The derived swap carries a minus sign. The circled plus adds the control modulo 3.'},
+  {id:'makqubit',name:'Qubit Clifford (CZ)',family:'Clifford',dim:'Qubits',paper:'makary',figure:5,page:10,
+   complete:Infinity,minimal:Infinity,example:'C4',gates:'ω₈, H, S, CZ',
+   note:'With structural wire permutations, these seven equations suffice at every width. Theorem 6.3 proves that seven is the minimum for this signature with exact scalars and no ancillas. Section 6.1 selects C1–C4 and C14 from Figure 1 and B0 and BC from Figure 5.',
+   notation:'ω₈ = exp(iπ/4). H denotes the Hadamard gate and S = diag(1, i). Two joined dots denote CZ. The crossing in B0 is a structural swap.'},
+  {id:'makreal',name:'Real Clifford (CZ)',family:'Clifford',dim:'Qubits',paper:'makary',figure:5,page:10,
+   complete:Infinity,minimal:Infinity,example:'B0',gates:'−1, H, Z, CZ',
+   note:'Theorem 6.3 establishes seven as the minimum for this real Clifford signature with exact signs, structural wire permutations and no ancillas. Section 6.1 selects R1–R4 and R* from Figure 1 and B0 and BR from Figure 5.',
+   notation:'H denotes the Hadamard gate and Z denotes Pauli Z. Two joined dots denote CZ. The crossing in B0 is a structural swap. The scalar −1 is explicit.'}
 ];

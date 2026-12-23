@@ -1,0 +1,130 @@
+'use strict';
+// A finite bound alone never implies that wider cases are open.
+const MAP_NAMES={cs:'Clifford+CS+ω₈',rev:'X, CX, CCX',prime:'Odd-prime Clifford',
+  li:'Qutrit Clifford · Li et al.',real:'Real Clifford · CX',qubit:'Qubit Clifford · CX',
+  makreal:'Real Clifford · CZ',makqubit:'Qubit Clifford · CZ',qutrit:'Qutrit Clifford · Blake'};
+const MAP_SETS=SETS.map(s=>{
+  const [page,theorem]=theoremOf(s);
+  return {id:s.id,name:MAP_NAMES[s.id]||s.name,dim:s.dim,paper:s.paper,complete:s.complete,minimal:s.minimal,
+    sem:s.id==='rev'?'Permutation':'Exact unitary',aux:'None',syntax:'Fixed gates',set:s,page,theorem,
+    group:s.id==='rev'?'Reversible':s.dim==='Qubits'?'Discrete qubits':'Qutrits and qudits',
+    detail:s.gates+'. '+proofMethod(s),open:['ct','cs','rev'].includes(s.id)};
+});
+const MAP_MORE=[
+  ['ch','Real Clifford+CH','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',12,'Theorem 8.9','Add controlled Hadamard to real Clifford gates. The proof uses a matrix presentation and a reduction to circuit equations.'],
+  ['tofhad','Toffoli–Hadamard','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',14,'Theorem 6.3','EquaCert Figure 6 covers one to three wires. The three-qubit proof uses a repaired matrix presentation.'],
+  ['bscs','Clifford+CS · i','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',null,'Theorem 3.1','Figure 6 of EquaCert covers the lower widths. The three-wire presentation uses the scalar i, K, S and adjacent CS gates. The ω₈ extension has its own row.'],
+  ['affine','Phase-affine','Qutrits and qudits','Prime qudits','Exact unitary','None','Fixed gates',13,'Theorem 2','Separate affine transformations from diagonal phases. Linear phases work for prime d, quadratic for odd primes and cubic for primes above three.'],
+  ['feng','Mixed-polarity Toffoli','Reversible','Bits','Permutation','None','Variable controls',12,'Theorem 3','Here an arbitrary number of positive or negative controls is allowed. Five schemata yield a canonical form. This changes the alphabet of the X, CX, CCX problem.'],
+  ['minimal','Unitary QC','Universal languages','Qubits','Exact unitary','None','Continuous gates',9,'Theorems 3.11 and 4.8','Ordinary circuit composition with arbitrary phase angles. Every complete system needs axioms of unbounded width. The paper proves independence of the QC axioms.'],
+  ['projective','QC up to global phase','Universal languages','Qubits','Up to phase','None','Continuous gates',10,'Corollary 6.3','Delete the global phase gates. Two unitary circuits agree when they induce the same action on density matrices.'],
+  ['ancilla','QC with clean ancillas','Universal languages','Qubits','Exact unitary','Clean release','Continuous gates',12,'Theorem 23','Additional wires may be initialised and released in a specified state. The local equations can have bounded arity.'],
+  ['iso','Isometries','Universal languages','Qubits','Isometry','Initialisation','Continuous gates',10,'Theorem 17','Fresh wires can be prepared. Input and output widths may differ.'],
+  ['discard','Circuits with discard','Universal languages','Qubits','Channel','Discard','Continuous gates',15,'Theorem 27','Wires may be discarded, so the semantics compare quantum channels.'],
+  ['control','Control as a constructor','Universal languages','Qubits','Exact unitary','None','Control constructor',null,'Theorem 2','A whole subcircuit may be controlled. The local relations use at most three qubits within this language.'],
+  ['poly','Value-controlled qudits','Universal languages','All finite d ≥ 2','Exact unitary','None','Control constructor',13,'Theorem 4.17','A control can select a local basis value. A translation through linear optics gives completeness at each finite local dimension.']
+].map(([id,name,group,dim,sem,aux,syntax,page,theorem,detail])=>({
+  id,name,group,dim,sem,aux,syntax,page,theorem,detail,
+  paper:({projective:'minimal',ancilla:'extensions',iso:'extensions',discard:'extensions'})[id]||id,
+  complete:['tofhad','bscs'].includes(id)?3:Infinity,open:['tofhad','bscs'].includes(id),minimal:id==='minimal'?Infinity:null
+}));
+const LANDSCAPE=[...MAP_SETS,...MAP_MORE];
+const mapGroups=['Discrete qubits','Qutrits and qudits','Reversible','Universal languages'];
+const mapFields={dim:'Dimension',sem:'Equality',aux:'Ancillas & discard',syntax:'Allowed operations'};
+const mapLabels={yes:'Proved',open:'Open in source',unknown:'Not indexed',partial:'Partial evidence'};
+const mapSigns={yes:'✓',open:'?',unknown:'–',partial:'◐'};
+const mapChoices=[1,2,3,4,5];
+function mapStatus(m,w,mode){
+  if(mode==='complete')return w<=m.complete?'yes':m.open?'open':'unknown';
+  if(m.minimal&&w<=m.minimal)return 'yes';
+  if(m.id==='rev'&&w>=4)return 'open';
+  if((m.id==='ct'&&w===2)||(m.id==='cs'&&w===3))return 'partial';
+  return 'unknown';
+}
+function mapNote(m,w,mode) {
+  const status=mapStatus(m,w,mode);
+  if(mode==='complete'){
+    if(status==='open')return 'The cited source lists this width as open for this language. The known range ends at '+m.complete+' wires.';
+    if(m.id==='tofhad'&&w<3)return 'EquaCert Figure 6 records completeness for the lower widths. Theorem 6.3 concerns three qubits.';
+    if(m.id==='bscs'&&w<3)return 'Figure 6 records completeness up to two qubits separately from the three-qubit formalisation.';
+    return m.complete===Infinity?'Completeness holds at every width in this language.':'Completeness is established through '+m.complete+' wires.';
+  }
+  if(status==='partial')return m.id==='ct'?'CPh, B and CZ are independent at two wires. The proof for the complete list covers one wire.':'Rule I is independent on three wires. The whole-list result covers up to two wires.';
+  if(status==='open')return 'EquaCert leaves independence of the seven rules open. The question concerns the full list, including its four-wire rule.';
+  if(status==='unknown')return 'No whole-set independence result is indexed here for this width. This does not establish redundancy.';
+  return m.minimal===Infinity?'The source establishes independence of the presentation at unrestricted width. An equation needs at least its own number of wires.':'All equations in the restriction through '+m.minimal+' '+(m.minimal===1?'wire are':'wires are')+' independent within that restriction.';
+}
+function mapInfo(m,w,mode) {
+  const status=mapStatus(m,w,mode),s=m.set;
+  const label=mode==='complete'?'Completeness':'Minimality';
+  const scope=s?.paper==='blake' && mode==='minimal'?refLink('blake',16,'Theorem 37 & Figure 8'):refLink(m.paper,m.page,m.theorem);
+  const related=m.id==='rev'?refLink('equa',13,'Open question · §6'):m.open?refLink('equa',12,'Width evidence · Figure 6'):'';
+  const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
+    '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
+  return `<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>
+    <h2>${esc(m.name)}</h2><p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
+    <p>${mapNote(m,w,mode)}</p>
+    <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}</div>
+    <p>${esc(m.detail)}</p><div class="refs">${scope}${related}<a href="#papers/${m.paper}">Source record</a>
+    ${s?'<a href="#set/'+s.id+'">View '+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
+    ${evidence}<div class="refs"><button class="btn" id="copyMap">${icon('link')} Copy selection</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
+}
+function mapPage(id,width) {
+  const params=hashParams();
+  let selected=id||'ct', w=mapChoices.includes(+width)?+width:2, mode=params.get('claim')==='minimal'?'minimal':'complete';
+  const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
+  el.innerHTML=`<article class="sub research"><div class="overline">Theorem explorer</div><h1>Completeness landscape</h1>
+    <p class="lede">Choose a cell to inspect a theorem, its assumptions and its proof. Width counts circuit wires. The arity of an individual rule can be smaller.</p>
+    <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
+    <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>
+    <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>
+    <div class="map-layout"><section id="matrix" aria-label="Circuit families by width"></section><section id="mapInfo" aria-live="polite" tabindex="-1"></section></div>
+    <p class="muted footnote">The map tracks selected results as of ${ZOO_REVIEW}. “Open” follows the cited source. An unindexed result has no status here. The 5+ column groups widths from five onward. Minimality concerns the relevant rule list. <a href="#compare">Compare minimum sizes</a> for fixed signatures.</p></article>`;
+  const fields=[...el.querySelectorAll('select')];
+  function draw(move=false){
+    const rows=LANDSCAPE.filter(m=>fields.every(field=>!field.value||field.value===m[field.name]));
+    const active=rows.find(m=>m.id===selected)||rows[0];
+    if(active)selected=active.id;
+    el.querySelectorAll('[data-claim]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.claim));
+    const query=new URLSearchParams();
+    if(mode!=='complete')query.set('claim',mode);
+    fields.forEach(f=>{if(f.value)query.set(f.name,f.value)});
+    saveHash('map/'+(active?selected:'ct')+'/'+w,query);
+    const cell=(m,i)=>{
+      const state=mapStatus(m,i,mode);
+      const text=m.name+', '+(i===5?'5+':i)+' '+(i===1?'wire':'wires')+', '+mapLabels[state];
+      return `<td><button class="tile ${state}" aria-label="${esc(text)}" title="${esc(text)}" data-row="${m.id}" data-width="${i}" aria-pressed="${m===active&&w===i}">${mapSigns[state]}</button></td>`;
+    };
+    const tables=mapGroups.map(group=>{
+      const list=rows.filter(m=>m.group===group);
+      return !list.length?'':`<tbody><tr class="group-band"><th colspan="6" scope="rowgroup">${group}</th></tr>${list.map(m=>'<tr class="'+(m===active?'active-row':'')+'"><th scope="row">'+esc(m.name)+'</th>'+mapChoices.map(i=>cell(m,i)).join('')+'</tr>').join('')}</tbody>`;
+    }).join('');
+    $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
+      `<table class="width-map"><thead><tr><th scope="col">Wires</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
+    $('#mapInfo').hidden=!active;
+    $('#mapInfo').innerHTML=active?mapInfo(active,w,mode):'';
+    if(active){
+      $('#copyMap').onclick=copyLink;
+      const button=$('#matrix button.tile[aria-pressed=true]');
+      $('#backToMap').onclick=()=>button.focus();
+      if(move){
+        if(matchMedia('(max-width: 880px)').matches) {
+          $('#mapInfo').focus({preventScroll:true});$('#mapInfo').scrollIntoView({block:'start'});
+        } else {
+          button.focus({preventScroll:true});
+          const panel=$('#mapInfo').getBoundingClientRect();
+          if(panel.top>window.innerHeight-180)$('#mapInfo').scrollIntoView({block:'start'});
+        }
+      }
+    }
+  }
+  el.querySelector('.research').onchange=()=>draw();
+  el.querySelector('.research').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-clear')){fields.forEach(f=>f.value='');draw()}
+    if(b.dataset.claim){mode=b.dataset.claim;draw()}
+    if(b.dataset.width){w=+b.dataset.width;selected=b.dataset.row;draw(true)}
+    if(b.dataset.col){w=+b.dataset.col;draw(true)}
+  };
+  draw();
+}

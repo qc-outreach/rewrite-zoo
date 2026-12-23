@@ -6,18 +6,30 @@
   <title>Quantum Circuit Rewrite Zoo</title>
   <meta name="description" content="Explore quantum circuit rewrite rules, compare completeness and minimality results, and find the corresponding papers and formal proofs.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="rules.js"></script>
-  <script defer src="catalogue.js"></script>
-  <script defer src="circuits.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="research.css?v=2">
+  <link rel="stylesheet" href="lab.css?v=2">
+  <link rel="stylesheet" href="compare.css?v=2">
+  <script defer src="rules.js?v=2"></script>
+  <script defer src="catalogue.js?v=2"></script>
+  <script defer src="references.js?v=2"></script>
+  <script defer src="circuits.js?v=2"></script>
+  <script defer src="evidence.js?v=2"></script>
+  <script defer src="research.js?v=2"></script>
+  <script defer src="landscape.js?v=2"></script>
+  <script defer src="lab.js?v=2"></script>
+  <script defer src="compare.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to catalogue</a>
   <header>
     <div class="wrap bar">
       <a class="brand" href="#sets"><img src="mark.svg" alt="" width="38" height="34">QC Rewrite Zoo</a>
-      <nav aria-label="Main"><a href="#sets">Rule sets</a><a href="#rules">Rules</a><a href="#papers">Papers</a><a href="#about">About</a></nav>
+      <button type="button" class="menu" aria-controls="sections" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
+      <nav aria-label="Main" id="sections">
+        <a href="#sets">Rule sets</a><a href="#rules">Rules</a><a href="#map">Landscape</a><a href="#compare">Compare</a><a href="#lab">Proof lab</a><a href="#papers">Papers</a><a href="#open">Open problems</a><a href="#about">About</a>
+      </nav>
       <a class="github" href="https://github.com/qc-outreach/rewrite-zoo" aria-label="GitHub repository">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 .6a12 12 0 0 0-3.8 23.38c.6.1.82-.26.82-.58l-.02-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.38-1.32-1.75-1.32-1.75-1.1-.74.08-.72.08-.72 1.2.08 1.84 1.23 1.84 1.23 1.08 1.84 2.82 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.48-1.34-5.48-5.94 0-1.32.47-2.4 1.24-3.24-.12-.31-.53-1.54.12-3.2 0 0 1.01-.32 3.31 1.23a11.6 11.6 0 0 1 6.02 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.89.13 3.2.77.84 1.24 1.92 1.24 3.24 0 4.62-2.82 5.63-5.49 5.93.43.38.81 1.1.81 2.23l-.01 3.29c0 .32.22.69.82.57A12 12 0 0 0 12 .6Z"/></svg> <span>GitHub</span></a>
     </div>
@@ -26,8 +38,9 @@
     <section id="hero">
       <div class="wrap intro">
         <div><h1>Quantum Circuit Rewrite Zoo</h1>
-          <p>Explore quantum circuit rule sets, compare completeness and minimality results, and find the proofs behind them.</p>
+          <p>Explore circuit equations, compare completeness and minimality results, and try the proofs step by step.</p>
           <div id="stats"></div>
+          <div class="hero-actions"><a class="btn primary" href="#map">Explore the landscape <span aria-hidden="true">→</span></a><a class="btn" href="#lab">Try the proof lab</a></div>
         </div>
         <a class="feature" href="#rule/real/CZr" aria-label="Explore the CNOT reversal rule"></a>
       </div>
@@ -35,7 +48,7 @@
     <div class="wrap" id="page"></div>
     <noscript>Enable JavaScript to search and display the catalogue. The rule data and references are available in the GitHub repository.</noscript>
   </main>
-  <footer><div class="wrap"><span>Inspired by the <a href="https://zx-outreach.github.io/rewrite-zoo/index.html">ZX Rewrite Zoo</a></span><a href="https://github.com/qc-outreach/rewrite-zoo/issues">Suggest a correction</a></div></footer>
+  <footer><div class="wrap"><span>Inspired by the <a href="https://zx-outreach.github.io/rewrite-zoo/index.html">ZX Rewrite Zoo</a></span><a href="#contribute">Contribute a result or correction →</a></div></footer>
   <dialog id="detail" aria-labelledby="modalName"></dialog>
 </body>
 </html>

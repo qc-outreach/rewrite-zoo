@@ -4,6 +4,14 @@
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
+## Explore
+
+- [Landscape](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
+- [Compare presentations](https://qc-outreach.github.io/rewrite-zoo/index.html#compare) distinguishes independence from a minimum rule count and translates conventions at dimension three.
+- [Proof lab](https://qc-outreach.github.io/rewrite-zoo/index.html#lab) replays an Euler derivation, searches for separating gate counts and demonstrates the qutrit phase correction. A failed search is inconclusive.
+- [Papers](https://qc-outreach.github.io/rewrite-zoo/index.html#papers) records research scope, corrections and links to proof developments. The browser does not run Agda or Lean.
+- [Open problems](https://qc-outreach.github.io/rewrite-zoo/index.html#open) and [contributions](https://qc-outreach.github.io/rewrite-zoo/index.html#contribute) connect research questions to sources and public GitHub issue drafts.
+
 ## Preview and check
 
 Open index.html in a modern browser, or serve this directory with `python3 -m http.server 8000`. The site uses plain HTML, CSS, JavaScript and SVG, with no external runtime dependencies.
@@ -12,7 +20,9 @@ Run `python3 verify_rules.py` with Python 3.10 or later before submitting a chan
 
 ## Contributing
 
-- Add or update a paper and its presentation in catalogue.js. Give exact scope, conventions, theorem or figure references and any corrections. Use a separate record for each presentation of a family.
+- To suggest one paper or theorem, use the contribution page. Review the draft before posting on GitHub. Include width, phase convention, gates, ancilla policy, a source link and any proof or correction.
+- Add bibliography records in references.js. The landscape in landscape.js includes selected theorems even when the rules have yet to be drawn. Cite a source that explicitly leaves a question open before assigning that status or adding an entry in research.js.
+- For illustrated entries, edit catalogue.js and record proof links, scope, lower bounds and related papers in evidence.js. Use a separate record for each presentation of a family.
 - Edit rules.js. Each row contains the original label, a short name, wire count, left circuit and right circuit. Separate operations with spaces and write them in temporal order. Wire 0 is the top wire in this encoding. For example, CX01 is controlled by the top wire and targets the next wire. An empty string denotes the identity.
 - When adding notation, update both the SVG renderer and the numerical tests. Check the grid, comparison table, rule detail links and downloaded diagrams.
 - GitHub Pages serves the root of main. All site assets use relative paths.
@@ -25,5 +35,6 @@ The site redraws and labels equations from the following papers. Rule occurrence
 - [Li et al., QPL 2025](https://arxiv.org/abs/2508.14670), Figure 1.
 - [Bian, Li, Ross, van de Wetering and Zhao, 2026](https://arxiv.org/abs/2609.40106), Figure 1.
 - [Bian, Li, van de Wetering and Feng, EquaCert, 2026](https://arxiv.org/abs/2612.27300), Figure 7 and Tables 1–2.
+- [Makary, 2026](https://arxiv.org/abs/2612.04550), §6.1 and Figures 1 and 5. The comparison also uses [Makary's dyadic minima](https://arxiv.org/abs/2612.09396), Theorem 1.1.
 
 For corrections, [open an issue](https://github.com/qc-outreach/rewrite-zoo/issues) with a rule link and a reference.
