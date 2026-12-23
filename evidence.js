@@ -5,7 +5,11 @@ const ZOO_REVIEW = '23 December 2026';
 const AGDA = 'https://github.com/onestruggler/acir/blob/v1.0-quantum-submission/MainTheorems.agda#L116-L170';
 const LEAN = 'https://github.com/SarahMMMLi/QuditCliffordLean/blob/main/QuditClifford/AdjacentCompleteness.lean#L66';
 const articleURL = p => p.url || 'https://arxiv.org/abs/'+p.id;
-const pageURL = (key,num) => num && PAPERS[key].id ? 'https://arxiv.org/pdf/'+PAPERS[key].id+'#page='+num : articleURL(PAPERS[key]);
+const pageURL = (key,num) => {
+  const p=PAPERS[key];
+  const pdf=p.pdf||(p.id?'https://arxiv.org/pdf/'+p.id:/\.pdf$/i.test(p.url)?p.url:null);
+  return pdf&&num?pdf+'#page='+num:articleURL(p);
+};
 const paperKey = id => Object.hasOwn(PAPERS,id) ? id : null;
 const formal = {
   blake:'EquaCert checks completeness and independence in the six stated ranges. Table 2 corrects the qutrit Euler scalar and restricts a separating interpretation to two wires.',

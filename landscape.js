@@ -65,7 +65,7 @@ function mapInfo(m,w,mode) {
     <h2>${esc(m.name)}</h2><p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
     <p>${mapNote(m,w,mode)}</p>
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}</div>
-    <p>${esc(m.detail)}</p><div class="refs">${scope}${related}<a href="#papers/${m.paper}">Source record</a>
+    <p>${esc(m.detail)}</p><div class="refs">${scope}${related}<a href="#papers/${m.paper}">Source record</a>${theoryLinks(m.paper)}
     ${s?'<a href="#set/'+s.id+'">View '+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
     ${evidence}<div class="refs"><button class="btn" id="copyMap">${icon('link')} Copy selection</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
 }
@@ -75,6 +75,7 @@ function mapPage(id,width) {
   const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
   el.innerHTML=`<article class="sub research"><div class="overline">Theorem explorer</div><h1>Completeness landscape</h1>
     <p class="lede">Choose a cell to inspect a theorem, its assumptions and its proof. Width counts circuit wires. The arity of an individual rule can be smaller.</p>
+    <div class="refs"><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div>
     <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
     <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>
     <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>

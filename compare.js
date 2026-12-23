@@ -101,7 +101,7 @@ function comparePage(id) {
   }
   el.innerHTML=`<article class="sub research comparison">
     <div class="overline">Rule counts</div><h1>Compare presentations</h1>
-    <p class="lede">A minimal list has no redundant rule. A minimum list is as short as any complete list for the specified gates and conventions.</p>
+    <p class="lede">A minimal list has no redundant rule. A minimum list is as short as any complete list for the specified gates and conventions. <a href="#contrast/qcwidth/cqc">Compare theory assumptions →</a></p>
     <div class="cmp-top">${buttons('Circuit family','topic',topics,topic)}<button class="btn" id="cmp-copy">${icon('link')} Copy selection</button></div>
     <section id="cmp-controls"></section><section id="cmp-detail" aria-live="polite"></section></article>`;
   $('#cmp-copy').onclick=copyLink;

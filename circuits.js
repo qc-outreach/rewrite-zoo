@@ -9,6 +9,7 @@ function gateLabel(type) {
   return ({Td:'T†',Sp:'S′',Mg:'M(g)',Mneg:'M(−1)',Mgk:'M(g)ᵏ',Mexp:'M(gᵏ)',Sg:'Sᵇ',Zg:'Zᵃ',Spow:'Sᵖ',Si:'S⁻¹'})[type]||type;
 }
 function scalar(token,id){
+  if(token.startsWith('#'))return token.slice(1);
   const omega = id==='qutrit'?'ω₁₂':id==='li'?'ω':'ω₈';
   if(token==='sign')return '(−1)⁽ᵖ⁻¹⁾ᐟ²';
   if(token==='np')return '(−ω)²ᵖ';
@@ -21,14 +22,17 @@ function layout(word,id,n){
   for(let i=0;i<tokens.length;i++){
     const token=tokens[i], factor=scalar(token,id);
     if(factor){factors.push(factor);continue}
-    const [,type,digits]=token.match(/^([A-Za-z]+)(\d+)$/);
+    // A literal gate label precedes @ and the wire indices. A colon
+    // marks an open control. A beam splitter spans both optical modes.
+    const literal=token.includes('@')?token.split('@'):null;
+    const [,type,digits]=literal?[null,literal[0].startsWith('B(')?'splitter':literal[0].startsWith(':')?'openGate':'gate',literal[1]]:token.match(/^([A-Za-z]+)(\d+)$/);
     const wires=[...digits].map(Number), lo=Math.min(...wires), hi=Math.max(...wires);
     let times=1;
     // Keep cancellation rules expanded. In long words, collect adjacent powers.
-    if(tokens.length>5 && !type.startsWith('W')){
+    if(!literal && tokens.length>5 && !type.startsWith('W')){
       while(tokens[i+1]===token){times++;i++}
     }
-    const label=gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
+    const label=literal?literal[0].replace(/^:/,''):gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
     const w=type==='W'?54:Math.max(43,25+label.length*10);
     let c=cols.at(-1);
     if(!c||c.items.some(a=>lo<=a.hi&&hi>=a.lo)){
@@ -59,6 +63,14 @@ function equation(id,row,variant='full'){
       
       out+=line(x-16,Y(lo),x+16,Y(hi))+line(x-16,Y(hi),x+16,Y(lo));
       return out;
+    }
+    if(label==='f⊗I'){
+      out+=line(x,Y(lo),x,Y(lo+1))+circle(x,Y(lo),4.6,INK);
+      return out+'<rect x="'+(x-22)+'" y="'+(Y(lo+1)-13)+'" width="44" height="74" rx="5" fill="#e4edfc"/>'+text(x,Y(lo+1)+24,label,17);
+    }
+    if(type==='splitter'){
+      const w=label.length*10+12;
+      return '<rect x="'+(x-w/2)+'" y="'+(Y(lo)-13)+'" width="'+w+'" height="'+(Y(hi)-Y(lo)+26)+'" rx="5" fill="#d5ecfa"/>'+text(x,(Y(hi)+Y(lo))/2,label,17);
     }
     if(wires.length>1)out+=line(x,Y(lo),x,Y(hi));
     if(type==='P'){
@@ -103,7 +115,7 @@ function equation(id,row,variant='full'){
     return out;
   }
   const eq=a.width+5+gap/2;
-  const title=esc(SETS.find(s=>s.id===id).name+' · '+code+' · '+name);
+  const title=esc((SETS.find(s=>s.id===id)?.name||id)+' · '+code+' · '+name);
   return '<svg xmlns="'+XML+'" viewBox="0 0 '+width+' '+h+'" width="'+width+'" height="'+h+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+
     '<g fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif" font-weight="600" text-anchor="middle">'+
     draw(a,5)+line(eq-9,mid-4,eq+9,mid-4)+line(eq-9,mid+4,eq+9,mid+4)+draw(b,a.width+gap+5)+'</g></svg>';

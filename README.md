@@ -4,6 +4,15 @@
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
+## Theories
+
+- [Continuous angles](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/angles) covers exact and projective unitaries, ancillas, isometries, channels, measurement, axiom width and symbolic parameters.
+- [Controlled circuits](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/control) distinguishes fixed controlled gates, structural control, value controls, generalised control, coherent branching and routing.
+- [Continuous variables](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/cv) covers Gaussian theories, single-photon optics, finite-support sources, bosonic amplitudes and infinite-dimensional lifting.
+- [Compare the hypotheses](https://qc-outreach.github.io/rewrite-zoo/index.html#contrast/qcwidth/cqc) of any two results. Each topic has a live phase example. The example uses its stated convention.
+
+A result describes one theorem or a group of closely related theorems with a shared scope. Completeness and minimality refer to the presentations in the cited sources. Some pages give a full list of equations, others give selected examples or specialisations. Entries repeated under different presentations count separately. A diagram can specialise the number of wires. See the accompanying caption and the original source for quantifiers and side conditions.
+
 ## Explore
 
 - [Landscape](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
@@ -18,7 +27,11 @@ Open index.html in a modern browser, or serve this directory with `python3 -m ht
 
 Run `python3 verify_rules.py` with Python 3.10 or later before submitting a change. The numerical test compares both circuits on every basis vector, retaining global phase. It samples odd prime dimensions 3, 5 and 7 for the parametric family. Completeness and minimality are separate mathematical claims documented in the linked references.
 
+Run `node verify_theories.cjs` to check the theory records, references, equation counts, SVG layout data and selected values of the interactive examples. These structural checks do not prove the equations or the associated completeness results.
+
 ## Contributing
+
+- For theory records, use continuous-data.js, control-data.js, poly-extra.js, cv-data.js or connections.js. Keep result identifiers stable and append new equations so existing numbered links retain their meaning. Each equation lists its label, left and right sides, conditions, reference and one-based PDF page. Include an explicit status for adjacent results and impossibility theorems. Only add an entry to independentSets in theories.js when a source establishes independence of the whole presentation.
 
 - To suggest one paper or theorem, use the contribution page. Review the draft before posting on GitHub. Include width, phase convention, gates, ancilla policy, a source link and any proof or correction.
 - Add bibliography records in references.js. The landscape in landscape.js includes selected theorems even when the rules have yet to be drawn. Cite a source that explicitly leaves a question open before assigning that status or adding an entry in research.js.

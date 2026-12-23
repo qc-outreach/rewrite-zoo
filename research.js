@@ -28,7 +28,7 @@ function paperCard(key,full=false){
     <div class="overline">${esc(p.topic)}${formal[key]?' · Formal evidence':''}${corrections[key]?' · Correction':''}</div>
     ${title}<p class="authors">${esc(p.authors)}</p><p class="muted">${esc(info)}</p>
     <p>${esc(p.note)}</p>${full?'<p>'+esc(p.scope)+'</p>':''}
-    <div class="refs">${full?'':'<a href="#papers/'+key+'">Theorem details</a>'}${ext(articleURL(p),'Read source ↗')}${links}${key==='dyadic'||key==='makary'?'<a href="#compare/'+(key==='dyadic'?'cnot':'qubit')+'">Compare minima</a>':''}</div>
+    <div class="refs">${full?'':'<a href="#papers/'+key+'">Theorem details</a>'}${ext(articleURL(p),'Read source ↗')}${links}${theoryLinks(key)}${key==='dyadic'||key==='makary'?'<a href="#compare/'+(key==='dyadic'?'cnot':'qubit')+'">Compare minima</a>':''}</div>
     ${full?formalDetails(key)+(mapped.length?'<div class="refs">'+coverage+'</div>':'')+'<div class="refs"><a href="#contribute/correction/'+key+'">Suggest a correction</a><button class="btn" id="copyRecord">'+icon('link')+' Copy link</button></div>':''}
     </section>`;
 }
@@ -65,7 +65,7 @@ function libraryPage(page,id) {
     <div class="research-filters collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Search by title, gate, author or theorem…':'Search by gate, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
       ${selectField('topic',papers?'Topic':'Question',options,params.get('topic'))}
-      ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets'],params.get('evidence')):''}
+      ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries'],params.get('evidence')):''}
       <button class="textbtn" data-clear>Clear filters</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div></article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll('select')];
@@ -78,7 +78,7 @@ function libraryPage(page,id) {
     const hits=items.filter(x=>{
       if(filters[0].value&&filters[0].value!==topic(x))return false;
       const evidence=filters[1]?.value;
-      if(evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!SETS.some(s=>s.paper===x))return false;
+      if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!SETS.some(s=>s.paper===x))return false;
       const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...SETS.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+','EquaCert'];
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));

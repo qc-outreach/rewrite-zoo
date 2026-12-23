@@ -62,8 +62,8 @@ a.btn{text-decoration:none;display:inline-flex}.hero-actions .btn{border-color:#
 .map-facts div{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:.89rem;gap:10px;padding:2px 0}
 .map-facts b{font-weight:550;text-align:right;color:var(--ink)}.map-return{display:none}
 .footnote{border-top:1px solid var(--line);padding-top:18px;margin-top:25px!important}
-@media(max-width:1190px){nav{gap:16px}.bar{gap:18px}.github{padding-left:14px}.github span{display:none}nav a{font-size:.9rem}.research-filters{gap:12px;padding:13px 15px}.map-layout{gap:17px}}
-@media(max-width:1060px){
+@media(max-width:1280px){nav{gap:16px}.bar{gap:18px}.github{padding-left:14px}.github span{display:none}nav a{font-size:.9rem}.research-filters{gap:12px;padding:13px 15px}.map-layout{gap:17px}}
+@media(max-width:1130px){
   .bar{flex-wrap:wrap;padding:9px 0;gap:0;min-height:60px}
   .github{margin-left:18px;padding:6px 0 6px 15px;border-left:1px solid #497072}
   .menu{display:flex;align-items:center;gap:9px;padding:8px;font-size:.95rem;font-weight:600}
