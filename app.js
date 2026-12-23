@@ -60,9 +60,15 @@ function controls(){
   const rules=current==='rules';
   const options=Object.keys(attrs).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+SETS.filter(s=>match(s,k,v)).length+'</small></label>').join('')+'</fieldset>').join('');
   el.innerHTML='<div class="catalogue"><aside><div class="filtertop"><b>'+icon('filters')+' Filters</b><button class="textbtn" data-reset>Reset</button></div>'+options+'</aside>'+
-    '<section class="library"><div class="toolbar"><div class="search">'+icon('search',21)+'<input type="search" aria-label="Search catalogue" placeholder="Search by circuit, gate, rule or author…" value="'+esc(query)+'"><kbd>/</kbd></div><button id="mobile" class="btn" aria-expanded="false">'+icon('filters')+' Filters</button></div>'+
+    '<section class="library"><div class="toolbar"><div class="search">'+icon('search',21)+'<input type="search" aria-label="Search catalogue" title="Search by circuit, gate, rule or author" placeholder="Search the Zoo…" value="'+esc(query)+'"><kbd>/</kbd></div><button id="mobile" class="btn" aria-expanded="false">'+icon('filters')+' Filters</button></div>'+
     '<div class="heading"><h2>'+(rules?'Rules':'Rule sets')+' <span id="total" aria-live="polite"></span></h2>'+(rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>')+'</div><div id="results"></div></section></div>';
-  $('input[type=search]').oninput=e=>{query=e.target.value;results()};
+  const search = $('input[type=search]');
+  const hint = () => {
+    search.placeholder = search.clientWidth < 300 ? 'Search the Zoo…' : 'Search by circuit, gate, rule or author…';
+  };
+  hint();
+  window.onresize = hint;
+  search.oninput=e=>{query=e.target.value;results()};
   $('aside').onchange=e=>{
     const {value,dataset,checked}=e.target, k=dataset.key;
     filters[k][checked?'add':'delete'](values[k][+value]); results();
@@ -80,10 +86,12 @@ function results(){
   for(const s of SETS){
     if(Object.keys(filters).some(k=>filters[k].size&&![...filters[k]].some(v=>match(s,k,v))))continue;
     const p=PAPERS[s.paper];
-    const common=norm([s.name,s.family,s.dim,s.gates,p.authors,p.title,p.id,p.year,s.note,s.notation].join(' '));
+    const common=norm([s.name,s.family,s.dim,s.gates,p.authors,p.title,p.id,p.year,p.short].join(' '));
     const selected=RULES[s.id].filter(r=>{
       const hay=common+' '+norm([r[0],r[1],r[3],r[4]].join(' '));
-      return words.every(w=>hay.includes(w));
+      // A numbered reference such as C4 matches just that rule, even when
+      // the presentation notes discuss it or a longer label contains it.
+      return words.every(w=>/^[cr][0-9]+$/.test(w)?norm(r[0])===w:hay.includes(w));
     });
     if(selected.length)hits.push([s,selected]);
   }
@@ -106,8 +114,8 @@ function refs(s){
 }
 function setPage(s){
   const p=PAPERS[s.paper];
-  el.innerHTML='<article class="sub"><div class="crumb"><a href="#sets">Rule sets</a> / '+s.name+'</div><div class="split"><div><h1>'+s.name+'</h1><p class="muted">'+p.authors+' · '+p.year+'</p><p>'+s.note+'</p>'+refs(s)+'</div><div class="bounds"><b>'+s.dim+'</b><p>'+s.gates+'</p>'+meta(s)+'</div></div><p class="notation">'+s.notation+'</p><div class="heading"><h2>Rules <span>'+RULES[s.id].length+'</span></h2><button class="btn" id="copy">'+icon('link')+' Copy link</button></div><div class="grid wide">'+RULES[s.id].map(r=>ruleCard(s,r)).join('')+'</div></article>';
-  $('#copy').onclick=copyLink;
+  el.innerHTML='<article class="sub"><div class="crumb"><a href="#sets">Rule sets</a> / '+s.name+'</div><div class="split"><div><h1>'+s.name+'</h1><p class="muted">'+p.authors+' · '+p.year+'</p><p>'+s.note+'</p>'+refs(s)+'</div><div class="bounds"><b>'+s.dim+'</b><p>'+s.gates+'</p>'+meta(s)+'</div></div><p class="notation">'+s.notation+'</p><div class="heading"><h2>Rules <span>'+RULES[s.id].length+'</span></h2><button class="btn" id="copySet">'+icon('link')+' Copy link</button></div><div class="grid wide">'+RULES[s.id].map(r=>ruleCard(s,r)).join('')+'</div></article>';
+  $('#copySet').onclick=copyLink;
 }
 async function copyLink(e){
   const b=e.currentTarget,original=b.innerHTML;
@@ -185,6 +193,7 @@ function route(){
     if(a.hash==='#'+(page==='set'?'sets':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=page!=='sets'&&page!=='rules';
+  window.onresize=null;
   if(page==='sets'||page==='rules'){controls();lastList=page}
   else if(page==='set')setPage(s);
   else reading(page);
