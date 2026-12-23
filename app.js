@@ -1,0 +1,216 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const el=$('#page'), modal=$('#detail');
+const icons={
+  search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  table:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 5v15"/>',
+  check:'<path d="m5 12 4 4 10-10"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  link:'<path d="M10 13.5a4 4 0 0 0 6 0l4-4a4.25 4.25 0 0 0-6-6l-2 2M14 10.5a4 4 0 0 0-6 0l-4 4a4.25 4.25 0 0 0 6 6l2-2"/>',
+  papers:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h6"/>',
+  rule:'<path d="M2 6h20M2 18h20M13 6v12"/><circle cx="13" cy="6" r="2" fill="currentColor"/><circle cx="13" cy="18" r="4"/>',
+  filters:'<path d="M4 7h6m4 0h6M4 17h1m5 0h10"/><circle cx="12" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/>'
+};
+function icon(k,size=18){
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
+}
+const count=Object.values(RULES).flat().length;
+$('#stats').innerHTML=[['sets','grid',SETS.length,'rule sets'],['rules','rule',count,'rules'],['papers','papers',Object.keys(PAPERS).length,'papers']].map(([key,i,n,s])=>'<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
+$('.feature').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
+const attrs={family:'Circuit family',dim:'Dimension',result:'Result'};
+const values={
+ family:[...new Set(SETS.map(s=>s.family))],
+ dim:['Qubits','Qutrits','Odd prime qudits','Bits'],
+ result:['Complete at all widths','Minimal at all widths','Minimal at some widths','Minimality unlisted']
+};
+const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,s=>!s.minimal];
+const match=(s,k,v)=>k==='result'?resultTests[values.result.indexOf(v)](s):s[k]===v;
+const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
+const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
+const pdf=(s)=>s.id==='prime'?'https://github.com/SarahMMMLi/QuditClifford/blob/main/Figures/Figure1.png':'https://arxiv.org/pdf/'+PAPERS[s.paper].id+'#page='+s.page;
+const paperUrl=p=>'https://arxiv.org/abs/'+p.id;
+const ruleHref=(s,row)=>'#rule/'+s.id+'/'+encodeURIComponent(row[0]);
+const source=s=>PAPERS[s.paper].short+' · '+PAPERS[s.paper].year;
+const getSet=id=>SETS.find(s=>s.id===id);
+const getRule=(s,label)=>RULES[s.id].find(r=>r[0]===label);
+function status(s,k){
+  const n=s[k];
+  return '<span class="status '+(!n?'unknown':n<Infinity?'limited':'')+'">'+(n?icon('check',15):'')+fmt(s,n)+'</span>';
+}
+function meta(s){
+  return '<dl><div><dt>Completeness</dt><dd>'+status(s,'complete')+'</dd></div><div><dt>Minimality</dt><dd>'+status(s,'minimal')+'</dd></div></dl>';
+}
+function setCard(s){
+  return '<a class="card '+s.id+'" href="#set/'+s.id+'"><div class="drawing">'+equation(s.id,getRule(s,s.example))+'</div><div class="info"><h3>'+s.name+'</h3><div class="byline">'+source(s)+'<span>'+RULES[s.id].length+' rules</span></div>'+meta(s)+'</div></a>';
+}
+function ruleCard(s,r){
+  return '<a class="card small '+s.id+'" href="'+ruleHref(s,r)+'"><div class="drawing">'+equation(s.id,r)+'</div><div class="info"><span class="label">'+esc(r[0])+'</span><h3>'+esc(r[1])+'</h3></div></a>';
+}
+function table(sets){
+  return '<div class="table"><table><thead><tr><th>Rule set</th><th>Rules</th><th>Completeness</th><th>Minimality</th><th>Source</th></tr></thead><tbody>'+
+    sets.map(s=>'<tr><td><a href="#set/'+s.id+'">'+s.name+'</a></td><td>'+RULES[s.id].length+'</td><td>'+status(s,'complete')+'</td><td>'+status(s,'minimal')+'</td><td>'+ext(pdf(s),source(s))+'</td></tr>').join('')+'</tbody></table></div>';
+}
+const emptyFilters=()=>({family:new Set(),dim:new Set(),result:new Set()});
+let current='', filters=emptyFilters(),query='', mode='grid',previousFocus,backHash='',scrollTop=0;
+function reset(){
+  filters=emptyFilters(); query='';
+}
+function controls(){
+  const rules=current==='rules';
+  const options=Object.keys(attrs).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+SETS.filter(s=>match(s,k,v)).length+'</small></label>').join('')+'</fieldset>').join('');
+  el.innerHTML='<div class="catalogue"><aside><div class="filtertop"><b>'+icon('filters')+' Filters</b><button class="textbtn" data-reset>Reset</button></div>'+options+'</aside>'+
+    '<section class="library"><div class="toolbar"><div class="search">'+icon('search',21)+'<input type="search" aria-label="Search catalogue" placeholder="Search by circuit, gate, rule or author…" value="'+esc(query)+'"><kbd>/</kbd></div><button id="mobile" class="btn" aria-expanded="false">'+icon('filters')+' Filters</button></div>'+
+    '<div class="heading"><h2>'+(rules?'Rules':'Rule sets')+' <span id="total" aria-live="polite"></span></h2>'+(rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>')+'</div><div id="results"></div></section></div>';
+  $('input[type=search]').oninput=e=>{query=e.target.value;results()};
+  $('aside').onchange=e=>{
+    const {value,dataset,checked}=e.target, k=dataset.key;
+    filters[k][checked?'add':'delete'](values[k][+value]); results();
+  };
+  $('#mobile').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('aside').classList.toggle('open'))};
+  if(!rules)for(const m of ['grid','table'])$('#'+m).onclick=()=>{mode=m;results()};
+  results();
+}
+function norm(x){
+  return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/cnot/g,'cx').replace(/\s*\+\s*/g,'+');
+}
+function results(){
+  const hits=[], words=norm(query.trim()).split(/\s+/);
+  const isRules=current==='rules';
+  for(const s of SETS){
+    if(Object.keys(filters).some(k=>filters[k].size&&![...filters[k]].some(v=>match(s,k,v))))continue;
+    const p=PAPERS[s.paper];
+    const common=norm([s.name,s.family,s.dim,s.gates,p.authors,p.title,p.id,p.year,s.note,s.notation].join(' '));
+    const selected=RULES[s.id].filter(r=>{
+      const hay=common+' '+norm([r[0],r[1],r[3],r[4]].join(' '));
+      return words.every(w=>hay.includes(w));
+    });
+    if(selected.length)hits.push([s,selected]);
+  }
+  const sets=hits.map(a=>a[0]);
+  const n=isRules?hits.reduce((a,[,r])=>a+r.length,0):sets.length;
+  const active=Object.values(filters).some(v=>v.size)||query!=='';
+  $('#total').textContent=active?n+' of '+(isRules?count:SETS.length):n;
+  $('[data-reset]').disabled=!active;
+  $('kbd').hidden=!!query;
+  if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
+  $('#results').innerHTML=n===0?'<div class="empty"><h3>No matching '+(isRules?'rules':'rule sets')+'</h3><p>Try a different search or remove a filter.</p><button class="btn" data-reset>Clear search and filters</button></div>':
+    isRules?hits.map(([s,rs])=>'<section class="group"><h3><a href="#set/'+s.id+'">'+s.name+'</a> <span>'+source(s)+'</span></h3><div class="grid">'+rs.map(r=>ruleCard(s,r)).join('')+'</div></section>').join(''):
+    mode==='grid'?'<div class="grid">'+sets.map(setCard).join('')+'</div>':table(sets);
+}
+function refs(s){
+  const p=PAPERS[s.paper];
+  return '<div class="refs">'+ext(pdf(s),'Figure '+s.figure)+ext(paperUrl(p),'Paper')+
+    (s.id==='prime'?ext('https://github.com/onestruggler/acir/blob/v1.0-quantum-submission/MainTheorems.agda#L116-L170','Agda proof')+ext('https://github.com/SarahMMMLi/QuditCliffordLean/blob/main/QuditClifford/AdjacentCompleteness.lean#L66','Lean proof'):ext(ARCHIVE,'EquaCert proofs'))+
+    (s.id==='qutrit'?ext('https://arxiv.org/pdf/2612.27300#page=25','Correction'):'')+'</div>';
+}
+function setPage(s){
+  const p=PAPERS[s.paper];
+  el.innerHTML='<article class="sub"><div class="crumb"><a href="#sets">Rule sets</a> / '+s.name+'</div><div class="split"><div><h1>'+s.name+'</h1><p class="muted">'+p.authors+' · '+p.year+'</p><p>'+s.note+'</p>'+refs(s)+'</div><div class="bounds"><b>'+s.dim+'</b><p>'+s.gates+'</p>'+meta(s)+'</div></div><p class="notation">'+s.notation+'</p><div class="heading"><h2>Rules <span>'+RULES[s.id].length+'</span></h2><button class="btn" id="copy">'+icon('link')+' Copy link</button></div><div class="grid wide">'+RULES[s.id].map(r=>ruleCard(s,r)).join('')+'</div></article>';
+  $('#copy').onclick=copyLink;
+}
+async function copyLink(e){
+  const b=e.currentTarget,original=b.innerHTML;
+  try{await navigator.clipboard.writeText(location.href);b.textContent='Copied';setTimeout(()=>{b.innerHTML=original},1600)}
+  catch{window.prompt('Copy this link',location.href)}
+}
+function reading(page){
+  if(page==='papers'){
+    el.innerHTML='<article class="sub reading"><h1>Papers</h1><p>Each entry links to the paper and the rule sets it contributes to this catalogue.</p>'+
+      Object.entries(PAPERS).map(([id,p])=>'<section><h2>'+ext(paperUrl(p),p.title)+'</h2><p class="muted">'+p.authors+' · '+p.venue+' · arXiv:'+p.id+'</p><p>'+p.note+'</p><div class="refs">'+SETS.filter(s=>s.paper===id).map(s=>'<a href="#set/'+s.id+'">'+s.name+'</a>').join('')+(id==='equa'?ext(ARCHIVE,'Formal proofs'):'')+'</div></section>').join('')+'</article>';
+    return;
+  }
+  el.innerHTML='<article class="sub reading"><h1>About the Zoo</h1><p>The Quantum Circuit Rewrite Zoo collects equations between circuits and the theorems that explain what those equations can prove. It takes inspiration from the '+ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')+'.</p>'+
+    '<section><h2>How to read a rule</h2><p>Read circuits from left to right. A rule lets you replace one side by the other in either direction. On a qubit, a filled control tests for 1, an open control tests for 0 and a circled plus flips the target. For a qudit, controlled addition is modulo the local dimension. Each presentation specifies its own scalars and gate conventions.</p></section>'+
+    '<section><h2>What do the results mean?</h2><p><strong>Soundness</strong> means both sides of each rule have the same semantics. <strong>Completeness</strong> means that the rules can derive every valid equality in the specified circuit family.</p><p><strong>Minimality</strong> means that no individual rule follows from the remaining rules. A different presentation might use fewer rules. Width refers to the number of wires available to a derivation. In a bounded minimality theorem, only equations applicable within the bound are considered.</p><p>“Open” records a question explicitly left open by the source. “Not listed” means this catalogue makes no minimality claim. Comparisons depend on the generators, structural laws, phases and allowed ancillas. In Blake’s presentations, wire permutations are structural.</p></section>'+
+    '<section><h2>Sources and checks</h2><p>Each occurrence of a rule belongs to a specific presentation. Shared equations appear in multiple sets. The SVG diagrams redraw the equations in the <a href="#papers">source papers</a>. Blake’s figures are adapted under '+ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+' with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p><p>The '+ext(REPO+'/blob/main/verify_rules.py','numerical tests')+' compare both sides on all basis inputs, including global phase. Parametric rules are sampled at p = 3, 5 and 7. The <a href="#papers">papers</a> and '+ext(ARCHIVE,'EquaCert archive')+' supply the proof evidence.</p></section>'+
+    '<section><h2>Contribute</h2><p>To suggest a correction or a new presentation, '+ext(REPO+'/issues','open an issue')+' with a reference to the relevant theorem or figure.</p></section></article>';
+}
+function showRule(s,r){
+  const svg=equation(s.id,r), all=RULES[s.id], i=all.indexOf(r);
+  if(!modal.open){
+    previousFocus=document.activeElement;
+    backHash=lastPage||'#set/'+s.id;
+  }
+  modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+s.name+' · '+PAPERS[s.paper].year+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
+    '<h2 id="modalName">'+esc(r[1])+'</h2><p class="muted">Rule '+esc(r[0])+' · '+(r[2]===0?'Scalar':r[2]+' wire'+(r[2]>1?'s':''))+'</p>'+
+    '<div class="detaildraw" tabindex="0">'+svg+'</div><p>'+s.notation+'</p>'+
+    (s.id==='qutrit'&&r[0]==='E'?'<p>EquaCert, Table 2, corrects the scalar from ω₁₂⁷ to ω₁₂.</p>':'')+
+    '<p class="muted">'+PAPERS[s.paper].authors+' · '+PAPERS[s.paper].year+'</p>'+refs(s)+
+    '<div class="actions"><button class="btn primary" id="download">Download SVG</button><button class="btn" id="copy">'+icon('link')+' Copy link</button></div>'+
+    '<div class="step"><a href="'+ruleHref(s,all[(i+all.length-1)%all.length])+'">Previous rule</a><span>'+(i+1)+' of '+all.length+'</span><a href="'+ruleHref(s,all[(i+1)%all.length])+'">Next rule</a></div>';
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0; modal.querySelector('.close').focus({preventScroll:true});
+  modal.querySelector('.close').onclick=closeRule;
+  $('#detail #copy').onclick=copyLink;
+  const drawing=modal.querySelector('.detaildraw svg');
+  drawing.style.minWidth=(drawing.width.baseVal.value*.78)+'px';
+  $('#download').onclick=()=>{
+    const credit='Redrawn from '+PAPERS[s.paper].authors+', '+PAPERS[s.paper].year+', Fig. '+s.figure+', '+pdf(s)+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
+    const blob=new Blob([svg.replace('</title>','</title><desc>'+esc(credit)+'</desc>')],{type:'image/svg+xml;charset=utf-8'});
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url;a.download=s.id+'-'+r[0]+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  };
+}
+let lastPage='';
+function closeRule(){
+  history.replaceState(null,'',backHash);
+  modal.close();
+  if(!lastPage||lastPage!==backHash)route();
+  else{
+    document.title=lastTitle;
+    if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+  }
+}
+let lastTitle=document.title;
+function route(){
+  let bits;
+  try{bits=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{bits=[]}
+  let [page,id,label]=bits;
+  const s=getSet(id);
+  if(page==='rule'&&s&&getRule(s,label)){
+    if(!current){current='sets';controls()}
+    showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
+    return;
+  }
+  if(modal.open)modal.close();
+  if(!['sets','rules','papers','about','set'].includes(page)||page==='set'&&!s)page='sets';
+  const fromList=['sets','rules'].includes(current);
+  if(fromList&&page==='set')scrollTop=window.scrollY;
+  if((page==='sets'||page==='rules')&&page!==current&&current!=='set')reset();
+  if(current==='set'&&page==='sets'&&lastList==='rules')reset();
+  const restore=current==='set'&&page===lastList;
+  current=page;lastPage=location.hash||'#sets';
+  document.querySelectorAll('nav a').forEach(a=>{
+    if(a.hash==='#'+(page==='set'?'sets':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  $('#hero').hidden=page!=='sets'&&page!=='rules';
+  if(page==='sets'||page==='rules'){controls();lastList=page}
+  else if(page==='set')setPage(s);
+  else reading(page);
+  document.title=lastTitle=(page==='set'?s.name+' | ':page==='sets'?'':page[0].toUpperCase()+page.slice(1)+' | ')+'Quantum Circuit Rewrite Zoo';
+  window.scrollTo(0,restore?scrollTop:0);
+}
+let lastList='sets';
+modal.addEventListener('cancel',e=>{e.preventDefault();closeRule()});
+modal.addEventListener('click',e=>{
+  if(e.target!==modal)return;
+  const rect=modal.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeRule();
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-reset]')){reset();controls()}
+  const link=e.target.closest('a');
+  if(link&&link.hash.startsWith('#rule/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){
+    e.preventDefault();
+    if(modal.open)history.replaceState(null,'',link.hash);else history.pushState(null,'',link.hash);
+    route();
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!modal.open&&!e.target.matches('input,textarea')&&$('.search input')){
+    e.preventDefault();$('.search input').focus();
+  }
+});
+window.addEventListener('hashchange',route);
+route();
