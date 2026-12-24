@@ -1,14 +1,16 @@
 'use strict';
 // The diagram and the accessible list are generated from the same records.
 // Links are ordinary anchors: opening a result never requires a second click.
-const graphLink=(id,mode='')=>'#families'+(id==='fragments'?'':'/'+id)+(mode?'?view='+mode:'');
+const graphLink=(id,mode='')=>'#families'+(id==='all'?'':'/'+id)+(mode?'?view='+mode:'');
 const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
 const graphRelation={inclusion:'Inclusion',translation:'Translation',comparison:'Comparison'};
 const graphSymbol={inclusion:'→',translation:'↦',comparison:'–'};
-const graphLabel=(edge)=>graphName(edge.a)+' '+graphSymbol[edge.type]+' '+graphName(edge.b);
-const graphViewFor=(key)=>Object.keys(familyViews).filter(id=>Object.hasOwn(familyViews[id].positions,key));
+const graphLabel=(edge,names=graphName)=>names(edge.a)+' '+graphSymbol[edge.type]+' '+names(edge.b);
+const graphViewFor=(key)=>Object.keys(allFamilyViews).filter(id=>Object.hasOwn(allFamilyViews[id].positions,key));
 const graphSource=()=>refLink('equa',4,'Figure 2 ↗')+' · '+refLink('equa',12,'Figure 6 ↗');
+const allFamilyViews={all:mapOfFamilies,...familyViews};
 function familyDetail(id){
+  if(Object.hasOwn(mapOfFamilies.subfamilies,id))return subfamilyDetail(id);
   if(!Object.hasOwn(FRAGMENTS,id))return familyPage('fragments');
   const f=FRAGMENTS[id],result=f.href.startsWith('#fragment/')?'':'<a href="'+f.href+'">Open circuit result →</a>';
   const linked=figEdges.filter(e=>e.a===id||e.b===id);
@@ -28,15 +30,16 @@ function familyDetail(id){
       <div class="refs">${refLink('equa',4,'Figure 2 · Generators ↗')}${refLink('equa',22,'Appendix A · Notation ↗')}</div></div>`:''}</div>
     <p class="notation">For k qubits, n = 2ᵏ, 𝔻 = ℤ[1/2] and ω = exp(iπ/4). The group characterisation allows up to one clean ancilla. Completeness of the matrix relations and completeness of the circuit equations are separate questions.</p>
     <h2>Direct inclusions</h2><div class="refs">${related}</div>
-    <div class="refs"><a href="#families">← Qubit families</a><a href="#papers/equa">EquaCert · Source record</a>${id==='gaussian'?'<a href="#theories/cv">Looking for Gaussian optics?</a>':''}</div>
+    <div class="refs"><a href="#families/fragments">← Qubit families</a><a href="#papers/equa">EquaCert · Source record</a>${id==='gaussian'?'<a href="#theories/cv">Looking for Gaussian optics?</a>':''}</div>
   </article>`;
 }
 // Intersect the centre line of a connection with the rectangle boundary.
 // Keep the arrowhead a few units outside the border.
 function graphPorts(view,edge){
   const u=view.positions[edge.a],v=view.positions[edge.b], bends=edge.bends||[];
+  const [rx,ry]=view.box||[108,40];
   const stop=([x,y],[a,b],offset)=>{
-    const dx=a-x,dy=b-y, scale=1/Math.max(Math.abs(dx)/108,Math.abs(dy)/40)+offset/Math.hypot(dx,dy);
+    const dx=a-x,dy=b-y, scale=1/Math.max(Math.abs(dx)/rx,Math.abs(dy)/ry)+offset/Math.hypot(dx,dy);
     return [x+scale*dx,y+scale*dy];
   };
   return [stop(u,bends[0]||v,3),...bends,stop(v,bends.at(-1)||u,5)];
@@ -53,9 +56,9 @@ function graphConnectors(view,compact=false){
 
   const paths=view.edges.map((e,i)=>{
     const d=graphPath(graphPorts(view,e).map(([x,y])=>[x,y*scale])), marker=e.type==='comparison'?'':' marker-end="url(#fg-tip-'+e.type+suffix+')"';
-    return `<g class="fg-edge fg-${e.type}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}/><path class="fg-hit" d="${d}"><title>${esc(graphLabel(e)+' · '+e.why)}</title></path></g>`;
+    return `<g class="fg-edge fg-${e.type}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}/><path class="fg-hit" d="${d}"><title>${esc(graphLabel(e,view.labels)+' · '+e.why)}</title></path></g>`;
   }).join('');
-  return `<svg class="fg-wires${suffix}" viewBox="0 0 1120 ${view.height*scale}" aria-hidden="true">
+  return `<svg class="fg-wires${suffix}" viewBox="0 0 ${view.width||1120} ${view.height*scale}" aria-hidden="true">
     <defs>
       <marker id="fg-tip-inclusion${suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${m}" markerHeight="${m}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10 2.4 5Z" fill="#435e7c"/></marker>
       <marker id="fg-tip-translation${suffix}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="${m+2}" markerHeight="${m+2}" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="#84364a" stroke-width="2"/></marker>
@@ -93,7 +96,7 @@ function graphList(view){
     const f=familyNodes.get(id);
     const links=view.edges.filter(e=>e.a===id||e.b===id).map(e=>{
       const to=e.a===id?e.b:e.a;
-      return '<li><a href="'+familyNodes.get(to).href+'">'+esc(graphLabel(e))+'</a> <span>'+graphRelation[e.type]+'</span>'+(view===familyViews.fragments?'':'<p>'+esc(e.why)+'</p>')+'</li>';
+      return '<li><a href="'+familyNodes.get(to).href+'">'+esc(graphLabel(e,view.labels))+'</a> <span>'+graphRelation[e.type]+'</span>'+(view===familyViews.fragments?'':'<p>'+esc(e.why)+'</p>')+'</li>';
     });
     return `<section class="fg-item" data-key="${id}"><div><h2><a href="${f.href}">${esc(f.name)} →</a></h2>
       <p>${esc(f.gates)} · ${esc(f.status)}</p>
@@ -113,10 +116,10 @@ function graphSearchResults(q,viewId){
   const results=[];
   for(const [key,f] of familyNodes){
     const t=theoryById(key);
-    const tokens=norm([key,f.label,f.name,f.gates,f.status,f.group,t?.model,t&&PAPERS[t.paper].title].join(' '));
+    const tokens=norm([key,f.label,f.name,mapOfFamilies.labels(key),f.gates,f.status,f.group,t?.model,t?.semantics,t?.result,t&&PAPERS[t.paper].title].join(' '));
     if(!words.every(w=>tokens.includes(w)))continue;
     const where=graphViewFor(key);
-    const section=where.includes(viewId)?viewId:where.find(k=>k!=='across')||where[0];
+    const section=where.includes(viewId)?viewId:where.find(k=>k!=='across'&&k!=='all')||'all';
     results.push({key,section,f,rank:norm(f.name).startsWith(words[0])?0:section===viewId?1:2});
   }
   results.sort((a,b)=>a.rank-b.rank||a.f.name.localeCompare(b.f.name));
@@ -141,7 +144,7 @@ function bindGraphSearch(viewId){
   };
 }
 function bindDiagram(view,focus){
-  const board=$('.fg-board'),port=$('.fg-viewport'),hint=$('#fg-hint');
+  const board=$('.fg-board'),port=$(view===mapOfFamilies?'.fm-port':'.fg-viewport'),hint=$('#fg-hint');
   const nodes=[...board.querySelectorAll('.fg-node')],edges=[...board.querySelectorAll('.fg-edge')];
   const normal=hint.innerHTML;
   let locked=focus;
@@ -149,7 +152,7 @@ function bindDiagram(view,focus){
     const on=new Set();
     if(node)on.add(node);
     edges.forEach(g=>{
-      const i=Number(g.dataset.edge),e=view.edges[i],hot=edge===i||node===e.a||node===e.b;
+      const i=Number(g.dataset.edge),e=view.edges[i],hot=!g.classList.contains('fm-off')&&(edge===i||node===e.a||node===e.b);
       if(hot){on.add(e.a);on.add(e.b)}
       g.classList.toggle('is-hot',hot);
     });
@@ -160,12 +163,12 @@ function bindDiagram(view,focus){
     board.classList.toggle('is-tracing',on.size>0);
     if(edge!==undefined){
       const e=view.edges[edge];
-      hint.innerHTML='<strong>'+esc(graphLabel(e))+'</strong> '+esc(e.why);
+      hint.innerHTML='<strong>'+esc(graphLabel(e,view.labels))+'</strong> '+esc(e.why);
     }else if(node){
       const f=familyNodes.get(node);
-      const n=view.edges.filter(e=>e.a===node||e.b===node).length;
-      hint.innerHTML='<strong>'+esc(f.name)+'</strong> '+esc(f.status)+' · '+n+(n===1?' direct connection':' direct connections')+' · Open result →';
-    }else hint.innerHTML=normal;
+      const n=on.size-1;
+      hint.innerHTML='<strong>'+esc(f.name)+'</strong> '+(view===mapOfFamilies?esc(f.gates)+' · ':'')+esc(f.status)+' · '+n+(n===1?' direct connection':' direct connections')+' · Open result →';
+    }else hint.innerHTML=hint.dataset.instruction||normal;
   }
   function inspect(e){
     const anchor=e.target.closest('[data-key]'),line=e.target.closest('[data-edge]');
@@ -177,11 +180,15 @@ function bindDiagram(view,focus){
   board.onpointerleave=board.onfocusout=()=>paint(locked);
   board.onclick=e=>{
     if(e.target.closest('a'))return;
+    if(e.target.closest('[data-edge]')){inspect(e);return}
     locked=null;
     inspect(e);
   };
+  if(view===mapOfFamilies){
+    bindMapTools(port,board,()=>{locked=null;paint(null)});
+  }
   const zoom=$('#fg-zoom');
-  zoom.onclick=()=>{
+  if(zoom)zoom.onclick=()=>{
     const large=port.classList.toggle('zoomed');
     zoom.textContent=large?'Fit graph':'Enlarge';
     zoom.setAttribute('aria-pressed',large);
@@ -198,18 +205,23 @@ function bindDiagram(view,focus){
   }
   return false;
 }
+function graphHeader(tabs){
+  return `<div class="fg-top"><h1>Circuit families</h1>
+    <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
+    <div class="fg-tabs" role="group" aria-label="Family diagrams">${tabs}</div>`;
+}
 function familyPage(topic,focus){
-  const id=Object.hasOwn(familyViews,topic)?topic:'fragments',view=familyViews[id];
+  const fallback=hashParams().get('view')==='groups'?'fragments':'all';
+  const id=Object.hasOwn(allFamilyViews,topic)?topic:fallback,view=allFamilyViews[id];
   const main=id==='fragments',choice=hashParams().get('view');
   const mode=choice==='list'||(main&&choice==='groups')?choice:'';
   const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
-  const tabs=Object.entries(familyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
+  const tabs=Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
+  if(id==='all')return renderFamilyMap(view,mode,tabs,focus);
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
   const sources=main?'<span>EquaCert '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
   el.innerHTML=`<article class="fg-page">
-    <div class="fg-top"><h1>Circuit families</h1>
-    <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
-    <div class="fg-tabs" role="group" aria-label="Family diagrams">${tabs}</div>
+    ${graphHeader(tabs)}
     <div class="fg-description"><h2>${esc(view.headline)}</h2><p>${esc(view.intro)}</p></div>
     <div class="fg-frame">
       <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = qubits</span>':''}</div>
@@ -234,9 +246,9 @@ function familyReturn(previousHash,page){
   if(previousHash.startsWith('#families'))familyOrigin=previousHash;
   else if(previousHash.split('?')[0]!==location.hash.split('?')[0])familyOrigin='';
   if(!familyOrigin||!['theory','set','fragment','map','papers'].includes(page))return;
-  const from=familyOrigin.split('?')[0].split('/')[1]||'fragments';
-  if(!Object.hasOwn(familyViews,from))return;
-  const view=familyViews[from],key=Object.keys(view.positions).find(k=>familyNodes.get(k).href===location.hash.split('?')[0]);
+  const from=familyOrigin.split('?')[0].split('/')[1]||(familyOrigin.includes('?view=groups')?'fragments':'all');
+  if(!Object.hasOwn(allFamilyViews,from))return;
+  const view=allFamilyViews[from],key=Object.keys(view.positions).find(k=>familyNodes.get(k).href===location.hash.split('?')[0]);
   const back=key&&!familyOrigin.includes('?view=list')?'#families/'+from+'/'+key+(familyOrigin.includes('?view=groups')?'?view=groups':''):graphLink(from,familyOrigin.includes('?view=list')?'list':'');
   const a=document.createElement('a');
   a.className='fg-return';a.href=back;a.textContent='← Circuit families · '+view.title;

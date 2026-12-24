@@ -13,16 +13,16 @@ assert.equal(figEdges.length,18);
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
 const visited=new Set(),routes=new Set();
 let total=0;
-for(const [chapter,view] of Object.entries(familyViews)){
-  const keys=Object.keys(view.positions);
+for(const [chapter,view] of Object.entries(allFamilyViews)){
+  const keys=Object.keys(view.positions),[rx,ry]=view.box||[108,40];
   const links=new Set();
   const linked=new Set([keys[0]]);
   for(const [key,[x,y]] of Object.entries(view.positions)){
     assert(familyNodes.has(key),key);
-    assert(x>108&&x<1012&&y>40&&y<view.height-40,key);
+    assert(x>rx&&x<(view.width||1120)-rx&&y>ry&&y<view.height-ry,key);
     visited.add(key);
     for(const [other,[x2,y2]] of Object.entries(view.positions))
-      if(key!==other)assert(Math.abs(x2-x)>=216||Math.abs(y2-y)>=80,key+' overlaps '+other);
+      if(key!==other)assert(Math.abs(x2-x)>=2*rx||Math.abs(y2-y)>=2*ry,key+' overlaps '+other);
   }
   for(const e of view.edges){
     assert(keys.includes(e.a)&&keys.includes(e.b)&&e.a!==e.b,chapter+': '+e.a+' / '+e.b);
@@ -36,7 +36,7 @@ for(const [chapter,view] of Object.entries(familyViews)){
       for(const [k,[a,b]] of Object.entries(view.positions)){
         if(k===e.a||k===e.b)continue;
         for(let t=0;t<=100;t++){
-          assert(Math.abs(x+(u-x)*t/100-a)>109||Math.abs(y+(v-y)*t/100-b)>41,chapter+' '+pair+' crosses '+k);
+          assert(Math.abs(x+(u-x)*t/100-a)>rx+1||Math.abs(y+(v-y)*t/100-b)>ry+1,chapter+' '+pair+' crosses '+k);
         }
       }
     }
@@ -46,7 +46,7 @@ for(const [chapter,view] of Object.entries(familyViews)){
     if(linked.has(b))linked.add(a);
   }
   assert.equal(linked.size,keys.length,chapter+' disconnected '+keys.filter(k=>!linked.has(k)));
-  const drawing=graphDrawing(view,''),list=graphList(view);
+  const drawing=chapter==="all"?mapDrawing(view):graphDrawing(view,''),list=graphList(view);
   assert(!/NaN|undefined|<script/.test(drawing+list));
   for(const key of keys){
     const href=familyNodes.get(key).href;
@@ -54,13 +54,24 @@ for(const [chapter,view] of Object.entries(familyViews)){
     routes.add(href);
   }
 }
+const every=mapOfFamilies,allKeys=Object.keys(every.positions);
+assert.deepEqual(allKeys.sort(),[...familyNodes.keys()].sort());
+assert.equal(new Set(allKeys.map(k=>familyNodes.get(k).href)).size,allKeys.length);
+const aliases={ch:'realch',feng:'mixedtoffoli',minimal:'exactqc',projective:'projectiveqc',ancilla:'ancillak',iso:'isometries',discard:'channelk',control:'cqc',poly:'polycontrol'};
+for(const m of LANDSCAPE)assert(allKeys.includes(aliases[m.id]||m.id),m.id);
+for(const [id] of problems)assert(allKeys.includes(id==='independence'?'rev':id),id);
+for(const chapter of Object.values(familyViews)){
+  for(const e of chapter.edges)assert(every.edges.some(r=>r.type===e.type&&
+    ((e.a===r.a&&e.b===r.b)||(e.type==='comparison'&&e.a===r.b&&e.b===r.a))),e.a+' / '+e.b);
+}
+console.log('Full map:',allKeys.length,'nodes,',every.edges.length,'distinct connections');
 assert.deepEqual([...familyNodes.keys()].filter(k=>!visited.has(k)),[]);
 for(const t of theories)assert(routes.has(theoryURL(t)),t.id);
 for(const s of SETS)assert(routes.has('#set/'+s.id),s.id);
 for(const href of routes){
   const [page,id,w]=href.slice(1).split('/');
-  assert(({set:SETS.some(s=>s.id===id),theory:theoryById(id),fragment:Object.hasOwn(FRAGMENTS,id),
+  assert(({set:SETS.some(s=>s.id===id),theory:theoryById(id),fragment:Object.hasOwn(FRAGMENTS,id)||Object.hasOwn(mapOfFamilies.subfamilies,id),
     map:LANDSCAPE.some(m=>m.id===id)&&mapChoices.includes(+w),papers:paperKey(id)})[page],href);
 }
-console.log(visited.size,'unique nodes,',routes.size,'result destinations,',total,'connections across',Object.keys(familyViews).length,'views');
+console.log(visited.size,'unique nodes,',routes.size,'result destinations,',total,'connections across',Object.keys(allFamilyViews).length,'views');
 `,sandbox);

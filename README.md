@@ -6,11 +6,13 @@ Explore quantum circuit equations, compare the widths covered by completeness an
 
 ## Circuit families
 
-[Open the family graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families). The first diagram uses the 13 gate sets and 18 inclusions of [EquaCert, Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
+[All families](https://qc-outreach.github.io/rewrite-zoo/index.html#families) combines the seven diagrams on one connected map. Each node links to a presentation, a theorem or a related result. Several nodes can describe one family. Use the coloured labels to highlight a topic and the line controls to toggle inclusions, translations and comparisons. **Fit** shows the entire graph and **Reset** restores the default size and connections.
+
+The [Clifford+T diagram](https://qc-outreach.github.io/rewrite-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [EquaCert, Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
 
 Choose **Across families** for translations between models. In every view, the node links directly to the result, and **List** gives the connections in text. The search covers all views. **Locate** highlights a family and its neighbours.
 
-The data live in fragment-data.js and family-data.js. An arrow in the qubit figure carries no implication that a complete presentation transfers between the gate sets. In the other views, use `a>b` for expressibility, `a:b` for a translation and `a~b` for a comparison. Give a reason and check the endpoints with `node verify_families.cjs` after any change.
+The data live in fragment-data.js and family-data.js. In family-map.js, put each new node in the grid once. The combined map merges repeated links and routes longer connections through the gaps between nodes. An arrow in the qubit figure carries no implication that a complete presentation transfers between the gate sets. In the other views, use `a>b` for expressibility, `a:b` for a translation and `a~b` for a comparison. Give a reason and check the endpoints with `node verify_families.cjs` after any change.
 
 ## Theories
 
