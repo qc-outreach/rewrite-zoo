@@ -47,8 +47,7 @@ function comparePage(id) {
       <p class="muted">These minima assume exact equality and no ancillary wires. With ${structural?'ordered wires the minimum is '+count(ordered):'structural permutations the minimum is seven'}.</p>
       <div class="refs">${structural?refLink('makary',12,'Makary · Theorem 6.3')+refLink('blake',16,'Blake · Theorem 37'):
         refLink('makary',10,'Makary · Theorem 5.3')+refLink('makary',4,'Ordered lists · Figure 1')}
-        ${link(topic,'Blake’s '+RULES[topic].length+' rules')}${link(mak,'Makary’s seven rules')}
-        ${real?'<a href="#lab/test/real/F">Test rule F</a>':'<a href="#lab/euler">Replay the Euler proof</a>'}</div>`;
+        ${link(topic,'Blake’s '+RULES[topic].length+' rules')}${link(mak,'Makary’s seven rules')}</div>`;
   }
   function dyadic() {
     const order=2**k;
@@ -75,8 +74,7 @@ function comparePage(id) {
       <p class="cmp-note">${data[3]}</p>
       <p>Here ζ = exp(iπ/6), ω = ζ⁴, F is the positive unitary Fourier transform and D = diag(1, 1, ω). The last row specialises the odd-prime rule schemata at p = 3.</p>
       <p class="muted">All three presentations are complete at arbitrary width. Their different scalars and wiring conventions prevent a direct inference about redundancy from the counts alone.</p>
-      <div class="refs">${refLink('li',5,'Li et al. · Definition 2.4')}${refLink('blake',8,'Blake · §3.2')}${refLink('prime',35,'Bian et al. · Appendix A.2')}
-      <a href="#lab/phase">Test the Euler scalar</a></div>`;
+      <div class="refs">${refLink('li',5,'Li et al. · Definition 2.4')}${refLink('blake',8,'Blake · §3.2')}${refLink('prime',35,'Bian et al. · Appendix A.2')}</div>`;
   }
   function renderBody() {
     const query=new URLSearchParams();

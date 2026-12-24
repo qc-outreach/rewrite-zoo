@@ -203,6 +203,11 @@ let lastTitle=document.title;
 function route(){
   let bits;
   try{bits=location.hash.slice(1).split('?')[0].split('/').map(decodeURIComponent)}catch{bits=[]}
+  // Keep old Proof Lab bookmarks usable while the feature is offline.
+  if(bits[0]==='lab'){
+    history.replaceState(null,'','#rules');
+    bits=['rules'];
+  }
   let [page,id,label]=bits;
   if(hasGuide){
     zooGuide.dismiss();
@@ -223,7 +228,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   titles.equacert='Use EquaCert';
   if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite'});
@@ -262,7 +267,6 @@ function route(){
   else if(page==='theory')atTarget=theoryPage(id,label);
   else if(page==='map')mapPage(id,label);
   else if(page==='compare')comparePage(id);
-  else if(page==='lab')labPage(id,label,bits[3]);
   else if(page==='papers'||page==='open')libraryPage(page,id);
   else if(page==='contribute')contributePage(id,label);
   else if(page==='set')setPage(s);

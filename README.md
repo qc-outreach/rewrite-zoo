@@ -6,7 +6,7 @@ Explore quantum circuit equations, compare the widths covered by completeness an
 
 ## Homepage and search
 
-The header links directly to **Family tree**, **Rules**, **Completeness**, **Proof lab**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** keeps the full list of tools, including rule sets, theories, comparisons and EquaCert.
+The header links directly to **Family tree**, **Rules**, **Completeness**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** keeps the full list of tools, including rule sets, theories, comparisons and EquaCert.
 
 On the homepage, choose **Explore circuit families** to open the family tree or **Try EquaCert** to work through a two-step derivation. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
@@ -52,7 +52,6 @@ A result describes one theorem or a group of closely related theorems with a sha
 
 - [Landscape](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
 - [Compare presentations](https://qc-outreach.github.io/rewrite-zoo/index.html#compare) distinguishes independence from a minimum rule count and translates conventions at dimension three.
-- [Proof lab](https://qc-outreach.github.io/rewrite-zoo/index.html#lab) replays an Euler derivation, searches for separating gate counts and demonstrates the qutrit phase correction. A failed search is inconclusive.
 - [Papers](https://qc-outreach.github.io/rewrite-zoo/index.html#papers) records research scope, corrections and links to proof developments. The browser does not run Agda or Lean.
 - [Open problems](https://qc-outreach.github.io/rewrite-zoo/index.html#open) and [contributions](https://qc-outreach.github.io/rewrite-zoo/index.html#contribute) connect research questions to sources and public GitHub issue drafts.
 

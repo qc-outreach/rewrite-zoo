@@ -49,8 +49,7 @@ const equaCert = (() => {
       if(id==='rev'&&(!isRule||['R1','R2'].includes(label))) {
         add(isRule?modal.querySelector('.actions'):el.querySelector('.evidence .refs'),link('learn/derive','Try replacing R2 →','btn ec-entry'));
       }
-    } else if(page==='lab')add(el.querySelector('.lp-tabs'),entry('learn','EquaCert playground →'));
-    else if(page==='papers'&&id) {
+    } else if(page==='papers'&&id) {
       const match=SETS.filter(s=>s.paper===id);
       const target=el.querySelector('.formal-note')||el.querySelector('.record');
       if(match.length)add(target,`<div class="refs">${match.map(s=>entry('verify/'+s.id,esc(s.name)+' · inspect rules')).join('')}</div>`);
@@ -116,7 +115,7 @@ const equaCert = (() => {
       <div class="actions"><a href="${ruleHref(s,row)}" class="btn">Rule details</a>
       ${src?btn('run/'+id,'Reproduce locally',true):btn('start/'+id,'Start a project',true)}
       <button class="btn" id="ec-sketch">Download teaching syntax</button>
-      ${id==='rev'?btn('learn/derive','Try the proof'):id==='qutrit'?'<a class="btn" href="#lab/phase">Test the phase</a>':''}</div>
+      ${id==='rev'?btn('learn/derive','Try the proof'):''}</div>
       <p class="muted">RuleSketch.agda contains simplified declarations for this set. It has no proof or matrix semantics.</p>
       <div class="ec-three">${note('01 · Gates and rules',esc(s.gates)+'. '+esc(v.relations))}${note('02 · Semantics',esc(v.semantics))}${note('03 · Theorem scope',esc(v.scope))}</div>
       ${src?`<section class="ec-bottom"><h2>Formal theorem</h2>
@@ -148,7 +147,7 @@ const equaCert = (() => {
     <div class="ec-work" data-lesson="${i}"></div>
     <div class="ec-next">${i?link('learn/'+steps[i-1][0],'← '+steps[i-1][1]):'<a href="#set/rev">View the seven rules</a>'}
     ${i<3?btn('learn/'+steps[i+1][0],steps[i+1][1]+' →',true):btn('start','Build a starter project →',true)}</div>
-    ${i===3?'<p class="muted">Try more separating interpretations in the <a href="#lab/test/qubit/E">independence lab</a>. A failed search is inconclusive.</p>':
+    ${i===3?'':
     `<details class="ec-details"><summary>Read the Agda proof</summary>
       <p>${i===0?'Agda checks the four possible inputs by reduction.':i===1?'The last step uses R2 in the original rules.':'The new context contains D and excludes R2. The transfer functions require the original completeness and soundness proofs as inputs.'}</p>
       ${code(EC_PROOF.split('\n').slice(...[[19,40],[100,108],[109,145]][i]).join('\n'))}
@@ -246,7 +245,7 @@ const equaCert = (() => {
   }
   function cases(id){
     const c=EC_EVIDENCE.cases.find(x=>x.id===id)||EC_EVIDENCE.cases[0];
-    const next={qutrit:['#lab/phase','Compare the two phases'],tofhad:['#papers/tofhad','Inspect the repaired result'],real:['#papers/stabilizer','Review the 2021 paper'],rev:[url('learn'),'Try the seven-rule example']}[c.id];
+    const next={qutrit:[url('verify/qutrit/E'),'Inspect the corrected Euler rule'],tofhad:['#papers/tofhad','Inspect the repaired result'],real:['#papers/stabilizer','Review the 2021 paper'],rev:[url('learn'),'Try the seven-rule example']}[c.id];
     const labels=['Qutrit phase','Toffoli–Hadamard','Real Clifford','Reversible circuits'];
     return `${heading('What verification revealed','Follow a claim from the printed equation to the checked result. Each case asks a different question about what the proof establishes.')}
       <div class="ec-steps">${EC_EVIDENCE.cases.map((x,i)=>`<a href="${url('cases/'+x.id)}" ${x===c?'aria-current="step"':''}><span>0${i+1}</span> ${labels[i]}</a>`).join('')}</div>

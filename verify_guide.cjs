@@ -4,12 +4,12 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/tree','#rules','#map','#lab','#open','#papers']);
+  ['#families/tree','#rules','#map','#open','#papers']);
 assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
-for(const k of ['sets','rules','theories','families','map','compare','lab','equacert','papers','open','about','contribute']){
+for(const k of ['sets','rules','theories','families','map','compare','equacert','papers','open','about','contribute']){
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
@@ -145,6 +145,23 @@ const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
 vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);assert.equal($('#position').textContent,'1 / 6');",loadSite(cached,'','#explore/start'));
 console.log('Two home actions, six Explore examples, live counts and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
+for(const [shell,base] of [[html,''],[preview,'preview/']]){
+  assert.doesNotMatch(shell,/proof lab|#lab\b|\blab\.(?:js|css)\b/i);
+  for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
+    assert.doesNotMatch(fs.readFileSync(base+file,'utf8'),/#lab\b/i,file);
+  }
+  const site=loadSite(shell,base,'#lab');
+  vm.runInContext(`
+    assert.equal(typeof labPage,'undefined');
+    for(const hash of ['#lab','#lab/euler','#lab/test/qubit/E','#lab/phase?demo=1']){
+      location.hash=hash;route();
+      assert.equal(location.hash,'#rules');
+      assert.equal(current,'rules');
+      assert($('#results').innerHTML.includes('#rule/'));
+    }
+  `,site);
+}
+console.log('Public navigation and legacy bookmarks passed on both versions.');
 if(preview.includes('collection.js')&&!preview.includes('guide.js')){
   vm.runInContext("assert(!hasGuide);assert(!$('#hero').hidden);assert($('#position').textContent);assert($('#stats').innerHTML.includes('#sets'));",loadSite(preview,'preview/'));
   console.log('The separate artwork preview keeps its own menu and interactive examples.');

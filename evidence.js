@@ -88,20 +88,13 @@ function evidenceLinks(s) {
     (['prime','qutrit','li'].includes(s.id)?'<a href="#compare/qutrit">Compare at d = 3</a>':'')+
     '<a href="#map/'+s.id+'/'+Math.min(3,s.complete)+'">Width map</a>';
 }
-function labActions(s,r){
-  let links='';
-  if((s.id==='qubit'&&(!r||r[0]==='E'))||(s.id==='makqubit'&&(!r||['C2','C3','C4'].includes(r[0]))))links+='<a href="#lab/euler">Replay Euler proof</a>';
-  if(s.id==='qutrit'&&(!r||r[0]==='E'))links+='<a href="#lab/phase">Test the scalar correction</a>';
-  if(hasTest(s))links+='<a href="#lab/test/'+s.id+'/'+encodeURIComponent(r?r[0]:s.id==='qubit'?'E':s.example)+'">Test independence</a>';
-  return links;
-}
 function setEvidence(s){
   const arity=Math.max(...RULES[s.id].map(r=>r[2]));
   const wiring=hasTest(s)?'Wire permutations are structural.':s.id==='li'?'The derived swap carries a sign.':s.id==='prime'?'The exact Lean theorem uses adjacent generators.':'The derivation uses the original bit wires.';
   const proof=formal[s.paper]||'The source supplies a mathematical proof. No formal check of this presentation is indexed here.';
   const crossLinks=relatedPapers[s.id].map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short)+' · '+esc(PAPERS[k].year)+'</a>').join('');
   return `<section class="evidence"><h2>What is proved?</h2>
-    <div class="refs">${evidenceLinks(s)}${labActions(s)}</div>
+    <div class="refs">${evidenceLinks(s)}</div>
     <div class="factgrid">
     <div><h3>Soundness and scope</h3><p>${s.id==='rev'?'Equality of bit permutations':'Exact equality, including scalars'}. The largest equation uses ${arity} wires. ${wiring} No extra work wires are required.</p><p>${ext(REPO+'/blob/main/verify_rules.py','Numerical checks')} cover ${s.id==='prime'?'instances at p = 3, 5 and 7':'all basis inputs for each displayed equation'}.</p></div>
     <div><h3>Proof method</h3><p>${proofMethod(s)}</p></div>
@@ -112,5 +105,5 @@ function setEvidence(s){
 function ruleEvidence(s,r){
   const proof= s.paper==='blake'?refLink('blake',16,'Figure 8'): isMak(s)?boundSource(s):'';
   return '<div class="rule-evidence"><b>Independence</b> '+independentNote(s,r)+' '+proof+
-    '<div class="refs">'+labActions(s,r)+'</div></div>';
+    '<div class="refs"></div></div>';
 }

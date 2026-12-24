@@ -31,6 +31,7 @@ vm.runInContext(`
   assert(ec.inspect('rev','R2').includes('onestruggler/acir/blob/955eaa2'));
   safe(ec.starter());safe(ec.reproduce());
   for(const c of EC_EVIDENCE.cases)safe(ec.cases(c.id));
+  assert(ec.cases('qutrit').includes('href="#equacert/verify/qutrit/E"'));
   let declarations=0,images=0;
   for(const s of SETS){
     const src=EC_CODE[s.id];
