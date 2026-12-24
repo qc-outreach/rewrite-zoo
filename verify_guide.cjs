@@ -2,6 +2,10 @@
 // Run with Node.js. Exercise production routes, not a second copy of the data.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
+assert(html.includes('class="dawn-view"'));
+for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
+  assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
+}
 for(const k of ['sets','rules','theories','families','map','compare','lab','equacert','papers','open','about','contribute']){
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
@@ -25,10 +29,22 @@ vm.runInContext(`
 const navigate=hash=>{location.hash=hash;route();return el.innerHTML};
 assert(el.innerHTML.includes('every circuit equality?'));
 assert.equal(el.innerHTML.match(/<a /g).length,2);
-assert($('#hero').hidden);
+assert(!$('#hero').hidden);
+const featured=new Set();
+for(let i=1;i<=6;i++){
+  const target=$('.feature').href;
+  assert.equal(target,$('.feature-equation').href);
+  assert($('.feature-equation').innerHTML.includes('<svg'));
+  assert.equal($('#position').textContent,i+' / 6');
+  featured.add(target);
+  $('#plate-next').onclick();
+}
+assert.equal(featured.size,6);
+assert.equal($('.feature').href,'#rule/real/CZr');
+$('#plate-prev').onclick();assert.equal($('#position').textContent,'6 / 6');
 $('#zg-open').onclick();assert($('#zg-menu').open);
 assert(navigate('#explore').includes('Reversible circuits'));
-assert(!$('#zg-menu').open);
+assert(!$('#zg-menu').open);assert($('#hero').hidden);
 assert(navigate('#explore/topics').includes('Continuous variables'));
 const data=createGuideData(), seen=new Set(), presentations=new Set(), diagrams=new Set();
 for(const topic of new Set(Object.values(data).map(d=>d.topic))){
@@ -72,8 +88,8 @@ for(let s=0;s<2;s++){
   choose(1-s);assert($('#zg-feedback').textContent);choose(s);assert.equal(location.hash,'#try/'+(2+s));
 }
 assert(navigate('#try/3').includes('One equality proved'));
-navigate('#sets');assert(!$('#hero').hidden);assert($('#results').innerHTML.includes('#set/rev'));
-assert(navigate('#home').includes('every circuit equality?'));
+navigate('#sets');assert($('#hero').hidden);assert($('#results').innerHTML.includes('#set/rev'));
+assert(navigate('#home').includes('every circuit equality?'));assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
 `,loadSite(html));
 const preview=fs.readFileSync('preview/index.html','utf8');

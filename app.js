@@ -207,7 +207,7 @@ function route(){
   document.querySelectorAll(hasGuide?'#sections a':'nav a').forEach(a=>{
     if(a.hash==='#'+(['set','presentation'].includes(page)?'sets':page==='fragment'?'families':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
-  $('#hero').hidden=page!=='sets'&&page!=='rules';
+  $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
   window.onresize=null;
   if(page==='sets'||page==='rules'){
     const p=hashParams();

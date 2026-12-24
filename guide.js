@@ -38,8 +38,8 @@ const zooGuide=(()=>{
   }
 
   function landing(){
-    return `<div class="zg-hero">${picture()}
-      <h1>Can rewrite rules prove<br><em>every circuit equality?</em></h1>
+    return `<div class="wrap zg-hero">${picture()}
+      <h2>Can rewrite rules prove <em>every circuit equality?</em></h2>
       <p>A set of rules is <strong>complete</strong> if it can turn any circuit into any equivalent one in its family.</p>
       <div class="zg-actions">${link('#explore','Explore circuit families','zg-primary')}
         ${link('#try','Try this example with EquaCert')}</div></div>`;
