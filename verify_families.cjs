@@ -1,0 +1,66 @@
+'use strict';
+// Run with Node.js. Check every linked destination and diagram, independently
+// of the browser and of the mathematical proofs in the referenced papers.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const sandbox=vm.createContext({assert,console,URLSearchParams});
+for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
+  if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
+}
+vm.runInContext(`
+assert.equal(Object.keys(FRAGMENTS).length,13);
+assert.equal(figEdges.length,18);
+assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
+const visited=new Set(),routes=new Set();
+let total=0;
+for(const [chapter,view] of Object.entries(familyViews)){
+  const keys=Object.keys(view.positions);
+  const links=new Set();
+  const linked=new Set([keys[0]]);
+  for(const [key,[x,y]] of Object.entries(view.positions)){
+    assert(familyNodes.has(key),key);
+    assert(x>108&&x<1012&&y>40&&y<view.height-40,key);
+    visited.add(key);
+    for(const [other,[x2,y2]] of Object.entries(view.positions))
+      if(key!==other)assert(Math.abs(x2-x)>=216||Math.abs(y2-y)>=80,key+' overlaps '+other);
+  }
+  for(const e of view.edges){
+    assert(keys.includes(e.a)&&keys.includes(e.b)&&e.a!==e.b,chapter+': '+e.a+' / '+e.b);
+    const pair=[e.a,e.b].sort().join(' ');
+    assert(!links.has(pair),pair);
+    links.add(pair);total++;
+    assert(graphRelation[e.type]&&e.why);
+    const pts=graphPorts(view,e);
+    for(let i=1;i<pts.length;i++){
+      const [x,y]=pts[i-1],[u,v]=pts[i];
+      for(const [k,[a,b]] of Object.entries(view.positions)){
+        if(k===e.a||k===e.b)continue;
+        for(let t=0;t<=100;t++){
+          assert(Math.abs(x+(u-x)*t/100-a)>109||Math.abs(y+(v-y)*t/100-b)>41,chapter+' '+pair+' crosses '+k);
+        }
+      }
+    }
+  }
+  for(let i=0;i<keys.length;i++)for(const {a,b} of view.edges){
+    if(linked.has(a))linked.add(b);
+    if(linked.has(b))linked.add(a);
+  }
+  assert.equal(linked.size,keys.length,chapter+' disconnected '+keys.filter(k=>!linked.has(k)));
+  const drawing=graphDrawing(view,''),list=graphList(view);
+  assert(!/NaN|undefined|<script/.test(drawing+list));
+  for(const key of keys){
+    const href=familyNodes.get(key).href;
+    assert(drawing.includes('href="'+href+'"')&&list.includes('href="'+href+'"'),key);
+    routes.add(href);
+  }
+}
+assert.deepEqual([...familyNodes.keys()].filter(k=>!visited.has(k)),[]);
+for(const t of theories)assert(routes.has(theoryURL(t)),t.id);
+for(const s of SETS)assert(routes.has('#set/'+s.id),s.id);
+for(const href of routes){
+  const [page,id,w]=href.slice(1).split('/');
+  assert(({set:SETS.some(s=>s.id===id),theory:theoryById(id),fragment:Object.hasOwn(FRAGMENTS,id),
+    map:LANDSCAPE.some(m=>m.id===id)&&mapChoices.includes(+w),papers:paperKey(id)})[page],href);
+}
+console.log(visited.size,'unique nodes,',routes.size,'result destinations,',total,'connections across',Object.keys(familyViews).length,'views');
+`,sandbox);

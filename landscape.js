@@ -75,7 +75,7 @@ function mapPage(id,width) {
   const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
   el.innerHTML=`<article class="sub research"><div class="overline">Theorem explorer</div><h1>Completeness landscape</h1>
     <p class="lede">Choose a cell to inspect a theorem, its assumptions and its proof. Width counts circuit wires. The arity of an individual rule can be smaller.</p>
-    <div class="refs"><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div>
+    <div class="refs"><a href="#families">Circuit family graph →</a><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div>
     <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
     <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>
     <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>

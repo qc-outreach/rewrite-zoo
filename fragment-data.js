@@ -1,0 +1,98 @@
+'use strict';
+// EquaCert, arXiv:2612.27300, Fig. 2 (families) and Fig. 6 (results).
+// k counts circuit wires. Matrix results concern the dimension n directly.
+// Only the seven multi-level presentations have group and generator labels.
+const FRAGMENTS = {
+  ct: {
+    name:'Clifford+T', gates:'H, T, CZ', kind:'matrix',
+    group:'Uₙ(𝔻[ω])', generators:'ω[a], H[a,b]',
+    status:'k ≤ 2', href:'#set/ct',
+    circuit:'EquaCert checks completeness on one and two qubits. Figure 6 lists three or more qubits as open.',
+    matrix:'EquaCert checks the matrix presentation through dimension four. Figure 6 lists dimensions five and above as open.',
+    note:'The linked circuit presentation uses CX and an explicit scalar ω. Conjugating CX by H on its target gives CZ.'
+  },
+  cnot: {
+    name:'CNOT-dihedral', gates:'X, T, CX', kind:'finite',
+    group:'', generators:'', status:'All widths', href:'#set/cnot',
+    circuit:'The circuit equations are complete at every width. EquaCert checks the presentation of the generated subgroup.',
+    matrix:'', note:'The linked rules display ω explicitly. On one wire, X T X T acts as ω times the identity.'
+  },
+  cs: {
+    name:'Clifford+CS+ω', gates:'H, S, CS', kind:'shared',
+    group:'', generators:'', status:'k ≤ 3', href:'#set/cs',
+    circuit:'EquaCert checks completeness through three qubits. Figure 6 leaves the question open from four qubits onwards.',
+    matrix:'', note:'This family allows the scalar ω separately. Figure 2 uses the ordinary Hadamard H here and the scaled gate ωH for Clifford+CS.'
+  },
+  bscs: {
+    name:'Clifford+CS', gates:'ωH, S, CS', kind:'shared',
+    group:'', generators:'', status:'k ≤ 3', href:'#map/bscs/3',
+    circuit:'Figure 6 records completeness on one and two qubits. EquaCert checks the three-qubit presentation. Four or more qubits remain open in the figure.',
+    matrix:'', note:'The phase belongs to the gate ωH. The linked presentation uses the scalar i and a scaled Hadamard. Allowing ω on its own changes the signature.'
+  },
+  makqubit: {
+    name:'Clifford', gates:'H, S, CZ', kind:'finite',
+    group:'', generators:'', status:'All widths', href:'#set/makqubit',
+    circuit:'Clifford equations are complete at every qubit width. EquaCert checks a presentation of this finite group at each width.',
+    matrix:'', note:'The linked CZ presentation makes the scalar ω explicit. It uses structural wire permutations.'
+  },
+  makreal: {
+    name:'Real Clifford', gates:'H, Z, CZ', kind:'finite',
+    group:'', generators:'', status:'All widths', href:'#set/makreal',
+    circuit:'The real Clifford equations are complete at every qubit width. EquaCert checks the presentation of the generated subgroup.',
+    matrix:'', note:'The linked rules keep the scalar sign. The larger Real family also permits CCZ and CH.'
+  },
+  realch: {
+    name:'Real Clifford+CH', gates:'H, Z, CZ, CH', kind:'shared',
+    group:'', generators:'', status:'All widths', href:'#theory/realch',
+    circuit:'Clément’s Theorem 8.9 proves completeness at all widths without ancillas. EquaCert checks the subgroup presentation.',
+    matrix:'', note:'CH is a fixed controlled Hadamard. The Real family also has CCZ as a generator.'
+  },
+  tofhad: {
+    name:'Toffoli–Hadamard', gates:'H, Z, CZ, CCZ', kind:'matrix',
+    group:'Lₙ', generators:'(−1)[a], (H ⊗ H)[a,b,c,d], Iₙ⁄₂ ⊗ H',
+    status:'k ≤ 3', href:'#map/tofhad/3',
+    circuit:'EquaCert checks widths one to three. The three-qubit proof uses the repair in §5.1. Figure 6 lists larger widths as open.',
+    matrix:'EquaCert checks the presentation of Lₙ for even n. Its elements are real orthogonal matrices M / 2^(q/2) with integer M and a common nonnegative integer exponent q.',
+    note:'The linked theorem uses X, CX, CCX and H. Conjugating the target by H exchanges the X-type gates with Z, CZ and CCZ.'
+  },
+  imaginary: {
+    name:'Imaginary', gates:'F, Z, CZ, CCZ', kind:'matrix',
+    group:'Uₙ(𝔻[i√2])', generators:'(−1)[a], F[a,b]',
+    status:'Not treated', href:'#fragment/imaginary',
+    circuit:'Figure 6 gives no circuit completeness result for this family at any width.',
+    matrix:'Figure 2 lists generators for this unitary group. Figure 6 does not assess completeness of their relations.',
+    note:'F = (H + iI)/√2. The group label describes an exact synthesis result. It does not settle which equations suffice to derive every circuit identity.'
+  },
+  integral: {
+    name:'Integral', gates:'X, CX, CCX, H ⊗ H', kind:'matrix',
+    group:'Oₙ(𝔻)', generators:'(−1)[a], X[a,b], (H ⊗ H)[a,b,c,d]',
+    status:'k = 3 only', href:'#fragment/integral',
+    circuit:'EquaCert checks the repaired three-qubit presentation. Figure 6 skips widths one and two and lists four or more qubits as open.',
+    matrix:'EquaCert checks a presentation of the orthogonal group over the dyadic fractions at every dimension n.',
+    note:'The generator K = H ⊗ H applies Hadamards in pairs. The missing relation in §5.1 splits K into two copies controlled on opposite values of the third wire.'
+  },
+  fullreal: {
+    name:'Real', gates:'H, Z, CZ, CCZ, CH', kind:'matrix',
+    group:'Oₙ(𝔻[√2])', generators:'(−1)[a], H[a,b]',
+    status:'k ≤ 2', href:'#fragment/fullreal',
+    circuit:'EquaCert checks widths one and two. Figure 6 marks width three as open and does not treat larger widths.',
+    matrix:'EquaCert checks the matrix presentation at every dimension n. Section 5.1 explains how the proof was repaired using Clément’s case analysis.',
+    note:'The generator list includes both CCZ and CH. A proof for Real Clifford+CH alone uses a different set of gates.'
+  },
+  gaussian: {
+    name:'Gaussian', gates:'ωH, S, CZ, CCZ', kind:'matrix',
+    group:'Uₙ(𝔻[i])', generators:'i[a], (ωH)[a,b]',
+    status:'Open from k = 4', href:'#fragment/gaussian',
+    circuit:'Figure 6 does not treat widths one to three. It lists circuit completeness from four qubits onwards as open.',
+    matrix:'EquaCert checks a presentation of the unitary group over the Gaussian dyadic numbers for every dimension n.',
+    note:'Gaussian here refers to entries a + bi with dyadic a and b. The wires carry qubits. Gaussian optics uses a different model with bosonic modes.'
+  },
+  superg: {
+    name:'Super-Gaussian', gates:'H, S, CZ, CCZ', kind:'matrix',
+    group:'⟨ωIₙ⟩ Uₙ(𝔻[i])', generators:'i[a], (ωH)[a,b], ωIₙ',
+    status:'k ≤ 2', href:'#fragment/superg',
+    circuit:'EquaCert checks widths one and two. Figure 6 does not treat three qubits and lists four or more as open.',
+    matrix:'The group consists of unitary matrices M / 2^(q/2) with Gaussian integer M and a common nonnegative integer exponent q. Figure 6 does not assess a presentation for this group.',
+    note:'The circuit gates include H in place of the Gaussian family’s ωH. At the matrix level, adjoining ωIₙ supplies the extra scalar phases.'
+  }
+};

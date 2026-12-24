@@ -1,0 +1,247 @@
+'use strict';
+// The diagram and the accessible list are generated from the same records.
+// Links are ordinary anchors: opening a result never requires a second click.
+const graphLink=(id,mode='')=>'#families'+(id==='fragments'?'':'/'+id)+(mode?'?view='+mode:'');
+const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
+const graphRelation={inclusion:'Inclusion',translation:'Translation',comparison:'Comparison'};
+const graphSymbol={inclusion:'→',translation:'↦',comparison:'–'};
+const graphLabel=(edge)=>graphName(edge.a)+' '+graphSymbol[edge.type]+' '+graphName(edge.b);
+const graphViewFor=(key)=>Object.keys(familyViews).filter(id=>Object.hasOwn(familyViews[id].positions,key));
+const graphSource=()=>refLink('equa',4,'Figure 2 ↗')+' · '+refLink('equa',12,'Figure 6 ↗');
+function familyDetail(id){
+  if(!Object.hasOwn(FRAGMENTS,id))return familyPage('fragments');
+  const f=FRAGMENTS[id],result=f.href.startsWith('#fragment/')?'':'<a href="'+f.href+'">Open circuit result →</a>';
+  const linked=figEdges.filter(e=>e.a===id||e.b===id);
+  const related=linked.map(e=>{
+    const dest=e.a===id?e.b:e.a;
+    return '<a href="'+familyNodes.get(dest).href+'">'+esc(graphLabel(e))+'</a>';
+  }).join('');
+  el.innerHTML=`<article class="sub research fg-detail">
+    <div class="overline">EquaCert · Qubit families</div>
+    <h1>${esc(f.name)}</h1>
+    <p class="fg-identity">{ ${esc(f.gates)} }</p>
+    <div class="fg-result"><div>
+      <h2>Circuit completeness</h2><p>${esc(f.circuit)}</p><p>${esc(f.note)}</p>
+      <div class="refs">${result}${refLink('equa',12,'Figure 6 · Circuit results ↗')}</div></div>
+    ${f.group?`<div><h2>Matrix presentation</h2><p class="fg-identity">${esc(f.group)}</p>
+      <p>${esc(f.matrix)}</p><p><strong>Multi-level generators</strong> ${esc(f.generators)}</p>
+      <div class="refs">${refLink('equa',4,'Figure 2 · Generators ↗')}${refLink('equa',22,'Appendix A · Notation ↗')}</div></div>`:''}</div>
+    <p class="notation">For k qubits, n = 2ᵏ, 𝔻 = ℤ[1/2] and ω = exp(iπ/4). The group characterisation allows up to one clean ancilla. Completeness of the matrix relations and completeness of the circuit equations are separate questions.</p>
+    <h2>Direct inclusions</h2><div class="refs">${related}</div>
+    <div class="refs"><a href="#families">← Qubit families</a><a href="#papers/equa">EquaCert · Source record</a>${id==='gaussian'?'<a href="#theories/cv">Looking for Gaussian optics?</a>':''}</div>
+  </article>`;
+}
+// Intersect the centre line of a connection with the rectangle boundary.
+// Keep the arrowhead a few units outside the border.
+function graphPorts(view,edge){
+  const u=view.positions[edge.a],v=view.positions[edge.b], bends=edge.bends||[];
+  const stop=([x,y],[a,b],offset)=>{
+    const dx=a-x,dy=b-y, scale=1/Math.max(Math.abs(dx)/108,Math.abs(dy)/40)+offset/Math.hypot(dx,dy);
+    return [x+scale*dx,y+scale*dy];
+  };
+  return [stop(u,bends[0]||v,3),...bends,stop(v,bends.at(-1)||u,5)];
+}
+function graphPath(pts){
+  const near=([x,y],[a,b])=>{
+    const k=Math.min(0.35,9/Math.hypot(a-x,b-y));
+    return [x+(a-x)*k,y+(b-y)*k];
+  };
+  return 'M'+pts[0]+pts.slice(1,-1).map((p,i)=>'L'+near(p,pts[i])+'Q'+p+' '+near(p,pts[i+2])).join('')+'L'+pts.at(-1);
+}
+function graphConnectors(view,compact=false){
+  const scale=compact?3.35:1, suffix=compact?'-small':'',m=compact?22:10;
+
+  const paths=view.edges.map((e,i)=>{
+    const d=graphPath(graphPorts(view,e).map(([x,y])=>[x,y*scale])), marker=e.type==='comparison'?'':' marker-end="url(#fg-tip-'+e.type+suffix+')"';
+    return `<g class="fg-edge fg-${e.type}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}/><path class="fg-hit" d="${d}"><title>${esc(graphLabel(e)+' · '+e.why)}</title></path></g>`;
+  }).join('');
+  return `<svg class="fg-wires${suffix}" viewBox="0 0 1120 ${view.height*scale}" aria-hidden="true">
+    <defs>
+      <marker id="fg-tip-inclusion${suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${m}" markerHeight="${m}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10 2.4 5Z" fill="#435e7c"/></marker>
+      <marker id="fg-tip-translation${suffix}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="${m+2}" markerHeight="${m+2}" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="#84364a" stroke-width="2"/></marker>
+    </defs>${paths}</svg>`;
+}
+const fragmentTypes={matrix:'Matrix group',finite:'Finite group',shared:'Shared group'};
+function graphFoot(id,mode){
+  const f=familyNodes.get(id);
+  if(mode==='groups')return f.group||fragmentTypes[f.kind];
+  return f.status;
+}
+function graphBox(id,view,mode){
+  const f=familyNodes.get(id),[x,y]=view.positions[id],sub=graphFoot(id,mode);
+  const target=graphName(id);
+  return `<a class="fg-node fg-${f.kind}" data-key="${id}" href="${f.href}"
+    style="left:${x/1120*100}%;top:${y/view.height*100}%"
+    title="${esc(f.name+' · '+sub)}" aria-label="${esc(target+' · '+f.gates+' · '+sub)}">
+    <span class="fg-name">${esc(target).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span>
+    <span class="fg-gates">${esc(f.gates)}</span>
+    <span class="fg-foot">${esc(sub)}</span></a>`;
+}
+function graphLegend(view){
+  if(view===familyViews.fragments)return '<div class="fg-key"><span class="fg-matrix">Matrix group</span><span class="fg-shared">Shared group</span><span class="fg-finite">Finite group</span></div>';
+  return '';
+}
+function graphDrawing(view,mode){
+  return `<div class="fg-viewport" tabindex="0" role="region" aria-label="Scroll through the circuit graph">
+    <div class="fg-board" style="--fg-height:${view.height}">
+    ${graphConnectors(view)}${graphConnectors(view,true)}${graphLegend(view)}
+    ${Object.keys(view.positions).map(id=>graphBox(id,view,mode)).join('')}
+    </div></div>`;
+}
+function graphList(view){
+  return '<div class="fg-list">'+Object.keys(view.positions).map(id=>{
+    const f=familyNodes.get(id);
+    const links=view.edges.filter(e=>e.a===id||e.b===id).map(e=>{
+      const to=e.a===id?e.b:e.a;
+      return '<li><a href="'+familyNodes.get(to).href+'">'+esc(graphLabel(e))+'</a> <span>'+graphRelation[e.type]+'</span>'+(view===familyViews.fragments?'':'<p>'+esc(e.why)+'</p>')+'</li>';
+    });
+    return `<section class="fg-item" data-key="${id}"><div><h2><a href="${f.href}">${esc(f.name)} →</a></h2>
+      <p>${esc(f.gates)} · ${esc(f.status)}</p>
+      ${f.group?'<p>'+esc(f.group)+' · '+esc(f.generators)+'</p>':''}
+      ${f.circuit?'<p>'+esc(f.circuit)+'</p>':''}</div><ul>${links.join('')}</ul></section>`;
+  }).join('')+'</div>';
+}
+function graphDefinitions(){
+  return `<details class="fg-notes"><summary>Gate conventions, matrix groups and generators</summary>
+    <p>Write k for qubits and n = 2ᵏ for matrix dimension. Here 𝔻 = ℤ[1/2], ω = exp(iπ/4) and F = (H + iI)/√2. The group descriptions allow up to one clean ancilla. The arrows compare circuits without ancillas.</p>
+    <p>Brackets give the basis indices of an embedded gate. A matrix presentation gives relations between these multi-level gates. Turning them into local circuit rewrites is a separate proof step.</p>
+    <div class="fg-groups">${Object.entries(FRAGMENTS).map(([id,f])=>`<section><h3><a href="#fragment/${id}">${esc(f.name)} ↗</a></h3>${f.group?'<p>'+esc(f.group)+' · '+esc(f.generators)+'</p>':''}<p>${esc(f.note)}</p></section>`).join('')}</div>
+  </details>`;
+}
+function graphSearchResults(q,viewId){
+  const words=norm(q.trim()).split(/\s+/);
+  const results=[];
+  for(const [key,f] of familyNodes){
+    const t=theoryById(key);
+    const tokens=norm([key,f.label,f.name,f.gates,f.status,f.group,t?.model,t&&PAPERS[t.paper].title].join(' '));
+    if(!words.every(w=>tokens.includes(w)))continue;
+    const where=graphViewFor(key);
+    const section=where.includes(viewId)?viewId:where.find(k=>k!=='across')||where[0];
+    results.push({key,section,f,rank:norm(f.name).startsWith(words[0])?0:section===viewId?1:2});
+  }
+  results.sort((a,b)=>a.rank-b.rank||a.f.name.localeCompare(b.f.name));
+  return results.map(({key,section,f})=>`<div><a href="${f.href}">${esc(f.name)} <span>${esc(f.status)}</span></a><a href="#families/${section}/${key}" aria-label="Locate ${esc(graphName(key))} in the graph">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
+}
+function bindGraphSearch(viewId){
+  const input=$('#fg-find'),menu=$('#fg-results'),area=$('.fg-find');
+  function search(){
+    menu.hidden=!input.value.trim();
+    menu.innerHTML=menu.hidden?'':graphSearchResults(input.value,viewId);
+    input.setAttribute('aria-expanded',!menu.hidden);
+  }
+  input.oninput=input.onfocus=search;
+  area.onfocusout=e=>{if(!area.contains(e.relatedTarget)){menu.hidden=true;input.setAttribute('aria-expanded','false')}};
+  area.onkeydown=e=>{
+    if(e.key==='Escape'){input.value='';input.focus();search()}
+    if(e.target===input&&(e.key==='ArrowDown'||e.key==='Enter')&&!menu.hidden&&menu.querySelector('a')){
+      e.preventDefault();
+      if(e.key==='Enter')menu.querySelector('a').click();
+      else menu.querySelector('a').focus();
+    }
+  };
+}
+function bindDiagram(view,focus){
+  const board=$('.fg-board'),port=$('.fg-viewport'),hint=$('#fg-hint');
+  const nodes=[...board.querySelectorAll('.fg-node')],edges=[...board.querySelectorAll('.fg-edge')];
+  const normal=hint.innerHTML;
+  let locked=focus;
+  function paint(node,edge){
+    const on=new Set();
+    if(node)on.add(node);
+    edges.forEach(g=>{
+      const i=Number(g.dataset.edge),e=view.edges[i],hot=edge===i||node===e.a||node===e.b;
+      if(hot){on.add(e.a);on.add(e.b)}
+      g.classList.toggle('is-hot',hot);
+    });
+    nodes.forEach(a=>{
+      a.classList.toggle('is-hot',a.dataset.key===node);
+      a.classList.toggle('is-near',on.has(a.dataset.key));
+    });
+    board.classList.toggle('is-tracing',on.size>0);
+    if(edge!==undefined){
+      const e=view.edges[edge];
+      hint.innerHTML='<strong>'+esc(graphLabel(e))+'</strong> '+esc(e.why);
+    }else if(node){
+      const f=familyNodes.get(node);
+      const n=view.edges.filter(e=>e.a===node||e.b===node).length;
+      hint.innerHTML='<strong>'+esc(f.name)+'</strong> '+esc(f.status)+' · '+n+(n===1?' direct connection':' direct connections')+' · Open result →';
+    }else hint.innerHTML=normal;
+  }
+  function inspect(e){
+    const anchor=e.target.closest('[data-key]'),line=e.target.closest('[data-edge]');
+    if(anchor)paint(anchor.dataset.key);
+    else if(line)paint(null,Number(line.dataset.edge));
+    else paint(locked);
+  }
+  board.onpointerover=board.onfocusin=inspect;
+  board.onpointerleave=board.onfocusout=()=>paint(locked);
+  board.onclick=e=>{
+    if(e.target.closest('a'))return;
+    locked=null;
+    inspect(e);
+  };
+  const zoom=$('#fg-zoom');
+  zoom.onclick=()=>{
+    const large=port.classList.toggle('zoomed');
+    zoom.textContent=large?'Fit graph':'Enlarge';
+    zoom.setAttribute('aria-pressed',large);
+    if(locked)board.querySelector('[data-key="'+locked+'"]')?.scrollIntoView({block:'nearest',inline:'center'});
+  };
+  if(focus){
+    const target=nodes.find(a=>a.dataset.key===focus);
+    if(target){
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',inline:'center'});
+      paint(focus);
+      return true;
+    }
+  }
+  return false;
+}
+function familyPage(topic,focus){
+  const id=Object.hasOwn(familyViews,topic)?topic:'fragments',view=familyViews[id];
+  const main=id==='fragments',choice=hashParams().get('view');
+  const mode=choice==='list'||(main&&choice==='groups')?choice:'';
+  const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
+  const tabs=Object.entries(familyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
+  const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
+  const sources=main?'<span>EquaCert '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
+  el.innerHTML=`<article class="fg-page">
+    <div class="fg-top"><h1>Circuit families</h1>
+    <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
+    <div class="fg-tabs" role="group" aria-label="Family diagrams">${tabs}</div>
+    <div class="fg-description"><h2>${esc(view.headline)}</h2><p>${esc(view.intro)}</p></div>
+    <div class="fg-frame">
+      <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = qubits</span>':''}</div>
+      <div class="fg-tools"><div class="fg-options">${display.map(([k,label])=>`<a href="${graphLink(id,k)}" ${mode===k?'aria-current="true"':''}>${!main&&!k?'Diagram':label}</a>`).join('')}</div>
+      ${mode==='list'?'':'<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button>'}</div></div>
+      ${mode==='list'?graphList(view):graphDrawing(view,mode)}
+      <div class="fg-caption"><div id="fg-hint">${mode==='list'?'Select a family to open the result.':'Select a node to open the result. <span class="fg-mouse-hint">Hover to trace connections.</span>'}</div>${sources}</div>
+    </div>
+    <p class="fg-note">${esc(view.note)}</p>
+    ${main?graphDefinitions():''}
+    <div class="refs"><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}<button class="btn" id="fg-copy">${icon('link')} Copy graph link</button></div>
+    </article>`;
+  $('#fg-copy').onclick=copyLink;
+  bindGraphSearch(id);
+  if(mode!=='list')return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
+}
+// Keep the chapter and the node in the return link, including after following
+// an internal link to a result, without changing its canonical URL.
+let familyOrigin='';
+function familyReturn(previousHash,page){
+  if(page==='families'){familyOrigin='';return}
+  if(previousHash.startsWith('#families'))familyOrigin=previousHash;
+  else if(previousHash.split('?')[0]!==location.hash.split('?')[0])familyOrigin='';
+  if(!familyOrigin||!['theory','set','fragment','map','papers'].includes(page))return;
+  const from=familyOrigin.split('?')[0].split('/')[1]||'fragments';
+  if(!Object.hasOwn(familyViews,from))return;
+  const view=familyViews[from],key=Object.keys(view.positions).find(k=>familyNodes.get(k).href===location.hash.split('?')[0]);
+  const back=key&&!familyOrigin.includes('?view=list')?'#families/'+from+'/'+key+(familyOrigin.includes('?view=groups')?'?view=groups':''):graphLink(from,familyOrigin.includes('?view=list')?'list':'');
+  const a=document.createElement('a');
+  a.className='fg-return';a.href=back;a.textContent='← Circuit families · '+view.title;
+  el.prepend(a);
+  if(page==='map'&&matchMedia('(max-width: 880px)').matches){
+    $('#mapInfo').scrollIntoView({block:'start'});return true;
+  }
+}

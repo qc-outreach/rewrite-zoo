@@ -4,6 +4,14 @@
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
+## Circuit families
+
+[Open the family graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families). The first diagram uses the 13 gate sets and 18 inclusions of [EquaCert, Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
+
+Choose **Across families** for translations between models. In every view, the node links directly to the result, and **List** gives the connections in text. The search covers all views. **Locate** highlights a family and its neighbours.
+
+The data live in fragment-data.js and family-data.js. An arrow in the qubit figure carries no implication that a complete presentation transfers between the gate sets. In the other views, use `a>b` for expressibility, `a:b` for a translation and `a~b` for a comparison. Give a reason and check the endpoints with `node verify_families.cjs` after any change.
+
 ## Theories
 
 - [Continuous angles](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/angles) covers exact and projective unitaries, ancillas, isometries, channels, measurement, axiom width and symbolic parameters.

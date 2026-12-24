@@ -188,8 +188,9 @@ function route(){
     return;
   }
   if(modal.open)modal.close();
-  let atEquation=false;
-  const titles={contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  let atTarget=false;
+  const previousHash=lastPage;
+  const titles={families:'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   $('.menu').setAttribute('aria-expanded','false');
   const fromList=['sets','rules'].includes(current);
@@ -197,7 +198,7 @@ function route(){
   const restore=current==='set'&&page===lastList;
   current=page;lastPage=location.hash||'#sets';
   document.querySelectorAll('nav a').forEach(a=>{
-    if(a.hash==='#'+(page==='set'?'sets':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(a.hash==='#'+(page==='set'?'sets':page==='fragment'?'families':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=page!=='sets'&&page!=='rules';
   window.onresize=null;
@@ -209,9 +210,11 @@ function route(){
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
   }
+  else if(page==='families')atTarget=familyPage(id,label);
+  else if(page==='fragment')familyDetail(id);
   else if(page==='contrast')compareTheories(id,label);
   else if(page==='theories')theoriesPage(id);
-  else if(page==='theory')atEquation=theoryPage(id,label);
+  else if(page==='theory')atTarget=theoryPage(id,label);
   else if(page==='map')mapPage(id,label);
   else if(page==='compare')comparePage(id);
   else if(page==='lab')labPage(id,label,bits[3]);
@@ -220,7 +223,7 @@ function route(){
   else if(page==='set')setPage(s);
   else aboutPage();
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
-  if(!atEquation)window.scrollTo(0,restore?scrollTop:0);
+  if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
 }
 let lastList='sets';
 modal.addEventListener('cancel',e=>{e.preventDefault();closeRule()});
