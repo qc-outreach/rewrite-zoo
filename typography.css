@@ -1,0 +1,54 @@
+/* Self-hosted Google Fonts, with the SIL Open Font Licenses in fonts/.
+   DM Sans keeps its weight axis, with optical size fixed at 28. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+/* Subset to "Rewrite Zoo" at opsz 60, SOFT 12 and WONK 0. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --sans: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: var(--sans);
+}
+
+/* The guide, family graph and some forms have their own font shorthands. */
+.dawn-view .zg,
+.fg-name,
+.choice :is(input, select, textarea),
+.catalogue-entry .reference-preview span {
+  font-family: var(--sans);
+}
+
+/* Keep the original label metrics in the six circuit illustrations. */
+.feature-equation text {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.dawn-view .zg .zg-brand {
+  font-weight: 550;
+  letter-spacing: -.015em;
+}
+.dawn-view :is(h1, h2),
+.dawn-view .zg :is(h1, h2) {
+  letter-spacing: -.015em;
+}
+#hero .intro h1 {
+  font-weight: 400;
+  letter-spacing: -.015em;
+  line-height: 1.1;
+}
+#hero .intro h1 > span {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+}
