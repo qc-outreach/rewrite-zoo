@@ -5,11 +5,11 @@
 .branches,.neighbours,.assumptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:27px}
 .branch,.neighbours a{border:1px solid var(--line);border-radius:9px;text-decoration:none;padding:16px;color:var(--ink);font-weight:600;line-height:1.35}
 .branch{display:flex;gap:13px;align-items:center;transition:background .16s,border-color .16s}
-.branch b{font-weight:620;font-size:1.03rem;letter-spacing:-.015em}
+.branch b{font-weight:665;font-size:1.03rem;letter-spacing:-.015em}
 .branch span{text-wrap:balance}
 .branch:hover i{transform:translateX(2px)}
 .branch:hover,.neighbours a:hover,.scheme-row:hover{background:var(--pale);border-color:var(--tone)}
-.branch svg{stroke-width:1.8;background:var(--pale);color:var(--tone);border-radius:50%;padding:8px;flex-shrink:0;width:46px;height:46px}
+.branch svg{stroke-width:2;background:var(--pale);color:var(--tone);border-radius:11px;padding:8px;flex-shrink:0;width:46px;height:46px}
 .branch i{transition:transform .16s;margin-left:auto;color:var(--tone);font-style:normal;font-size:1.2rem}
 .branch span,.who{display:block;color:var(--muted);font-weight:400;font-size:.88rem;margin-top:4px}
 .theory-hit{display:block;background:var(--wash);padding:10px 14px;border-radius:8px;margin:12px 0 0}

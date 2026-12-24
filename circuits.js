@@ -1,5 +1,5 @@
 // SVG circuit notation. Each column holds disjoint operations with time running left to right.
-const INK = '#24344e';
+const INK = '#192e50';
 const XML = 'http://www.w3.org/2000/svg';
 function esc(s) {
   return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -66,23 +66,23 @@ function equation(id,row,variant='full'){
     }
     if(label==='f⊗I'){
       out+=line(x,Y(lo),x,Y(lo+1))+circle(x,Y(lo),4.6,INK);
-      return out+'<rect x="'+(x-22)+'" y="'+(Y(lo+1)-13)+'" width="44" height="74" rx="5" fill="#e4e9f2"/>'+text(x,Y(lo+1)+24,label,17);
+      return out+'<rect x="'+(x-22)+'" y="'+(Y(lo+1)-13)+'" width="44" height="74" rx="5" fill="#dfebfe"/>'+text(x,Y(lo+1)+24,label,17);
     }
     if(type==='splitter'){
       const w=label.length*10+12;
-      return '<rect x="'+(x-w/2)+'" y="'+(Y(lo)-13)+'" width="'+w+'" height="'+(Y(hi)-Y(lo)+26)+'" rx="5" fill="#d4e2eb"/>'+text(x,(Y(hi)+Y(lo))/2,label,17);
+      return '<rect x="'+(x-w/2)+'" y="'+(Y(lo)-13)+'" width="'+w+'" height="'+(Y(hi)-Y(lo)+26)+'" rx="5" fill="#c6e7ff"/>'+text(x,(Y(hi)+Y(lo))/2,label,17);
     }
     if(wires.length>1)out+=line(x,Y(lo),x,Y(hi));
     if(type==='P'){
-      for(const i of wires)out+='<rect x="'+(x-6)+'" y="'+(Y(i)-6)+'" width="12" height="12" fill="'+(wires.length===2?'#aabed9':'#dcaeb9')+'"/>';
+      for(const i of wires)out+='<rect x="'+(x-6)+'" y="'+(Y(i)-6)+'" width="12" height="12" fill="'+(wires.length===2?'#92b4ff':'#b8a7f6')+'"/>';
     }else if(type.startsWith('CZ')){
       for(const i of wires)out+=circle(x,Y(i),4.6,INK);
     }else{
       wires.slice(0,-1).forEach((i,j)=>{out+=circle(x,Y(i),4.6,type[j]==='o'?'white':INK)});
       if(type.endsWith('X')||type==='CXi'){
-        out+=circle(x,target,12.5,'#efe0e4')+line(x-12,target,x+12,target)+line(x,target-12,x,target+12);
+        out+=circle(x,target,12.5,'#d5e7ff')+line(x-12,target,x+12,target)+line(x,target-12,x,target+12);
       }else{
-        const fill=({H:'#f4e3bf',S:'#e1d7ec',T:'#eec9ba',Z:'#ecc8d2',M:'#c7d7e8',K:'#eedab5'})[label[0]]||'#e4e9f2';
+        const fill=({H:'#b9d1ff',S:'#d8caff',T:'#ffc4ac',Z:'#f8c7e0',M:'#bee5fa',K:'#ffd797'})[label[0]]||'#dfebfe';
         const w=Math.max(32,label.length*10+12);
         out+='<rect x="'+(x-w/2)+'" y="'+(target-16)+'" width="'+w+'" height="32" rx="4" fill="'+fill+'"/>';
         out+=text(x,target,label,17);

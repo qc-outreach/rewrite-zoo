@@ -15,7 +15,7 @@
 .cmp-counts thead th{background:var(--quiet)}
 .cmp-counts tbody th{background:none;font-weight:570}
 .cmp-counts th:first-child{text-align:left}
-.cmp-counts td:last-child{color:var(--accent);font-size:1.13rem;background:#f6edef77}
+.cmp-counts td:last-child{color:var(--accent);font-size:1.13rem;background:#edf3ff91}
 .cmp-gate{display:grid;grid-template-columns:1fr minmax(200px,32%);gap:30px;align-items:center}
 .cmp-gate svg{max-width:100%;height:auto;justify-self:center}
 .cmp-slider label{font-weight:600;gap:6px}
