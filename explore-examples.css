@@ -16,7 +16,7 @@ body:has(#hero:not([hidden])) > footer {display:none}
   height:7.5rem;
   background:linear-gradient(to top,rgba(7,23,22,.62) 2.625rem,transparent);
 }
-.curator-credit {text-wrap:balance}
+.curator-credit > span {display:inline-block}
 #hero .curator-credit {
   color:#fff7e8;
   font-size:.875rem;
