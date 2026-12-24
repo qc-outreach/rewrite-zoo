@@ -287,7 +287,8 @@ function route(){
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
-    if(a.hash==='#'+section)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    const active=a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
+    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
   window.onresize=null;

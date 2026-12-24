@@ -81,7 +81,7 @@ header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
 @media(min-width:60rem) and (max-width:77rem){
   header.zg .zg-findword{display:none}
   header.zg .zg-top{gap:.7rem}
-  header.zg .zg-links{font-size:.92rem;gap:.7rem}
+  header.zg .zg-links{font-size:.92rem;gap:.6rem}
 }
 @media(min-width:60rem) and (max-width:71rem){
   header.zg .zg-longname{display:none}
@@ -108,11 +108,10 @@ header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
 @media(max-width:38rem){
   .dawn-view{--zg-top-height:54px;--zg-links-height:88px}
   header.zg .zg-links{
-    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     gap:0;font-size:clamp(.83rem,3.8vw,.94rem);
   }
-  header.zg .zg-links a{grid-column:span 2;justify-self:center;gap:.23rem}
-  header.zg .zg-links a:nth-last-child(-n+2){grid-column:span 3}
+  header.zg .zg-links a{justify-self:center;gap:.23rem}
   header.zg .zg-links a:is(:hover,[aria-current])::after{bottom:4px}
   header.zg .zg-top{gap:.45rem}
 }

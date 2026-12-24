@@ -4,7 +4,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/tree','#rules','#map','#open','#papers']);
+  ['#families/tree','#families/all','#rules','#map','#open','#papers']);
+assert(shortcuts.includes('<a href="#families/all">Family graph</a>'));
 assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
@@ -60,6 +61,8 @@ assert.equal($('#zg-nav-rules').textContent,String(catalogueRowCount));
 assert.equal($('#zg-nav-papers').textContent,String(Object.keys(PAPERS).length));
 const bar=$('#explore-examples');
 assert(bar.hidden);
+assert(navigate('#families/all').includes('fm-board'));
+assert($('#hero').hidden&&bar.hidden);
 assert(navigate('#families/tree').includes('<circuit-tree'));
 assert($('#hero').hidden&&!bar.hidden);
 assert.equal(bar.parentNode,$('circuit-tree .ct-stage'));
