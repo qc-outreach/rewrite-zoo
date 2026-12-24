@@ -188,7 +188,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles={families:'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   titles.equacert='Use EquaCert';
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';

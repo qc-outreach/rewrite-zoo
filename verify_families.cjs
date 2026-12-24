@@ -3,7 +3,8 @@
 // of the browser and of the mathematical proofs in the referenced papers.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const sandbox=vm.createContext({assert,console,URLSearchParams});
+const button={};
+const sandbox=vm.createContext({assert,console,URLSearchParams,location:{hash:''},el:{},$:()=>button,copyLink(){},icon:()=>''});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 }
@@ -46,17 +47,40 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
     if(linked.has(b))linked.add(a);
   }
   assert.equal(linked.size,keys.length,chapter+' disconnected '+keys.filter(k=>!linked.has(k)));
-  const drawing=chapter==="all"?mapDrawing(view):graphDrawing(view,''),list=graphList(view);
+  const drawing=chapter==="all"?mapDrawing(view):graphDrawing(view,''),list=graphList(view,chapter);
   assert(!/NaN|undefined|<script/.test(drawing+list));
   for(const key of keys){
-    const href=familyNodes.get(key).href;
-    assert(drawing.includes('href="'+href+'"')&&list.includes('href="'+href+'"'),key);
-    routes.add(href);
+    assert(circuitFamilies.has(key),key);
+    const href=familyResultsURL(key,chapter);
+    assert(drawing.includes('href="'+href+'"')&&list.includes('href="'+familyResultsURL(key,chapter,'list')+'"'),key);
+    assert.equal(drawing.split('href="'+href+'"').length,2,key);
   }
 }
 const every=mapOfFamilies,allKeys=Object.keys(every.positions);
-assert.deepEqual(allKeys.sort(),[...familyNodes.keys()].sort());
-assert.equal(new Set(allKeys.map(k=>familyNodes.get(k).href)).size,allKeys.length);
+assert.deepEqual(allKeys.sort(),[...circuitFamilies.keys()].sort());
+const covered=new Set(),coveredCatalogue=new Set();
+for(const [id,g] of circuitFamilies){
+  familyLanding(id);
+  for(const s of catalogueEntries)if(el.innerHTML.includes('href="'+s.href+'"'))coveredCatalogue.add(s.id);
+  assert(!/NaN|undefined|<script/.test(el.innerHTML),id);
+  for(const key of [...g.items,...g.notes]){
+    const f=familyNodes.get(key);
+    const href=f?.href||familyEntry(g,key).href;
+    assert(el.innerHTML.includes('href="'+href+'"'),id+' missing '+key+' '+href);
+    covered.add(key);
+    if(f)routes.add(href);
+  }
+  assert.equal(new Set(g.items).size,g.items.length);
+}
+for(const k of familyNodes.keys())assert(covered.has(k),k);
+for(const s of catalogueEntries)assert(coveredCatalogue.has(s.id),'Missing presentation '+s.id);
+console.log(coveredCatalogue.size,'catalogue presentations have family pages');
+for(const id of ['qubit','qutrit','real','ct','cnot','cqc','exactqc','cvgaussian','cvpassiveminimal','ancillak','channelk'])
+  assert(circuitFamilies.get(id).items.length>1,id);
+assert.notEqual(familyKey('cs'),familyKey('bscs'));
+assert.notEqual(familyKey('gaussian'),familyKey('cvgaussian'));
+assert.notEqual(familyKey('exactqc'),familyKey('projectiveqc'));
+assert.equal(new Set(allKeys.map(k=>familyResultsURL(k))).size,allKeys.length);
 // Each endpoint on the full map must remain distinguishable from its neighbours.
 const ports=[];
 for(const e of every.edges){
@@ -67,14 +91,14 @@ for(const e of every.edges){
   }
 }
 const aliases={ch:'realch',feng:'mixedtoffoli',minimal:'exactqc',projective:'projectiveqc',ancilla:'ancillak',iso:'isometries',discard:'channelk',control:'cqc',poly:'polycontrol'};
-for(const m of LANDSCAPE)assert(allKeys.includes(aliases[m.id]||m.id),m.id);
+for(const m of LANDSCAPE)assert(allKeys.includes(familyKey(aliases[m.id]||m.id)),m.id);
 for(const [id] of problems)assert(allKeys.includes(id==='independence'?'rev':id),id);
 for(const chapter of Object.values(familyViews)){
-  for(const e of chapter.edges)assert(every.edges.some(r=>r.type===e.type&&
+  for(const e of chapter.edges)assert(every.records.some(r=>r.type===e.type&&
     ((e.a===r.a&&e.b===r.b)||(e.type==='comparison'&&e.a===r.b&&e.b===r.a))),e.a+' / '+e.b);
 }
 console.log('Full map:',allKeys.length,'nodes,',every.edges.length,'distinct connections');
-assert.deepEqual([...familyNodes.keys()].filter(k=>!visited.has(k)),[]);
+assert.deepEqual([...circuitFamilies.keys()].filter(k=>!visited.has(k)),[]);
 for(const t of theories)assert(routes.has(theoryURL(t)),t.id);
 for(const s of SETS)assert(routes.has('#set/'+s.id),s.id);
 for(const href of routes){
@@ -82,5 +106,5 @@ for(const href of routes){
   assert(({set:SETS.some(s=>s.id===id),theory:theoryById(id),fragment:Object.hasOwn(FRAGMENTS,id)||Object.hasOwn(mapOfFamilies.subfamilies,id),
     map:LANDSCAPE.some(m=>m.id===id)&&mapChoices.includes(+w),papers:paperKey(id)})[page],href);
 }
-console.log(visited.size,'unique nodes,',routes.size,'result destinations,',total,'connections across',Object.keys(allFamilyViews).length,'views');
+console.log(visited.size,'families,',routes.size,'result destinations,',total,'connections across',Object.keys(allFamilyViews).length,'views');
 `,sandbox);

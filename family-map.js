@@ -44,126 +44,118 @@ const mapOfFamilies = (() => {
   pairs.get('cnot/ct').why='X = H T⁴ H. Conjugating CZ by H on the target gives CX.';
   pairs.get('cvpassiveminimal/polycontrol').why='The proof encodes qudit basis words as single-photon modes in Gray order. It uses passive optics independently of the chosen presentation.';
 
+  // A sparse selection of relations keeps the overview legible. Retain all
+  // source-level links below the appropriate family result tables.
   const grid=[
-    'cxr cxt selinger qubit real stabilizer iwama lafont',
-    'dyadic acr makqubit makreal imaginary comfort cnotcat tofcat',
-    'bst cnot superg ct tofhad integral rev mixedtoffoli',
-    'normal cs gaussian fullreal realch rigdiscrete rigperm rigmodal',
-    '- bscs qceulerlimit signaturewidth controlledonewire rigcontrol quantumcase pbscontrol',
-    'cutoff alternativeqc projectiveqc qcwidth cqc controlledprop pureqml colouredpbs',
-    'linearzx channelbounded ancillabounded exactqc ccqc controlbases rigunitary channelcontrol',
-    'channelk thesisextensions ancillak qcsimplified aqcclean hqc eqcdcontrol rigv',
-    'mixedtransfer channeluniversal isometries qcoriginal polycontrol prime li qutrit',
-    'allzx measuredterms cvpaths cvvacuum cvpprs cvpassiveminimal affine affine0',
-    'cvonemode cvzxgaussian cvgaussian cvlagrangian cvheurtel cvfinitephoton - -',
-    '- cvfockapplications cvclassical cvdiscard cvqpath cvzwlifting - -'
+    'bscs gaussian superg qubit tofcat iwama',
+    'cs integral tofhad real rev cnotcat',
+    'imaginary ct fullreal realch comfort mixedtoffoli',
+    'cnot allzx isometries rigv rigmodal pureqml',
+    'cxr channelk ancillak aqcclean rigcontrol pbscontrol',
+    'cvqpath projectiveqc exactqc cqc hqc colouredpbs',
+    'cvdiscard cvvacuum cvpassiveminimal polycontrol prime qutrit',
+    'cvlagrangian cvgaussian cvzwlifting cvfinitephoton affine affine0'
   ];
   const topics={qubit:'Qubits',bits:'Bits',angles:'Angles & channels',control:'Control',qudits:'Qudits',cv:'Optics & CV'};
-  function topic(id){
-    if(['qutrit','li','prime','affine0','affine','polycontrol'].includes(id))return 'qudits';
-    if(['iwama','lafont','rev','mixedtoffoli','cnotcat','tofcat'].includes(id))return 'bits';
-    if(id==='cvheurtel')return 'cv';
-    if(id==='realch')return 'qubit';
-    const kind=familyNodes.get(id).kind;
-    return Object.hasOwn(topics,kind)?kind:'qubit';
-  }
-  const short={
-    makreal:'Real Clifford · CZ',makqubit:'Clifford · CZ',qubit:'Clifford · CX',real:'Real Clifford · CX',
-    acr:'CNOT + T + X',dyadic:'CNOT + Rₖ + X + ζ',rev:'X, CX, CCX',gaussian:'Gaussian qubits',
-    normal:'1-qubit Clifford+T',bst:'2-qubit Clifford+T',selinger:'Adjacent Clifford',
-    controlledonewire:'One controlled target',qcwidth:'Axiom width bound',
-    ancillabounded:'QC / QC′ ancillas',channelbounded:'QC / QC′ channels',
-    cvpassiveminimal:'Passive optics',cvfinitephoton:'Finite photons',cvvacuum:'Vacuum optics'
+  const topic=id=>circuitFamilies.get(id).topic;
+  const chosen=[
+    'integral>imaginary integral>tofhad integral>gaussian real>qubit tofhad>fullreal tofhad>superg gaussian>superg realch>fullreal real>tofhad gaussian>bscs superg>cs bscs>cs cs>ct qubit>superg imaginary>ct fullreal>ct cnot>ct',
+    'cxr>cnot rev>integral real>realch rev>mixedtoffoli',
+    'cnotcat~comfort comfort~real cnotcat~tofcat iwama~cnotcat iwama~rev rev~tofcat',
+    'ct>exactqc ct:allzx exactqc:projectiveqc exactqc:cqc exactqc>polycontrol exactqc~ancillak projectiveqc~channelk ancillak~isometries isometries~channelk',
+    'cqc~aqcclean aqcclean~isometries cqc:hqc cqc~rigcontrol rigcontrol~mixedtoffoli rigcontrol~rigmodal rigmodal~rigv mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~polycontrol',
+    'affine0>affine affine>polycontrol prime>polycontrol prime~qutrit prime~affine',
+    'polycontrol:cvpassiveminimal exactqc:cvpassiveminimal cvfinitephoton~cvpassiveminimal cvpassiveminimal~cvvacuum cvvacuum:cvgaussian cvqpath~cvvacuum cvlagrangian~cvgaussian cvdiscard~cvlagrangian cvzwlifting~cvfinitephoton cvzwlifting~cvgaussian'
+  ];
+  const explanations={
+    'cxr>cnot':'At each k ≥ 2 the larger dyadic alphabet adds X and a scalar. At k = 3 these are the two CNOT and T signatures.',
+    'cnot>ct':'Only the k = 3 CNOT-dihedral language is meant here. X = H T⁴ H and conjugating CZ on the target by H gives CX.',
+    'comfort~real':'The diagrammatic version allows computational ancillas and a scalar √2. The real Clifford circuit presentations keep fixed width.',
+    'exactqc~ancillak':'Compare ordinary unitary equations with bounded equations that allow a workspace returned to its initial state.',
+    'isometries~channelk':'Discard after an isometry gives a channel. Equality of channels can identify distinct isometries.',
+    'ct:allzx':'A Clifford+T circuit translates to qubit ZX with π/4 constants. A derivation may pass through non-circuit diagrams.',
+    'cqc~rigcontrol':'Compare presentation of qubit unitaries under control with the structural laws for control itself.',
+    'rigcontrol~rigmodal':'The binary laws are used with additional matrix equations over the two-element field.',
+    'mixedtoffoli~pureqml':'Compare reversible bit controls with a coherent quantum conditional. Their equality conventions differ.',
+    'pureqml~pbscontrol':'Both support coherent branching. Compare the term language with path routing and a data register.',
+    'prime~qutrit':'At p = 3 compare the uniform odd-prime presentation with the two qutrit presentations. Scalar conventions differ.',
+    'exactqc:cvpassiveminimal':'The original QC proof translates n qubits to one photon in 2ⁿ modes. The translation uses passive optics.',
+    'cvqpath~cvvacuum':'Weighted paths describe mode transformations. QPath concerns closed bosonic amplitudes while the vacuum calculus uses single-photon maps.',
+    'cvzwlifting~cvgaussian':'Compare the Gaussian completeness theorem with lifting and amplitude calculations in Fock space.',
+    'cvzwlifting~cvfinitephoton':'A finite cutoff in a proof differs from finite photon support of the sources and detectors.',
+    'qubit>ct':'The Clifford generators are available using S = T² and Hadamards to exchange CX with CZ.',
+    'rev>tofhad':'The Toffoli–Hadamard language adds H to X, CX and CCX.',
+    'tofhad>ct':'The Toffoli gate has an exact Clifford+T implementation.',
+    'allzx~cvgaussian':'Qubit and continuous-variable ZX use different state spaces and scalar conventions.',
+    'pureqml~projectiveqc':'A phase applied to only one branch of a coherent conditional can have observable consequences.',
+    'rigcontrol~realch':'Compare control as a constructor with a presentation that has just a fixed CH gate.',
+    'realch~mixedtoffoli':'Compare control of H with control of a bit flip. CH need not be a permutation.'
   };
-  const labels=id=>short[id]||familyNodes.get(id).label||familyNodes.get(id).name;
-  const positions={},dx=160,dy=84;
-  grid.forEach((row,j)=>row.split(' ').forEach((id,i)=>{
-    if(id!=='-')positions[id]=[dx*(i+.5),dy*(j+.5)];
-  }));
-  const edges=[...pairs.values()];
+  const lookup=(pair)=>{
+    const [a,b]=pair.split(/[>~:]/),type=pair.includes('>')?'inclusion':pair.includes(':')?'translation':'comparison';
+    const old=[...pairs.values()].find(e=>e.type===type&&(
+      (familyKey(e.a)===a&&familyKey(e.b)===b)||(type==='comparison'&&familyKey(e.a)===b&&familyKey(e.b)===a)));
+    const why=explanations[pair]||old?.why;
+    if(!why)throw new Error('Missing family explanation '+pair);
+    return {a,b,type,why};
+  };
+  const edges=chosen.join(' ').split(' ').map(lookup);
+  const positions={},dx=210,dy=94;
+  grid.forEach((row,j)=>row.split(' ').forEach((id,i)=>{positions[id]=[dx*(i+.5),dy*(j+.5)]}));
   const view={
-    title:'All families',headline:'Full map',positions,edges,topics,topic,labels,subfamilies,
-    width:dx*8,height:dy*grid.length,box:[62,23],
-    intro:'Select a node for its result. Follow a line to see how two results are related.',
-    note:'An inclusion compares what the circuits can express, at the same width and local dimension. A translation may change the encoding or equality convention. Dashed lines compare related results. Each completeness claim depends on its own gates and proof language.'
+    title:'All families',headline:'Full map',positions,edges,topics,topic,labels:familyName,subfamilies,
+    records:[...pairs.values()],lookup,width:dx*6,height:dy*grid.length,box:[80,24],
+    intro:'Choose a family to compare results. Numbers show how many entries are grouped together.',
+    note:'Arrows show inclusion under the stated assumptions. An encoding can change the number of wires or the meaning of equality. Dashed lines mark comparisons. Open a family to check each presentation’s scope.'
   };
-  routeMap(view,dx,dy);
-  // Paint arrowheads above the comparison lines wherever the paths cross.
+  // Four non-local links run between rows and columns. Every other pair
+  // occupies neighbouring cells.
+  const bends={
+    'superg:cs':[[480,94],[150,94]],
+    'rev:integral':[[899,188],[360,188]],
+    'ct:exactqc':[[420,260],[420,488]],
+    'rigcontrol:mixedtoffoli':[[1050,397],[1050,264]]
+  };
+  for(const e of edges)e.bends=bends[e.a+':'+e.b];
   const layer={comparison:0,translation:1,inclusion:2};
   edges.sort((a,b)=>layer[a.type]-layer[b.type]);
   return view;
 })();
 
-// Neighbours join directly. Route longer edges along the gaps on the board.
-// Use separate lanes so a connection never runs behind an unrelated label.
-function routeMap(view,dx,dy){
-  const lanes=[],gap=7;
-  const {positions:p}=view;
-  const distance=e=>Math.max(Math.abs(p[e.a][0]-p[e.b][0])/dx,Math.abs(p[e.a][1]-p[e.b][1])/dy);
-  for(const e of view.edges.filter(e=>distance(e)>1).sort((a,b)=>distance(b)-distance(a))){
-    const [x,y]=p[e.a],[u,v]=p[e.b],sx=Math.sign(u-x),sy=Math.sign(v-y);
-    const routes=[];
-    // One or two shared corridors. A short diagonal at either end keeps
-    // different lines from meeting the same port.
-    for(const a of [-1,1])for(const offset of [0,-gap,gap,-2*gap,2*gap]){
-      if(Math.abs(x-u)<=dx){
-        const X=x+(sx||a)*dx/2+offset;
-        routes.push([[X,y+sy*24],[X,v-sy*24]]);
-      }
-      if(Math.abs(y-v)<=dy){
-        const Y=y+(sy||a)*dy/2+offset;
-        routes.push([[x+sx*40,Y],[u-sx*40,Y]]);
-      }
-    }
-    if(x!==u&&y!==v)for(const d of [0,-gap,gap])for(const f of [0,-gap,gap]){
-      const A=x+sx*dx/2+d,B=v-sy*dy/2+f,C=u-sx*dx/2+d,D=y+sy*dy/2+f;
-      if(Math.abs(y-v)>dy)routes.push([[A,y+sy*24],[A,B],[u-sx*40,B]]);
-      if(Math.abs(x-u)>dx)routes.push([[x+sx*40,D],[C,D],[C,v-sy*24]]);
-    }
-    let score=Infinity;
-    for(const r of routes){
-      let cost=r.length*2;
-      for(let i=1;i<r.length;i++){
-        const [X,Y]=r[i-1],[U,V]=r[i];
-        cost+=Math.abs(X-U)/dx+Math.abs(Y-V)/dy;
-        const axis=X===U?0:1,t=axis===0?X:Y,lo=Math.min(r[i-1][1-axis],r[i][1-axis]),hi=Math.max(r[i-1][1-axis],r[i][1-axis]);
-        if(t<8||t>(axis===0?view.width:view.height)-8)cost+=1000;
-        for(const lane of lanes){
-          if(lane.axis===axis&&t===lane.t&&lo<lane.hi+6&&hi>lane.lo-6)cost+=500;
-          if(lane.axis!==axis&&t>lane.lo&&t<lane.hi&&lane.t>lo&&lane.t<hi)cost+=1;
-        }
-      }
-      if(cost<score){e.bends=r;score=cost}
-    }
-    for(let i=1;i<e.bends.length;i++){
-      const A=e.bends[i-1],B=e.bends[i],axis=A[0]===B[0]?0:1;
-      lanes.push({axis,t:A[axis],lo:Math.min(A[1-axis],B[1-axis]),hi:Math.max(A[1-axis],B[1-axis])});
-    }
+function groupedDiagrams(){
+  const result={all:mapOfFamilies};
+  const source=familyViews.fragments;
+  result.fragments={...source,labels:familyName,positions:Object.fromEntries(Object.entries(figPositions).map(([k,p])=>[familyKey(k),p])),
+    edges:figEdges.map(e=>({...e,a:familyKey(e.a),b:familyKey(e.b)}))};
+  // Each focused view is a short reading path through the same family pages.
+  function chapter(key,rows,relations){
+    const positions={};
+    rows.forEach((r,j)=>r.split(' ').forEach((k,i)=>{if(k!=='-')positions[k]=[140+280*i,60+118*j]}));
+    const edges=relations.split(' ').map(mapOfFamilies.lookup);
+    result[key]={...familyViews[key],positions,edges,height:118*rows.length+2,labels:familyName};
   }
-  // Separate ports at busy junctions. Keep each bend in the same corridor
-  // as the automatically routed path, moving the end nearest the node.
-  const ends={
-    'cqc-ancillak':[[-87,-15]], 'cqc-polycontrol':[[-80,12],[-80,-16]],
-    'exactqc-qcoriginal':[null,[-80,-8]],
-    'bst-ct':[null,[-17,-42]], 'mixedtoffoli-tofhad':[null,[14,-42]],
-    'ct-linearzx':[[-87,12]], 'ct-exactqc':[[-80,26]],
-    'linearzx-allzx':[[-72,14],[-72,-14]], 'rigmodal-rigv':[[72,14],[72,-14]],
-    'exactqc-polycontrol':[[92,14],[-68,-42]]
-  };
-  for(const e of view.edges){
-    const ports=ends[e.a+'-'+e.b];
-    if(!ports)continue;
-    ports.forEach((offset,i)=>{
-      if(!offset)return;
-      const [x,y]=p[i?e.b:e.a];
-      e.bends[i?e.bends.length-1:0]=[x+offset[0],y+offset[1]];
-    });
-    if(e.a==='exactqc'&&e.b==='polycontrol')e.bends.push([p[e.b][0]-12,p[e.b][1]-dy/2]);
-  }
+  chapter('across',['rev tofhad ct cnot','mixedtoffoli cqc exactqc projectiveqc','prime polycontrol cvpassiveminimal channelk','qutrit affine cvvacuum cvgaussian'],
+    'rev>tofhad tofhad>ct cnot>ct rev>mixedtoffoli ct>exactqc exactqc:cqc exactqc:projectiveqc cqc~polycontrol prime>polycontrol prime~qutrit prime~affine affine>polycontrol polycontrol:cvpassiveminimal exactqc:cvpassiveminimal projectiveqc~channelk cvpassiveminimal~cvvacuum cvvacuum:cvgaussian');
+  chapter('finite',['cxr cnot ct qubit','iwama rev tofhad real','cnotcat tofcat mixedtoffoli comfort'],
+    'cxr>cnot cnot>ct qubit>ct real>qubit real>tofhad tofhad>ct rev>tofhad rev>mixedtoffoli iwama~rev iwama~cnotcat cnotcat~tofcat rev~tofcat comfort~real');
+  chapter('qudits',['qutrit prime affine affine0','cqc polycontrol cvpassiveminimal -'],
+    'prime~qutrit prime~affine affine0>affine prime>polycontrol affine>polycontrol cqc~polycontrol polycontrol:cvpassiveminimal');
+  chapter('angles',['allzx ct exactqc projectiveqc','cvgaussian isometries ancillak channelk','- aqcclean cqc -'],
+    'ct:allzx ct>exactqc exactqc:projectiveqc exactqc~ancillak projectiveqc~channelk ancillak~isometries cqc~aqcclean aqcclean~isometries allzx~cvgaussian');
+  chapter('control',['realch mixedtoffoli pureqml pbscontrol','rigmodal rigcontrol cqc colouredpbs','rigv polycontrol hqc aqcclean'],
+    'realch~mixedtoffoli rigcontrol~mixedtoffoli mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~rigcontrol rigcontrol~rigmodal rigmodal~rigv cqc:hqc cqc~polycontrol cqc~aqcclean');
+  chapter('cv',['exactqc cvpassiveminimal polycontrol -','cvqpath cvvacuum cvfinitephoton cvzwlifting','cvdiscard cvlagrangian cvgaussian -'],
+    'exactqc:cvpassiveminimal polycontrol:cvpassiveminimal cvfinitephoton~cvpassiveminimal cvpassiveminimal~cvvacuum cvqpath~cvvacuum cvvacuum:cvgaussian cvlagrangian~cvgaussian cvdiscard~cvlagrangian cvzwlifting~cvfinitephoton cvzwlifting~cvgaussian');
+  result.angles.intro='Compare unitary equality, phase conventions and auxiliary wires. Each family page lists the bounds for its presentations.';
+  result.finite.intro='Explore fixed gate alphabets, ordered wires and auxiliary bits. Select a family to compare its presentations.';
+  result.cv.intro='Compare optical networks and continuous-variable models. Each family page separates the hypotheses of its results.';
+  result.qudits.intro='Compare qutrit presentations and the odd-prime result at dimension three, then explore affine gates and value controls.';
+  return result;
 }
+
 function subfamilyDetail(id){
   const f=mapOfFamilies.subfamilies[id];
-  const related=mapOfFamilies.edges.filter(e=>e.a===id||e.b===id).map(e=>{
+  const related=mapOfFamilies.records.filter(e=>e.a===id||e.b===id).map(e=>{
     const other=e.a===id?e.b:e.a;
     return '<li><a href="'+familyNodes.get(other).href+'">'+esc(graphLabel(e))+'</a><p>'+esc(e.why)+'</p></li>';
   });
@@ -175,11 +167,11 @@ function subfamilyDetail(id){
 }
 function mapDrawing(view){
   const nodes=Object.entries(view.positions).map(([id,[x,y]])=>{
-    const f=familyNodes.get(id);
-    return `<a href="${f.href}" data-key="${id}" data-topic="${view.topic(id)}" class="fg-node fm-node"
+    const n=circuitFamilies.get(id).items.length;
+    return `<a href="${familyResultsURL(id)}" data-key="${id}" data-topic="${view.topic(id)}" class="fg-node fm-node"
       style="left:${100*x/view.width}%;top:${100*y/view.height}%"
-      aria-label="${esc(graphName(id)+' · '+f.gates+' · '+f.status)}" title="${esc(f.name+' · '+f.gates+' · '+f.status)}">
-      <span>${esc(view.labels(id)).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span></a>`;
+      aria-label="${esc(familyName(id)+' · '+familyCount(id))}" title="${esc(familyName(id)+' · '+familyCount(id))}">
+      <span>${esc(view.labels(id)).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span>${n>1?'<b aria-hidden="true">'+n+'</b>':''}</a>`;
   }).join('');
   return `<div class="fm-port" tabindex="0" role="region" aria-label="Scroll through the circuit graph">
     <div class="fg-board fm-board" style="--fg-height:${view.height}">${graphConnectors(view)}${nodes}</div></div>`;
@@ -194,10 +186,10 @@ function renderFamilyMap(view,mode,tabs,focus){
   ).join('');
   el.innerHTML=`<article class="fg-page fm-page">
     ${graphHeader(tabs)}
-    <div class="fm-summary"><strong>${nodes.length} nodes · ${view.edges.length} connections</strong>
+    <div class="fm-summary"><strong>${nodes.length} families</strong>
     <p>${list?'Follow a link to read the result.':view.intro}</p>
     <div class="fg-options"><a href="#families" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
-    ${list?graphList(view):`<section class="fm-panel">
+    ${list?graphList(view,'all'):`<section class="fm-panel">
       <div class="fm-bar">
         <div class="fm-controls">
           <div class="fm-types" role="group" aria-label="Visible connections">${links}</div>
@@ -237,7 +229,7 @@ function bindMapTools(port,board,resetTrace){
     }
     const selected=nodes.filter(n=>n.dataset.topic===topic);
     if(!selected.length){delete hint.dataset.instruction;hint.innerHTML=intro;return}
-    hint.dataset.instruction='<strong>'+esc(view.topics[topic])+'</strong> · '+selected.length+' nodes highlighted. Select the colour again to clear.';
+    hint.dataset.instruction='<strong>'+esc(view.topics[topic])+'</strong> · '+selected.length+' families highlighted. Select the colour again to clear.';
     hint.innerHTML=hint.dataset.instruction;
     const xs=selected.map(n=>n.offsetLeft),ys=selected.map(n=>n.offsetTop);
     const middle=array=>(Math.min(...array)+Math.max(...array))/2;
