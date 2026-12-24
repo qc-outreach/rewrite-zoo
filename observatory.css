@@ -55,3 +55,80 @@
   .dawn-view .zg .zg-brand{font-size:.98rem;gap:5px}
   .dawn-view .zg .zg-brand img{width:26px}
 }
+
+/* Keep the primary destinations visible alongside the full tools menu. */
+header.zg .zg-links{
+  display:flex;align-items:center;justify-content:space-between;
+  flex:1;max-width:39rem;gap:1rem;
+  font-size:.96rem;font-weight:510;letter-spacing:-.012em;
+}
+header.zg .zg-links a{
+  display:inline-flex;align-items:center;justify-content:center;gap:.32rem;
+  color:var(--deep);min-height:44px;text-decoration:none;white-space:nowrap;
+  line-height:1.3;position:relative;
+}
+header.zg .zg-links span{
+  font-size:.81em;color:var(--muted);font-weight:490;letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+}
+header.zg .zg-links .zg-unit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header.zg .zg-links a:is(:hover,[aria-current]){color:var(--accent)}
+header.zg .zg-links a:is(:hover,[aria-current])::after{
+  content:"";position:absolute;inset:auto 0 2px;height:2px;
+  background:currentColor;border-radius:2px;
+}
+header.zg .zg-links a:focus-visible{outline-offset:1px}
+header.zg .zg-top{gap:1.25rem}
+header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
+@media(min-width:60rem){
+  .dawn-view header.zg .zg-bar{gap:clamp(1.25rem,2.4vw,2.75rem)}
+  header.zg .zg-top{position:relative}
+  header.zg .zg-top::before{
+    content:"";width:1px;height:1.25rem;background:var(--edge);
+    position:absolute;left:clamp(-1.375rem,-1.2vw,-.625rem)
+  }
+}
+@media(min-width:60rem) and (max-width:77rem){
+  header.zg .zg-findword{display:none}
+  header.zg .zg-top{gap:.7rem}
+  header.zg .zg-links{font-size:.92rem;gap:.7rem}
+}
+@media(min-width:60rem) and (max-width:71rem){
+  header.zg .zg-longname{display:none}
+  header.zg .zg-shortname{display:inline}
+  .dawn-view header.zg .zg-brand{font-size:1.08rem}
+}
+/* Narrow screens keep all six links on screen without horizontal scrolling. */
+@media(width < 60rem){
+  .dawn-view{--zg-top-height:58px;--zg-links-height:44px}
+  .dawn-view header.zg .zg-bar{
+    display:grid;grid-template-columns:1fr auto;
+    grid-template-rows:minmax(var(--zg-top-height),auto) auto;gap:0;
+  }
+  header.zg .zg-top{grid-area:1 / 2;gap:.85rem}
+  header.zg .zg-brand{justify-self:start}
+  header.zg .zg-links{
+    grid-column:1 / -1;max-width:none;gap:.6rem;
+    box-shadow:0 -1px var(--line);font-size:.925rem;
+  }
+  .dawn-view #hero .seascape,.dawn-view .fc-page{
+    min-height:calc(100svh - var(--zg-top-height) - var(--zg-links-height))
+  }
+}
+@media(max-width:38rem){
+  .dawn-view{--zg-top-height:54px;--zg-links-height:88px}
+  header.zg .zg-links{
+    display:grid;grid-template-columns:repeat(3,auto);
+    gap:0 .4rem;font-size:clamp(.83rem,3.8vw,.94rem);
+  }
+  header.zg .zg-links a{justify-self:center;gap:.23rem}
+  header.zg .zg-links a:is(:hover,[aria-current])::after{bottom:4px}
+  header.zg .zg-top{gap:.45rem}
+}
+@media(max-width:22rem){
+  header.zg .zg-links{font-size:.8rem}
+  header.zg .zg-top{gap:0}
+}
+@media(max-width:38rem) and (max-height:47rem) and (orientation:portrait){
+  #hero .seascape .intro{padding-top:clamp(7.5rem,calc(100svh - 30rem),61vw)}
+}

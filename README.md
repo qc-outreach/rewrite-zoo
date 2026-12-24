@@ -6,7 +6,9 @@ Explore quantum circuit equations, compare the widths covered by completeness an
 
 ## Homepage and search
 
-On the homepage, choose **Explore circuit families** to open the family tree or **Try EquaCert** to work through a two-step derivation. Use **Search** or press `/` to look up a family, gate or author. **Menu** groups the full catalogue, counts, map, comparison tools, proof lab, EquaCert, papers and open problems. Older bookmarks for the simple homepage now open the same illustrated home. Existing result links still open directly.
+The header links directly to **Family tree**, **Rules**, **Completeness**, **Proof lab**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** keeps the full list of tools, including rule sets, theories, comparisons and EquaCert.
+
+On the homepage, choose **Explore circuit families** to open the family tree or **Try EquaCert** to work through a two-step derivation. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
 The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` after adding presentations or changing the navigation. The check covers search, exercise choices, the links for every diagram and the separate artwork preview.
 

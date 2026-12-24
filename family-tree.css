@@ -169,7 +169,8 @@ circuit-tree :is(a,button):focus-visible,.ct-jump:focus-within{outline:2px solid
   .ct-bough h2{font-size:1.38rem;margin-bottom:8px}
   .ct-leaf{height:44px}
 }
-@media(max-height:525px){
+/* Let the taller navigation scroll away if fewer than 448px remain for the tree. */
+@media(max-height:525px), (width < 60rem) and (max-height:550px), (max-width:38rem) and (max-height:590px){
   body:has(circuit-tree)>header{position:relative}
   circuit-tree{--window:max(320px,100svh)}
   .ct-stage{top:0}

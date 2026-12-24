@@ -16,8 +16,7 @@ function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
 const count=catalogueRowCount;
-// The public site shows counts only inside the menu. The artwork preview
-// still uses the original row of linked figures.
+// The header and full menu share the same live catalogue totals.
 const catalogueCounts=[
   ['sets','grid',catalogueEntries.length,'rule sets'],
   ['rules','rule',count,'diagrams'],
@@ -33,6 +32,11 @@ if(!hasGuide){
     // Older cached menus have no count labels. Keep routing and examples usable.
     const badge=$('#zg-count-'+key);
     if(badge)badge.textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
+    const total=$('#zg-nav-'+key);
+    if(total){
+      total.textContent=String(n);
+      total.title=n+' '+unit;
+    }
   }
 }
 $('.feature-equation').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
@@ -229,8 +233,12 @@ function route(){
   if(fromList&&['set','presentation','theory'].includes(page))scrollTop=window.scrollY;
   const restore=['set','presentation','theory'].includes(current)&&page===lastList&&location.hash===listHash;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
-  document.querySelectorAll(hasGuide?'#sections a':'nav a').forEach(a=>{
-    if(a.hash==='#'+(['set','presentation'].includes(page)?'sets':page==='fragment'?'families':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  const section=hasGuide && page==='families' && id==='tree' ? 'families/tree'
+    : ['set','presentation'].includes(page) ? 'sets'
+    : page==='fragment' ? 'families'
+    : ['contrast','theory'].includes(page) ? 'theories' : page;
+  document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
+    if(a.hash==='#'+section)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
   window.onresize=null;

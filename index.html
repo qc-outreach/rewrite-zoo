@@ -29,8 +29,8 @@
   <link rel="stylesheet" href="preview/views.css?v=3-ink1">
   <link rel="stylesheet" href="presentations.css?v=1">
   <link rel="stylesheet" href="guide.css?v=3">
-  <link rel="stylesheet" href="observatory.css?v=2-ink1">
-  <link rel="stylesheet" href="family-tree.css?v=leaf-2">
+  <link rel="stylesheet" href="observatory.css?v=3-nav1">
+  <link rel="stylesheet" href="family-tree.css?v=leaf-3-nav">
   <link rel="stylesheet" href="typography.css?v=2-ink1">
   <link rel="stylesheet" href="family-connections.css?v=valley-1">
   <link rel="stylesheet" href="explore-examples.css?v=4">
@@ -73,7 +73,7 @@
   <script defer src="presentations.js?v=1"></script>
   <script defer src="guide-data.js?v=1"></script>
   <script defer src="guide.js?v=3-dawn1-ink1"></script>
-  <script defer src="app.js?v=6-ec1-atlas1-group1-guide1-dawn3-examples1-about2"></script>
+  <script defer src="app.js?v=6-ec1-atlas1-group1-guide1-dawn3-examples1-about2-nav1"></script>
   <script defer src="featured.js?v=1"></script>
 </head>
 <body>
@@ -81,6 +81,14 @@
   <header class="zg">
     <div class="wrap zg-bar">
       <a class="zg-brand" href="#home" aria-label="Quantum Circuit Rewrite Zoo home"><img src="preview/observatory.svg" alt="" width="37" height="37"><span class="zg-longname">Quantum Circuit Rewrite Zoo</span><span class="zg-shortname">QC Rewrite Zoo</span></a>
+      <div role="navigation" class="zg-links" aria-label="Main sections">
+        <a href="#families/tree">Family tree</a>
+        <a href="#rules" title="Browse circuit diagrams by rule">Rules <span id="zg-nav-rules"></span><span class="zg-unit"> diagrams</span></a>
+        <a href="#map">Completeness</a>
+        <a href="#lab">Proof lab</a>
+        <a href="#open">Open problems</a>
+        <a href="#papers">Papers <span id="zg-nav-papers"></span></a>
+      </div>
       <div role="navigation" class="zg-top" aria-label="Shortcuts">
         <a class="zg-plain" href="#explore/search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="zg-findword">Search</span></a>
         <button class="zg-plain" id="zg-open" aria-haspopup="dialog" aria-controls="zg-menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
