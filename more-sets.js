@@ -87,7 +87,7 @@ const moreSets=(()=>{
       'Wires 0, 1, 2 run from top to bottom. K on a pair expands to two Hadamards. CCZ phases |111⟩ by −1. An open control selects 0.'],
     ['bst','Two-qubit Clifford+T','Clifford extensions','ω₈, H, S, T, CZ','2 qubits',1,3,bst,
       'Theorem 2.1 gives twenty relations, including two structural ones. This version uses CZ and a named S gate. The one-wire laws apply on either qubit.',
-      'ω₈ = exp(iπ/4). A filled control selects 1 and an open control selects 0. Each X or controlled H abbreviates a circuit in the stated generators.'],
+      'ω₈ = exp(iπ/4). A filled control selects 1 and an open control selects 0. Each X or controlled H abbreviates a circuit in the stated generators. Reading Figure 1 from left to right transposes both matrix products because the gates are symmetric.'],
     ['bscs','Clifford+CS with scalar i','Clifford extensions','i, K, S, CS','3 qubits',2,5,bscs,
       'Theorem 3.1 uses these seventeen families with scalar commutation and interchange of disjoint gates. C2–C4 apply on each wire, C5–C11 on each adjacent pair and C12–C17 on the three wires together.',
       'K = exp(−iπ/4)H. The scalar i is explicit. CS applies S when the control is 1. X and CX are derived gates. We keep the gate order drawn in Figure 2 and read time from left to right. This transposes both sides of the source equations because the gates are symmetric.'],

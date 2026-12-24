@@ -123,28 +123,30 @@ function coverageGuide(){
     '<p>Each appearance counts once, including examples and derived equations. A drawing may show one instance of a general rule.</p>'+
     '<p>Fully illustrated sets show every listed rule. Partial sets show a selection. Indexed sets link to the source. These labels describe the drawings only.</p></details>';
 }
+function editionTable(s,idx=-1){
+  const rows=s.rows.map((r,i)=>{
+    return ruleRow('law-'+i,r[0],r[1],catalogueLink(s,r),
+      lawDrawing(equation(s.name,r))+(r[5]?'<p>'+esc(r[5])+'</p>':''),
+      refLink(s.paper,r[6]||s.page,'p. '+(r[6]||s.page)+' ↗'),idx===i);
+  });
+  return rows.length?resultRules(s.full?'Equations':'Selected equations',rows):'';
+}
 function presentationPage(s,label){
   const idx=s.rows.findIndex(r=>r[0]===label);
   const [reference,claim,meaning]=editionNotes[s.id]||['Paper',s.note];
   const citation=refLink(s.paper,s.page,reference+(s.figure?' · Fig. '+s.figure:'')+' ↗');
   const siblings=catalogueEntries.filter(u=>u.id!==s.id&&(u.paper===s.paper||u.family===s.family)).slice(0,9);
-  const rows=s.rows.map((r,i)=>{
-    const svg=equation(s.name,r);
-    return ruleRow('law-'+i,r[0],r[1],
-      '<div class="scheme-svg" style="--diagram-size:'+Math.round(Number(svg.match(/width="(\d+)"/)[1])*.72)+'px">'+svg+'</div>'+
-      (r[5]?'<p>'+esc(r[5])+'</p>':'')+'<div class="refs">'+refLink(s.paper,r[6]||s.page,'Source · p. '+(r[6]||s.page)+' ↗')+
-      '<a href="'+catalogueLink(s,r)+'" aria-label="Permalink to '+esc(r[0])+'">Link</a></div>',idx===i);
-  });
   el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a></div>'+
     resultIntro(s.name,s.paper,citation,claim,[meaning?'Gates · '+s.gates:'',meaning])+
-    (rows.length?resultRules(s.full?'Equations':'Selected equations',rows):'')+
+    editionTable(s,idx)+
     '<details class="study-more"><summary>Notation and sources</summary><p>'+esc(s.notation||PAPERS[s.paper].note)+'</p>'+
     (s.notation?'<p>'+esc(s.note)+'</p>':'')+
     '<div class="refs study-links"><a href="#papers/'+s.paper+'">Source record</a>'+proofLinks(s.paper)+
     (s.id==='tofhad'?'<a href="#equacert/cases/tofhad">Proof repair</a>':'')+
     (s.id==='stabilizer'?'<a href="#equacert/cases/real">Proof review</a>':'')+
     (s.paper==='dyadic'?'<a href="#compare/cnot">Compare minima</a>':'')+
-    (!rows.length?'<a href="#contribute/diagrams/'+s.paper+'">Contribute diagrams</a>':'')+
+    (s.paper==='dyadic'?refLink('dyadic',6,'Minimum rule sets · Fig. 3 ↗'):'')+
+    (!s.rows.length?'<a href="#contribute/diagrams/'+s.paper+'">Contribute diagrams</a>':'')+
     '<button class="textbtn" id="copySet">Copy link</button></div></details>'+
     (siblings.length?'<details class="study-more"><summary>Related presentations</summary><div class="refs">'+siblings.map(u=>'<a href="'+u.href+'">'+esc(u.name)+'</a>').join('')+'</div></details>':'')+'</article>';
   $('#copySet').onclick=copyLink;
@@ -156,23 +158,29 @@ function enableArtwork(s){
   blocks.forEach((section,i)=>{
     const svg=section.querySelector('svg[role="img"]');
     if(!svg)return;
-    const r=s.rows.find((row,j)=>s.kind==='topic'?+row[0]===i+1:j===i);
-    if(!r)return;
+    const law=s.topic?.rules[i];
+    const row=s.rows?.[i];
+    const label=law?String(i+1):row[0];
+    const name=law?ruleHeading(s.topic,law,i)[1]:row[1];
+    const note=law?schemeSpec(law)?.note:row[5];
     const btn=document.createElement('button');
     btn.className='textbtn';
     btn.type='button';
-    btn.textContent='Download SVG';
+    btn.textContent='SVG';
+    btn.title='Download SVG';
+    btn.setAttribute('aria-label','Download SVG for '+name);
     btn.onclick=()=>{
       const copy=svg.cloneNode(true),desc=document.createElementNS(XML,'desc');
-      desc.textContent=[s.name,r[0],r[1],r[5],s.topic?.rules[i][3],s.notation,
-        PAPERS[s.paper].authors,PAPERS[s.paper].year,pageURL(s.paper,r[6]||s.page),'Redrawn for the Quantum Circuit Rewrite Zoo'].filter(Boolean).join(' · ');
+      desc.textContent=[s.name,label,name,note,law?.[3],s.notation,
+        PAPERS[s.paper].authors,PAPERS[s.paper].year,s.kind==='legacy'?discreteSource(s,row).url:pageURL(s.paper,law?.[5]||row?.[6]||s.page),
+        s.paper==='blake'?'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'','Redrawn for the Quantum Circuit Rewrite Zoo'].filter(Boolean).join(' · ');
       copy.appendChild(desc);
       const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
-      const a=document.createElement('a');a.href=url;a.download=s.id+'-'+r[0]+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+      const a=document.createElement('a');a.href=url;a.download=s.id+'-'+label+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
     };
     section.querySelector('.refs').append(btn);
     const viewport=svg.parentNode;
     viewport.tabIndex=0;
-    viewport.setAttribute('aria-label','Diagram for '+r[1]);
+    viewport.setAttribute('aria-label','Diagram for '+name);
   });
 }

@@ -29,7 +29,7 @@ const RULES = {
     ["SS′", "Commute conjugate phase gates", 1, "S0 K0 S0 K0", "K0 S0 K0 S0"],
     ["CPh", "Cancel two additions around a negation", 2, "CX01 S0 K1 CX01", "S0 K1"],
     ["KC", "Negate the control of SUM", 2, "K0 CX01", "CX01 CX01 K0"],
-    ["CZ", "Two decompositions of controlled Z", 2, "H1 CX01 H1 H1 H1", "S0 S1 CX01 S1 S1 CX01 CX01"],
+    ["CZ", "Two decompositions of a controlled phase", 2, "H1 CX01 H1 H1 H1", "S0 S1 CX01 S1 S1 CX01 CX01"],
     ["B", "Swap and controlled addition", 2, "W01 CX01", "CX01 CX10 CX10 K0"],
     ["I", "Three-wire SUM interaction", 3, "CX12 CX01 CX02", "CX01 CX12"]
   ],

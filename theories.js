@@ -25,7 +25,7 @@ const figurePages={
   polycontrol:[7,'All schemata · Figs. 2–3'],rigcontrol:[5,'Eight laws · Fig. 1'],realch:[5,'Gate relations · Fig. 4'],
   colouredpbs:[8,'All 17 families · Fig. 4'],cvgaussian:[14,'Gaussian equations · Def. 37'],cvzxgaussian:[6,'ZX equations · Fig. 1'],
   cvpassiveminimal:[7,'Five schemata · Fig. 3'],cvfinitephoton:[12,'Finite sources · Fig. 5'],cvvacuum:[7,'Vacuum · Fig. 4'],
-  cvpprs:[8,'Rewriting · Fig. 5'],cvpaths:[4,'Path · Fig. 1']
+  cvpprs:[9,'Rewriting · Fig. 5'],cvpaths:[4,'Path · Fig. 1']
 };
 const theoryLabel=t=>PAPERS[t.paper].short+' · '+PAPERS[t.paper].year;
 const schemeCount=list=>list.reduce((n,t)=>n+t.rules.length,0);
@@ -105,6 +105,28 @@ function theoriesPage(topic){
   $('[data-clear]').onclick=()=>{search.value='';filter.value='';draw();search.focus()};
   draw();
 }
+function theoryTable(t,index=-1){
+  const record=byPresentation.get(t.id);
+  const rows=t.rules.map((r,i)=>{
+    const [label,name]=ruleHeading(t,r,i);
+    const diagram=schemeDrawing(t,r);
+    // Keep the general identity beside a drawing that illustrates a special case.
+    // Literal drawings already carry the full equation in their accessible title.
+    const formula=!diagram||schemeSpec(r)?.note?
+      '<div class="math">'+esc(r[1])+' = '+esc(r[2])+'</div>':'';
+    const basic=['exactqc','alternativeqc','projectiveqc'].includes(t.id)
+      && ['S₂π','S₊','H²','P₀','C','B','CZ','P₊'].includes(label);
+    let note=basic?'':esc(r[3]);
+    if(t.id==='alternativeqc'&&label==='E′')
+      note=note.replace('QC rule E','<a href="#theory/exactqc/9">QC rule E</a>');
+    return ruleRow('eq-'+(i+1),label,name,theoryURL(t)+'/'+(i+1),
+      diagram+formula+(note?'<p>'+note+'</p>':''),
+      refLink(t.paper,r[5]||t.page,r[4]+' ↗'),index===i);
+  });
+  const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
+  const heading=t.id==='cvfinitephoton'?'Illustrated rule families':t.id==='controlledprop'?'Derived equations':record?.full?'Equations':record?'Selected equations':'Examples';
+  return rows.length?resultRules(heading,rows,illustration):'';
+}
 function theoryPage(id,number){
   const t=theoryById(id);
   if(!t){theoriesPage();return}
@@ -114,22 +136,11 @@ function theoryPage(id,number){
   const also=t.related.filter(key=>!more.some(u=>u.paper===key));
   const map=LANDSCAPE.filter(m=>m.paper===t.paper);
   const relatedFirst={exactqc:'projectiveqc',projectiveqc:'exactqc',qcwidth:'cqc',cqc:'qcwidth',ccqc:'cqc',controlledprop:'cqc',cvgaussian:'cvzxgaussian',cvzxgaussian:'cvgaussian',polycontrol:'hqc',hqc:'polycontrol',cvvacuum:'cvfinitephoton',cvfinitephoton:'cvvacuum'};
-  const record=byPresentation.get(id);
   const [claim,...conditions]=resultNotes[id]||[t.result,t.model,t.semantics,t.limits];
-  const rows=t.rules.map((r,i)=>{
-    const [label,name]=ruleHeading(t,r,i);
-    return ruleRow('eq-'+(i+1),label,name,`
-      ${schemeDrawing(t,r)}
-      <div class="math"><span>${esc(r[1])}</span> <b>=</b> <span>${esc(r[2])}</span></div>
-      <p>${esc(r[3])}</p>
-      <div class="refs">${refLink(t.paper,r[5]||t.page,r[4]+' ↗')}<a href="${theoryURL(t)}/${i+1}" aria-label="Permalink to equation ${i+1}">Link</a></div>`,selected&&index===i);
-  });
-  const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
-  const heading=record?.full?'Equations':record?'Selected equations':'Examples';
   el.innerHTML=`<article class="sub research theory-detail result-page t-${t.branch}">
     <div class="crumb"><a href="${branchURL(t.branch)}">← ${b.name}</a></div>
     ${resultIntro(t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions)}
-    ${rows.length?resultRules(heading,rows,illustration):''}
+    ${theoryTable(t,index)}
     <details class="study-more"><summary>Notation and proof details</summary>
       <p>${esc(t.model)}</p><p>${esc(t.semantics)}</p><p>${esc(t.result)}</p><p>${esc(t.limits)}</p>
       <div class="refs study-links">
@@ -149,7 +160,7 @@ function theoryPage(id,number){
       </div>
     </details>
   </article>`;
-  if(record?.kind==='topic')enableArtwork(record);
+  enableArtwork({id:t.id,name:t.name,paper:t.paper,page:t.page,topic:t});
   $('#copyTheory').onclick=copyLink;
   return bindResultRules(selected?'eq-'+(index+1):null);
 }

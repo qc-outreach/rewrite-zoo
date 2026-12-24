@@ -98,11 +98,9 @@ dialog.zg .zg-subnote{margin-bottom:.2rem}
 .zg .zg-result-row small{overflow-wrap:anywhere}
 .zg h1{color:var(--ink)}
 .zg .zg-page{overflow-wrap:anywhere}
-.zg .zg-picker{font:inherit;color:inherit;background:white;width:100%;border:1px solid #b1bfdc;border-radius:4px;padding:.45rem;margin-bottom:1rem}
-.zg .zg-diagram{overflow:auto;text-align:center;padding:6px 0}
-.zg .zg-diagram svg{display:inline-block;vertical-align:middle;min-width:min(100%,260px);height:auto}
-.zg .zg-figure{display:flex;align-items:center;justify-content:space-between;margin:.75rem 0}
-.zg .zg-figure span{font-size:.92rem;color:var(--soft)}
+.zg .zg-page.zg-result {width:min(820px,90%)}
+.zg .law-table .law-anchor {color:var(--deep)}
+.zg .law-list h2 {font:550 1.23rem/1.35 var(--sans);margin-bottom:10px}
 .zg .zg-more .zg-text{margin-bottom:0}
 .zg .zg-result-row[aria-current]{color:var(--blue);font-weight:600}
 .zg .zg-cite{font-size:.96rem;margin-top:.7rem}

@@ -14,7 +14,7 @@ The guide resolves the diagrams and their links from the catalogue at runtime. R
 
 ## Reading a result
 
-Each result opens with a linked citation, the claim and the assumptions that determine its scope. Select a row to see a diagram, its conditions and a shareable link. An equation bookmark opens that row directly. The full notation and proof references remain available beneath the list.
+Each result opens with a linked citation, the claim and the assumptions that determine its scope. One table shows every listed diagram and its conditions. Select a rule name to link to that equation or use SVG to download the diagram. A bookmark takes readers directly to the rule. Further notation and proof references follow the table.
 
 Keep the short statements in `result-notes.js` in sync with the source records. Preserve the width, phase convention, auxiliary wires and any limits on independence when editing a result. Run `node verify_results.cjs` to check the summaries and equation links, together with the catalogue checks below.
 

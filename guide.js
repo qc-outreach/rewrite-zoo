@@ -79,42 +79,27 @@ const zooGuide=(()=>{
       '<div id="zg-hits" aria-live="polite">'+list(state)+'</div>');
   }
 
-  // Draw only the selected equation, with its canonical link and any qualifiers.
-  function gallery(d,i){
-    const s=d.presentation,row=s.rows[i];
-    const svg=equation(s.kind==='legacy'?s.id:s.name,row);
-    const picker=d.rules>4?
-      '<select id="zg-picker" class="zg-picker" aria-label="Select a diagram">'+s.rows.map(([label,desc],k)=>
-        '<option value="'+k+'" '+(k===i?'selected':'')+'>'+esc(label+' · '+desc)+'</option>').join('')+'</select>':
-      paragraph(row[0]+' · '+row[1]);
-    return picker+'<div class="zg-diagram" tabindex="0">'+svg+'</div>'+
-      (d.rules===1?'':`<div class="zg-figure">
-        <button class="zg-text" data-zg-turn="-1">Previous</button><span>${i+1} of ${d.rules}</span>
-        <button class="zg-text" data-zg-turn="1">Next</button></div>`)+
-      paragraph(row[5])+'<p>'+link(catalogueLink(s,row),'Rule details')+'</p>';
-  }
   function result(d,state){
     const bread=trail(['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Circuit families')]);
     const [authors,paper,source]=d.src;
     const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a></p>';
-    const title=d.galleryType==='Partially illustrated'?'Selected diagrams ('+d.rules+')':d.rules===1?'Diagram':d.rules+' diagrams';
-    const intro=d.galleryIntro!==d.note&&d.galleryIntro!==d.short?paragraph(d.galleryIntro):'';
-    const rules=d.rules?fold(title,paragraph(d.galleryName!==d.title?d.galleryName:'')+
-      intro+'<div id="zg-gallery" aria-live="polite">'+gallery(d,0)+'</div>'):'';
-    const theory=theoryById(d.id);
+    const theory=theoryById(d.id),s=d.presentation;
+    // Search results and the catalogue share the same rule tables and links.
+    const rules=theory?theoryTable(theory):!d.rules?'':s.kind==='legacy'?discreteTable(s):editionTable(s);
     const reading=theory&&typeof resultNotes!=='undefined'&&resultNotes[d.id];
     const gates=d.gates||familyNodes.get(d.id)?.gates;
     const language=theory?.model||(gates&&!gates.split(', ').every(g=>d.short.includes(g))?gates:'');
     const equality=theory?.semantics||EC_EVIDENCE.byId[d.id]?.semantics;
+    const terms=s?.kind==='legacy'?s.notation:s?.kind==='edition'?editionNotes[s.id]?.[2]:'';
     const definitions=reading?reading.slice(1).map(paragraph).join(''):(language?'<p><strong>'+(theory||['cvheurtel','normal','lafont','iwama'].includes(d.id)?'Model':'Gates')+'</strong> '+esc(language)+'</p>':'')+
-      (equality?'<p><strong>Equality</strong> '+esc(equality)+'</p>':'');
+      (equality?'<p><strong>Equality</strong> '+esc(equality)+'</p>':'')+paragraph(terms);
     const scope=[...new Set([d.note,d.scope].filter(x=>x&&x!==equality&&x!==d.short))].map(paragraph).join('');
     const proof=d.ec?link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),'Formal statement'):'';
     const more=[d.href!==source?link(d.href,'View result'):'',proof,d.group?link(d.group,'All family results'):'',
       d.id==='rev'?link('#try','Try a rewrite'):''].filter(Boolean).join('');
     const context=scope&&!reading?fold('Scope and assumptions',scope):'';
     return page(bread+'<h1>'+esc(d.title)+'</h1>'+citation+'<p class="zg-lead">'+esc(d.short)+'</p>'+
-      (definitions?'<div class="zg-terms">'+definitions+'</div>':'')+rules+context+
+      (definitions?'<div class="zg-terms">'+definitions+'</div>':'')+(rules?'<div class="theory-detail">'+rules+'</div>':'')+context+
       (more?'<div class="zg-more">'+more+'</div>':''),'zg-result');
   }
   function exercise(step){
@@ -140,20 +125,6 @@ const zooGuide=(()=>{
       '</p><div class="zg-stage">'+picture(step)+caption+'</div>'+below,'zg-lab');
   }
 
-  function bindGallery(d){
-    let idx=0;
-    const box=$('#zg-gallery');
-    function change(next,focus){
-      idx=(next+d.rules)%d.rules;
-      box.innerHTML=gallery(d,idx);
-      box.querySelector(focus).focus({preventScroll:true});
-    }
-    box.onclick=e=>{
-      const turn=e.target.closest('[data-zg-turn]')?.dataset.zgTurn;
-      if(turn)change(idx+Number(turn),'[data-zg-turn="'+turn+'"]');
-    };
-    box.onchange=e=>{if(e.target.id==='zg-picker')change(Number(e.target.value),'#zg-picker')};
-  }
   function bindExercise(step){
     $('.zg-options').onclick=e=>{
       const option=e.target.closest('[data-zg-choice]');
@@ -182,7 +153,9 @@ const zooGuide=(()=>{
       }else if(data[id]){
         title=data[id].title;
         html=result(data[id],state);
-        if(data[id].rules)after=()=>bindGallery(data[id]);
+        const t=theoryById(id);
+        if(t?.rules.length||data[id].rules)
+          after=()=>enableArtwork(t?{id:t.id,name:t.name,paper:t.paper,page:t.page,topic:t}:data[id].presentation);
       }else{
         title=topics[state.topic]||'Find a circuit family';
         html=catalogue(state);

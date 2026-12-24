@@ -80,11 +80,14 @@ function addArt(id,number,n,a,b,note=''){
 function schemeSpec(r){
   return localArt.get(r)||illustratedSchemes.get(JSON.stringify(r.slice(1,3)));
 }
+function lawDrawing(svg){
+  const width=Math.round(Number(svg.match(/width="(\d+)"/)[1])*.72);
+  return `<div class="scheme-svg" style="--diagram-size:${width}px">${svg}</div>`;
+}
 function schemeDrawing(t,r){
   const spec=schemeSpec(r);
   if(!spec)return '';
   const {n,a,b,note}=spec;
   const svg=equation(t.name,[r[0],r[1]+' = '+r[2],n,a,b]);
-  const width=Math.round(Number(svg.match(/width="(\d+)"/)[1])*.72);
-  return `<div class="scheme-svg" style="--diagram-size:${width}px">${svg}</div>${note?'<div class="draw-note">'+esc(note)+'</div>':''}`;
+  return lawDrawing(svg)+(note?'<div class="draw-note">'+esc(note)+'</div>':'');
 }

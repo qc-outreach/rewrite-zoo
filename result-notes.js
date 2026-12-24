@@ -4,12 +4,12 @@
 const resultNotes = {
   exactqc: [
     'The ten QC rules derive every exact equality between unitary qubit circuits at any finite width, including zero wires. Removing any one rule schema makes the system incomplete.',
-    'H is Hadamard, CX is CNOT, P(t) = diag(1, eⁱᵗ) and S(t) = eⁱᵗ is a scalar. The angle t is real. Rₓ(t) = e^(−it/2) H P(t) H.',
+    'H is Hadamard, CX is CNOT, P(t) = diag(1, eⁱᵗ) and S(t) = eⁱᵗ is a scalar. The angle t is real. Rₓ(t) = S(−t/2) H P(t) H.',
     'Global phase counts. Wires may be permuted. No ancillas are allowed. Rule I applies at arbitrarily large widths.'
   ],
   alternativeqc: [
     'Replacing the Hadamard decomposition Eᴴ and Euler rule E in QC with phase addition and a two-parameter Euler rule gives another complete, independent set of ten rules.',
-    'QC′ uses Hadamard H, CNOT, P(t) = diag(1, eⁱᵗ) and the scalar S(t) = eⁱᵗ for real t.',
+    'QC′ uses Hadamard H, CNOT, P(t) = diag(1, eⁱᵗ) and the scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H.',
     'Equality includes global phase at every width. Rule I still has unbounded width.'
   ],
   projectiveqc: [
@@ -29,12 +29,12 @@ const resultNotes = {
   ],
   qcoriginal: [
     'The eighteen QC rules derive every exact equality of finite qubit unitaries. Rules k and l can be derived from the others.',
-    'The gates are Hadamard H, CNOT, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t.',
+    'The gates are Hadamard H, CNOT, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H.',
     'Global phase counts. Rule r has nine output parameters and applies at arbitrarily large widths.'
   ],
   qcsimplified: [
     'Eleven rules suffice for exact unitary equality at every width. The eight-angle rule K* applies on any number of wires from two upwards.',
-    'The gates are H, CX, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. No wires may be added or discarded.'
+    'The gates are H, CX, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H. No wires may be added or discarded.'
   ],
   isometries: [
     'Adding two rules for preparing |0⟩ to the unitary theory gives completeness for isometries, including state preparation.',
@@ -73,7 +73,7 @@ const resultNotes = {
     'The AQC result excludes general postselection.'
   ],
   measuredterms: [
-    'Without fresh qubits, the equations are complete for *-homomorphisms from sums of matrix algebras to a qubit matrix algebra. With fresh qubits, they are complete for completely positive unital maps.',
+    'Without fresh qubits, the terms present *-homomorphisms. With fresh qubits, they present completely positive unital maps. In both cases the domain is a finite direct sum of matrix algebras and the codomain a single matrix algebra. All matrix sizes are powers of two.',
     'These linear terms use arbitrary unitaries and computational-basis measurement. M(a,x,y) continues with x for outcome 0 and y for outcome 1.',
     'The model uses the Heisenberg picture and assumes the unitary and structural laws.'
   ],
@@ -87,18 +87,18 @@ const resultNotes = {
     'This applies to finite Hilbert spaces, qubit maps and stabilizers. The Clifford+T category studied in the paper fails the hypothesis.'
   ],
   linearzx: [
-    'Clifford+T ZX rules derive every identity valid for all values of the phase variables. For multiplicity μ, testing μ + 1 distinct angles modulo 2π suffices per variable, using their product grid.',
-    'Phases have integer coefficients and constants in (π/4)ℤ. Multiplicity counts signed occurrences across both diagrams as defined in the paper.',
+    'The Clifford+T ZX rules derive every universally valid identity with linear phases. It suffices to derive the identity in ZX on a product grid of μ + 1 distinct angles modulo 2π per variable.',
+    'Phases have integer coefficients and constants in (π/4)ℤ. For each variable, sum the positive coefficients on each side and take the larger sum. Repeat for the absolute values of the negative coefficients. Add the two maxima to obtain μ.',
     'Equality includes scalars. A derivation may use ZX diagrams outside circuit syntax.'
   ],
   allzx: [
-    'Adding axiom (A) to the original ZX rules gives completeness for pure qubit diagrams with arbitrary real phases.',
-    'Equality is exact equality of linear maps, including scalars. The trigonometric side condition on (A) is essential.'
+    'Adding axiom (A) to the Clifford+T ZX rules in Figure 1 gives completeness for pure qubit diagrams with arbitrary real phases.',
+    'Equality is exact equality of linear maps, including scalars. Axiom (A) requires 2 exp(iθ₃) cos γ = exp(iθ₁) cos α + exp(iθ₂) cos β.'
   ],
   cutoff: [
-    'For the integer-parameter class, equality on a product grid with more than 2λⱼ values in [0,4π) for each variable j implies equality for all real parameters.',
-    'λⱼ is the degree bound in §5. Clearing denominators extends the test to rational coefficients. Exact decidability uses the stated cyclotomic gate assumptions.',
-    'The extension to affine rational-linear global phase assumes injective fixed gates with cyclotomic entries.'
+    'For rotation angles with integer coefficients, equality on a product grid with more than 2λⱼ values in [0, 4π) for each variable θⱼ implies equality for all real inputs.',
+    'For each circuit, sum the absolute values of the coefficients of θⱼ. The larger sum is λⱼ. Clearing denominators extends the test to rational coefficients.',
+    'The decision procedure assumes cyclotomic entries in both the fixed gates and the Hermitian unitary rotation generators. Allowing an affine global phase also requires injective fixed gates.'
   ],
   cqc: [
     'With control as a constructor, nine local equations on at most three wires suffice for exact equality of qubit unitaries at every width.',
@@ -185,9 +185,9 @@ const resultNotes = {
     'Decidability assumes equality of scalar expressions is decidable.'
   ],
   pbscontrol: [
-    'Ten independent equation families are complete for coherent routing with feedback. Every map in the class SLPₙ has a diagram.',
-    'Polarising beam splitters route paths carrying a polarisation and a q-dimensional data register. Data boxes may be arbitrary complex q × q matrices.',
-    'Equality compares the routed output and linear action for each input path. Independence concerns families of equations.'
+    'Ten independent equation families are complete for coherent routing with feedback. Every permutation of the 2n path–polarisation pairs with a q × q matrix for each pair has a diagram.',
+    'The n paths carry a polarisation and a q-dimensional data register. Data boxes may be arbitrary complex matrices.',
+    'Compare the output path, polarisation and data matrix for each input path and polarisation.'
   ],
   colouredpbs: [
     'The seventeen equation families are complete and independent. Each diagram has a normal form determined by its behaviour.',
@@ -282,42 +282,36 @@ function ruleHeading(t,r,i){
   return name?[r[0],name]:[String(i+1),r[0]];
 }
 
-// Shared by the three source formats. A direct equation URL opens its row
-// before focus and scroll, including when returning from another result.
+// All three source formats use the same table. A bookmarked equation can
+// receive focus without hiding the other equations or changing their order.
 function resultIntro(title,key,sourceLink,claim,definitions){
   const p=PAPERS[key];
   return '<h1>'+esc(title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+'</div>'+
     '<p class="result-claim">'+esc(claim)+'</p>'+
     (definitions.length?'<div class="result-defs">'+definitions.filter(Boolean).map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'');
 }
-function ruleRow(id,label,name,body,open){
-  return '<details class="scheme" id="'+id+'"'+(open?' open data-selected="true"':'')+'><summary><span class="law-label">'+esc(label)+'</span><span>'+esc(name)+'</span></summary><div class="law-content">'+body+'</div></details>';
+function ruleRow(id,label,name,href,body,source='',selected=false){
+  return '<tr class="scheme" id="'+id+'"'+(selected?' data-selected="true"':'')+'>'+
+    '<th scope="row"><a class="law-anchor" href="'+esc(href)+'"><span class="law-label">'+esc(label)+'</span> '+esc(name)+'</a>'+
+    '<div class="refs">'+source+'</div></th><td class="law-content">'+body+'</td></tr>';
 }
 function resultRules(heading,rows,extra=''){
-  return '<section class="law-list"><div class="law-head"><h2>'+esc(heading)+' <span>'+rows.length+'</span></h2>'+
-    (rows.length>1?'<button class="textbtn" type="button" data-expand-laws>Expand all</button>':'')+'</div>'+extra+rows.join('')+'</section>';
+  return '<section class="law-list"><h2 id="laws-title">'+esc(heading)+' <span>'+rows.length+'</span></h2>'+extra+
+    '<table class="law-table" aria-labelledby="laws-title"><thead><tr><th scope="col">Rule</th>'+
+    '<th scope="col">Equation</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></section>';
 }
 function bindResultRules(id){
-  const toggle=el.querySelector('[data-expand-laws]');
-  if(toggle){
-    const rows=[...el.querySelectorAll('details.scheme')];
-    const sync=()=>{toggle.textContent=rows.every(d=>d.open)?'Collapse all':'Expand all'};
-    toggle.onclick=()=>{const show=rows.some(d=>!d.open);for(const d of rows)d.open=show;sync()};
-    for(const d of rows)d.addEventListener('toggle',sync);
-    sync();
-  }
-  if(id){
-    const block=$('#'+id);
-    block.querySelector('summary').focus({preventScroll:true});
-    block.scrollIntoView({block:'start'});
-    return true;
-  }
+  if(!id)return;
+  const block=$('#'+id);
+  block.querySelector('.law-anchor').focus({preventScroll:true});
+  block.scrollIntoView({block:'start'});
+  return true;
 }
 
 // A single, self-contained result per discrete presentation. Keep the scope of
 // an extension distinct from that of the extra equations illustrated here.
 const editionNotes = {
-  tofhad:['Theorem 6.3','On three qubits the seven laws in Figure 8 extend the paired-Hadamard presentation. Completeness requires both layers. EquaCert §5.1 repairs a relation in the underlying presentation.','K on two wires denotes two Hadamards. CCZ changes the sign of |111⟩.'],
+  tofhad:['Theorem 6.3','On three qubits the seven laws in Figure 8 extend the paired-Hadamard presentation. Completeness requires both layers. EquaCert §5.1 adds the missing relation r_K, splitting K into the two complementary controlled operations.','K on two wires denotes two Hadamards. CCZ changes the sign of |111⟩.'],
   bst:['Theorem 2.1','Twenty relations, including two structural laws, present exact two-qubit Clifford+T. The one-qubit laws apply to either wire.','ω₈ = exp(iπ/4). X and controlled H abbreviate circuits in these gates.'],
   bscs:['Theorem 3.1','The seventeen families present three-qubit Clifford+CS with scalar commutation and interchange of disjoint gates. Two-wire relations apply to adjacent pairs.','K = exp(−iπ/4)H. CS applies S when the control is 1. The scalar i is explicit.'],
   acr:['Propositions 5.5 and 6.4','Thirteen equations suffice for CNOT-dihedral circuits of any width with structural wire permutations.','Connected squares apply T to the parity of the marked wires. A superscript acts on the entire parity gate.'],
@@ -330,7 +324,7 @@ const editionNotes = {
   cnotcat:['Theorem C.27','Nine laws present partial affine isomorphisms over the two-element field. Two laws each contain a pair of equations.','|1⟩ supplies a bit and ⟨1| consumes a bit only if it is 1. A failed test excludes that input from the domain. Width may change.'],
   tofcat:['Theorem 10.6','Seventeen laws present partial bijections between finite bit registers. Two laws each contain a pair of equations.','|1⟩ prepares a bit and ⟨1| tests and consumes it. A circuit can change width or fail on some inputs.'],
   dyadic:['Theorem 1.1','For k ≥ 2 the minimum is k + 4 equations at arbitrary width.','Rₖ has angle 2π/2ᵏ. Permutations are structural and ancillas are excluded.'],
-  dyadicx:['Theorem 1.1','With X and an explicit scalar the minimum is k + 8 equations for k ≥ 2 at arbitrary width.','Rₖ has angle 2π/2ᵏ. Permutations are structural and ancillas are excluded.'],
+  dyadicx:['Theorem 1.1','With X and the scalar exp(2πi/2ᵏ) the minimum is k + 8 equations for k ≥ 2 at arbitrary width.','Rₖ has angle 2π/2ᵏ. Permutations are structural and ancillas are excluded.'],
   iwama:['Paper','The proposed transformations connect any two equivalent circuits in the CNOT-based Boolean model studied in the paper.'],
   lafont:['Paper','Canonical forms identify the equations needed to relate different sequences of gates in basic wiring and linear Boolean circuits.'],
   comfort:['Theorem 5.10','The circuit relations present real stabilizers with computational ancillas. The proof translates between these circuits and the angle-free ZX-calculus.']

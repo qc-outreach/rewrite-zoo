@@ -367,8 +367,8 @@ const CONTROL_THEORIES = [
     id: 'pbscontrol', name: 'Coherent routing and the quantum switch', paper: 'pbs',
     theorem: 'Proposition 15 · Theorems 23–24 and 25 (p. 11)', page: 10, status: 'complete',
     model: 'Traced PBS diagrams have polarising splitters B, path swaps S, polarisation flips F and boxes [U] for arbitrary complex q × q matrices, q ≥ 1. Here ⊕ puts paths side by side.',
-    semantics: 'Equality of linear maps on polarisation, position and a q-dimensional data register. Each input path has a definite routed output and an associated data matrix.',
-    result: 'Normal forms separate pathwise matrix actions from routing. The ten equation families of Figure 3 are complete and independent. Every map in the paper’s class SLPₙ has a diagram.',
+    semantics: 'For each input path and polarisation, compare the output path, polarisation and data matrix. Theorem 23 is stated for linear maps. When a path matrix is zero the linear map alone does not determine its route.',
+    result: 'Normal forms separate pathwise matrix actions from routing. The ten equation families of Figure 3 are complete and independent. The class SLPₙ consists of permutations of the path–polarisation pairs with a data matrix for each pair. Every such map has a diagram.',
     limits: 'The routing model includes feedback. The minimality theorem concerns equation families, with extra conditions for particular numerical instances on p. 11. Gate count is a separate optimisation problem.',
     related: ['cpbs','pbschannels','qif'],
     rules: [

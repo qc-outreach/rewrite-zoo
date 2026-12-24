@@ -36,7 +36,7 @@ const SETS = [
   {id:'prime',name:'Qudit Clifford',family:'Clifford',dim:'Odd prime qudits',paper:'prime',figure:1,page:4,
    complete:Infinity,minimal:null,example:'C11',gates:'−ω, H, S, CZ',
    note:'For every odd prime p, the sixteen equations hold on at most three wires and suffice at every circuit width. Theorem 4.10 includes global phase. The linked Agda proof uses a projective model. The Lean proof treats exact equality with adjacent generators.',
-   notation:'ω = exp(2πi/p). Choose a generator g of the nonzero field elements. M(g) multiplies a basis label by g. In C3, k runs from 0 to p − 1. In C4, b = g⁻² and a = (1 − g)/(2g²) in the field. A circled plus adds the control modulo p.'},
+   notation:'ω = exp(2πi/p). H is the positive Fourier transform times exp(−iπ(p−1)/4). S gives |j⟩ the phase ω raised to j(j−1)/2. Choose a generator g of the nonzero field elements. M(g) multiplies a basis label by g. In C3, k runs from 0 to p − 1. In C4, b = g⁻² and a = (1 − g)/(2g²) in the field. A circled plus adds the control modulo p.'},
   {id:'ct',name:'Clifford+T',family:'Clifford extensions',dim:'Qubits',paper:'blake',figure:5,page:9,
    complete:2,minimal:1,example:'TX',gates:'ω₈, H, T, CX',
    note:'The equations derive every valid equality on one or two qubits. The minimality theorem covers the one-qubit restriction. It leaves independence at two qubits unsettled.',

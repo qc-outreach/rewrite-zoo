@@ -8,7 +8,7 @@ Object.assign(PAPERS.blake, {
 });
 Object.assign(PAPERS.prime, {
   topic: 'Discrete circuits',
-  scope: 'Figure 1 gives sixteen rules on at most three wires. The theorem covers arbitrary circuit width and exact phases. The Agda model identifies global phases.'
+  scope: 'Figure 1 gives sixteen rules on at most three wires. The theorem covers arbitrary circuit width and exact phases. The linked Agda theorem works modulo global phase.'
 });
 Object.assign(PAPERS.equa, {
   topic: 'Verification',
@@ -110,7 +110,7 @@ Object.assign(PAPERS, {
     title: 'Minimal Equational Theories for Quantum Circuits',
     authors: 'Alexandre Clément, Noé Delorme and Simon Perdrix', short: 'Clément, Delorme and Perdrix', venue: 'LICS 2024', year: 2024, id: '2311.07476',
     topic: 'Universal circuits',
-    note: 'The authors prove independence of a complete family of equations. One schema states that a rotation through 2π with any number of controls acts as the identity.',
+    note: 'The authors prove independence of a complete family of equations. One schema states that the phase gate P(2π) with any number of controls acts as the identity.',
     scope: 'Theorems 3.11 and 4.8 give completeness and minimality for QC. Theorem 4.5 rules out a uniform bound on axiom width in this ordinary unitary circuit language.'
   },
   control: {
@@ -188,7 +188,7 @@ Object.assign(PAPERS, {
   },
   feng: {
     title: 'A complete set of transformation rules for reversible circuits',
-    authors: 'Shiguang Feng and Lvzhou Li', short: 'Feng and Li', venue: 'Preprint', year: 2025, id: '2508.17273',
+    authors: 'Shiguang Feng and Lvzhou Li', short: 'Feng and Li', venue: 'IEEE TCAD 45(8)', year: 2026, id: '2508.17273',
     topic: 'Reversible circuits',
     note: 'Five rule schemata reduce reversible circuits to a canonical form. Each control may test either bit value.',
     scope: 'Theorems 1–3 allow mixed-polarity Toffoli gates with arbitrarily many controls. Completeness in the fixed X, CX, CCX language is a separate question.'
@@ -203,7 +203,7 @@ Object.assign(PAPERS, {
   ding: {
     title: 'How Many Quantum Circuit Identities Are Needed to Generate All Others?',
     authors: 'Yuantian Ding, Nengkun Yu and Xiaokang Qiu', short: 'Ding, Yu and Qiu',
-    venue: 'CAV 2026', year: 2026, url: 'https://yuantianding.github.io/uploads/CAV2026.pdf',
+    venue: 'CAV 2026', year: 2026, url: 'https://doi.org/10.1007/978-3-032-32537-2_14',
     topic: 'Verification',
     note: 'Computational experiments investigate how a small collection of circuit identities can generate larger sets of equivalences used in optimisation.',
     scope: 'The experiments impose width and depth bounds. Results within those bounds leave unrestricted completeness and independence as separate proof obligations.'

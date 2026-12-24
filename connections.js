@@ -5,7 +5,7 @@ Object.assign(PAPERS,{
   linearzx:{
     title:'Diagrammatic Reasoning beyond Clifford+T Quantum Mechanics',
     authors:'Emmanuel Jeandel, Simon Perdrix and Renaud Vilmart',
-    short:'Jeandel, Perdrix and Vilmart',year:2018,venue:'Preprint',id:'1801.10142',topic:'Symbolic parameters',
+    short:'Jeandel, Perdrix and Vilmart',year:2018,venue:'LICS 2018',id:'1801.10142',topic:'Symbolic parameters',
     note:'Linear variables, a multiplicity bound and a nonlinear axiom play distinct roles in ZX completeness.',
     scope:'Theorems 1 and 3 concern linear diagrams with π/4 constants. Theorems 5 and 6 separate the original equations from the extension to arbitrary angles.'
   },
@@ -36,7 +36,7 @@ CONTINUOUS_THEORIES.push({
   model:'The circuit classes Circℤ(G,H) and Circ(G,H) in the extended paper. The first uses integer coefficients for parameters. Clearing denominators extends the test to rational coefficients.',
   semantics:'Pointwise matrix equality for all real parameters. Section 6 also handles an affine rational linear global phase under additional assumptions.',
   result:'For the integer class test a product grid with more than 2λⱼ values in [0,4π) for each variable j, using the degree bounds of §5. Exact decidability follows for the specified cyclotomic gates.',
-  limits:'The global phase procedure assumes injective fixed gates and cyclotomic entries. A successful random trial can be a false positive. This is a decision procedure and supplies no independent rewrite basis.',
+  limits:'Both gate families need cyclotomic entries for the decision procedure. The global phase procedure additionally assumes injective fixed gates. A successful random trial can be a false positive. This is a decision procedure and supplies no independent rewrite basis.',
   related:['linearzx','minimal','generalized'],rules:[]
 });
 function controlledGallery(){

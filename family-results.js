@@ -17,7 +17,7 @@ groupFamily('ct','Clifford+T','qubit','ct bst','normal rigdiscrete signaturewidt
 groupFamily('cnot','CNOT-dihedral','qubit','cnot acr dyadic','',
   'This family includes X. The phase gate Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3.','#compare/cnot');
 groupFamily('cxr','CNOT + Rₖ','qubit','cxr cxt','',
-  'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. Both minima assume exact phases, structural wire permutations and no ancillas.','#compare/cnot');
+  'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.','#compare/cnot');
 groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. EquaCert lists completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
@@ -122,7 +122,7 @@ const familyScope={
   realch:['H, Z, CZ, CH','Complete at all widths with structural wire permutations and no ancillas. The equations include a family indexed by n ≥ 5.'],
   hqc:['Powers and control products','Complete for exact equality of hierarchical qubit circuits using the paper’s eigenangle convention.'],
   pureqml:['Pure QML','Complete for extensional equality of isometries denoted by measurement-free terms in a common typing context.'],
-  pbscontrol:['PBS diagrams','Ten independent equation families give completeness for linear maps on polarisation, position and a data register.'],
+  pbscontrol:['PBS diagrams','Ten independent equation families are complete for routing with a data matrix on each path.'],
   colouredpbs:['Oracle-labelled paths','Seventeen independent equation families suffice for equality of output positions, polarisations and accumulated monoid labels.'],
   cvgaussian:['Gaussian relations · GSA⁺','Complete for positive complex affine Lagrangian relations, including ideal quadrature states. Nonzero scalar factors are invisible.'],
   cvzxgaussian:['Multimode Gaussian ZX','Complete for any finite number of modes in the Gaussian fragment. Nonzero global scalar factors are identified.'],
@@ -189,15 +189,16 @@ function familyEntry(group,key){
   }
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'Complete at all widths for reversible affine maps without added phases at every prime dimension.'};
   if(key==='tofhad'||key==='bscs'){
-    const claim=key==='tofhad'?'Three qubits with X, CX, CCX and H. The seven displayed laws supplement the paired-Hadamard equations. EquaCert covers the two smaller widths and lists widths above three as open.':'Seventeen relation families for three qubits with scalar i, K, S and adjacent CS. EquaCert also covers one and two qubits and lists larger widths as open.';
-    return {...base,paper:key,label:f.gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
+    const scope=key==='tofhad'?'The seven laws on three qubits supplement the repaired paired-Hadamard equations.':'Seventeen relation families for three qubits with K = exp(−iπ/4)H and adjacent CS.';
+    const claim=scope+' EquaCert Figure 6 lists the smaller widths separately and leaves larger widths open.';
+    return {...base,paper:key,label:familyEdition(key).gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
   }
   if(f.href.startsWith('#map/')){
     const m=LANDSCAPE.find(m=>m.id===key);
     return {...base,paper:m.paper,theorem:m.theorem,label:f.gates,claim:f.circuit||m.detail,action:'By width'};
   }
   if(key==='cxr'||key==='cxt')return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,
-    claim:key==='cxr'?'The minimum is k + 4 equations for each integer k ≥ 2.':'At k = 3, seven equations suffice and are necessary.'};
+    claim:key==='cxr'?'The minimum is k + 4 equations for each integer k ≥ 2.':'Eight equations suffice for CX and T (k = 3).'};
   if(f.paper)return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,claim:f.result};
   if(f.kind==='paper')return {...base,paper:key,label:f.gates,claim:PAPERS[key].scope,action:'Source record'};
   return {...base,paper:'equa',theorem:'Figure 6',label:f.gates,claim:f.circuit,action:'Circuit & matrix'};

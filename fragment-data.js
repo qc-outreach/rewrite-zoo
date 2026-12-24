@@ -27,7 +27,7 @@ const FRAGMENTS = {
     name:'Clifford+CS', gates:'ωH, S, CS', kind:'shared',
     group:'', generators:'', status:'k ≤ 3', href:'#map/bscs/3',
     circuit:'Figure 6 records completeness on one and two qubits. EquaCert checks the three-qubit presentation. Four or more qubits remain open in the figure.',
-    matrix:'', note:'The phase belongs to the gate ωH. The linked presentation uses the scalar i and a scaled Hadamard. Allowing ω on its own changes the signature.'
+    matrix:'', note:'The phase belongs to the gate ωH. The linked presentation uses i and K = ω⁻¹H, so ωH = iK. Allowing ω on its own changes the signature.'
   },
   makqubit: {
     name:'Clifford', gates:'H, S, CZ', kind:'finite',

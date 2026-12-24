@@ -102,13 +102,13 @@ for(const [id,d] of Object.entries(data)){
   if(!d.presentation)continue;
   const s=d.presentation;
   assert(!presentations.has(s.id));presentations.add(s.id);
-  for(const [i,row] of s.rows.entries()){
-    const area=$('#zg-gallery'),href=catalogueLink(s,row);
-    const content=i===0?markup:area.innerHTML;
-    assert(content.includes('href="'+esc(href)+'"'),href);
-    assert(content.includes('<svg')&&!/undefined|NaN/.test(content),href);
+  assert(!markup.includes('zg-picker')&&!markup.includes('data-zg-turn'),id);
+  assert.equal((markup.match(/class="law-table"/g)||[]).length,s.rows.length?1:0,id);
+  assert.equal((markup.match(/<tr class="scheme"/g)||[]).length,s.rows.length,id);
+  for(const row of s.rows){
+    const href=catalogueLink(s,row);
+    assert(markup.includes('href="'+esc(href)+'"'),href);
     diagrams.add(href);
-    area.onclick({target:{closest(){return {dataset:{zgTurn:'1'}}}}});
   }
 }
 assert.deepEqual(presentations,new Set(catalogueEntries.map(s=>s.id)));

@@ -120,8 +120,8 @@ const CV_THEORIES = [
     limits: 'Real relations describe ideal quadrature constraints and Gaussian transformations. Adding a normalisable vacuum requires the positive complex extension in Theorem 38 of the Gaussian paper.',
     related: ['cvgauss', 'cvfock'],
     rules: [
-      ['Spider fusion', 'W(a,b) ∘ W(c,d)', 'W(a+c,b+d)', 'W denotes a unary white spider. All four labels belong to K. Fusion also applies to the matching colour in the corresponding spider equations.', 'Appendix A.1 · Definition 55, Fusion', 38],
-      ['Identity spider', 'W(0,0)', 'I', 'The unary spider with both labels zero is a bare wire.', 'Appendix A.1 · Definition 55, Id', 38]
+      ['Spider fusion', 'G(a,b) ∘ G(c,d)', 'G(a+c,b+d)', 'G denotes a unary grey spider. All four labels belong to K.', 'Appendix A.1 · Definition 55, Fusion', 38],
+      ['Identity spider', 'G(0,0)', 'I', 'The unary grey spider with both labels zero is a bare wire.', 'Appendix A.1 · Definition 55, Id', 38]
     ]
   },
   {
@@ -242,8 +242,8 @@ const CV_THEORIES = [
     limits: 'These properties belong to PPRS with the parameter restrictions of Figure 5. They do not automatically hold for arbitrary orientations of a smaller equational presentation.',
     related: ['cvlofi', 'cvheurtel', 'universal'],
     rules: [
-      ['Splitter identity', 'B(0)', 'I₂', 'Zero mixing angle leaves both spatial modes in place.', 'Figure 4 · Eq. (3)', 7],
-      ['Phase reduction', 'P(ψ)', 'P(ψ mod 2π)', 'The directed reduction is used for ψ outside [0,2π). Its equality follows from periodicity.', 'Proposition 15 and Figure 5', 8]
+      ['Splitter identity', 'B(0)', 'I₂', 'Zero mixing angle leaves both spatial modes in place.', 'Figure 5 · Eq. (32)', 9],
+      ['Phase reduction', 'P(ψ)', 'P(ψ mod 2π)', 'The directed reduction is used for ψ outside [0,2π). Its equality follows from periodicity.', 'Figure 5 · Eq. (28)', 9]
     ]
   },
   {

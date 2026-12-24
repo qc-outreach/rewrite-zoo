@@ -154,22 +154,23 @@ function refs(s){
     '<a href="#papers/'+s.paper+'">Theorem details</a>'+proofLinks(s.paper)+
     (s.id==='qutrit'||s.id==='li'?refLink('equa',25,'Correction'):'')+'</div>';
 }
+function discreteTable(s){
+  return resultRules('Rules',RULES[s.id].map((r,i)=>{
+    const {url,figure}=discreteSource(s,r);
+    return ruleRow('rule-'+i,r[0],r[1],ruleHref(s,r),lawDrawing(equation(s.id,r)),ext(url,'Fig. '+esc(figure)+' ↗'));
+  }));
+}
 function setPage(s){
   const [page,theorem]=theoremOf(s);
   const scope=hasTest(s)?'Wire permutations are structural. No ancillas are needed.':
     s.id==='prime'?'The scalar is retained. The Agda proof uses projective equality and the separate Lean proof uses adjacent generators with exact phase.':
-    s.id==='li'?'Here H is i times the positive Fourier transform.':'';
-  const rules=RULES[s.id];
+    '';
   el.innerHTML=`<article class="sub research theory-detail result-page">
     <div class="crumb"><a href="#sets">← Rule sets</a></div>
-    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,['Gates · '+s.gates,scope])}
-    <section class="law-list">
-      <div class="law-head"><h2>Rules <span>${rules.length}</span></h2>
-      <button class="textbtn" type="button" id="viewDiagrams" aria-pressed="false">Show diagrams</button></div>
-      <div id="set-rules" class="law-links">${rules.map(r=>ruleCard(s,r)).join('')}</div>
-    </section>
-    <details class="study-more"><summary>Notation and proof details</summary>
-      <p>${esc(s.notation)}</p><p>${esc(s.note)}</p>
+    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,['Gates · '+s.gates,s.notation,scope])}
+    ${discreteTable(s)}
+    <details class="study-more"><summary>Sources and proof details</summary>
+      <p>${esc(s.note)}</p>
       <div class="refs study-links">${ext(pdf(s),'Figure '+s.figure)}${isMak(s)?refLink('makary',4,'Figure 1'):''}
       ${proofLinks(s.paper)}${s.id==='qutrit'||s.id==='li'?refLink('equa',25,'Correction'):''}
       <button class="textbtn" id="copySet">Copy link</button></div>
@@ -177,12 +178,7 @@ function setPage(s){
     </details>
   </article>`;
   $('#copySet').onclick=copyLink;
-  const toggle=$('#viewDiagrams');
-  toggle.onclick=()=>{
-    const list=$('#set-rules'), expanded=list.classList.toggle('expanded');
-    toggle.setAttribute('aria-pressed',String(expanded));
-    toggle.textContent=expanded?'Hide diagrams':'Show diagrams';
-  };
+  enableArtwork(byPresentation.get(s.id));
 }
 async function copyLink(e){
   const b=e.currentTarget,original=b.innerHTML;
@@ -227,7 +223,8 @@ function showRule(s,r){
   const drawing=modal.querySelector('.detaildraw svg');
   drawing.style.minWidth=(drawing.width.baseVal.value*.78)+'px';
   $('#download').onclick=()=>{
-    const credit='Redrawn from '+PAPERS[s.paper].authors+', '+PAPERS[s.paper].year+(isMak(s)?', Figures 1 and 5, ':', Fig. '+s.figure+', ')+pdf(s)+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
+    const {url:sourceURL,figure}=discreteSource(s,r);
+    const credit='Redrawn from '+PAPERS[s.paper].authors+', '+PAPERS[s.paper].year+', Fig. '+figure+', '+sourceURL+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
     const blob=new Blob([svg.replace('</title>','</title><desc>'+esc(credit)+'</desc>')],{type:'image/svg+xml;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=document.createElement('a');
     a.href=url;a.download=s.id+'-'+r[0]+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);

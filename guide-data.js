@@ -54,18 +54,13 @@ function createGuideData(){
     const tokens=[title,node?.name,node?.label,node?.gates,presentation?.name,presentation?.gates,
       presentation?.dim,theory?.model,paper.authors,paper.short,paper.title,family?.name,aliases[id]]
       .filter(Boolean).join(' ');
-    const galleryIntro=presentation?.explanation||
-      (edition?.note&&edition.note!==short?edition.note:'')||
-      (presentation?.coverage==='Partially illustrated'?'These diagrams show selected equations. See the source for the full system.':'');
     entries[id]={
       id,title,tokens,topic,short,note,scope:ev?.scope||theory?.semantics||'',
       src:[paper.short+' · '+paper.year,paper.title,'#papers/'+paperKey],
       href:node?.href||presentation.href,status:node?.status||presentation?.scope||'',
       gates:theory?'':presentation?.gates||'',rules:presentation?.rows.length||0,
       ec:!!ev&&ev.kind!=='paper',near:family?.items.filter(k=>k!==id&&ids.has(k))||[],
-      group:family?familyResultsURL(family.id):'',presentation,
-      galleryType:presentation?.kind==='legacy'?'':presentation?.coverage||'',
-      galleryIntro,galleryName:presentation?.name||''
+      group:family?familyResultsURL(family.id):'',presentation
     };
   }
   return entries;

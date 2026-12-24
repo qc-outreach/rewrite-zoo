@@ -22,15 +22,24 @@ const checkResult=(hash,n,claim)=>{
   assert(html.includes('class="result-source"'),hash);
   assert(html.includes('<p class="result-claim">'+esc(claim)+'</p>'),hash);
   assert(html.indexOf('result-claim')<html.indexOf('<details'),hash);
-  assert.equal((html.match(/<details class="scheme"/g)||[]).length,n,hash);
-  assert(!html.includes(' open data-selected'),hash);
+  assert.equal((html.match(/<table class="law-table"/g)||[]).length,n?1:0,hash);
+  assert.equal((html.match(/<tr class="scheme"/g)||[]).length,n,hash);
+  assert.equal((html.match(/<th scope="row">/g)||[]).length,n,hash);
+  assert.equal((html.match(/<td class="law-content">/g)||[]).length,n,hash);
+  assert.doesNotMatch(html,/data-expand-laws|viewDiagrams|<details class="scheme"/,hash);
+  if(n){
+    const table=html.split('<table class="law-table"')[1].split('</table>')[0];
+    assert.doesNotMatch(table,/<details| hidden[ >]/,hash);
+    assert.equal((table.match(/role="img"/g)||[]).length,n,hash);
+  }
+  assert(!html.includes(' data-selected'),hash);
   return html;
 };
 const deep=(hash,selector)=>{
   location.hash=hash;route();
   const html=el.innerHTML;
-  assert.equal((html.match(/ open data-selected/g)||[]).length,1,hash);
-  assert(html.includes('id="'+selector+'" open data-selected'),hash);
+  assert.equal((html.match(/ data-selected/g)||[]).length,1,hash);
+  assert(html.includes('id="'+selector+'" data-selected'),hash);
 };
 assert.deepEqual(Object.keys(resultNotes).sort(),theories.map(t=>t.id).sort());
 let total=0;
@@ -40,7 +49,10 @@ for(const t of theories){
   for(const s of conditions)assert(html.includes(esc(s)),t.id);
   for(const [i,r] of t.rules.entries()){
     const href=theoryURL(t)+'/'+(i+1);
-    assert(html.includes('href="'+href+'"')&&html.includes(esc(r[3])),href);
+    assert(html.includes('href="'+href+'"'),href);
+    assert(html.includes(esc(r[1]+' = '+r[2])),href);
+    if(!['exactqc','alternativeqc','projectiveqc'].includes(t.id)||['I','E','Euler','Eᴴ','E′'].includes(r[0]))
+      assert(html.replace('<a href="#theory/exactqc/9">QC rule E</a>','QC rule E').includes(esc(r[3])),href);
     deep(href,'eq-'+(i+1));total++;
   }
 }
@@ -53,9 +65,28 @@ for(const s of catalogueEntries.filter(s=>s.kind==='edition')){
   }
 }
 for(const s of SETS){
-  const html=checkResult('#set/'+s.id,0,discreteResults[s.id]);
+  const html=checkResult('#set/'+s.id,RULES[s.id].length,discreteResults[s.id]);
   for(const row of RULES[s.id])assert(html.includes('href="'+ruleHref(s,row)+'"'));
 }
+// The source varies by row in the two Clifford minimum presentations.
+for(const id of ['makqubit','makreal']){
+  const s=getSet(id);
+  for(const row of RULES[id]){
+    const source=discreteSource(s,row);
+    const binary=row[2]===2;
+    assert.equal(source.figure,binary?5:1);
+    assert.equal(source.url,pageURL('makary',binary?10:4));
+  }
+}
+// Grey spiders have the plain unary fusion and identity equations.
+for(const row of theoryById('cvlagrangian').rules){
+  assert(row[1].startsWith('G('));
+  assert(schemeSpec(row).a.startsWith('G('));
+}
+assert.equal(figurePages.cvpprs[0],9);
+assert(theoryById('cvpprs').rules.every(r=>r[5]===9));
+assert.equal(LANDSCAPE.find(s=>s.id==='ancilla').sem,'Isometry');
+assert(corrections.stabilizer===25);
 for(const id of ['',...Object.keys(branches)]){
   location.hash=branchURL(id);route();
   const match=theories.filter(t=>!id||id===t.branch);

@@ -27,8 +27,8 @@
     [3, 1, 'Sq(κ)@0 Sq(τ)@0', 'Sq(τκ)@0']
   ]);
   optics('cvlagrangian', [
-    [1, 1, 'W(c,d)@0 W(a,b)@0', 'W(a+c,b+d)@0'],
-    [2, 1, 'W(0,0)@0', '']
+    [1, 1, 'G(c,d)@0 G(a,b)@0', 'G(a+c,b+d)@0'],
+    [2, 1, 'G(0,0)@0', '']
   ]);
   optics('cvdiscard', [
     [1, 1, 'V@0 <discard@0', '<discard@0',
