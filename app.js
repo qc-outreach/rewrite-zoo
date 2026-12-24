@@ -17,7 +17,7 @@ function icon(k,size=18){
 }
 const count=Object.values(RULES).flat().length;
 $('#stats').innerHTML=[['sets','grid',SETS.length,'rule sets'],['rules','rule',count,'rules'],['theories','table',theories.length,'results'],['papers','papers',Object.keys(PAPERS).length,'papers']].map(([key,i,n,s])=>'<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
-$('.feature').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
+$('.feature-equation').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
 const attrs={family:'Circuit family',dim:'Dimension',result:'Result'};
 const values={
  family:[...new Set(SETS.map(s=>s.family))],
