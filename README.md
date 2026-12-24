@@ -59,3 +59,12 @@ The site redraws and labels equations from the following papers. Rule occurrence
 - [Makary, 2026](https://arxiv.org/abs/2612.04550), §6.1 and Figures 1 and 5. The comparison also uses [Makary's dyadic minima](https://arxiv.org/abs/2612.09396), Theorem 1.1.
 
 For corrections, [open an issue](https://github.com/qc-outreach/rewrite-zoo/issues) with a rule link and a reference.
+
+## EquaCert companion
+
+[Use EquaCert](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert) connects the catalogue to the [public v1.0.0 proof archive](https://doi.org/10.5281/zenodo.24562505). The [rule viewer](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/verify/rev/R2) pairs 105 diagrams with declarations from the archive and links to matching lines in the public GitHub quickstart. The other 14 diagrams have teaching syntax only. A declaration gives the permitted equation. The theorem, proof and scope are separate.
+
+- Use the [playground](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/learn) to check a permutation, derive D, recover R2 after replacing it and find a parity invariant for a Clifford rule. The browser checks the exercise steps locally in JavaScript.
+- The [starter](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/start) makes a local ZIP. Its README explains how to check the standalone Agda example and two fixed derivations using EquaCert. The transfer proof takes the old theorem as input. Entering a new specification creates goals for the researcher to formalise.
+- Run `node verify_equacert.cjs` with Node 18 or later to exercise these views. Pass a ZIP filename as the optional first argument to save a fresh test project. The [reproduction guide](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/run) separates the exercises, the published checks and the working GitHub release.
+- Keep the MIT notice on the Agda excerpts in `ec-source.js`. When updating versions, compare the declarations, theorem statements, paths and source line numbers against the pinned archive and commit before changing links.

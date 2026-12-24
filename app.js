@@ -184,13 +184,14 @@ function route(){
   const s=getSet(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
-    showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
+    showRule(s,getRule(s,label)); equaCert.bridge(page,id,label); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
     return;
   }
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
   const titles={families:'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  titles.equacert='Use EquaCert';
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   $('.menu').setAttribute('aria-expanded','false');
   const fromList=['sets','rules'].includes(current);
@@ -221,7 +222,9 @@ function route(){
   else if(page==='papers'||page==='open')libraryPage(page,id);
   else if(page==='contribute')contributePage(id,label);
   else if(page==='set')setPage(s);
+  else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
+  equaCert.bridge(page,id,label);
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
   if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
 }
