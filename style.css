@@ -39,7 +39,7 @@ button{border:none;background:none;padding:0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 header :focus-visible,#hero :focus-visible{outline-color:var(--light-blue)}
 h1,h2,h3,b,strong{font-weight:680;line-height:1.2}
-h1,.heading h2{color:var(--deep);font-weight:735;letter-spacing:-.043em;line-height:1.1;text-wrap:balance}
+h1,.heading h2{color:var(--deep);font-weight:715;letter-spacing:-.031em;line-height:1.1;text-wrap:balance}
 h1{font-size:clamp(2rem,3.8vw,3rem)}
 .heading h2{font-size:1.68rem}
 ::selection{background:var(--selected);color:var(--deep)}
@@ -53,7 +53,7 @@ header{background:var(--night);color:white;border-bottom:1px solid #ffffff1a}
 .bar{min-height:68px;gap:32px}
 .bar a,#stats a,.card,.group a,.refs a,.step a,.crumb a,.dialogtop a{text-decoration:none}
 .bar a{color:inherit}
-.brand{font-size:1.2rem;font-weight:720;letter-spacing:-.042em;line-height:1.1;gap:11px;margin-right:auto}
+.brand{font-size:1.2rem;font-weight:705;letter-spacing:-.029em;line-height:1.1;gap:11px;margin-right:auto}
 .brand img{width:37px;height:37px}
 nav{gap:24px;align-self:stretch}
 .bar nav a,.bar .github{font-size:.93rem;font-weight:530;gap:8px;color:#c7d2e7}
@@ -71,17 +71,17 @@ nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:3px
   column-gap:4%;padding:44px 0 43px;align-items:center;position:relative
 }
 .intro h1{
-  color:#fff;font-size:clamp(3rem,5.15vw,4.7rem);font-weight:755;line-height:1.01;
-  letter-spacing:-.056em;text-wrap:initial;
+  color:#fff;font-size:clamp(3rem,5.15vw,4.7rem);font-weight:735;line-height:1.03;
+  letter-spacing:-.031em;word-spacing:.018em;text-wrap:initial;
 }
 .intro h1 em{
-  display:block;font-style:normal;color:#82abff;letter-spacing:-.055em;
+  display:block;font-style:normal;color:#82abff;letter-spacing:inherit;
   background:linear-gradient(99deg,#6691ff 0%,#8fc5ff 75%);background-clip:text;-webkit-background-clip:text;
   width:fit-content;padding:0 .06em .045em 0;
 }
 @supports(background-clip:text){.intro h1 em{color:transparent}}
 .intro h1 em::selection{color:var(--deep)}
-.intro p{font-size:clamp(1rem,1.29vw,1.12rem);line-height:1.55;margin-top:16px;max-width:560px;color:#cbd5ea;letter-spacing:-.005em;text-wrap:pretty}
+.intro p{font-size:clamp(1rem,1.29vw,1.12rem);line-height:1.55;margin-top:16px;max-width:560px;color:#cbd5ea;letter-spacing:-.005em;text-wrap:balance}
 #stats{margin-top:22px;gap:clamp(11px,1.18vw,17px);flex-wrap:wrap}
 #stats a{gap:5px;font-size:.92rem;color:#c5d0e6;line-height:1.15}
 #stats a+a{border-left:1px solid #ffffff35;padding-left:clamp(11px,1.18vw,17px)}
@@ -214,6 +214,11 @@ dialog::backdrop{background:#101b30a8}
   #stats a:nth-child(even){padding-left:18px}
   #stats svg{width:17px}
 }
+@media(min-width:1011px) and (max-width:1120px){
+  #stats{gap:9px}
+  #stats a+a{padding-left:9px}
+  #stats svg{width:16px;margin-right:0}
+}
 @media(max-width:1010px){
   .intro{padding:34px 0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:3%}
   .intro h1{font-size:5.82vw}
@@ -225,7 +230,7 @@ dialog::backdrop{background:#101b30a8}
   #hero{background:radial-gradient(ellipse 95% 55% at 88% 100%,#142f6c,transparent),var(--night)}
   .phase-field{inset:auto 0 0;width:100%;height:40%;mask-image:linear-gradient(transparent,#000 64%)}
   .intro{grid-template-columns:1fr;padding:27px 0 20px;gap:0}
-  .intro h1{font-size:clamp(2.15rem,11vw,3.36rem);letter-spacing:-.049em;line-height:1.03}
+  .intro h1{font-size:clamp(2.15rem,11vw,3.36rem);letter-spacing:-.029em;line-height:1.04}
   .intro p{font-size:1rem;line-height:1.45;text-wrap:balance}
   #stats{gap:10px;margin-top:17px}
   #stats a{font-size:.85rem;gap:4px}

@@ -115,14 +115,15 @@ a.btn{text-decoration:none;display:inline-flex}
   .hero-actions{margin-top:20px;gap:8px}
   .hero-actions .btn{font-size:.85rem;padding:9px 11px}
 }
-@media(max-width:350px){
-  .hero-actions .btn{padding-inline:7px;font-size:.8rem}
-}
 
 @media(max-width:450px), (min-width:651px) and (max-width:780px){
   .hero-actions{gap:7px}
   .hero-actions .btn{font-size:.82rem;padding:9px 10px}
   .hero-actions .primary span{display:none}
+}
+@media(min-width:651px) and (max-width:710px){
+  .hero-actions{gap:6px}
+  .hero-actions .btn{padding-inline:6px}
 }
 @media(max-width:380px){
   .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
