@@ -1,0 +1,72 @@
+/* A quiet third action in the existing cover credit line. */
+#hero .home-signoff {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.625rem 1.5rem;
+  padding-bottom:max(.55rem,env(safe-area-inset-bottom));
+}
+#hero .home-signoff .curator-credit {padding-bottom:0}
+#watch-tour {
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  flex:none;
+  min-height:44px;
+  color:#fffaf0;
+  font:500 .975rem/1.35 var(--sans);
+  text-shadow:0 1px 5px #07171699;
+  border-radius:4px;
+}
+#watch-tour svg {width:27px;height:27px;fill:currentColor}
+#watch-tour circle {fill:none;stroke:currentColor;stroke-width:1.4}
+#watch-tour span {font-size:.875rem;color:#ffe9bf;font-variant-numeric:tabular-nums}
+#watch-tour:hover, #watch-tour:focus-visible {color:#ffe1a3}
+#watch-tour:hover circle {fill:#fff2}
+#hero #watch-tour:focus-visible {outline-color:#ffe1a3}
+
+@media (max-aspect-ratio:1/1), (max-width:760px) and (max-aspect-ratio:4/3), (max-width:680px) {
+  #hero .home-signoff {
+    flex-direction:column;
+    justify-content:center;
+    padding-bottom:max(1rem,env(safe-area-inset-bottom));
+  }
+  #hero .home-signoff .curator-credit {text-align:center}
+}
+@media (max-aspect-ratio:1/1), (max-width:760px) and (max-aspect-ratio:4/3) {
+  #hero .intro {padding-bottom:.65rem}
+}
+#tour-dialog {
+  color:#fffaf0;
+  background:#0b2424;
+  padding:0;
+  border:0;
+  border-radius:14px;
+  box-shadow:0 22px 92px #06141566;
+  width:min(94vw,1120px,calc((94dvh - 52px) * 16 / 9));
+  max-height:94dvh;
+  overflow:auto;
+}
+#tour-dialog::backdrop {background:rgb(5 21 21 / 78%)}
+#tour-dialog .tour-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 6px 4px 18px;
+  font:500 1rem/1.25 var(--sans);
+}
+#tour-dialog button {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  flex:none;
+  border-radius:50%;
+}
+#tour-dialog button:hover {background:#fff2}
+#tour-dialog button:focus-visible {outline:2px solid #ffe1a3;outline-offset:-3px}
+#tour-dialog svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#tour-dialog video {display:block;width:100%;aspect-ratio:16/9;background:#071716}
+#tour-dialog.portrait {width:min(94vw,calc((94dvh - 52px) * 9 / 16))}
+#tour-dialog.portrait video {aspect-ratio:9/16}
+#tour-dialog .tour-fallback:not([hidden]) {display:block;padding:1rem;text-align:center;color:#ffe1a3}

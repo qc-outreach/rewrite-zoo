@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:01.210 --> 00:00:03.040 line:3%
+How much do we actually know
+
+00:00:03.040 --> 00:00:05.870 line:3%
+about the equational theories of quantum circuits?
+
+00:00:06.940 --> 00:00:09.520 line:3%
+And how do all these results fit together?
+
+00:00:10.560 --> 00:00:13.210 line:3%
+Welcome to the Quantum Circuit Rewrite Zoo,
+
+00:00:13.810 --> 00:00:16.790 line:3%
+an interactive map of this research landscape.
+
+00:00:18.500 --> 00:00:20.600 line:3%
+Explore different circuit families
+
+00:00:20.600 --> 00:00:22.940 line:3%
+and discover how they’re connected.
+
+00:00:23.680 --> 00:00:27.340 line:3%
+For each family, you can examine its rewrite rules,
+
+00:00:27.640 --> 00:00:29.630 line:3%
+discover what has been proved,
+
+00:00:29.860 --> 00:00:32.360 line:3%
+and understand under which assumptions.
+
+00:00:32.990 --> 00:00:35.860 line:3%
+For example, seven rules suffice
+
+00:00:35.860 --> 00:00:38.390 line:3%
+for reversible circuits built from NOT,
+
+00:00:38.390 --> 00:00:40.210 line:3%
+CNOT and Toffoli
+
+00:00:40.210 --> 00:00:42.090 line:3%
+on up to four wires.
+
+00:00:42.540 --> 00:00:45.300 line:3%
+Meanwhile, sixteen rules suffice
+
+00:00:45.300 --> 00:00:48.760 line:3%
+for Clifford circuits in every odd prime dimension,
+
+00:00:49.000 --> 00:00:50.890 line:3%
+on any number of wires.
+
+00:00:51.820 --> 00:00:54.290 line:3%
+You can even explore how EquaCert
+
+00:00:54.290 --> 00:00:56.920 line:3%
+formally verifies completeness results.
+
+00:00:58.810 --> 00:01:00.500 line:3%
+Whether you’re entering the field
+
+00:01:00.560 --> 00:01:02.930 line:3%
+or looking for your next research problems,
+
+00:01:03.320 --> 00:01:05.890 line:3%
+the Zoo helps you see the bigger picture.
+
+00:01:07.590 --> 00:01:09.140 line:3%
+Discover what we know,
+
+00:01:09.270 --> 00:01:10.790 line:3%
+how it all connects,
+
+00:01:10.970 --> 00:01:13.110 line:3%
+and what remains to be discovered.

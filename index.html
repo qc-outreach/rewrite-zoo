@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="typography.css?v=2-ink1">
   <link rel="stylesheet" href="family-connections.css?v=valley-1">
   <link rel="stylesheet" href="explore-examples.css?v=3">
+  <link rel="stylesheet" href="tour/watch.css?v=1">
   <script defer src="rules.js?v=4"></script>
   <script defer src="catalogue.js?v=4"></script>
   <script defer src="references.js?v=4"></script>
@@ -125,7 +126,13 @@
             <a class="home-try" href="#try">Try EquaCert</a>
           </div>
         </div>
-        <small class="wrap curator-credit"><span>Curated by Sarah Meng Li</span> <span>and ChatGPT Astra 6.3</span></small>
+        <div class="wrap home-signoff">
+          <button type="button" id="watch-tour" aria-haspopup="dialog" aria-controls="tour-dialog">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"/><path d="M11 8.8 19 14l-8 5.2z"/></svg>
+            Watch the tour <span>1:14</span>
+          </button>
+          <small class="curator-credit"><span>Curated by Sarah Meng Li</span> <span>and ChatGPT Astra 6.3</span></small>
+        </div>
       </div>
     </section>
     <div class="wrap" id="page"></div>
@@ -153,5 +160,19 @@
     </div>
   </footer>
   <dialog id="detail" aria-labelledby="modalName"></dialog>
+  <dialog id="tour-dialog" aria-labelledby="tour-title">
+    <div class="tour-bar">
+      <span id="tour-title">Quantum Circuit Rewrite Zoo</span>
+      <button type="button" aria-label="Close tour" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+      </button>
+    </div>
+    <video aria-label="Website tour" controls playsinline preload="none">
+      <track kind="captions" src="tour/en.vtt" srclang="en" label="English">
+      <track kind="subtitles" src="tour/zh.vtt" srclang="zh" label="简体中文">
+    </video>
+    <a class="tour-fallback" href="tour/landscape.mp4" hidden>Open the video directly</a>
+  </dialog>
+  <script src="tour/watch.js?v=1"></script>
 </body>
 </html>
