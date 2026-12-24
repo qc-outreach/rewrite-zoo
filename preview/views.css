@@ -136,7 +136,7 @@ body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var
 .dawn-view #stats{margin-top:clamp(20px,2.1vw,36px)}
 .dawn-view #stats a,.dawn-view #stats b{color:#fffdf9}
 .dawn-view #stats a+a:before{border-color:#f1dfbf85}
-.dawn-view #stats a:hover{color:#ffe7c2}
+.dawn-view #stats a:hover,.dawn-view #stats a:hover b{color:#ffe7c2}
 .dawn-view #hero .feature-equation g{stroke:#214849}
 .dawn-view #hero .feature-equation rect{fill:#e2ede6;stroke:#436f67}
 .dawn-view #hero .feature-equation text{fill:#15373b}
@@ -152,7 +152,10 @@ body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var
   .dawn-view .intro{min-height:clamp(325px,34vw,370px);padding-block:30px}
   .dawn-view .intro h1{font-size:5.16vw}
   .dawn-view .intro p{max-width:48%;width:48%;font-size:1rem}
-  .dawn-view .seascape{background-position:58% center}
+  .dawn-view .seascape{
+    background-position:58% center;
+    background-image:linear-gradient(90deg,rgba(8,26,29,.46),rgba(8,26,29,.49) 45%,transparent 63%),url("observatory.webp");
+  }
   .dawn-view .intro p a{white-space:normal}
   .dawn-view #stats a{font-size:.845rem}
   .dawn-view #stats a+a:before{margin:0 .6vw 0 1vw}
@@ -165,10 +168,10 @@ body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var
   }
   .dawn-view .intro{padding:68vw 0 clamp(28px,6.6vw,48px);min-height:0;align-items:center;text-align:center}
   .dawn-view .intro h1{font-size:clamp(2.1rem,10vw,3.3rem);line-height:1.06}
-  .dawn-view .intro p{max-width:95%;width:26em;font-size:1rem;line-height:1.45;margin-top:15px}
+  .dawn-view .intro p{max-width:100%;width:26em;font-size:1rem;line-height:1.45;margin-top:15px}
   .dawn-view #stats{margin-top:19px;justify-content:center}
 }
 @media(min-width:551px) and (max-width:760px){
-  .dawn-view .seascape{background-size:cover,100% auto;background-position:50% 21%}
-  .dawn-view .intro{padding:55vw 0 35px}
+  .dawn-view .seascape{background-size:cover,100% auto;background-position:50% 9%}
+  .dawn-view .intro{padding:61vw 0 35px}
 }

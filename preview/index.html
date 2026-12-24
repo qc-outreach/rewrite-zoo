@@ -10,6 +10,14 @@
   <script>
     const layoutChoice=new URLSearchParams(location.search).get('layout');
     if(layoutChoice==='dawn'||layoutChoice==='circuit')document.documentElement.classList.add(layoutChoice+'-view');
+    if(layoutChoice==='dawn' && (!location.hash || location.hash.startsWith('#sets'))){
+      const cover=document.createElement('link');
+      cover.rel='preload';
+      cover.as='image';
+      cover.href=window.matchMedia('(max-width:760px)').matches?'observatory-portrait.webp':'observatory.webp';
+      cover.fetchPriority='high';
+      document.head.appendChild(cover);
+    }
   </script>
   <link rel="icon" href="mark.svg?v=coast-1" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=coast-1">
@@ -19,7 +27,7 @@
   <link rel="stylesheet" href="../theories.css?v=coast-1">
   <link rel="stylesheet" href="../families.css?v=group-1">
   <link rel="stylesheet" href="../equacert.css?v=coast-1">
-  <link rel="stylesheet" href="views.css?v=2">
+  <link rel="stylesheet" href="views.css?v=3">
   <link rel="stylesheet" href="../presentations.css?v=1">
   <script defer src="../rules.js?v=4"></script>
   <script defer src="../catalogue.js?v=4"></script>
