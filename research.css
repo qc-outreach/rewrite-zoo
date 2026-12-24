@@ -78,7 +78,7 @@ a.btn{text-decoration:none;display:inline-flex}.hero-actions .btn{border-color:#
 @media(max-width:880px){
  .map-layout,.records{grid-template-columns:1fr}#mapInfo{position:static}.map-return{display:inline}
  .width-map thead th{position:static}.tile{min-height:44px}
- .intro{grid-template-columns:1fr;padding:32px 0}.feature{display:none}.collection .search{flex-basis:100%}.collection .choice{flex-basis:30%}
+ .collection .search{flex-basis:100%}.collection .choice{flex-basis:30%}
  .research-filters .textbtn{min-height:40px}
 }
 @media(max-width:650px){
@@ -104,8 +104,8 @@ a.btn{text-decoration:none;display:inline-flex}.hero-actions .btn{border-color:#
 }
 
 @media(max-width:650px){
-  .intro{padding:25px 0 22px}
-  .feature{display:flex;margin-top:20px;flex-direction:row;gap:14px;justify-content:flex-start;border-top:1px solid var(--line);padding-top:14px}
+  .intro{grid-template-columns:1fr;padding:25px 0 22px}
+  .feature{margin-top:20px;flex-direction:row;gap:14px;justify-content:flex-start;border-top:1px solid var(--line);padding-top:14px}
   .feature-equation{width:min(59%,260px)}
   .feature-caption{letter-spacing:.035em;font-size:.71rem;text-transform:none;margin-top:0;gap:4px}
   .feature-caption::before,.feature-caption::after{display:none}
@@ -114,4 +114,18 @@ a.btn{text-decoration:none;display:inline-flex}.hero-actions .btn{border-color:#
 @media(max-width:350px){
   .hero-actions .btn{padding-inline:7px;font-size:.8rem}
   .feature-caption{letter-spacing:0}
+}
+
+@media(min-width:651px) and (max-width:880px){
+  .intro{grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);gap:0 3%;padding:30px 0}
+  .intro>div{display:contents}
+  .intro h1{grid-column:1/-1;font-size:clamp(2.35rem,6.1vw,3.2rem)}
+  .intro p{font-size:1rem;text-wrap:balance}
+  .intro #stats{margin-top:16px}
+  .hero-actions{margin-top:20px;gap:8px}
+  .hero-actions .btn{font-size:.85rem;padding:9px 11px}
+  .feature{grid-area:2/2/5/3}
+  .feature-equation{width:100%}
+  .feature-caption{font-size:.68rem}
+  .feature-caption::before,.feature-caption::after{width:18px}
 }

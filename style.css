@@ -61,11 +61,11 @@ nav a{height:100%;position:relative}
 nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--gold)}
 nav a:hover,.github:hover,nav a[aria-current]{color:var(--gold)!important}
 .github{padding-left:27px;border-left:1px solid #495467}
-#hero{background:linear-gradient(105deg,#fbfaf6 24%,#f8f4ec 100%);overflow:hidden;border-bottom:1px solid var(--line)}
+#hero{background:linear-gradient(105deg,#fbfaf6 24%,#f8f4ec 100%);overflow:clip;border-bottom:1px solid var(--line)}
 .intro{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(0,1fr);gap:3%;padding:45px 0 42px;align-items:center;position:relative}
 .intro h1{font-size:clamp(2.3rem,4vw,3.55rem);letter-spacing:-.045em}
 .intro h1 em{color:var(--accent);white-space:nowrap;letter-spacing:-.04em}
-.intro p{font-size:1.12rem;line-height:1.55;margin-top:12px;max-width:590px;color:var(--body);letter-spacing:-.005em}
+.intro p{text-wrap:pretty;font-size:1.12rem;line-height:1.55;margin-top:12px;max-width:590px;color:var(--body);letter-spacing:-.005em}
 #stats{margin-top:22px;gap:clamp(12px,1.35vw,20px);flex-wrap:wrap}
 #stats a{gap:5px;font-size:.95rem;color:var(--body);line-height:1.1}
 #stats a+a{border-left:1px solid var(--line);padding-left:clamp(12px,1.35vw,20px)}
@@ -196,14 +196,16 @@ dialog::backdrop{background:#101b30a8}
 @media(min-width:1450px){.wrap{width:min(1250px,88%)}.catalogue{gap:44px;grid-template-columns:234px minmax(0,1fr)}}
 @media(max-width:1190px){.grid{gap:14px}.catalogue{grid-template-columns:204px minmax(0,1fr);gap:23px}.info{padding:15px 13px}dl div{font-size:.84rem}.byline{font-size:.8rem}aside{padding-right:17px}label{font-size:.88rem;gap:8px}}
 @media(max-width:1080px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-template-columns:repeat(3,minmax(0,1fr))}.info{padding:17px}dl div{font-size:.9rem}.intro{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)}.intro p{font-size:1.05rem}.bar,nav{gap:22px}.github{padding-left:20px}.byline{font-size:.87rem}}
-@media(max-width:850px){.catalogue{display:flex;flex-direction:column;gap:0;position:relative}.toolbar{margin-bottom:10px}.heading{margin-top:17px}.bar{gap:18px}nav{gap:18px}.github span{display:none}aside{display:none;border:none;padding:18px;background:var(--paper);border-radius:8px;order:0}aside.open{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0}aside fieldset{margin:0}aside legend{font-size:.75rem}.filtertop{grid-column:1/-1;margin:0}.library{display:contents}#mobile{display:flex;height:48px}.toolbar{order:-1}.intro{grid-template-columns:1fr;padding:36px 0;gap:0}.intro h1{font-size:clamp(2.35rem,6.1vw,3.2rem)}.feature{display:none}.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr;gap:22px}.bounds{padding:16px}.sub{padding-top:28px}}
-@media(max-width:650px){.wrap{width:91%}.bar{flex-wrap:wrap;gap:0}.brand{font-size:1.22rem}.github{border:0}.github span{display:block}nav{order:3;flex:1 0 100%;height:42px;justify-content:space-between;gap:10px;margin-top:6px}nav a{font-size:.92rem}.intro{padding:28px 0}.intro h1{font-size:clamp(2.35rem,9.5vw,3rem);line-height:1.06}.intro h1 em{display:block}.intro p{font-size:1rem;line-height:1.5}#stats{gap:10px;margin-top:18px}#stats a{font-size:.85rem;gap:4px}#stats a+a{padding-left:10px}#stats svg{width:16px;margin-right:0}.catalogue{padding-top:23px}.search{padding:0 11px;gap:8px}.search input::placeholder{font-size:.9rem}kbd{display:none}#mobile{font-size:.86rem;padding:8px 10px}.heading h2{font-size:1.45rem}.info{padding:15px}.grid,.wide{grid-template-columns:1fr;gap:17px}.drawing{height:114px}.drawing svg{max-width:290px}.small .drawing{height:126px}.small .drawing svg{max-height:102px}.filtertop{margin:0 0 15px}aside.open{display:block}aside fieldset+fieldset{margin-top:16px}.byline{font-size:.89rem}dl div{font-size:.92rem}label{font-size:.97rem}dialog{padding:20px 17px}.refs,.actions{gap:7px}.detaildraw{padding:12px}.step{font-size:.85rem}footer .wrap{font-size:.83rem}.btn{padding:8px 10px}.bounds dl div{font-size:.93rem}}
-@media(max-width:520px){
+@media(max-width:850px){.catalogue{display:flex;flex-direction:column;gap:0;position:relative}.toolbar{margin-bottom:10px}.heading{margin-top:17px}.bar{gap:18px}nav{gap:18px}.github span{display:none}aside{display:none;border:none;padding:18px;background:var(--paper);border-radius:8px;order:0}aside.open{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0}aside fieldset{margin:0}aside legend{font-size:.75rem}.filtertop{grid-column:1/-1;margin:0}.library{display:contents}#mobile{display:flex;height:48px}.toolbar{order:-1}.intro{grid-template-columns:1fr;padding:36px 0;gap:0}.intro h1{font-size:clamp(2.35rem,6.1vw,3.2rem)}.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr;gap:22px}.bounds{padding:16px}.sub{padding-top:28px}}
+@media(max-width:650px){.wrap{width:91%}.bar{flex-wrap:wrap;gap:0}.brand{font-size:1.22rem}.github{border:0}.github span{display:block}nav{order:3;flex:1 0 100%;height:42px;justify-content:space-between;gap:10px;margin-top:6px}nav a{font-size:.92rem}.intro{padding:28px 0}.intro h1{font-size:clamp(2.35rem,9.5vw,3rem);line-height:1.06}.intro h1 em{display:block}.intro p{font-size:1rem;line-height:1.5;text-wrap:balance}#stats{gap:10px;margin-top:18px}#stats a{font-size:.85rem;gap:4px}#stats a+a{padding-left:10px}#stats svg{width:16px;margin-right:0}.catalogue{padding-top:23px}.search{padding:0 11px;gap:8px}.search input::placeholder{font-size:.9rem}kbd{display:none}#mobile{font-size:.86rem;padding:8px 10px}.heading h2{font-size:1.45rem}.info{padding:15px}.grid,.wide{grid-template-columns:1fr;gap:17px}.drawing{height:114px}.drawing svg{max-width:290px}.small .drawing{height:126px}.small .drawing svg{max-height:102px}.filtertop{margin:0 0 15px}aside.open{display:block}aside fieldset+fieldset{margin-top:16px}.byline{font-size:.89rem}dl div{font-size:.92rem}label{font-size:.97rem}dialog{padding:20px 17px}.refs,.actions{gap:7px}.detaildraw{padding:12px}.step{font-size:.85rem}footer .wrap{font-size:.83rem}.btn{padding:8px 10px}.bounds dl div{font-size:.93rem}}
+@media(max-width:520px), (min-width:651px) and (max-width:880px){
   #stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px 0;max-width:340px}
   #stats a{font-size:.92rem;gap:6px}
   #stats a:nth-child(odd){padding-left:0;border-left:none}
   #stats a:nth-child(even){padding-left:18px}
   #stats svg{width:17px}
+}
+@media(max-width:520px){
   .heading h2{font-size:1.42rem;gap:6px}
   .heading h2 span{padding:3px 6px;font-size:.81rem}
 }
