@@ -17,9 +17,7 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   assert.doesNotMatch(shell,/href="#(?:equacert|try)|Try EquaCert/i);
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
-assert(!intro.includes('specimen')&&!intro.includes('feature-equation'));
-assert.equal(html.split('class="wrap specimen"').length,2);
-assert(html.includes('<div id="explore-examples" hidden>'));
+assert.doesNotMatch(html,/id="explore-examples"|class="wrap specimen"|feature-equation|featured\.js|plate-(?:prev|next)/);
 assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree']);
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
@@ -32,12 +30,11 @@ function loadSite(source,base='',hash=''){
   const get=key=>{
     const rendered=elements.get('#page')?.innerHTML||'';
     if(key==='#zg-query'&&!rendered.includes('id="zg-query"'))return null;
-    if(key==='circuit-tree .ct-stage'&&!rendered.includes('<circuit-tree'))return null;
-    if(key==='#explore-examples'&&!source.includes('id="explore-examples"'))return null;
+    if(key==='.feature-equation'&&!source.includes('class="feature-equation"'))return null;
+    if(key==='.detaildraw svg')return {width:{baseVal:{value:300}},style:{}};
     if(key.startsWith('#zg-count-')&&!source.includes('id="'+key.slice(1)+'"'))return null;
     if(!elements.has(key))elements.set(key,{
       querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
-      append(child){child.parentNode=this},
       showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(){}
     });
     return elements.get(key);
@@ -59,37 +56,37 @@ assert.equal($('#zg-count-theories').textContent,theories.length+' results');
 assert.equal($('#zg-count-papers').textContent,String(Object.keys(PAPERS).length));
 assert.equal($('#zg-nav-rules').textContent,String(catalogueRowCount));
 assert.equal($('#zg-nav-papers').textContent,String(Object.keys(PAPERS).length));
-const bar=$('#explore-examples');
-assert(bar.hidden);
 assert(navigate('#families/all').includes('fm-board'));
-assert($('#hero').hidden&&bar.hidden);
-assert(navigate('#families/tree').includes('<circuit-tree'));
-assert($('#hero').hidden&&!bar.hidden);
-assert.equal(bar.parentNode,$('circuit-tree .ct-stage'));
-const featured=new Set();
-for(let i=1;i<=6;i++){
-  const target=$('.feature').href;
-  assert.equal(target,$('.feature-equation').href);
-  assert($('.feature-equation').innerHTML.includes('<svg'));
-  assert.equal($('#position').textContent,i+' / 6');
-  featured.add(target);
-  $('#plate-next').onclick();
-}
-assert.equal(featured.size,6);
-assert.equal($('.feature').href,'#rule/real/CZr');
-$('#plate-prev').onclick();assert.equal($('#position').textContent,'6 / 6');
+assert($('#hero').hidden);
+const noCarousel=hash=>{
+  const markup=navigate(hash);
+  assert.doesNotMatch(markup,/Featured circuit identities|id="explore-examples"|plate-next|feature-equation/);
+  return markup;
+};
+assert(noCarousel('#families/tree').includes('<circuit-tree'));
+assert($('#hero').hidden);
 $('#zg-open').onclick();assert($('#zg-menu').open);
-assert(navigate('#explore').includes('Reversible circuits'));
+assert(noCarousel('#explore').includes('Reversible circuits'));
 assert(!$('#zg-menu').open);assert($('#hero').hidden);
-assert(!bar.hidden&&bar.parentNode===el);
-assert.equal($('#position').textContent,'6 / 6');
-assert(navigate('#explore/topics').includes('Continuous variables'));
-assert(bar.hidden);
-navigate('#explore/rev');assert(bar.hidden);
-navigate('#try');assert(bar.hidden);
-navigate('#home');assert(bar.hidden&&!$('#hero').hidden);
-navigate('#families/tree');assert(!bar.hidden&&bar.parentNode===$('circuit-tree .ct-stage'));
-$('#plate-next').onclick();assert.equal($('#position').textContent,'1 / 6');
+assert(noCarousel('#explore/topics').includes('Continuous variables'));
+noCarousel('#explore/rev');
+noCarousel('#explore/search');
+navigate('#home');assert(!$('#hero').hidden);
+noCarousel('#families/tree');
+// Each former example still opens from its original Rules catalogue card.
+navigate('#rules');
+const cards=$('#results').innerHTML;
+for(const path of ['real/CZr','rev/R3','prime/C11','ct/CSH','qutrit/KC','qubit/CPh']){
+  const href='#rule/'+path;
+  assert(cards.includes('href="'+href+'"'),href);
+  navigate(href);
+  const [id,code]=path.split('/');
+  const row=getRule(getSet(id),code);
+  assert(modal.open&&modal.innerHTML.includes(esc(row[1])),href);
+  assert(modal.innerHTML.includes(equation(id,row)),href);
+  closeRule();
+  assert.equal(location.hash,'#rules');
+}
 const data=createGuideData(), seen=new Set(), presentations=new Set(), diagrams=new Set();
 for(const topic of new Set(Object.values(data).map(d=>d.topic))){
   for(let page=1;page<50;page++){
@@ -141,7 +138,7 @@ assert(navigate('#try/3').includes('One equality proved'));
 navigate('#sets');assert($('#hero').hidden);assert($('#results').innerHTML.includes('#set/rev'));
 assert.equal(navigate('#explore/start'),'');
 assert.equal(location.hash,'#home');
-assert.equal(lastPage,'#home');assert(bar.hidden);
+assert.equal(lastPage,'#home');
 assert(!$('#hero').hidden);
 assert.equal(navigate('#home'),'');assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
@@ -149,8 +146,8 @@ console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.si
 vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'');assert(!$('#hero').hidden);",loadSite(html,'','#explore/start'));
 // A cached copy of the previous menu can load the latest scripts.
 const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
-vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);assert.equal($('#position').textContent,'1 / 6');",loadSite(cached,'','#explore/start'));
-console.log('One homepage action, six Explore examples, live counts and old bookmarks passed.');
+vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);",loadSite(cached,'','#explore/start'));
+console.log('Family tree and Explore without the carousel, six Rules links and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
 for(const [shell,base] of [[html,''],[preview,'preview/']]){
   assert.doesNotMatch(shell,/proof lab|#lab\b|\blab\.(?:js|css)\b/i);
@@ -170,6 +167,20 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
 }
 console.log('Public navigation and legacy bookmarks passed on both versions.');
 if(preview.includes('collection.js')&&!preview.includes('guide.js')){
-  vm.runInContext("assert(!hasGuide);assert(!$('#hero').hidden);assert($('#position').textContent);assert($('#stats').innerHTML.includes('#sets'));",loadSite(preview,'preview/'));
+  vm.runInContext(`
+    assert(!hasGuide);assert(!$('#hero').hidden);assert($('#stats').innerHTML.includes('#sets'));
+    const featured=new Set();
+    for(let i=1;i<=6;i++){
+      const target=$('.feature').href;
+      assert.equal(target,$('.feature-equation').href);
+      assert($('.feature-equation').innerHTML.includes('<svg'));
+      assert.equal($('#position').textContent,i+' / 6');
+      featured.add(target);
+      $('#plate-next').onclick();
+    }
+    assert.equal(featured.size,6);
+    assert.equal($('.feature').href,'#rule/real/CZr');
+    $('#plate-prev').onclick();assert.equal($('#position').textContent,'6 / 6');
+  `,loadSite(preview,'preview/'));
   console.log('The separate artwork preview keeps its own menu and interactive examples.');
 }

@@ -29,7 +29,7 @@ if(!hasGuide){
     '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
 }else{
   for(const [key,,n,unit] of catalogueCounts){
-    // Older cached menus have no count labels. Keep routing and examples usable.
+    // Older cached menus have no count labels.
     const badge=$('#zg-count-'+key);
     if(badge)badge.textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
     const total=$('#zg-nav-'+key);
@@ -39,7 +39,6 @@ if(!hasGuide){
     }
   }
 }
-$('.feature-equation').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
 const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
 const values={
  coverage:coverageLabels,
@@ -240,9 +239,6 @@ function closeRule(){
     if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
   }
 }
-// Keep one carousel and its keyboard handlers across route changes. The
-// standalone artwork preview has its own permanently mounted specimen.
-const exploreExamples=hasGuide && $('#explore-examples');
 let lastTitle=document.title;
 function route(){
   let bits;
@@ -318,12 +314,6 @@ function route(){
   else if(page==='presentation')atTarget=presentationPage(presentation,label);
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
-  if(exploreExamples){
-    const host=page==='families' ? $('circuit-tree .ct-stage')
-      : page==='explore' && $('#zg-query') ? el : null;
-    exploreExamples.hidden=!host;
-    if(host)host.append(exploreExamples);
-  }
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
   if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
 }

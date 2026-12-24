@@ -291,8 +291,7 @@ ${directory(id)}
   </div></div></circuit-tree>`;
 }
 
-// Only the plate owns these events. The site moves its shared carousel into
-// .ct-stage after routing, and the next route disposes of the whole subtree.
+// Keep event handlers local to the current tree view.
 function bind(host){
  const root=host.querySelector('.gt-view');
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
