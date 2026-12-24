@@ -24,7 +24,7 @@ body:has(#hero:not([hidden])) > footer {display:none}
   text-align:right;
   padding-bottom:max(1.25rem,env(safe-area-inset-bottom));
 }
-@media (max-width:950px) {
+@media (max-width:65rem) {
   footer .wrap {justify-content:center;text-align:center;column-gap:2rem}
   footer .curator-credit {flex-basis:100%}
 }
