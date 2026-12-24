@@ -15,7 +15,21 @@ vm.runInContext(`
   const safe=html=>{assert(!/undefined|NaN|\\[object Object\\]/.test(html));return html};
   const ec=equaCert;
   assert.equal(EC_EVIDENCE.cases.length,4);
-  safe(ec.home());safe(ec.starter());safe(ec.reproduce());
+  const home=safe(ec.home()), repo='https://github.com/SarahMMMLi/EquaCert';
+  const download=home.split('</a>').find(a=>a.includes('Download EquaCert'));
+  assert(download?.includes('href="'+repo+'#run-your-first-example"'));
+  assert(home.includes('#equacert/learn')&&home.includes('#equacert/verify/rev/R2'));
+  for(const id of ['demo','rev','all']){
+    const guide=safe(ec.reproduce(id));
+    assert(guide.includes(repo+'/blob/main/docs/SETUP.md'));
+    assert(guide.includes('zenodo.org/')&&!guide.includes('onestruggler/acir'));
+    if(id==='demo'){
+      assert(guide.includes('./check demo\\n./check bitflip'));
+      for(const file of ['FirstRewrite','BitFlip'])assert(guide.includes(repo+'/blob/main/Agda/Examples/'+file+'.agda'));
+    }
+  }
+  assert(ec.inspect('rev','R2').includes('onestruggler/acir/blob/955eaa2'));
+  safe(ec.starter());safe(ec.reproduce());
   for(const c of EC_EVIDENCE.cases)safe(ec.cases(c.id));
   let declarations=0,images=0;
   for(const s of SETS){

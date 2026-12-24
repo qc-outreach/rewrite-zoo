@@ -30,6 +30,7 @@
 .ec h1 em{font-style:normal;color:var(--accent)}
 .ec-hero p{font-size:1.12rem;max-width:530px}
 .ec-hero .actions{margin-top:24px}
+.ec-hero .actions .btn{flex:auto;text-decoration:none}
 .ec .btn{min-height:42px}
 .ec .ec-cover{display:grid;border-radius:16px;text-decoration:none;padding:24px 28px;color:white;background:radial-gradient(ellipse at 75% 15%,#1c3e84,transparent 73%),radial-gradient(#bacdff27 1px,transparent 1.3px) 0 0/19px 19px,var(--night,#101a31)}
 .ec-cover span{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:620;letter-spacing:-.01em}

@@ -4,9 +4,12 @@ const equaCert = (() => {
   const base='#equacert', url=s=>base+(s?'/'+s:'');
   const paper='https://arxiv.org/abs/2612.27300', archive='https://zenodo.org/records/24562505/files/equacert-proofs.zip?download=1';
   const sections=[['','Overview'],['learn','Playground'],['verify','What was verified?'],['cases','Case studies'],['run','Reproduce'],['start','Starter project']];
-  const github='https://github.com/onestruggler/acir/blob/955eaa2a933e5614e4a65a51f964f1f7d4d4dee6/';
+  const repository='https://github.com/SarahMMMLi/EquaCert';
+  const github=repository+'/blob/main/', quickstart=repository+'#run-your-first-example';
   const proofIndex=github+'docs/PROOFS.md';
-  const gitLines=(file,[n,text])=>github+file+'#L'+n+'-L'+(n+text.split('\n').length-1);
+  // The archived excerpts use file paths and line numbers from this exact revision.
+  const archivedSource='https://github.com/onestruggler/acir/blob/955eaa2a933e5614e4a65a51f964f1f7d4d4dee6/';
+  const gitLines=(file,[n,text])=>archivedSource+file+'#L'+n+'-L'+(n+text.split('\n').length-1);
   const steps=[['check','Check an equation'],['derive','Derive a rule'],['replace','Replace a rule'],['remove','Remove a rule']];
   const link=(s,label,style='')=>`<a href="${url(s)}" class="${style}">${label}</a>`;
   const btn=(s,label,primary=false)=>link(s,label,primary?'btn primary':'btn');
@@ -59,7 +62,12 @@ const equaCert = (() => {
     return `<section class="ec-hero"><div>${badge('Formal verification · Agda &amp; Lean')}
       <h1>Use <em>EquaCert</em></h1>
       <p>Which equations can you change without losing completeness? Start with a two-wire circuit, then follow the proof from a diagram to Agda.</p>
-      <div class="actions">${btn('learn','Try the first equation →',true)}${btn('verify/rev/R2','Inspect a proof')}</div></div>
+      <div class="actions">${btn('learn','Try the first equation →',true)}${btn('verify/rev/R2','Inspect a proof')}
+        <a class="btn" href="${quickstart}" target="_blank" rel="noopener noreferrer" title="Open the Git clone instructions on GitHub">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          Download EquaCert
+        </a>
+      </div></div>
       <a class="ec-cover" href="${url('learn/replace')}" aria-label="Try replacing R2 with D">
         <span>Reversible circuits <b>Rule D</b></span>
         ${equation('rev',exercise)}
@@ -75,7 +83,7 @@ const equaCert = (() => {
       <p>EquaCert brings these results together using shared definitions, so one theorem can support the next. ${link('cases','See what verification revealed →')}</p></div>
       <div class="ec-library">${badge('EquaCert · v1.0.0')}<strong>16 papers in the proof archive</strong>
       <p>14 results verified as published, two with mathematical repairs, plus a new result for reversible circuits.</p>
-      ${links([['Read the paper',paper],['Proof archive',ARCHIVE],['GitHub quickstart',github+'README.md'],['Proof index',proofIndex]])}</div></section>`;
+      ${links([['Read the paper',paper],['Proof archive',ARCHIVE],['GitHub quickstart',quickstart],['Proof index',proofIndex]])}</div></section>`;
   }
   function selectSet(id){
     return `<label class="choice">Presentation<select id="ec-pick">${SETS.filter(s=>Object.hasOwn(EC_EVIDENCE.byId,s.id)).map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.name)} · ${esc(source(s))}</option>`).join('')}</select></label>`;
@@ -252,7 +260,10 @@ const equaCert = (() => {
     const tutorial=!id||id==='demo', full=id!=='rev'&&!tutorial;
     const label=getSet(id);
     const check=({li:'qutrit',prime:'qudit',rev:'reversible'})[id]||'minimality';
-    const quick=tutorial?['Examples/FirstRewrite.agda','Examples/BitFlip.agda']:['docs/PROOFS.md','README.md'];
+    const quick=tutorial
+      ? ['FirstRewrite.agda','BitFlip.agda'].map(name=>[name,github+'Agda/Examples/'+name])
+      : [['Proof index',proofIndex],['Lean setup',github+'Lean/README.md']];
+    const target=label&&EC_CODE[id]?check:'list';
     return `${heading('Reproduce a proof','Choose a small exercise or recheck the published results. The website displays proof text. Agda and Lean run on your computer.')}
       <div class="ec-steps ec-three-steps">${[['demo','First derivation'],['rev','Four-bit theorem'],['all','Full archive']].map(([key,title],i)=>`<a href="${url('run/'+key)}" ${[tutorial,!tutorial&&!full,full][i]?'aria-current="step"':''}><span>0${i+1}</span> ${title}</a>`).join('')}</div>
       <div class="ec-run"><section><h2>${tutorial?'Check the rule replacement':full?'Recheck the published corpus':'Recheck Theorem 6.1'}</h2>
@@ -274,9 +285,10 @@ const equaCert = (() => {
       <p>${tutorial?'The starter checks the change of rules. The original completeness result is a separate theorem.':full?'The archive includes the sixteen Table 1 results, the four-bit theorem and the designated auxiliary checks.':'Seven equations over X, CX and CCX. The completeness claim covers one to four wires without ancillas.'}</p>
       <div class="refs">${link('verify/rev/R2','Inspect R2')}${ext(ARCHIVE,'Version and license')}${ext(paper,'Paper')}</div>
       <section class="ec-quick">${badge('EquaCert on GitHub')}<h3>Try the quickstart</h3>
-      <p>For the working code, follow ${ext(github+'README.md','the setup guide')}. From the configured project root, try</p>
-      ${code(tutorial?'./check demo\\n./check bitflip':label&&EC_CODE[id]?'./check '+check+'\\n./check --lean '+check:'./check list\\n./check --lean list')}
-      <div class="refs">${quick.map(path=>ext(github+path,path.split('/').pop())).join('')}</div>
+      <p>Clone ${ext(repository,'EquaCert')} with Git and follow ${ext(github+'docs/SETUP.md','the setup guide')}. The GitHub ZIP omits a required dependency.</p>
+      <p>Run these commands from the project folder.</p>
+      ${code(tutorial?'./check demo\n./check bitflip':'./check '+target+'\n./check --lean '+target)}
+      ${links(quick)}
       <p>The archived release above has its own check scripts.</p></section></div></div>`;
   }
   const fields=[['family','Circuit family',1],['gates','Gate set · optional arities, e.g. CX:2',1],['relations','Rewrite rules · one per line',5],['semantics','Semantics and scope',3],['reference','Reference theorem',2]];
