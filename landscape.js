@@ -17,7 +17,7 @@ const MAP_MORE=[
   ['affine','Phase-affine','Qutrits and qudits','Prime qudits','Exact unitary','None','Fixed gates',13,'Theorem 2','Separate affine transformations from diagonal phases. Linear phases work for prime d, quadratic for odd primes and cubic for primes above three.'],
   ['feng','Mixed-polarity Toffoli','Reversible','Bits','Permutation','None','Variable controls',12,'Theorem 3','Here an arbitrary number of positive or negative controls is allowed. Five schemata yield a canonical form. This changes the alphabet of the X, CX, CCX problem.'],
   ['minimal','Unitary QC','Universal languages','Qubits','Exact unitary','None','Continuous gates',9,'Theorems 3.11 and 4.8','Ordinary circuit composition with arbitrary phase angles. Every complete system needs axioms of unbounded width. The paper proves independence of the QC axioms.'],
-  ['projective','QC up to global phase','Universal languages','Qubits','Up to phase','None','Continuous gates',10,'Corollary 6.3','Delete the global phase gates. Two unitary circuits agree when they induce the same action on density matrices.'],
+  ['projective','QC up to global phase','Universal languages','Qubits','Up to phase','None','Continuous gates',10,'Corollaries 6.3–6.4','Delete the global phase gates. Two unitary circuits agree when they induce the same action on density matrices. The eight remaining equation families are independent.'],
   ['ancilla','QC with clean ancillas','Universal languages','Qubits','Exact unitary','Clean release','Continuous gates',12,'Theorem 23','Additional wires may be initialised and released in a specified state. The local equations can have bounded arity.'],
   ['iso','Isometries','Universal languages','Qubits','Isometry','Initialisation','Continuous gates',10,'Theorem 17','Fresh wires can be prepared. Input and output widths may differ.'],
   ['discard','Circuits with discard','Universal languages','Qubits','Channel','Discard','Continuous gates',15,'Theorem 27','Wires may be discarded, so the semantics compare quantum channels.'],
@@ -26,7 +26,7 @@ const MAP_MORE=[
 ].map(([id,name,group,dim,sem,aux,syntax,page,theorem,detail])=>({
   id,name,group,dim,sem,aux,syntax,page,theorem,detail,
   paper:({projective:'minimal',ancilla:'extensions',iso:'extensions',discard:'extensions'})[id]||id,
-  complete:['tofhad','bscs'].includes(id)?3:Infinity,open:['tofhad','bscs'].includes(id),minimal:id==='minimal'?Infinity:null
+  complete:['tofhad','bscs'].includes(id)?3:Infinity,open:['tofhad','bscs'].includes(id),minimal:['minimal','projective'].includes(id)?Infinity:null
 }));
 const LANDSCAPE=[...MAP_SETS,...MAP_MORE];
 const mapGroups=['Discrete qubits','Qutrits and qudits','Reversible','Universal languages'];

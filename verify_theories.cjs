@@ -33,6 +33,12 @@ vm.runInContext(`
     assert(ids.has(id));assert(fig[0]>0 && fig[1]);
   }
   for(const [a,b] of theoryPairs)assert(ids.has(a)&&ids.has(b)&&a!==b);
+  for(const [row,id] of [['minimal','exactqc'],['projective','projectiveqc']]){
+    const entry=LANDSCAPE.find(m=>m.id===row);
+    assert.equal(entry.paper,theoryById(id).paper);
+    assert(independentSets.has(id));
+    for(const width of mapChoices)assert.equal(mapStatus(entry,width,'minimal'),'yes',row);
+  }
   for(const spec of illustratedSchemes.values()){
     for(const word of [spec.a,spec.b]){
       for(const col of layout(word,'theory',spec.n).cols){
