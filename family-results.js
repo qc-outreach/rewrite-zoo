@@ -228,10 +228,9 @@ function familyLanding(id){
   const params=hashParams(),source=params.get('from'),layout=params.get('layout');
   const viewId=Object.hasOwn(allFamilyViews,source)&&Object.hasOwn(allFamilyViews[source].positions,id)?source:'all';
   const view=allFamilyViews[viewId];
-  const backName=source==='tree'?'Family tree':source==='connection'?'Connection':layout==='full'?'Full graph':view.title;
+  const backName=source==='tree'?'Family tree':viewId==='all'&&layout!=='list'?'Full graph':view.title;
   let back='#families/'+viewId+'/'+id;
   if(source==='tree')back='#families/tree/'+id;
-  else if(source==='connection')back=connectionReturn(id,params);
   else if(layout==='list')back=graphLink(viewId,'list');
   else if(layout==='full'&&viewId==='all')back+='?view=full';
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';

@@ -3,7 +3,7 @@
 // of the browser and of the mathematical proofs in the referenced papers.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const button={};
+const button={querySelectorAll:()=>[]};
 const sandbox=vm.createContext({assert,console,URLSearchParams,location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,copyLink(){},icon:()=>''});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
@@ -28,41 +28,38 @@ assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubi
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
 console.log(leaves.length,'unique families on',familyBoughs.length,'branches with working result links and return paths');
-// Each default scene shows one documented relation, with return links from
-// both result tables. Verify both scoped and unscoped browsing.
-const paths=new Set(Object.values(allFamilyViews).flatMap(v=>v.edges.map(e=>e.a+'-'+e.b)));
-assert.deepEqual(new Set(familyConnections.map(e=>e.id)),paths);
-assert.equal(paths.size,familyConnections.length);
-assert.equal(familyConnections[0].id,'qubit-ct');
-for(const focus of [undefined,...circuitFamilies.keys()]){
-  const choices=connectionSet(focus);
-  assert(choices.length);
-  for(const edge of choices){
-    location.hash=connectionURL(focus,edge);
-    const markup=connectionDrawing(edge,focus);
-    assert.equal(markup.split('class="fc-family"').length-1,2);
-    assert(!/NaN|undefined|<script/.test(markup));
-    for(const id of [edge.a,edge.b]){
-      const url=familyResultsURL(id,'connection')+'&pair='+edge.id+(focus?'&focus='+focus:'');
-      assert(markup.includes('href="'+url+'"'),url);
-      location.hash=url;
-      familyLanding(id);
-      assert(el.innerHTML.includes('href="'+connectionURL(focus,edge)+'"'),url);
-    }
-  }
+// Opening Graph, including through an old pair bookmark, skips the single-edge view.
+assert(crown.includes('href="#families/all"'));
+for(const [hash,topic,focus] of [
+  ['#families'],['#families/all','all'],['#families/all?view=full','all'],
+  ['#families/all?pair=qubit-ct','all'],['#families/all/qubit?pair=qubit-ct','all','qubit']
+]){
+  location.hash=hash;
+  familyPage(topic,focus);
+  const markup=el.innerHTML;
+  assert(markup.includes('fm-board')&&markup.includes('href="#families/tree"'),hash);
+  assert(!/fc-diagram|One connection at a time|>Connections<|Next connection|[?&]pair=/.test(markup),hash);
+  assert.equal(markup.split('class="fg-node fm-node"').length-1,circuitFamilies.size);
+  assert.equal(markup.split('data-edge="').length-1,mapOfFamilies.edges.length);
+  assert(markup.includes('href="#families?view=list"')&&markup.includes('href="#families/fragments"'));
 }
-location.hash='#families/all';
-familyPage('all');
-assert(el.innerHTML.includes('fc-diagram')&&!el.innerHTML.includes('fm-board'));
-assert(el.innerHTML.includes('#families/all?view=full'));
+location.hash='#families?view=list';
+familyPage();
+assert(el.innerHTML.includes('fg-list')&&!el.innerHTML.includes('fm-board'));
+location.hash='#families/finite';
+familyPage('finite');
+assert(el.innerHTML.includes('href="#families/all"')&&!el.innerHTML.includes('>Connections<'));
 assert(graphSearchResults('Selinger','all','full').includes('#families/all/qubit?view=full'));
 for(const id of circuitFamilies.keys()){
   location.hash=familyResultsURL(id,'all','full');
   familyLanding(id);
   assert(el.innerHTML.includes('href="#families/all/'+id+'?view=full"'),id);
+  location.hash=familyResultsURL(id,'connection')+'&pair=qubit-ct';
+  familyLanding(id);
+  assert(el.innerHTML.includes('href="#families/all/'+id+'">← Full graph</a>'),id);
 }
 location.hash='';
-console.log(paths.size,'distinct family connections with two-way navigation checked');
+console.log('Full graph entry, legacy bookmarks, list, topic diagrams and return links passed');
 const visited=new Set(),routes=new Set();
 let total=0;
 for(const [chapter,view] of Object.entries(allFamilyViews)){

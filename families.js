@@ -227,10 +227,11 @@ function bindDiagram(view,focus){
   return false;
 }
 function graphHeader(tabs,compact=false){
-  const diagrams='<div class="fg-tabs" role="group" aria-label="Family diagrams">'+tabs+'</div>';
+  const tree='<a href="#families/tree">Family tree</a>';
+  const diagrams='<div class="fg-tabs" role="group" aria-label="Family diagrams">'+(compact?'':tree)+tabs+'</div>';
   return `<div class="fg-top"><h1>Circuit families</h1>
     <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
-    ${compact?'<div class="fc-chapters"><a href="#families/all">← One connection at a time</a><details><summary>More diagrams</summary>'+diagrams+'</details></div>':diagrams}`;
+    ${compact?'<div class="fc-chapters">'+tree+'<details><summary>More diagrams</summary>'+diagrams+'</details></div>':diagrams}`;
 }
 function familyPage(topic,focus){
   const dawnHome=typeof layoutChoice!=='undefined'&&layoutChoice==='dawn'&&!topic&&!hashParams().has('view');
@@ -242,9 +243,8 @@ function familyPage(topic,focus){
   if(focus&&!Object.hasOwn(view.positions,focus))return familyPage('all',focus);
   const main=id==='fragments',choice=hashParams().get('view');
   const mode=choice==='list'||(main&&choice==='groups')?choice:'';
-  if(id==='all'&&!mode&&choice!=='full')return renderConnection(focus);
   const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
-  const tabs='<a href="#families/tree">Family tree</a><a href="#families/all">Connections</a>'+Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k,k==='all'?'full':'')}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
+  const tabs=Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
   if(id==='all')return renderFamilyMap(view,mode,tabs,focus);
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
   const sources=main?'<span>EquaCert '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
