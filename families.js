@@ -18,19 +18,23 @@ function familyDetail(id){
     const dest=e.a===id?e.b:e.a;
     return '<a href="'+familyNodes.get(dest).href+'">'+esc(graphLabel(e))+'</a>';
   }).join('');
+  const omega=[f.gates,f.note,f.group,f.generators].some(text=>text?.includes('ω'));
+  const notation=[f.group?'n = 2ᵏ for k qubits':'',f.group?.includes('𝔻')?'𝔻 = ℤ[1/2]':'',omega?'ω = exp(iπ/4)':''].filter(Boolean);
   el.innerHTML=`<article class="sub research fg-detail">
-    <div class="overline">EquaCert · Qubit families</div>
+    <a class="fr-back" href="#families/fragments">← Qubit families</a>
     <h1>${esc(f.name)}</h1>
-    <p class="fg-identity">{ ${esc(f.gates)} }</p>
-    <div class="fg-result"><div>
-      <h2>Circuit completeness</h2><p>${esc(f.circuit)}</p><p>${esc(f.note)}</p>
-      <div class="refs">${result}${refLink('equa',12,'Figure 6 · Circuit results ↗')}</div></div>
-    ${f.group?`<div><h2>Matrix presentation</h2><p class="fg-identity">${esc(f.group)}</p>
-      <p>${esc(f.matrix)}</p><p><strong>Multi-level generators</strong> ${esc(f.generators)}</p>
-      <div class="refs">${refLink('equa',4,'Figure 2 · Generators ↗')}${refLink('equa',22,'Appendix A · Notation ↗')}</div></div>`:''}</div>
-    <p class="notation">For k qubits, n = 2ᵏ, 𝔻 = ℤ[1/2] and ω = exp(iπ/4). The group characterisation allows up to one clean ancilla. Completeness of the matrix relations and completeness of the circuit equations are separate questions.</p>
-    <h2>Direct inclusions</h2><div class="refs">${related}</div>
-    <div class="refs"><a href="#families/fragments">← Qubit families</a><a href="#papers/equa">EquaCert · Source record</a>${id==='gaussian'?'<a href="#theories/cv">Looking for Gaussian optics?</a>':''}</div>
+    <div class="fr-source"><a href="#papers/equa">EquaCert</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
+    <p><strong>Gates</strong> ${esc(f.gates)}</p>
+    <h2>Circuit completeness</h2><p>${esc(f.circuit)}</p><p>${esc(f.note)}</p>
+    ${result?'<div class="refs">'+result+'</div>':''}
+    ${f.group?`<h2>Matrix presentation</h2>
+      <p><strong>${esc(f.group)}</strong> ${esc(f.matrix)}</p>
+      <p>The group description allows up to one clean ancilla. ${refLink('equa',4,'Figure 2 ↗')}</p>`:''}
+    ${notation.length?'<p class="fr-notation">'+esc(notation.join(' · '))+'</p>':''}
+    ${f.group?`<details class="fr-related"><summary>Matrix generators</summary>
+      <p>${esc(f.generators)}</p><p>Brackets give the basis indices on which each gate acts. ${refLink('equa',22,'Appendix A ↗')}</p></details>`:''}
+    <details class="fr-related"><summary>Direct inclusions</summary><div class="refs">${related}</div></details>
+    ${id==='gaussian'?'<p><a href="#theories/cv">Gaussian optics →</a></p>':''}
   </article>`;
 }
 // Intersect the centre line of a connection with the rectangle boundary.
@@ -105,7 +109,8 @@ function graphList(view,chapter){
       return '<li><a href="'+familyResultsURL(to,chapter,'list')+'">'+esc(graphLabel(e,familyName))+'</a> <span>'+graphRelation[e.type]+'</span>'+(chapter==='fragments'?'':'<p>'+esc(e.why)+'</p>')+'</li>';
     });
     return `<section class="fg-item" data-key="${id}"><div><h2><a href="${familyResultsURL(id,chapter,'list')}">${esc(familyName(id))} →</a></h2>
-      <p>${esc(familySubtitle(id))} · ${familyCount(id)}</p></div><ul>${links.join('')}</ul></section>`;
+      <p>${esc(familySubtitle(id))}${circuitFamilies.get(id).items.length?' · '+familyCount(id):''}</p></div>
+      ${links.length?`<details><summary>${links.length} ${links.length===1?'connection':'connections'}</summary><ul>${links.join('')}</ul></details>`:''}</section>`;
   }).join('')+'</div>';
 }
 function graphDefinitions(){

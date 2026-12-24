@@ -44,45 +44,61 @@ function mapStatus(m,w,mode){
 function mapNote(m,w,mode) {
   const status=mapStatus(m,w,mode);
   if(mode==='complete'){
-    if(status==='open')return 'The cited source lists this width as open for this language. The known range ends at '+m.complete+' wires.';
+    if(status==='open')return 'The cited result covers up to '+m.complete+' wires.';
     if(m.id==='tofhad'&&w<3)return 'EquaCert Figure 6 records completeness for the lower widths. Theorem 6.3 concerns three qubits.';
     if(m.id==='bscs'&&w<3)return 'Figure 6 records completeness up to two qubits separately from the three-qubit formalisation.';
-    return m.complete===Infinity?'Completeness holds at every width in this language.':'Completeness is established through '+m.complete+' wires.';
+    return m.complete===Infinity?'The rules are complete at every circuit width.':'The rules are complete for circuits of up to '+m.complete+' wires.';
   }
   if(status==='partial')return m.id==='ct'?'CPh, B and CZ are independent at two wires. The proof for the complete list covers one wire.':'Rule I is independent on three wires. The whole-list result covers up to two wires.';
   if(status==='open')return 'EquaCert leaves independence of the seven rules open. The question concerns the full list, including its four-wire rule.';
-  if(status==='unknown')return 'No whole-set independence result is indexed here for this width. This does not establish redundancy.';
-  return m.minimal===Infinity?'The source establishes independence of the presentation at unrestricted width. An equation needs at least its own number of wires.':'All equations in the restriction through '+m.minimal+' '+(m.minimal===1?'wire are':'wires are')+' independent within that restriction.';
+  if(status==='unknown')return 'The catalogue lists no independence result for the full rule set at this width.';
+  return m.minimal===Infinity?'The rules are independent at unrestricted width. Each rule requires at least its own number of wires.':'All equations in the restriction through '+m.minimal+' '+(m.minimal===1?'wire are':'wires are')+' independent within that restriction.';
 }
 function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
   const label=mode==='complete'?'Completeness':'Minimality';
   const scope=s?.paper==='blake' && mode==='minimal'?refLink('blake',16,'Theorem 37 & Figure 8'):refLink(m.paper,m.page,m.theorem);
-  const related=m.id==='rev'?refLink('equa',13,'Open question · §6'):m.open?refLink('equa',12,'Width evidence · Figure 6'):'';
+  const related=m.id==='rev'?refLink('equa',13,'EquaCert · §6'):m.open?refLink('equa',12,'EquaCert · Figure 6'):'';
+  const lower=(m.id==='tofhad'||m.id==='bscs')&&w<3;
+  const source=(status==='open'||lower)&&related?related:scope;
   const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
   return `<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>
     <h2>${esc(m.name)}</h2><p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
     <p>${mapNote(m,w,mode)}</p>
-    <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}</div>
-    <p>${esc(m.detail)}</p><div class="refs">${scope}${related}<a href="#papers/${m.paper}">Source record</a>${paperPresentations(m.paper)}${theoryLinks(m.paper)}
-    ${s?'<a href="#set/'+s.id+'">View '+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
-    ${evidence}<div class="refs"><button class="btn" id="copyMap">${icon('link')} Copy selection</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
+    <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
+    ${s?'<div><span>Gates</span><b>'+esc(s.gates)+'</b></div>':''}</div>
+    ${s?'':'<p>'+esc(m.detail)+'</p>'}
+    <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
+    <details class="record-more"><summary>Sources and proof details</summary>
+      ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
+      <div class="refs">${source===scope?related:scope}<a href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} · ${PAPERS[m.paper].year}</a>${paperPresentations(m.paper)}${theoryLinks(m.paper)}</div>
+      ${evidence}</details>
+    <div class="refs"><button class="textbtn" id="copyMap">Copy link</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
 }
 function mapPage(id,width) {
   const params=hashParams();
   let selected=id||'ct', w=mapChoices.includes(+width)?+width:2, mode=params.get('claim')==='minimal'?'minimal':'complete';
   const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
-  el.innerHTML=`<article class="sub research"><div class="overline">Theorem explorer</div><h1>Completeness landscape</h1>
-    <p class="lede">Choose a cell to inspect a theorem, its assumptions and its proof. Width counts circuit wires. The arity of an individual rule can be smaller.</p>
-    <div class="refs"><a href="#families">Circuit family graph →</a><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div>
+  const filtered=Object.keys(mapFields).some(k=>params.has(k));
+  el.innerHTML=`<article class="sub research width-overview"><h1 id="mapHeading">Completeness by circuit width</h1>
+    <p class="lede" id="mapDefinition"></p>
     <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
     <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>
-    <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>
+    <details class="filter-options"${filtered?' open':''}><summary>Filters</summary>
+      <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>
+    </details>
     <div class="map-layout"><section id="matrix" aria-label="Circuit families by width"></section><section id="mapInfo" aria-live="polite" tabindex="-1"></section></div>
-    <p class="muted footnote">The map tracks selected results as of ${ZOO_REVIEW}. “Open” follows the cited source. An unindexed result has no status here. The 5+ column groups widths from five onward. Minimality concerns the relevant rule list. <a href="#compare">Compare minimum sizes</a> for fixed signatures.</p></article>`;
+    <p class="muted footnote">Reviewed ${ZOO_REVIEW}. “Open” follows the cited source. “Not indexed” makes no claim about the result.</p>
+    <details class="record-more"><summary>Related topics</summary><div class="refs"><a href="#compare">Minimum sizes</a><a href="#families">Circuit family graph</a><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div></details></article>`;
   const fields=[...el.querySelectorAll('select')];
   function draw(move=false){
+    $('#mapHeading').textContent=(mode==='complete'?'Completeness':'Minimality')+' by circuit width';
+    $('#mapDefinition').textContent=mode==='complete'?
+      'A complete rule set derives every valid equality. Width counts the wires in the whole circuit.':
+      'A minimal rule set loses completeness if any rule is removed. Columns count circuit wires.';
+    const activeFilters=fields.filter(f=>f.value).length;
+    $('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
     const rows=LANDSCAPE.filter(m=>fields.every(field=>!field.value||field.value===m[field.name]));
     const active=rows.find(m=>m.id===selected)||rows[0];
     if(active)selected=active.id;

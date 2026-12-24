@@ -15,8 +15,7 @@ const zooGuide=(()=>{
   const paragraph=x=>x?'<p>'+esc(x)+'</p>':'';
   const line=(href,name,sub='')=>'<a class="zg-result-row" href="'+esc(href)+'"><span><b>'+esc(name)+'</b>'+
     (sub?'<small>'+esc(sub)+'</small>':'')+'</span></a>';
-  const trail=(items=[])=>'<div class="zg-trail" role="navigation" aria-label="Location">'+
-    [['#home','Home'],...items].map(([href,name])=>link(href,name,'')).join('<span aria-hidden="true">/</span>')+'</div>';
+  const trail=([href,name])=>'<div class="zg-trail" role="navigation" aria-label="Location">'+link(href,'← '+name,'')+'</div>';
   const page=(body,cl='')=>'<div class="zg-page '+cl+'">'+body+'</div>';
 
   function picture(step=0){
@@ -50,7 +49,7 @@ const zooGuide=(()=>{
   function list(state){
     const q=normalise(state.term),words=q.split(' ');
     if(!q&&!state.topic)return presets.map(id=>item(id,state)).join('')+
-      '<div class="zg-more">'+link('#explore/topics','All topics')+link('#families','Open the family map')+'</div>';
+      '<div class="zg-more">'+link('#explore/topics','All topics')+link('#families','Family graph')+'</div>';
     // Treat gate names such as T as tokens. A plus joins a named fragment
     // such as Clifford+T, even if the visitor types spaces around the sign.
     const fragment=words.length>1&&/[+⁺]/.test(state.term);
@@ -72,10 +71,10 @@ const zooGuide=(()=>{
   }
   function catalogue(state){
     const heading=topics[state.topic]||'Find a circuit family';
-    const crumb=state.topic?trail([['#explore','Families'],['#explore/topics','Topics']]):trail();
+    const crumb=state.topic?trail(['#explore/topics','All topics']):'';
     const search=`<label class="zg-search">${icon('search')}
       <input id="zg-query" type="search" aria-label="Search by circuit, gate or author"
-        placeholder="Search by circuit, gate or author" value="${esc(state.term)}"></label>`;
+        placeholder="Circuit, gate or author" value="${esc(state.term)}"></label>`;
     return page(crumb+'<h1>'+esc(heading)+'</h1>'+(state.topic?'<br>':search)+
       '<div id="zg-hits" aria-live="polite">'+list(state)+'</div>');
   }
@@ -92,48 +91,53 @@ const zooGuide=(()=>{
       (d.rules===1?'':`<div class="zg-figure">
         <button class="zg-text" data-zg-turn="-1">Previous</button><span>${i+1} of ${d.rules}</span>
         <button class="zg-text" data-zg-turn="1">Next</button></div>`)+
-      paragraph(row[5])+'<p>'+link(catalogueLink(s,row),'Open in the full catalogue')+'</p>';
+      paragraph(row[5])+'<p>'+link(catalogueLink(s,row),'Rule details')+'</p>';
   }
   function result(d,state){
-    const bread=trail([['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Circuit families')]]);
-    const title=!d.galleryType?'See the '+d.rules+' rewrite rules':
-      d.galleryType==='Partially illustrated'?'Selected circuit diagrams':'Circuit diagrams';
+    const bread=trail(['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Circuit families')]);
+    const [authors,paper,source]=d.src;
+    const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a></p>';
+    const title=d.galleryType==='Partially illustrated'?'Selected diagrams ('+d.rules+')':d.rules===1?'Diagram':d.rules+' diagrams';
+    const intro=d.galleryIntro!==d.note&&d.galleryIntro!==d.short?paragraph(d.galleryIntro):'';
     const rules=d.rules?fold(title,paragraph(d.galleryName!==d.title?d.galleryName:'')+
-      paragraph(d.galleryIntro)+'<div id="zg-gallery" aria-live="polite">'+gallery(d,0)+'</div>'):'';
-    const extra=fold('Scope and assumptions',paragraph(d.note)+paragraph(!d.ec&&d.scope!==d.note?d.scope:'')+
-      paragraph(d.gates?'Gates · '+d.gates:'')+'<p>'+link(d.href,'Read the full entry')+'</p>');
-    const evidence=d.ec?fold('What did EquaCert verify?',paragraph(d.scope||d.note)+
-      (d.id==='rev'?link('#try','Work through an example'):'')+
-      '<p>'+link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),'Inspect the formal statement')+'</p>'):'';
-    const nearby=d.id==='rev'?['rigperm','iwama','tofcat']:d.near;
-    const related=d.group||nearby.length?fold('Related results',nearby.map(id=>item(id,state,true)).join('')+
-      (d.group?'<p class="zg-again">'+link(d.group,'View all results for this family')+'</p>':'')):'';
-    const src=fold('Source',paragraph(d.src[0])+'<p>'+link(d.src[2],d.src[1])+'</p>');
-    return page(bread+'<h1>'+esc(d.title)+'</h1><p class="zg-lead">'+esc(d.short)+'</p>'+rules+extra+evidence+related+src);
+      intro+'<div id="zg-gallery" aria-live="polite">'+gallery(d,0)+'</div>'):'';
+    const theory=theoryById(d.id);
+    const reading=theory&&typeof resultNotes!=='undefined'&&resultNotes[d.id];
+    const gates=d.gates||familyNodes.get(d.id)?.gates;
+    const language=theory?.model||(gates&&!gates.split(', ').every(g=>d.short.includes(g))?gates:'');
+    const equality=theory?.semantics||EC_EVIDENCE.byId[d.id]?.semantics;
+    const definitions=reading?reading.slice(1).map(paragraph).join(''):(language?'<p><strong>'+(theory||['cvheurtel','normal','lafont','iwama'].includes(d.id)?'Model':'Gates')+'</strong> '+esc(language)+'</p>':'')+
+      (equality?'<p><strong>Equality</strong> '+esc(equality)+'</p>':'');
+    const scope=[...new Set([d.note,d.scope].filter(x=>x&&x!==equality&&x!==d.short))].map(paragraph).join('');
+    const proof=d.ec?link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),'Formal statement'):'';
+    const more=[d.href!==source?link(d.href,'View result'):'',proof,d.group?link(d.group,'All family results'):'',
+      d.id==='rev'?link('#try','Try a rewrite'):''].filter(Boolean).join('');
+    const context=scope&&!reading?fold('Scope and assumptions',scope):'';
+    return page(bread+'<h1>'+esc(d.title)+'</h1>'+citation+'<p class="zg-lead">'+esc(d.short)+'</p>'+
+      (definitions?'<div class="zg-terms">'+definitions+'</div>':'')+rules+context+
+      (more?'<div class="zg-more">'+more+'</div>':''),'zg-result');
   }
   function exercise(step){
     const texts=[
-      'Both circuits flip both bits. Can you transform the left circuit into the right one using just two rules?',
-      'Two identical flips cancel. Inserting that pair gives us four gates in a row that we can simplify.',
-      'The two remaining flips act on different wires, so they can be drawn in the same column.'
+      'Turn the left circuit into the right one using two rules.',
+      'The two new flips on the top wire cancel. Now simplify the first four gates.',
+      'The flips act on different wires, so we can draw them in the same column.'
     ];
-    const status=['A dot triggers the connected flip when its bit is 1. A lone ⊕ always flips its bit.',
-      'The last two flips on the top wire are new.','Each wire now flips exactly once.'];
+    const caption=step===0?'<p>A dot triggers the connected flip when its bit is 1. A lone ⊕ always flips its bit.</p>':'';
     const title=['Prove this rewrite','Use the second rule','One equality proved'][step];
     const choices=step===0?['Add two top flips','Add one top flip']:['Delete the two CNOTs','Apply R2 to the first four gates'];
-    const hint=step===0?'R1 says that flipping a bit twice does nothing. You can also apply the rule backwards.':
-      'R2 says that complementary controls flip the target once. In order, a CNOT, a top flip, a CNOT and a top flip give a single bottom flip.';
+    const hint=step===0?'R1 cancels two identical flips. It also works backwards.':
+      'R2 replaces CNOT, top flip, CNOT, top flip with one bottom flip.';
     const below=step<2?
-      `<h2>${step===0?'Which move keeps the same output?':'What gives us a flip on the bottom wire?'}</h2>
+      `<h2>${step===0?'Which move keeps the same output?':'Which move flips the bottom wire?'}</h2>
       <div class="zg-options">${choices.map((v,i)=>'<button class="zg-option" data-zg-choice="'+i+'">'+v+'</button>').join('')}</div>
       <p id="zg-feedback" class="zg-feedback" role="status"></p>${fold('Show the rule',paragraph(hint))}`:
       `<h2>What about all equalities?</h2>
-      <p class="zg-lead">A set of rules is <strong>complete</strong> if it can turn any circuit into any equivalent one in its family. EquaCert verifies that seven rules suffice for X, CX and CCX circuits on one to four bits, without extra wires.</p>
-      ${link('#explore/rev','Explore the seven rules','zg-primary')}
-      ${fold('Check the derivation in Agda','<p>This exercise checks your choices in the browser. The proof files can be checked locally with Agda.</p><p>'+link('#equacert/run','Open the reproduction guide')+'</p>')}
-      ${fold('Try replacing a rule','<p>'+link('#equacert/learn/replace','Can this identity replace R2?')+'</p>')}`;
-    return page(trail([['#explore/rev','Reversible circuits']])+'<h1>'+title+'</h1><p class="zg-lead">'+texts[step]+
-      '</p><div class="zg-stage">'+picture(step)+'<p>'+status[step]+'</p></div>'+below,'zg-lab');
+      <p class="zg-lead">A rule set is <strong>complete</strong> if it can derive every valid equality. EquaCert verifies completeness of seven rules for X, CX and CCX on one to four bits without extra wires.</p>
+      <div class="zg-more">${link('#explore/rev','Explore the seven rules','zg-primary')}${link('#equacert/learn/replace','Can this identity replace R2?')}</div>
+      ${fold('Check the derivation in Agda','<p>The browser checks your moves. Use Agda to verify the formal proof locally.</p>'+link('#equacert/run','Setup guide'))}`;
+    return page(trail(['#explore/rev','Reversible circuits'])+'<h1>'+title+'</h1><p class="zg-lead">'+texts[step]+
+      '</p><div class="zg-stage">'+picture(step)+caption+'</div>'+below,'zg-lab');
   }
 
   function bindGallery(d){
@@ -173,7 +177,7 @@ const zooGuide=(()=>{
         offset:Math.max(0,Math.floor(Number(p.get('page'))||1)-1)*size};
       if(id==='topics'){
         title='All topics';
-        html=page(trail([['#explore','Circuit families']])+'<h1>All topics</h1><br>'+
+        html=page(trail(['#explore','Circuit families'])+'<h1>All topics</h1><br>'+
           Object.entries(topics).map(([k,t])=>line('#explore?topic='+k,t)).join(''));
       }else if(data[id]){
         title=data[id].title;

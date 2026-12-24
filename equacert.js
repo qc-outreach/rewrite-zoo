@@ -3,7 +3,7 @@ const equaCert = (() => {
   'use strict';
   const base='#equacert', url=s=>base+(s?'/'+s:'');
   const paper='https://arxiv.org/abs/2612.27300', archive='https://zenodo.org/records/24562505/files/equacert-proofs.zip?download=1';
-  const sections=[['','Overview'],['learn','Playground'],['verify','What was verified?'],['cases','Case studies'],['run','Reproduce'],['start','Starter project']];
+  const sections=[['','Overview'],['learn','Exercises'],['verify','Proofs'],['cases','Case studies'],['run','Setup'],['start','Starter project']];
   const repository='https://github.com/SarahMMMLi/EquaCert';
   const github=repository+'/blob/main/', quickstart=repository+'#run-your-first-example';
   const proofIndex=github+'docs/PROOFS.md';
@@ -42,47 +42,30 @@ const equaCert = (() => {
       const s=getSet(id);
       if(!s||!Object.hasOwn(EC_EVIDENCE.byId,id))return;
       const rec=EC_EVIDENCE.byId[id], isRule=page==='rule';
-      const target=isRule?modal.querySelector('.rule-evidence .refs')||modal.querySelector('.refs'):el.querySelector('.split .refs');
+      const target=isRule?modal.querySelector('.rule-evidence .refs')||modal.querySelector('.refs'):el.querySelector('.study-links')||el.querySelector('.split .refs');
       const dest='verify/'+id+(isRule?'/'+encodeURIComponent(label):'');
-      add(target,entry(dest,rec.kind==='paper'?'Explore the notation':isRule?'View rule in Agda →':'What was verified? →'));
-      if(!isRule)add(el.querySelector('.factgrid > div:last-child'),`<div class="refs">${entry(dest,'Compare diagram and code')+entry(rec.kind==='paper'?'start/'+id:'run/'+id,rec.kind==='paper'?'Start a project':'Reproduce locally')}</div>`);
-      if(id==='rev'&&(!isRule||['R1','R2'].includes(label))) {
-        add(isRule?modal.querySelector('.actions'):el.querySelector('.evidence .refs'),link('learn/derive','Try replacing R2 →','btn ec-entry'));
-      }
+      add(target,entry(dest,rec.kind==='paper'?'Agda notation':isRule?'View rule in Agda':'EquaCert proof'));
     } else if(page==='papers'&&id) {
       const match=SETS.filter(s=>s.paper===id);
       const target=el.querySelector('.formal-note')||el.querySelector('.record');
       if(match.length)add(target,`<div class="refs">${match.map(s=>entry('verify/'+s.id,esc(s.name)+' · inspect rules')).join('')}</div>`);
       else if(target&&Object.hasOwn(formal,id))add(target,`<div class="refs">${entry(id==='tofhad'?'cases/tofhad':id==='stabilizer'?'cases/real':'run/all','Explore EquaCert →')}</div>`);
-    } else if(page==='theory'&&theoryById(id))add(el.querySelector('.statement .refs'),entry('scope/'+id,'Review the claim →'));
-    else if(page==='about')add(el.querySelector('.reading'),`<section class="ec-entry"><h2>Using EquaCert</h2><p>${link('','Explore a proof, check a claim or prepare your own project.')} Recheck the Agda files with the supplied instructions.</p></section>`);
+    }
   }
   function home(){
-    return `<section class="ec-hero"><div>${badge('Formal verification · Agda &amp; Lean')}
-      <h1>Use <em>EquaCert</em></h1>
-      <p>Which equations can you change without losing completeness? Start with a two-wire circuit, then follow the proof from a diagram to Agda.</p>
-      <div class="actions">${btn('learn','Try the first equation →',true)}${btn('verify/rev/R2','Inspect a proof')}
-        <a class="btn" href="${quickstart}" target="_blank" rel="noopener noreferrer" title="Open the Git clone instructions on GitHub">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          Download EquaCert
-        </a>
-      </div></div>
+    return `<section class="ec-hero"><div>
+      <h1>EquaCert</h1>
+      <p>EquaCert uses Agda and Lean to check proofs about circuit rewrite rules. Its first release covers 16 papers, including two results that needed mathematical repairs.</p>
+      <div class="actions">${btn('learn','Try an equation',true)}
+        <a class="btn" href="${quickstart}" target="_blank" rel="noopener noreferrer" title="Open the Git clone instructions on GitHub">Download EquaCert</a>
+      </div>
+      <div class="ec-references">${link('verify/rev/R2','Inspect a proof')}${ext(paper,'Paper')}${ext(ARCHIVE,'Proof archive')}${ext(proofIndex,'Proof index')}</div>
+      </div>
       <a class="ec-cover" href="${url('learn/replace')}" aria-label="Try replacing R2 with D">
         <span>Reversible circuits <b>Rule D</b></span>
         ${equation('rev',exercise)}
         <span>Can D replace rule R2? <b aria-hidden="true">↗</b></span>
-      </a></section>
-      <div class="ec-paths">${[
-        ['learn','Learn by doing','Test a circuit, derive an equation, change a rule and find an invariant.','Four short exercises'],
-        ['verify','Verify a result','Compare the published equations, semantics and assumptions with their formal statements.','Browse the evidence'],
-        ['start','Prove a new result','Choose a gate set and a reference theorem. Download a small Agda project to adapt.','Create a starter project']
-      ].map(([dest,title,desc,action],i)=>`<a href="${url(dest)}"><span>0${i+1}</span><h2>${title}</h2><p>${desc}</p><strong>${action} →</strong></a>`).join('')}</div>
-      <section class="ec-handoff"><div>${badge('How the checks fit together')}<h2>From a paper to a checked proof</h2>
-      <p>Researchers compare the equations, the gate meanings and the scope of the theorem with the paper. Proof authors can use coding agents to write the derivations. Agda or Lean then checks the proof against that formal statement.</p>
-      <p>EquaCert brings these results together using shared definitions, so one theorem can support the next. ${link('cases','See what verification revealed →')}</p></div>
-      <div class="ec-library">${badge('EquaCert · v1.0.0')}<strong>16 papers in the proof archive</strong>
-      <p>14 results verified as published, two with mathematical repairs, plus a new result for reversible circuits.</p>
-      ${links([['Read the paper',paper],['Proof archive',ARCHIVE],['GitHub quickstart',quickstart],['Proof index',proofIndex]])}</div></section>`;
+      </a></section>`;
   }
   function selectSet(id){
     return `<label class="choice">Presentation<select id="ec-pick">${SETS.filter(s=>Object.hasOwn(EC_EVIDENCE.byId,s.id)).map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.name)} · ${esc(source(s))}</option>`).join('')}</select></label>`;
@@ -99,6 +82,7 @@ const equaCert = (() => {
     const order=['li','prime'].includes(id)?'Agda uses operator order here. Read the word from right to left to match the diagram. The scalar ν denotes −ω.':'Read the word from left to right. The symbol • composes gates, ε is the empty circuit and ↑ shifts a gate up one wire.';
     return `<div class="ec-heading"><div>${badge(esc(v.status))}<h1>${esc(s.name)}</h1></div>${selectSet(id)}</div>
       <p class="ec-lead">${esc(v.theorem)}</p>
+      <p class="ec-meaning"><strong>Equality</strong> ${esc(v.semantics)}</p>
       <div class="ec-compare">
         <section class="ec-drawing">${badge('Paper · Figure '+(isMak(s)&&!row[0].startsWith('B')?1:s.figure))}
           <h2>${esc(row[0])} · ${esc(row[1])}</h2>
@@ -110,55 +94,61 @@ const equaCert = (() => {
         <section class="ec-source">${badge(src?'Agda · archived declaration':'Agda · teaching notation')}
           ${src?snippet(src.path,src.rows[row[0]]):code(EC_EVIDENCE.encode(id,row))}
           <p>${src?order+' Wire 0 is at the bottom.':esc(EC_EVIDENCE.caption(id))}</p>
-          <p>${src?'This line declares a rule. The theorem below gives the claim about the full set.':'The Zoo has no archived EquaCert proof for this presentation.'}</p>
+          <p>${src?'This is a rule declaration. The theorem concerns the full set.':'No EquaCert proof is archived here for this presentation.'}</p>
         </section></div>
-      <div class="actions"><a href="${ruleHref(s,row)}" class="btn">Rule details</a>
-      ${src?btn('run/'+id,'Reproduce locally',true):btn('start/'+id,'Start a project',true)}
-      <button class="btn" id="ec-sketch">Download teaching syntax</button>
-      ${id==='rev'?btn('learn/derive','Try the proof'):''}</div>
-      <p class="muted">RuleSketch.agda contains simplified declarations for this set. It has no proof or matrix semantics.</p>
-      <div class="ec-three">${note('01 · Gates and rules',esc(s.gates)+'. '+esc(v.relations))}${note('02 · Semantics',esc(v.semantics))}${note('03 · Theorem scope',esc(v.scope))}</div>
-      ${src?`<section class="ec-bottom"><h2>Formal theorem</h2>
-      <p>${id==='rev'?'The four-wire result appears below. The same module exports complete₁, complete₂ and complete₃ for smaller widths.':s.paper==='blake'?'Read the two components separately. The bounds for independence and completeness can differ.':id==='prime'?'The module assumes an odd prime and a generator of its multiplicative group. The equality here is in the algebraic model.':'Completeness takes semantic equality to a derivation. Soundness gives the converse.'}</p>
+      <div class="actions">${src?btn('run/'+id,'Reproduce locally',true):btn('start/'+id,'Start a project',true)}
+        <a href="${ruleHref(s,row)}">Rule details</a><a href="#set/${id}">All ${rows.length} rules</a>
+        ${id==='rev'?link('learn/derive','Try the proof'):''}</div>
+      <details class="ec-details"><summary>Gates and scope</summary>
+        ${note('Gates and rules',esc(v.relations))}${note('Scope',esc(v.scope))}
+      </details>
+      ${src?`<details class="ec-details"><summary>Formal theorem and source files</summary>
+      <p>${id==='rev'?'This statement covers four wires. The same module exports complete₁, complete₂ and complete₃ for smaller widths.':s.paper==='blake'?'Independence and completeness can have different width bounds.':id==='prime'?'The module assumes an odd prime and a generator of its multiplicative group. Equality is in the algebraic model.':'Completeness takes semantic equality to a derivation. Soundness gives the converse.'}</p>
       ${snippet(src.mod,src.statement)}
-      <p class="muted">Follow the named module in ${esc(v.agda)} to the proof. Lean entry point · <code>${esc(v.lean.startsWith('Lean/')?v.lean:'Lean/'+v.lean)}</code></p>
-      <p class="muted">Agda excerpts from ${ext(ARCHIVE,'EquaCert 1.0.0')} · © 2026 Xiaoning Bian, Yuan Feng, Sarah Meng Li and John van de Wetering. ${ext(REPO+'/blob/main/ec-source.js','MIT notice')}</p></section>`:''}
-      ${links(src?[['Agda & Lean proof index',proofIndex],...v.links]:v.links)}<div class="actions"><a class="btn" href="#set/${id}">All ${rows.length} rules</a>${btn('start/'+id,'Build on this presentation →')}</div>`;
+      <p>Agda · <code>${esc(v.agda)}</code><br>Lean · <code>${esc(v.lean.startsWith('Lean/')?v.lean:'Lean/'+v.lean)}</code></p>
+      ${links([['Agda & Lean proof index',proofIndex],...v.links])}
+      </details>`:links(v.links)}
+      <details class="ec-details"><summary>Teaching materials</summary>
+        <p>RuleSketch.agda contains simplified declarations without proofs or matrix semantics.</p>
+        <div class="actions"><button class="btn" id="ec-sketch">Download RuleSketch.agda</button>${src?link('start/'+id,'Start a project'):''}</div>
+      </details>
+      ${src?`<p class="muted">Agda excerpts from ${ext(ARCHIVE,'EquaCert 1.0.0')} · © 2026 Xiaoning Bian, Yuan Feng, Sarah Meng Li and John van de Wetering. ${ext(REPO+'/blob/main/ec-source.js','MIT notice')}</p>`:''}`;
   }
   function scope(t) {
-    return `${badge('Theorem review · '+esc(t.theorem))}${heading(esc(t.name),esc(t.result))}
-      <div class="ec-three">${note('Language',esc(t.model))}${note('Equality',esc(t.semantics))}${note('Scope',esc(t.limits))}</div>
-      <h2>What would a formal proof need?</h2>
-      <p>Check that the formal language can express every operation, that equality has the intended meaning and that the theorem has the same bounds. The Zoo has no matching EquaCert certificate indexed for this entry. Some entries give selected equations only.</p>
-      <div class="actions"><a class="btn" href="${theoryURL(t)}">Back to the result</a>${refLink(t.paper,t.page,'Read the original statement ↗')}${btn('start/'+t.id,'Prepare a research project',true)}${btn('verify','See a checked example')}</div>`;
+    const [result,...terms]=(typeof resultNotes!=='undefined'&&resultNotes[t.id])||[t.result,t.model,t.semantics,t.limits];
+    return `<section class="ec-scope">
+      ${badge(esc(t.theorem))}${heading(esc(t.name),esc(result))}
+      ${terms.map(term=>'<p>'+esc(term)+'</p>').join('')}
+      <p>The Zoo has no EquaCert certificate for this result. A formal proof must match the source’s language, equality and bounds.</p>
+      <div class="actions">${btn('start/'+t.id,'Start a project',true)}<a href="${theoryURL(t)}">Back to the result</a>${refLink(t.paper,t.page,'Original statement ↗')}${link('verify','Checked example')}</div>
+    </section>`;
   }
   function tutorial(key){
     const i=Math.max(0,steps.findIndex(s=>s[0]===key));
     const titles=['Do both circuits flip the same bits?','Can we derive D from the seven rules?','Can D take the place of R2?','Can we simply drop Euler’s rule?'];
     const intro=[
-      'Read the top wire as the control c and the bottom wire as the target t. A CNOT flips t when c is 1. Change the right side, then compare all four inputs.',
-      'Start with the left side of D. Use the original rules R1 and R2 to reach its right side. Both rules work in either direction.',
-      'Keep R1 and R3–R7, but swap R2 for D. To recover the old theorem, derive R2 without using it. The hollow control expands to X on the control wire before and after a CNOT.',
-      'Switch to Blake’s eight qubit Clifford rules. Remove E, then look for a quantity preserved by every remaining rewrite but changed by E.'
+      'The top wire is the control c. A CNOT flips the bottom bit t when c is 1. Choose the right side that matches all four inputs.',
+      'Transform the left side of D into the right side using R1 and R2 in either direction.',
+      'Keep R1 and R3–R7. Replace R2 with D, then recover R2 without using it. A hollow control expands to X on the control wire before and after a CNOT.',
+      'Which gate count changes parity under E and stays invariant under Blake’s seven other qubit Clifford rules?'
     ];
     return `<div class="ec-steps">${steps.map(([k,t],j)=>`<a href="${url('learn/'+k)}" ${i===j?'aria-current="step"':''}><span>0${j+1}</span> ${t}</a>`).join('')}</div>
-    ${badge(['Soundness','Derivability','Completeness transfer','Independence'][i])}
     ${heading(titles[i],intro[i])}
     <div class="ec-work" data-lesson="${i}"></div>
     <div class="ec-next">${i?link('learn/'+steps[i-1][0],'← '+steps[i-1][1]):'<a href="#set/rev">View the seven rules</a>'}
     ${i<3?btn('learn/'+steps[i+1][0],steps[i+1][1]+' →',true):btn('start','Build a starter project →',true)}</div>
     ${i===3?'':
-    `<details class="ec-details"><summary>Read the Agda proof</summary>
+    `<details class="ec-details"><summary>Check the proof in Agda</summary>
       <p>${i===0?'Agda checks the four possible inputs by reduction.':i===1?'The last step uses R2 in the original rules.':'The new context contains D and excludes R2. The transfer functions require the original completeness and soundness proofs as inputs.'}</p>
       ${code(EC_PROOF.split('\n').slice(...[[19,40],[100,108],[109,145]][i]).join('\n'))}
       <div class="actions"><button class="btn" data-proof>Download ReplaceR2.agda</button>${btn('run','Check with EquaCert')}</div>
-      </details><p class="muted">The browser checks the exercise in JavaScript. The downloadable Agda proof is a separate check. ${link('verify/rev/R2','View the original theorem and R2 →')}</p>`}`;
+      <p>The browser uses JavaScript for this exercise. Agda checks the downloaded proof separately. ${link('verify/rev/R2','Original theorem and R2')}</p></details>`}`;
   }
   function truth(){
     const box=$('.ec-work');
     box.innerHTML=`<div class="ec-pane">${badge('Candidate equation · D')}<div id="ec-circuit"></div>
       ${toggle('Right side',[['X1','Flip t'],['X0','Flip c'],['X1 X0','Flip both']],'X1')}
-      <p class="muted">Choose the flips on the right. A dot controls the gate and ⊕ flips its wire.</p></div><div class="ec-pane" id="ec-table" aria-live="polite"></div>`;
+      <p class="muted">● marks the control and ⊕ the target.</p></div><div class="ec-pane" id="ec-table" aria-live="polite"></div>`;
     function evaluate(word,n){
       let c=n>>1,t=n&1;
       for(const token of word.split(' ')){
@@ -190,9 +180,9 @@ const equaCert = (() => {
       ['D','Use D','D'],['R2','Use R2','R2']
     ];
     box.innerHTML=`<section class="ec-pane">${badge('Goal · '+goal[0])}${draw(goal)}
-    <p>Write <b>C</b> for CNOT, <b>Xc</b> for a flip on its control and <b>Xt</b> for a flip on its target.</p>
+    <p><b>C</b> denotes CNOT. <b>Xc</b> flips its control and <b>Xt</b> its target.</p>
     <div class="ec-rules"><div>R1  Xc Xc = I</div><div>${backward?'D  C Xc C = Xt Xc':'R2  C Xc C Xc = Xt'}</div></div>
-    <p class="muted">The diagram above is the goal. The two equations in the box are your tools.</p></section>
+    </section>
     <section class="ec-pane">${badge('Your derivation')}<div id="ec-trace"></div>
     <div class="ec-moves">${moves.map(([key,title])=>`<button class="btn" data-move="${key}">${title}</button>`).join('')}</div>
     <div class="ec-small"><button class="textbtn" id="ec-undo">Undo</button><button class="textbtn" id="ec-reset">Restart</button><button class="textbtn" id="ec-hint">Hint</button></div>
@@ -230,7 +220,7 @@ const equaCert = (() => {
   function independence(){
     const box=$('.ec-work');
     box.innerHTML=`<div class="ec-pane">${badge('Removed rule · E')}${draw(getRule(getSet('qubit'),'E'),'qubit')}
-      <p>Count one kind of gate modulo 2. Count each occurrence on either wire. Swaps are structural. This count adds under composition, so equal parities survive inside any context.</p>
+      <p>Count a gate on all wires modulo 2. Swaps are structural. Counts add under composition, so equal parities survive in any context.</p>
       ${toggle('Gate to count',[['CX','Count CX'],['S','Count S'],['H','Count H']],'CX')}<div id="ec-parity" class="ec-feedback" aria-live="polite"></div></div><div class="ec-pane" id="ec-counts"></div>`;
     function test(gate){
       const parity=w=>w.split(' ').filter(x=>x.replace(/\d+$/,'')===gate).length%2;
@@ -247,13 +237,15 @@ const equaCert = (() => {
     const c=EC_EVIDENCE.cases.find(x=>x.id===id)||EC_EVIDENCE.cases[0];
     const next={qutrit:[url('verify/qutrit/E'),'Inspect the corrected Euler rule'],tofhad:['#papers/tofhad','Inspect the repaired result'],real:['#papers/stabilizer','Review the 2021 paper'],rev:[url('learn'),'Try the seven-rule example']}[c.id];
     const labels=['Qutrit phase','Toffoli–Hadamard','Real Clifford','Reversible circuits'];
-    return `${heading('What verification revealed','Follow a claim from the printed equation to the checked result. Each case asks a different question about what the proof establishes.')}
+    return `
       <div class="ec-steps">${EC_EVIDENCE.cases.map((x,i)=>`<a href="${url('cases/'+x.id)}" ${x===c?'aria-current="step"':''}><span>0${i+1}</span> ${labels[i]}</a>`).join('')}</div>
-      <section class="ec-case"><div>${badge('Research notes · '+labels[EC_EVIDENCE.cases.indexOf(c)])}<h2>${esc(c.title)}</h2>
-      <p>${esc(c.claim)}</p>
+      <h1>${esc(c.title)}</h1><p class="ec-lead">${esc(c.repair)}</p>
+      <section class="ec-case"><div>
       ${c.id==='qutrit'?draw(getRule(getSet('qutrit'),'E'),'qutrit'):c.id==='rev'?draw(RULES.rev[1]):c.id==='real'?code('137 supporting relations\n  6 amended right sides\n  5 missing Pauli gates'):code('r_K  ·  separating model\n\nleft [0,0]   = −1/4\nright [0,0]  =  1/2')}
       <div class="actions"><a class="btn primary" href="${next[0]}">${next[1]} →</a></div></div>
-      <div>${note('The question',esc(c.issue))}${note('How to check it',esc(c.method))}${note('The result',esc(c.repair))}</div></section>${links(c.links)}`;
+      <div>${note('Why it matters',esc(c.issue))}
+        <details class="ec-details"><summary>Original claim and proof method</summary><p>${esc(c.claim)}</p><p>${esc(c.method)}</p></details>
+        ${links(c.links)}</div></section>`;
   }
   function reproduce(id){
     const tutorial=!id||id==='demo', full=id!=='rev'&&!tutorial;
@@ -263,32 +255,32 @@ const equaCert = (() => {
       ? ['FirstRewrite.agda','BitFlip.agda'].map(name=>[name,github+'Agda/Examples/'+name])
       : [['Proof index',proofIndex],['Lean setup',github+'Lean/README.md']];
     const target=label&&EC_CODE[id]?check:'list';
-    return `${heading('Reproduce a proof','Choose a small exercise or recheck the published results. The website displays proof text. Agda and Lean run on your computer.')}
+    return `<h1>Reproduce a proof</h1>
       <div class="ec-steps ec-three-steps">${[['demo','First derivation'],['rev','Four-bit theorem'],['all','Full archive']].map(([key,title],i)=>`<a href="${url('run/'+key)}" ${[tutorial,!tutorial&&!full,full][i]?'aria-current="step"':''}><span>0${i+1}</span> ${title}</a>`).join('')}</div>
       <div class="ec-run"><section><h2>${tutorial?'Check the rule replacement':full?'Recheck the published corpus':'Recheck Theorem 6.1'}</h2>
-      ${tutorial?`<p>Install Agda 2.8.0. Unzip the starter and run this command inside the starter folder. It checks all four inputs, both directions of the rule change and the conditional transfer proof.</p>
+      ${tutorial?`<p>Install Agda 2.8.0 and extract the starter ZIP. Run this command in the extracted folder to check all four inputs, both derivations and the conditional transfer proof.</p>
       ${code('agda --safe --no-libraries ReplaceR2.agda')}
-      <h3>Use the EquaCert library</h3><p>Extract the public proof archive beside the starter folder. Keep the name <code>equacert-proofs</code>. From the starter folder, use the bundled standard library to check the two word derivations.</p>
+      <details class="ec-details"><summary>Check the two derivations with the EquaCert library</summary><p>Extract the public proof archive beside the starter folder. Keep the name <code>equacert-proofs</code>. From the starter folder, use the bundled standard library to check the two word derivations.</p>
       ${code(files()['README.md'].split('\n').find(l=>l.trim().startsWith('agda ')&&l.includes('EquaCertDemo.agda')).trim())}
       <p>Now change <code>axiom D</code> to <code>axiom R2</code> in <code>recover-R2</code> and check again. Agda should reject it. R2 belongs to the old rules, so it cannot justify its own recovery.</p>
-      <details class="ec-details"><summary>Read EquaCertDemo.agda</summary>${code(files()['EquaCertDemo.agda'])}</details>`:
+      <details class="ec-details"><summary>Read EquaCertDemo.agda</summary>${code(files()['EquaCertDemo.agda'])}</details></details>`:
       `<p>Use Linux or WSL with Python 3.10 or later. Extract the archive and run from its root. Choose Agda 2.8.0 with the bundled libraries or Lean 4.30.0 with the pinned Mathlib dependencies.</p>
       ${label&&EC_CODE[id]?`<p>Start at ${link('verify/'+id,esc(label.name))} in <code>${esc(EC_CODE[id].mod)}</code>. Match the gates, wire bounds and equality with the source.</p>`:''}
       <h3>Agda</h3>${code('python3 scripts/check-agda.py'+(full?'':' --scope four-bit'))}
       <h3>Lean</h3>${code('python3 scripts/check-lean.py --fetch'+(full?'':' --scope four-bit'))}
-      <p>Look for <code>PASS</code> and a successful exit. Compare the logs under <code>.artifact/</code> with <code>verification/</code>. The Lean checker also audits axioms. The first Lean run fetches dependencies.</p>
-      <p>Allow several hours for a full check. The authors recommend 32 GB for the largest Lean proofs. Run the two checks sequentially on smaller machines.</p>`}</section>
+      <p>Look for <code>PASS</code> and a successful exit. The first Lean run fetches dependencies.</p>
+      <details class="ec-details"><summary>Resources and verification logs</summary><p>Allow several hours for a full check. The authors recommend 32 GB for the largest Lean proofs. Run the two checks sequentially on smaller machines.</p><p>Compare logs in <code>.artifact/</code> with <code>verification/</code>. The Lean checker also audits axioms.</p></details>`}</section>
       <div class="ec-library">${badge('Materials · v1.0.0')}
       ${tutorial?'<button class="btn primary" data-zip>Download starter ZIP ↓</button><button class="textbtn" data-proof>Just ReplaceR2.agda ↓</button>':''}
       <p>${ext(archive,'EquaCert proof archive ↗')}<br>21.2 MB · Agda and Lean</p>
       <p>${tutorial?'The starter checks the change of rules. The original completeness result is a separate theorem.':full?'The archive includes the sixteen Table 1 results, the four-bit theorem and the designated auxiliary checks.':'Seven equations over X, CX and CCX. The completeness claim covers one to four wires without ancillas.'}</p>
-      <div class="refs">${link('verify/rev/R2','Inspect R2')}${ext(ARCHIVE,'Version and license')}${ext(paper,'Paper')}</div>
-      <section class="ec-quick">${badge('EquaCert on GitHub')}<h3>Try the quickstart</h3>
+      <div class="refs">${full?'':link('verify/rev/R2','Inspect R2')}${ext(ARCHIVE,'Version and license')}${ext(paper,'Paper')}</div>
+      <details class="ec-details"><summary>Use the GitHub version</summary>
       <p>Clone ${ext(repository,'EquaCert')} with Git and follow ${ext(github+'docs/SETUP.md','the setup guide')}. The GitHub ZIP omits a required dependency.</p>
-      <p>Run these commands from the project folder.</p>
+      <p>Run the checks from the project folder.</p>
       ${code(tutorial?'./check demo\n./check bitflip':'./check '+target+'\n./check --lean '+target)}
       ${links(quick)}
-      <p>The archived release above has its own check scripts.</p></section></div></div>`;
+      <p>The archived release uses separate scripts.</p></details></div></div>`;
   }
   const fields=[['family','Circuit family',1],['gates','Gate set · optional arities, e.g. CX:2',1],['relations','Rewrite rules · one per line',5],['semantics','Semantics and scope',3],['reference','Reference theorem',2]];
   const drafts=new Map();
@@ -305,7 +297,7 @@ const equaCert = (() => {
   }
   function starter(id) {
     const data=drafts.get(id)||preset(id);
-    return `${heading('Build an Agda starter project','Describe your conjecture and choose a reference result. Your entries stay in this tab and go directly into the ZIP.')}
+    return `${heading('Build an Agda starter project','Choose a starting point and edit the fields. Your entries stay in this tab and go into the ZIP.')}
       <div class="ec-builder"><form id="ec-builder" autocomplete="off">
       <label class="choice">Starting point<select id="ec-template"><option value="">R2 → D · worked example</option>
       ${SETS.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.name+' · '+source(s))}</option>`).join('')}
@@ -314,8 +306,9 @@ const equaCert = (() => {
       ${fields.map(([name,title,n])=>`<label class="choice">${title}${n===1?`<input name="${name}" maxlength="3000" required value="${esc(data[name])}">`:`<textarea rows="${n}" name="${name}" required maxlength="30000">${esc(data[name])}</textarea>`}</label>`).join('')}
       <div class="actions"><button type="submit" class="btn primary">Generate starter ZIP ↓</button><button type="button" class="btn" id="ec-reset">Restore example</button></div>
       <p id="ec-message" role="status"></p></form>
-      <section><h2>Inside your project</h2><p>The form creates named gate symbols, arities, rule labels and proof obligations. Your equations remain text until you formalise them. A successful type check of the template leaves those obligations open.</p>
-      <div class="ec-inventory">${[['Starter.agda','Your signature and conditional transfer lemma'],['project.json','The five fields exactly as submitted, trimmed'],['EquaCertDemo.agda','Fixed R2 exercise using the EquaCert library'],['ReplaceR2.agda','Standalone transfer proof'],['README.md','Dependencies and commands'],['AGENTS.md','Guide for a coding agent']].map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('')}</div>
+      <section><h2>What the starter checks</h2><p>Agda can check the template locally. You still need to formalise your equations and prove the resulting obligations.</p>
+      <details class="ec-details"><summary>Files in the ZIP</summary><div class="ec-inventory">${[['Starter.agda','Your signature and conditional transfer lemma'],['project.json','The five fields exactly as submitted, trimmed'],['EquaCertDemo.agda','Fixed R2 exercise using the EquaCert library'],['ReplaceR2.agda','Standalone transfer proof'],['README.md','Dependencies and commands'],['AGENTS.md','Guide for a coding agent']].map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('')}</div>
+      </details>
       <details class="ec-details"><summary>Preview the generated Agda</summary><div id="ec-preview"></div></details>
       <div class="actions">${btn('run','How to check the example →')}</div></section></div>`;
   }
@@ -342,7 +335,7 @@ const equaCert = (() => {
     const active=sections.find(([key])=>key===section)?.[0]||'';
     const body=section==='scope'?scope(theoryById(id)):active==='learn'?tutorial(id):active==='verify'?inspect(id,rule):active==='cases'?cases(id):active==='run'?reproduce(id):active==='start'?starter(id):home();
     el.innerHTML=`<article class="sub ec"><div class="ec-nav" role="navigation" aria-label="EquaCert">${sections.map(([key,title])=>`<a href="${url(key)}" ${key===(section==='scope'?'verify':active)?'aria-current="page"':''}>${title}</a>`).join('')}</div>${body}
-      <div class="ec-foot"><span>Explore what is known. Verify what you read. Prove what comes next.</span><a href="#families">Circuit families →</a></div></article>`;
+      </article>`;
     if(active==='learn'){
       const lesson=Number($('.ec-work').dataset.lesson);
       if(lesson===0)truth();else if(lesson===3)independence();else derivation(lesson===2);

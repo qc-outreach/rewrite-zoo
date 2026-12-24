@@ -130,3 +130,56 @@ a.btn{text-decoration:none;display:inline-flex}
   .hero-actions .primary{grid-column:1/-1}
   .hero-actions .primary span{display:inline}
 }
+
+/* Bibliography, open problems and the width map. */
+.bibliography{max-width:900px;margin-inline:auto}
+.bibliography .collection{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;
+  margin:20px 0 0
+}
+.bibliography .search{grid-column:1/-1}
+.bibliography .collection .textbtn{min-height:42px}
+.bibliography .index-count:empty{display:none}
+.bibliography .records{display:block}
+.bibliography .record{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0}
+.bibliography .record h2{margin:0;font-size:1.13rem;line-height:1.35}
+.bibliography .record h2 a{color:var(--deep)}
+.bibliography .record h2 a:hover{color:var(--accent)}
+.bibliography .record p{margin:5px 0 0;line-height:1.5}
+.bibliography .record .authors,.publication .authors{font-weight:450;color:var(--muted)}
+.bibliography .record .authors a,.publication .authors a{white-space:nowrap}
+.bibliography .record .refs{padding:10px 0 0}
+.record-more{width:100%;margin-top:12px}
+.record-more summary,.filter-options summary{
+  cursor:pointer;color:var(--accent);font-weight:550;font-size:.95rem;
+  padding:9px 0;line-height:1.5;width:fit-content
+}
+.record-more summary:hover,.filter-options summary:hover{text-decoration:underline}
+.bibliography .record-more{margin:0}
+.bibliography .record-more summary{font-size:.91rem;padding:7px 0}
+.bibliography .record-more[open]{padding-bottom:8px}
+.bibliography .filter-options .research-filters{margin:0 12px 12px 0;padding:0;border:0;background:none}
+.publication .record-more + .record-more{margin-top:0}
+.publication .record-more .formal-note{margin:5px 0 12px}
+.publication .record-more .refs,.width-overview .record-more .refs{margin-top:8px}
+.width-overview .map-toolbar{margin:18px 0 0}
+.width-overview .filter-options{margin:3px 0 10px}
+.width-overview #mapInfo .refs{gap:8px 16px}
+.width-overview .map-facts b{overflow-wrap:anywhere;max-width:65%}
+.width-overview .map-return{margin-left:auto}
+:is(.publication,.comparison,.side-by-side) .record-actions{
+  width:100%;gap:16px;padding-top:12px;border-top:1px solid var(--line)
+}
+:is(.publication,.comparison,.side-by-side) .record-actions :is(a,button){
+  font-weight:500;display:inline-flex;align-items:center;font-size:.9rem;
+  background:none;border:0;padding:5px 0
+}
+:is(.publication,.comparison,.side-by-side) .record-actions :is(a,button):hover{text-decoration:underline}
+@media(max-width:650px){
+  .bibliography .research-title a{font-size:.91rem}
+  .bibliography .record h2{font-size:1.05rem}
+  .bibliography .record .authors{font-size:.9rem}
+  .bibliography .filter-options .choice{flex-basis:100%}
+  .width-overview .key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .width-overview .key span{font-size:.8rem}
+}

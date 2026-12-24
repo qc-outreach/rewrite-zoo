@@ -35,3 +35,30 @@
   .cmp-slider{gap:4px 10px}
   .cmp-slider span{flex-basis:100%}
 }
+
+/* Compare each theorem once, aligning fields across the two sources. */
+.comparison .cmp-feature h2{font-size:1.16rem}
+.comparison .cmp-top{margin:20px 0 12px;padding:0;border:0}
+.comparison .cmp-gate{margin-block:12px}
+.comparison .cmp-counts td:last-child{background:var(--wash)}
+.side-by-side .pair-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.side-by-side .pair-choose{gap:28px;margin:20px 0}
+.side-by-side .pair-choose .choice{padding:0;background:transparent;border:0}
+.pair-column{overflow-wrap:anywhere;min-width:0}
+.pair-column>div{border-top:1px solid var(--line);padding:13px 0}
+.pair-column h2{font-size:1.23rem;line-height:1.3}
+.pair-column h2 a{text-decoration:none}
+.pair-column h2 a:hover{text-decoration:underline}
+.pair-column h3{color:var(--muted);font-size:.94rem;font-weight:600}
+.pair-column p{margin:5px 0 0;line-height:1.55}
+@supports(grid-template-rows:subgrid){
+  @media(min-width:701px){
+    .pair-column{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+  }
+}
+@media(max-width:700px){
+  .side-by-side .pair-data{grid-template-columns:minmax(0,1fr);row-gap:22px}
+  .side-by-side .pair-choose{gap:10px}
+  .pair-column>div{padding-block:10px}
+  .pair-column>div:first-child{border-top:2px solid var(--accent)}
+}

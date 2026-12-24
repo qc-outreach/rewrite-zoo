@@ -12,6 +12,12 @@ On the homepage, choose **Explore circuit families** to open the family tree or 
 
 The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` after adding presentations or changing the navigation. The check covers search, exercise choices, the links for every diagram and the separate artwork preview.
 
+## Reading a result
+
+Each result opens with a linked citation, the claim and the assumptions that determine its scope. Select a row to see a diagram, its conditions and a shareable link. An equation bookmark opens that row directly. The full notation and proof references remain available beneath the list.
+
+Keep the short statements in `result-notes.js` in sync with the source records. Preserve the width, phase convention, auxiliary wires and any limits on independence when editing a result. Run `node verify_results.cjs` to check the summaries and equation links, together with the catalogue checks below.
+
 ## Rule set catalogue
 
 [Rule sets](https://qc-outreach.github.io/rewrite-zoo/index.html#sets) groups the discrete presentations, selected circuit theories and references to other presentations. Browse the [full illustrations](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Fully+illustrated), [selections](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Partially+illustrated) or [index entries](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Indexed). The labels describe diagram coverage. A fully illustrated list can show a particular instance of a parameterised law. Completeness and independence depend on the precise source theorem. Repeated laws, inherited axioms and selected derived equations each count once per appearance.

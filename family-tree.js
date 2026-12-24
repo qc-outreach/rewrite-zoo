@@ -54,7 +54,7 @@ function treeMarkup(focus){
       </div>
       <div class="ct-intro">
         <h1>Circuit family tree</h1>
-        <p>Explore ${circuitFamilies.size} circuit families. Follow a branch to compare completeness results for different presentations.</p>
+        <p>Choose a family to see its completeness results.</p>
         <button type="button" class="ct-start" data-level="1"><span>${treeArrow}</span> Climb the tree</button>
       </div>
       <div class="ct-crown" aria-live="polite">${familyBoughs.map((b,i)=>treeBough(b,i,focus)).join('')}</div>

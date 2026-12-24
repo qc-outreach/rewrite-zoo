@@ -47,7 +47,7 @@ function createGuideData(){
     // Both editions describe three wires. Their map records also discuss
     // smaller widths from a different reference.
     const threeWire=id==='tofhad'||id==='bscs';
-    const short=opening[id]||ev?.theorem||theory?.result||(threeWire&&familyEntry(family,id).claim)||node?.circuit||node?.result||
+    const short=opening[id]||ev?.theorem||resultNotes[id]?.[0]||theory?.result||(threeWire&&familyEntry(family,id).claim)||node?.circuit||node?.result||
       familyScope[id]?.[1]||edition?.note||paper.note;
     const note=[theory?.limits,threeWire&&node?.note,presentation?.note,node?.note,paper.scope]
       .find(x=>x&&x!==short)||'';

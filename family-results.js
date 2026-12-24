@@ -9,15 +9,15 @@ function groupFamily(id,name,topic,results=id,related='',intro='',compare=''){
   familyForRecord.set(id,id);
 }
 groupFamily('qubit','Qubit Clifford','qubit','qubit makqubit selinger orderedQ','rigdiscrete signaturewidth',
-  'All four presentations cover arbitrary widths. Conjugating the target by H exchanges CX and CZ. The minimum rule count depends on whether wire permutations are free.','#compare/qubit');
+  'Conjugating the target by H exchanges CX and CZ. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/qubit');
 groupFamily('real','Real Clifford','qubit','real makreal stabilizer orderedR','',
-  'These presentations keep the sign of the real unitary. Ordered and structural versions use different wiring conventions.','#compare/real');
+  'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/real');
 groupFamily('ct','Clifford+T','qubit','ct bst','normal rigdiscrete signaturewidth',
-  'Blake covers one and two qubits. Bian and Selinger give a presentation specifically for two. EquaCert lists the fixed-gate problem from three qubits onwards as open.');
+  'EquaCert lists completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','cnot acr dyadic','',
-  'This family includes X. At phase level k = 3, Rₖ is T. The dyadic theorem gives a minimum at each k ≥ 2 for the signature with X and an explicit scalar.','#compare/cnot');
+  'This family includes X. The phase gate Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3.','#compare/cnot');
 groupFamily('cxr','CNOT + Rₖ','qubit','cxr cxt','',
-  'The generators are CX and Rₖ = diag(1, exp(2πi/2ᵏ)). At k = 3 these are CNOT and T. Adding X changes the family.','#compare/cnot');
+  'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. Both minima assume exact phases, structural wire permutations and no ancillas.','#compare/cnot');
 groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. EquaCert lists completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
@@ -29,52 +29,52 @@ groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete','Gauss
 groupFamily('superg','Super-Gaussian','qubit');
 groupFamily('comfort','Real stabilizer maps','qubit');
 
-groupFamily('rev','X, CX, CCX','bits','rev','','The seven equations use no extra wires. Allowing an unbounded number of controls changes the presentation problem.');
+groupFamily('rev','X, CX, CCX','bits','rev','','Each gate has at most two controls.');
 groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli rigperm','',
-  'Both languages describe permutations at all widths. One uses mixed-polarity gates and the other builds a controlled flip by nesting binary controls.');
+  'A positive control tests for 1 and a negative control tests for 0.');
 groupFamily('iwama','Linear Boolean circuits','bits','iwama','lafont');
 groupFamily('cnotcat','CNOT with ancillas','bits');
 groupFamily('tofcat','Toffoli with ancillas','bits');
 
-groupFamily('prime','Odd-prime Clifford','qudits','prime','','The rule schemata hold for every odd prime p. The dimension-three specialisation also appears on the qutrit page.','#compare/qutrit');
+groupFamily('prime','Odd-prime Clifford','qudits','prime','','For odd prime dimension p, write ω = exp(2πi/p).','#compare/qutrit');
 groupFamily('qutrit','Qutrit Clifford','qudits','qutrit li prime','',
-  'All three results cover arbitrary width at dimension three. The Fourier transform, scalar group and swap convention differ, so the counts alone do not measure redundancy.','#compare/qutrit');
+  'These presentations use different Fourier transforms, scalar groups and swap conventions.','#compare/qutrit');
 groupFamily('affine0','Affine qudits','qudits');
 groupFamily('affine','Phase-affine qudits','qudits','affine affquadratic affcubic','',
-  'The maximum phase degree depends on the prime dimension. Each successive presentation includes the earlier laws.');
+  'Each presentation is complete at all widths and includes the laws for lower degrees.');
 groupFamily('polycontrol','Value-controlled qudits','qudits','polycontrol','controlbases');
 
 groupFamily('exactqc','Unitary QC','angles','exactqc alternativeqc qcsimplified qcoriginal controlledonewire','qcwidth qceulerlimit signaturewidth',
-  'These presentations compare exact qubit unitaries with arbitrary real angles. In ordinary circuit syntax, some equations must act on arbitrarily many wires.','#contrast/exactqc/alternativeqc');
+  'Circuits may use arbitrary real angles. Equality includes global phase. In ordinary circuit syntax, no fixed bound on axiom width suffices.','#contrast/exactqc/alternativeqc');
 groupFamily('projectiveqc','QC up to phase','angles','projectiveqc','qcwidth');
 groupFamily('isometries','Isometries','angles','isometries thesisextensions','channeluniversal','Fresh qubits can be prepared. There is no operation for removing an output.');
 groupFamily('ancillak','Clean ancillas','angles','ancillak ancillabounded thesisextensions','','A temporary wire must be returned to its prescribed state. The whole circuit denotes an isometry.','#contrast/ancillak/ancillabounded');
 groupFamily('channelk','Quantum channels','angles','channelk channelbounded thesisextensions','channeluniversal mixedtransfer measuredterms channelcontrol',
-  'Fresh wires and discard allow general quantum channels. The equality here compares channels, including when dilations differ.','#contrast/channelk/channelbounded');
+  'Two circuits are equal when they induce the same channel, even if their dilations differ.','#contrast/channelk/channelbounded');
 groupFamily('allzx','Qubit ZX','angles','linearzx allzx','cutoff','Symbolic linear phases and fixed arbitrary angles have different hypotheses. Both proofs allow intermediate diagrams outside circuit syntax.');
 
 groupFamily('cqc','Controlled unitaries','control','cqc ccqc controlledprop rigunitary','controlbases',
   'A control may enclose an entire circuit. The available structural operations determine which equations have to be stated explicitly.','#contrast/cqc/ccqc');
-groupFamily('aqcclean','Controlled ancillas','control','aqcclean controlledprop','','The clean fragment denotes isometries. The conjugated and ordinary presentations give different sets of local equations.');
+groupFamily('aqcclean','Controlled ancillas','control','aqcclean controlledprop','','A clean ancilla must return to its initial state.');
 groupFamily('rigcontrol','Binary control','control','rigcontrol','rigdiscrete controlbases','These structural laws describe the control operation itself. A specific gate alphabet requires its own equations.');
 groupFamily('hqc','Generalised control','control','hqc','eqcdcontrol');
-groupFamily('rigv','Controlled √X','control','','rigv','The cited work discusses universality and a limitation of the abstract equations. Full completeness for the intended matrix model is not established there.');
+groupFamily('rigv','Controlled √X','control','','rigv','Completeness for the intended matrix model remains unproved in this source.');
 groupFamily('rigmodal','Modal circuits','control');
-groupFamily('pureqml','Coherent branching','control','pureqml','quantumcase','The full completeness statement here concerns pure QML. The separate quantum case result treats normalisation of regular circuits.');
+groupFamily('pureqml','Coherent branching','control','pureqml','quantumcase');
 groupFamily('pbscontrol','Coherent routing','control','pbscontrol','channelcontrol');
 groupFamily('colouredpbs','Coloured PBS','control');
 
 groupFamily('cvpassiveminimal','Passive optics','cv','cvpassiveminimal cvpprs cvheurtel','',
-  'These results concern passive, polarisation-preserving single-photon interferometers. Check the treatment of permutations before comparing the equations.','#contrast/cvpassiveminimal/cvpprs');
+  'LOₚₚ describes passive, polarisation-preserving single-photon interferometers.','#contrast/cvpassiveminimal/cvpprs');
 groupFamily('cvvacuum','Vacuum optics','cv','cvvacuum cvheurtel');
 groupFamily('cvfinitephoton','Finite photon sources','cv','cvfinitephoton cvheurtel');
 groupFamily('cvgaussian','Gaussian optics','cv','cvgaussian cvzxgaussian cvonemode','cvclassical',
-  'The first two results identify nonzero global scalar factors. The one-mode chain theorem covers a narrower language and identifies global phase.','#contrast/cvgaussian/cvzxgaussian');
+  'Allowing any nonzero global scalar also identifies diagrams that differ in magnitude.','#contrast/cvgaussian/cvzxgaussian');
 groupFamily('cvlagrangian','Symplectic diagrams','cv');
 groupFamily('cvdiscard','Symplectic discard','cv');
-groupFamily('cvqpath','QPath','cv','cvqpath','cvpaths','The result concerns closed diagrams for bosonic amplitudes. Open mode matrices appear separately below.');
+groupFamily('cvqpath','QPath','cv','cvqpath','cvpaths');
 groupFamily('cvzwlifting','Fock-space diagrams','cv','','cvzwlifting cvfockapplications',
-  'The catalogue records a lifting theorem for infinite ZW and applications of non-Gaussian ZX. Neither entry claims unrestricted completeness for Fock-space diagrams.');
+  'These results do not establish unrestricted completeness for Fock-space diagrams.');
 
 const familyKey=key=>familyForRecord.get(key);
 const familyName=key=>circuitFamilies.get(familyKey(key))?.name;
@@ -88,20 +88,24 @@ function familyCount(id){
 // Short claims for the comparison table. Sources shared by several families
 // have one scoped row per family.
 const familyScope={
-  selinger:['Adjacent CZ · 15 relations','All widths. Figure 8 gives the relations, including scalar equations.','Propositions 6.3 and 7.1'],
-  stabilizer:['Adjacent CZ · 16 relations','All widths. Figure 1 gives the normal-form rules. Appendix A gives an alternative list.','Proposition 5.7'],
-  bst:['Two-qubit CZ · 20 relations','Exactly two qubits, using H, S, T, CZ and the scalar ω₈.','Theorem 2.1'],
-  acr:['CNOT, T and X · 13 rules','All widths with structural permutations. The diagonal phase polynomial and affine circuit give a unique normal form.','Propositions 5.5 and 6.4'],
-  dyadic:['Dyadic extension · CX, Rₖ, X, ζ','All widths for each k ≥ 2. The minimum is k + 8 equations with structural permutations and no ancillas. At k = 3 this is 11.','Theorem 1.1'],
+  cnotcat:['Partial affine isomorphisms','Nine laws present partial affine isomorphisms over 𝔽₂. Preparing and testing bits allows the input and output widths to differ.','Theorem C.27'],
+  tofcat:['Partial bijections','Seventeen laws present partial bijections between bit registers. An ancilla test can fail on some inputs.','Theorem 10.6'],
+  iwama:['CNOT transformations','The rules transform any two equivalent circuits into one another in this CNOT-based model.'],
+  comfort:['CNOT, H, √2 and computational ancillas','Translations in both directions relate real stabilizer circuits to the angle-free ZX-calculus.','Theorem 5.10'],
+  selinger:['Adjacent CZ · 15 relations','Complete at all widths, including scalar equations.','Propositions 6.3 and 7.1'],
+  stabilizer:['Adjacent CZ · 16 relations','Complete at all widths. Appendix A gives an alternative list.','Proposition 5.7'],
+  bst:['Two-qubit CZ · 20 relations','Complete on two qubits with H, S, T, CZ and the scalar ω₈.','Theorem 2.1'],
+  acr:['CNOT, T and X · 13 rules','A unique normal form at all widths with structural permutations.','Propositions 5.5 and 6.4'],
+  dyadic:['Dyadic extension · CX, Rₖ, X, ζ','Minimum of k + 8 equations at all widths for k ≥ 2, with structural permutations and no ancillas.','Theorem 1.1'],
   exactqc:['QC · 10 schemata','Complete and independent at all widths, with exact scalar phases.'],
   alternativeqc:['QC′ · Euler variant','Complete and independent at all widths. Phase addition and a two-input Euler rule replace two QC axioms.'],
-  qcsimplified:['Simplified unitary QC','Eleven schemata suffice at all widths. They derive the earlier three-dimensional Euler relation.'],
-  qcoriginal:['Original unitary QC','All widths. The proof encodes n qubits as a single photon in 2ⁿ modes.'],
-  controlledonewire:['Common controls','Complete for one target under n shared controls at each n ≥ 0. The thesis uses this to give another proof for full QC.'],
+  qcsimplified:['Simplified unitary QC','Eleven schemata suffice at all widths.'],
+  qcoriginal:['Original unitary QC','Complete at all widths via a single-photon encoding.'],
+  controlledonewire:['Common controls','Complete for one target under n shared controls for every n ≥ 0.'],
   projectiveqc:['Phase-free QC','Eight independent equation families suffice at all widths for unitary equality up to global phase.'],
   isometries:['Initialisation only','Complete for isometries, allowing more outputs than inputs. The language adds preparation of |0⟩.'],
   ancillak:['Clean release · K²','Complete for isometries. Temporary workspace permits a presentation using at most three wires per equation.'],
-  ancillabounded:['Clean release · QC and QC′','Both extensions are complete. Uncomputation restores each temporary wire, and 5CX replaces the remaining large control instance.'],
+  ancillabounded:['Clean release · QC and QC′','Both extensions are complete with at most three wires per equation.'],
   channelbounded:['Discard · QC and QC′','Both presentations are complete for channels. Each equation uses at most three wires.'],
   channelk:['Discard · K²','The isometry proof extends to all channels by adding equations for discard.'],
   linearzx:['Linear symbolic angles','Complete for universally valid identities with integer-linear variables and π/4 constants.'],
@@ -111,11 +115,11 @@ const familyScope={
   aqcclean:['Clean controlled circuits','Complete for the isometric fragment with preparation and clean release. Only endomorphisms may be controlled.'],
   rigunitary:['Binary controls and phases','The eight structural laws with additional gate equations present all qubit unitaries, including phases.'],
   rigcontrol:['Control of an involution-based theory','Eight laws describe positive and negative controls in the free rig completion on objects of size 2ⁿ.'],
-  polycontrol:['Controls on a chosen basis value','All widths at every fixed finite dimension d ≥ 2. The proof translates circuit identities through single-photon optics.'],
+  polycontrol:['Controls on a chosen basis value','Complete at all widths for every fixed finite dimension d ≥ 2.'],
   rigmodal:['X and J over 𝔽₂','Complete for GL(2ⁿ, 𝔽₂). Three single-wire relations and one two-wire relation supplement the eight control laws.'],
   mixedtoffoli:['Mixed-polarity Toffoli','Five transformations give a canonical form for every width with unrestricted positive and negative controls.'],
   rigperm:['Nested controls on X','All widths. The binary control laws and involutivity of X present all bit permutations.'],
-  realch:['H, Z, CZ, CH','Complete at all widths without ancillas, with structural wire permutations. The equations include a family indexed by n ≥ 5.'],
+  realch:['H, Z, CZ, CH','Complete at all widths with structural wire permutations and no ancillas. The equations include a family indexed by n ≥ 5.'],
   hqc:['Powers and control products','Complete for exact equality of hierarchical qubit circuits using the paper’s eigenangle convention.'],
   pureqml:['Pure QML','Complete for extensional equality of isometries denoted by measurement-free terms in a common typing context.'],
   pbscontrol:['PBS diagrams','Ten independent equation families give completeness for linear maps on polarisation, position and a data register.'],
@@ -137,9 +141,9 @@ const scopedFamilySource={
   channelk:['DQC','Adding discard gives a complete theory of quantum channels.','Theorem 4.36 · Figure 13'],
   cqc:['Controlled PROPs · CQC and CCQC','Nine relations suffice with structural control. With structural conjugation, five suffice on at most two wires.','Theorem 6.14 · Corollary 6.15'],
   aqcclean:['Controlled PROPs · ACQC and ACCQC','The clean theory has thirteen relations. With conjugation, eight relations on at most two wires suffice.','Theorem 7.7 · Corollary 7.8'],
-  cvpassiveminimal:['Passive normal forms','The thesis revisits the complete presentation for passive single-photon networks.','Theorems III.8–9'],
-  cvvacuum:['Vacuum normal forms','The thesis treats the vacuum calculus with polarisation.','Theorem III.56'],
-  cvfinitephoton:['Finite photon normal forms','The thesis gives the completeness result with finite-support sources and detectors.','Theorem III.82']
+  cvpassiveminimal:['Passive normal forms','Complete for passive single-photon networks.','Theorems III.8–9'],
+  cvvacuum:['Vacuum normal forms','Normal forms for the vacuum calculus with polarisation.','Theorem III.56'],
+  cvfinitephoton:['Finite photon normal forms','Complete with finite-support sources and detectors.','Theorem III.82']
 };
 const widthLinks={realch:'ch',mixedtoffoli:'feng',exactqc:'minimal',projectiveqc:'projective',ancillak:'ancilla',isometries:'iso',channelk:'discard',cqc:'control',polycontrol:'poly'};
 // The illustrated catalogue names the two phase signatures separately.
@@ -153,24 +157,25 @@ function familyEntry(group,key){
   const id=group.id;
   if(key==='orderedQ'||key==='orderedR'){
     const real=key==='orderedR';
-    return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:'All widths. The minimum for adjacent CZ gates is '+(real?'ten':'eight')+' equations. Swaps must be built from gates.',theorem:'Theorem 5.3 · Figure 1',href:'#compare/'+id+'?wires=ordered',action:'Compare'};
+    return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:'Minimum size at all widths for adjacent CZ gates with ordered wires.',theorem:'Theorem 5.3 · Figure 1',href:'#compare/'+id+'?wires=ordered',action:'Compare'};
   }
   const f=familyNodes.get(key),s=SETS.find(s=>s.id===key),t=theoryById(key);
   if(['affine','affquadratic','affcubic'].includes(key)){
     const ed=familyEdition(key);
     const heading={affine:'Linear',affquadratic:'Quadratic',affcubic:'Cubic'}[key];
-    return {paper:ed.paper,label:heading+' · '+ed.rows.length+' schemata',claim:ed.note,theorem:'Theorem 2 · Figure '+ed.figure,
+    const degree={affine:'Linear phases at every prime dimension.',affquadratic:'Phases of degree at most two at odd prime dimensions.',affcubic:'Phases of degree at most three at prime dimensions d > 3.'};
+    return {paper:ed.paper,label:heading+' · '+ed.rows.length+' schemata',claim:degree[key],theorem:'Theorem 2 · Figure '+ed.figure,
       href:f?.href||ed.href,action:key==='affine'?'By width':'View rules'};
   }
   const base={href:f.href,action:'Details'};
   if(s){
     const specialised=id==='qutrit'&&key==='prime';
-    const width=s.complete===Infinity?'All widths':('Up to '+s.complete+(key==='rev'?' bits':' qubits'));
+    const width=s.complete===Infinity?'Complete at all widths':('Complete up to '+s.complete+(key==='rev'?' bits':' qubits'));
     const conventions={
       li:'The derived swap carries a minus sign.',
-      prime:specialised?'Specialise the odd-prime theorem to p = 3.':'Every odd prime, with exact scalar phases.',
+      prime:'Each rule uses at most three wires. Equality includes global phase.',
       rev:'No ancillary wires. The paper leaves larger widths open.',
-      qutrit:'Structural swaps. The corrected Euler scalar is ω₁₂.',
+      qutrit:'Independent through two qutrits with structural swaps. The corrected Euler scalar is ω₁₂.',
       ct:'Structural swaps. Independence is proved at one qubit.',
       cs:'Structural swaps. Independence is proved through two qubits.'
     };
@@ -182,7 +187,7 @@ function familyEntry(group,key){
     const [label,claim,theorem]=scoped?scopedFamilySource[id]:familyScope[key];
     return {...base,paper:t?.paper||key,label,claim,theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
   }
-  if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'All widths at every prime dimension, for reversible affine maps without added phases.'};
+  if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'Complete at all widths for reversible affine maps without added phases at every prime dimension.'};
   if(key==='tofhad'||key==='bscs'){
     const claim=key==='tofhad'?'Three qubits with X, CX, CCX and H. The seven displayed laws supplement the paired-Hadamard equations. EquaCert covers the two smaller widths and lists widths above three as open.':'Seventeen relation families for three qubits with scalar i, K, S and adjacent CS. EquaCert also covers one and two qubits and lists larger widths as open.';
     return {...base,paper:key,label:f.gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
@@ -191,6 +196,8 @@ function familyEntry(group,key){
     const m=LANDSCAPE.find(m=>m.id===key);
     return {...base,paper:m.paper,theorem:m.theorem,label:f.gates,claim:f.circuit||m.detail,action:'By width'};
   }
+  if(key==='cxr'||key==='cxt')return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,
+    claim:key==='cxr'?'The minimum is k + 4 equations for each integer k ≥ 2.':'At k = 3, seven equations suffice and are necessary.'};
   if(f.paper)return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,claim:f.result};
   if(f.kind==='paper')return {...base,paper:key,label:f.gates,claim:PAPERS[key].scope,action:'Source record'};
   return {...base,paper:'equa',theorem:'Figure 6',label:f.gates,claim:f.circuit,action:'Circuit & matrix'};
@@ -199,14 +206,16 @@ function familyEntry(group,key){
 
 function familyRow(g,key){
   const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key);
-  const links=[];
-  const add=(url,label)=>links.push('<a href="'+url+'" aria-label="'+esc(label+' · '+row.label+' · '+p.short)+'">'+label+' →</a>');
-  if(ed)add(ed.href,ed.rows.length?(ed.full?'View rules':'Examples'):'Presentation');
-  if(!ed||ed.href!==row.href&&!row.href.startsWith('#papers/'))add(row.href,row.action);
-  return `<tr><th scope="row"><a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>
-    ${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}</th>
-    <td class="fr-label">${esc(row.label)}</td><td>${esc(row.claim)}</td>
-    <td>${links.join('<br>')}</td></tr>`;
+  const primary=ed?.href||row.href;
+  const label=primary==='#papers/'+row.paper?esc(row.label):`<a href="${primary}">${esc(row.label)}</a>`;
+  const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
+    `<a class="fr-alt" href="${row.href}">${esc(row.action)} →</a>`:'';
+  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}`;
+  if(g.items.length===1)return `<section class="fr-single">
+    <h2>${label}</h2><p>${esc(row.claim)}</p>
+    <div class="fr-source">${source}${extra}</div></section>`;
+  return `<tr><th scope="row">${label}${extra}</th>
+    <td>${esc(row.claim)}</td><td class="fr-source">${source}</td></tr>`;
 }
 const noteKinds={
   rigdiscrete:'Proof in a larger language',signaturewidth:'Axiom width',qcwidth:'Axiom width',qceulerlimit:'Lower bound',
@@ -219,7 +228,7 @@ function familyNote(k){
   const f=familyNodes.get(k),t=theoryById(k),p=PAPERS[t?.paper||k];
   const ed=familyEdition(k);
   const text=k==='rigdiscrete'?'Theorem 29 allows intermediate steps outside the fixed gate set. Its ordinary Clifford+T result covers at most two qubits.':
-    t?.result||p.scope;
+    resultNotes[k]?.[0]||t?.result||p.scope;
   return `<li><div><strong>${esc(noteKinds[k])}</strong> · ${esc(p.short)} ${p.year}</div>
     <a href="${f.href}">${esc(f.name)} →</a><p>${esc(text)}</p>${ed?'<a href="'+ed.href+'">Presentation →</a>':''}</li>`;
 }
@@ -236,7 +245,7 @@ function familyLanding(id){
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
   const widths=LANDSCAPE.filter(m=>[...g.items,id].some(k=>(widthLinks[k]||k)===m.id));
   const links=widths.filter(m=>!g.items.some(k=>familyNodes.get(k)?.href?.startsWith('#map/'+m.id+'/'))).map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} by width →</a>`);
-  if(g.compare)links.unshift(`<a href="${g.compare}">Compare presentations →</a>`);
+
   const fragment=Object.keys(FRAGMENTS).find(k=>familyKey(k)===id);
   if(fragment&&!g.items.some(k=>familyNodes.get(k)?.href==='#fragment/'+fragment))links.push('<a href="#fragment/'+fragment+'">EquaCert · scope and gates →</a>');
   const connected=mapOfFamilies.edges.filter(e=>e.a===id||e.b===id);
@@ -249,21 +258,20 @@ function familyLanding(id){
     const a=familyNodes.get(e.a),b=familyNodes.get(e.b);
     return '<li><a href="'+a.href+'">'+esc(graphName(e.a))+'</a> '+graphSymbol[e.type]+' <a href="'+b.href+'">'+esc(graphName(e.b))+'</a> · '+esc(e.why)+'</li>';
   });
-  const title=g.items.some(k=>['imaginary','gaussian'].includes(k))?'Circuit completeness status':'Completeness results';
+  const rows=g.items.map(key=>familyRow(g,key)).join('');
+  const notes=g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a><button type="button" class="btn" id="fr-copy">${icon('link')} Copy family link</button></div>
-    <div class="overline">${esc(mapOfFamilies.topics[g.topic])}</div>
+    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a><button type="button" class="textbtn" id="fr-copy">${icon('link',15)} Copy link</button></div>
     <h1>${esc(g.name)}</h1>
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+'</p>':''}
-    ${g.items.length?`<h2>${title}</h2><table class="fr-table" aria-label="${esc(g.name)} completeness results">
-      <thead><tr><th scope="col">Source</th><th scope="col">Presentation</th><th scope="col">What is proved</th><th scope="col">Explore</th></tr></thead>
-      <tbody>${g.items.map(key=>familyRow(g,key)).join('')}</tbody></table>`:''}
-    ${links.length?'<div class="refs">'+links.join('')+'</div>':''}
-    ${g.notes.length?`<h2>${g.items.length?'Related results and limits':'Partial results'}</h2>
-      <ul class="fr-notes">${g.notes.map(familyNote).join('')}</ul>`:''}
-    <h2>Connected families</h2><div class="refs">${more.join('')}</div>
-    ${details.length?'<details class="fr-related"><summary>Connections between individual results</summary><ul>'+details.join('')+'</ul></details>':''}
-    <div class="fr-bottom"><a href="${back}">← Return to ${esc(backName)}</a></div>
+    ${g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
+      <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
+      <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
+    ${g.compare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
+    ${notes&&rows?'<details class="fr-related"><summary>Related results and limits</summary>'+notes+'</details>':''}
+    ${links.length||more.length||details.length?`<details class="fr-related"><summary>Connections</summary>
+      <div class="refs">${[...links,...more].join('')}</div>
+      ${details.length?'<ul>'+details.join('')+'</ul>':''}</details>`:''}
   </article>`;
   $('#fr-copy').onclick=copyLink;
 }

@@ -39,7 +39,7 @@ function theoryLinks(key){
 }
 function theoryMatches(t,words,row){
   const b=branches[t.branch];
-  const hay=norm([b.name,b.hint,t.branch,independentSets.has(t.id)?'minimality independence':'',...Object.values(PAPERS[t.paper]),t.name,t.model,t.semantics,t.theorem,t.result,t.limits,theoryStatus[t.status],...(row||t.rules.flat())].join(' '));
+  const hay=norm([b.name,b.hint,t.branch,independentSets.has(t.id)?'minimality independence':'',...Object.values(PAPERS[t.paper]),t.name,...(resultNotes[t.id]||[]),t.model,t.semantics,t.theorem,t.result,t.limits,theoryStatus[t.status],...(row||t.rules.flat())].join(' '));
   return words.every(w=>hay.includes(w));
 }
 function theorySuggestion(q){
@@ -50,16 +50,13 @@ function theorySuggestion(q){
 function theoryTabs(id){
   return '<div class="theory-nav" role="group" aria-label="Choose a topic">'+['',...Object.keys(branches)].map(k=>`<a href="${branchURL(k)}" ${id===k?'aria-current="page"':''}>${k?branches[k].name:'All theories'} <span>${theories.filter(t=>!k||t.branch===k).length}</span></a>`).join('')+'</div>';
 }
-function resultBadge(t){
-  return `<div class="claim"><span class="overline">${branches[t.branch].name}</span><span class="tag ${t.status}">${independentSets.has(t.id)?'Complete & minimal':theoryStatus[t.status]}</span></div>`;
-}
 function theorySummary(t){
-  return `<section class="record t-${t.branch}">${resultBadge(t)}
+  const summary=resultNotes[t.id]?.[0]||t.result;
+  return `<section class="theory-line">
     <h2><a href="${theoryURL(t)}">${esc(t.name)}</a></h2>
-    <div class="who">${esc(theoryLabel(t))} · ${esc(t.theorem)}</div>
-    <p>${esc(t.result)}</p><p class="muted"><strong>Equality</strong> ${esc(t.semantics)}</p>
-    <div class="refs"><a href="${theoryURL(t)}">Scope${t.rules.length?' & '+t.rules.length+(t.rules.length===1?' example':' examples'):''} →</a>${refLink(t.paper,t.page,'Source ↗')}</div>
-    </section>`;
+    <div class="who">${esc(theoryLabel(t))} · ${independentSets.has(t.id)?'Complete and independent':theoryStatus[t.status]}</div>
+    <p>${esc(summary)}</p>
+  </section>`;
 }
 function schemeSummary(t,r,i){
   return `<a href="${theoryURL(t)}/${i+1}" class="scheme-row t-${t.branch}"><div><span class="overline">${esc(t.name)}</span><h2>${esc(r[0])}</h2></div>
@@ -74,10 +71,8 @@ function theoriesPage(topic){
   let examples=params.get('view')==='examples';
   el.innerHTML=`<article class="sub research theory-index t-${id}">
     <div class="research-title"><h1>${b?b.name:'Circuit theories'}</h1><a class="btn" href="#contrast/${({control:'polycontrol/hqc',angles:'exactqc/projectiveqc',cv:'cvgaussian/cvzxgaussian'})[id]||'qcwidth/cqc'}">Compare theories ⇄</a></div>
-    <p class="lede">${b?b.intro:'What can a rewrite system prove? Start with a model, then check the gate language, allowed operations and meaning of equality.'}</p>
     ${theoryTabs(id)}
-    ${id?demoPanel(id):'<div class="reading-note">Choose a topic above for an interactive example. Completeness refers to each cited system. The <a href="#sets">rule set catalogue</a> distinguishes full illustrations from selections. Check each source for the full hypotheses.</div>'}
-    ${id==='control'?controlledGallery():''}
+    ${id?`<details class="topic-demo"><summary>Interactive example · ${esc(demonstrations[id].title||b.name)}</summary>${demoPanel(id)}${id==='control'?controlledGallery():''}</details>`:''}
     <div class="research-filters collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search theories" placeholder="Search gates, conditions, papers or equations…" value="${esc(params.get('q')||'')}"></div>
       ${selectField('result','Result',options,params.get('result'))}
@@ -85,7 +80,7 @@ function theoriesPage(topic){
     </div>
     <div class="research-title"><div class="switch"><button id="showTheorems">Results</button><button id="showExamples">Equations</button></div><div class="index-count" aria-live="polite"></div></div>
     <div id="theoryList"></div>
-    <p class="muted">Reviewed ${ZOO_REVIEW}. This index covers the cited literature and distinguishes results for neighbouring models. <a href="#contribute/paper">Report a missing result</a>.</p></article>`;
+    </article>`;
   if(id)bindDemo(id);
   const filter=$('select[name=result]'),search=$('input[type=search]');
   function draw(){
@@ -98,9 +93,10 @@ function theoriesPage(topic){
     const cards=examples?hits.flatMap(t=>t.rules.map((r,i)=>theoryMatches(t,words,r)?schemeSummary(t,r,i):'').filter(Boolean)):hits.map(theorySummary);
     $('#showTheorems').setAttribute('aria-pressed',!examples);
     $('#showExamples').setAttribute('aria-pressed',examples);
-    const sources=new Set(hits.filter(t=>!examples||t.rules.some(r=>theoryMatches(t,words,r))).map(t=>t.paper)).size;
-    $('.index-count').textContent=cards.length+' of '+(examples?schemeCount(list)+' selected equations':list.length+' results')+' · '+sources+(sources===1?' source':' sources');
-    $('#theoryList').className=examples?'scheme-list':'records';
+    const total=examples?schemeCount(list):list.length;
+    $('.index-count').textContent=(cards.length===total?'':cards.length+' of ')+total+(examples?' equations':' results');
+    $('[data-clear]').hidden=!(search.value||filter.value);
+    $('#theoryList').className=examples?'scheme-list':'theory-lines';
     $('#theoryList').innerHTML=cards.join('')||'<div class="empty"><h2>No matches</h2><p>Clear the filters or switch to results to see entries without transcribed equations.</p></div>';
   }
   search.oninput=filter.onchange=draw;
@@ -112,46 +108,48 @@ function theoriesPage(topic){
 function theoryPage(id,number){
   const t=theoryById(id);
   if(!t){theoriesPage();return}
-  const p=PAPERS[t.paper],b=branches[t.branch],index=Number(number)-1;
+  const b=branches[t.branch],index=Number(number)-1;
   const selected=Number.isInteger(index)&&index>=0&&index<t.rules.length;
   const more=theories.filter(other=>t!==other&&(t.paper===other.paper||t.related.includes(other.paper)||other.related.includes(t.paper)));
   const also=t.related.filter(key=>!more.some(u=>u.paper===key));
   const map=LANDSCAPE.filter(m=>m.paper===t.paper);
   const relatedFirst={exactqc:'projectiveqc',projectiveqc:'exactqc',qcwidth:'cqc',cqc:'qcwidth',ccqc:'cqc',controlledprop:'cqc',cvgaussian:'cvzxgaussian',cvzxgaussian:'cvgaussian',polycontrol:'hqc',hqc:'polycontrol',cvvacuum:'cvfinitephoton',cvfinitephoton:'cvvacuum'};
-  el.innerHTML=`<article class="sub research theory-detail t-${t.branch}">
-    <div class="crumb"><a href="#theories">Theories</a> / <a href="${branchURL(t.branch)}">${b.name}</a></div>
-    ${resultBadge(t)}<h1>${esc(t.name)}</h1>
-    <div class="who"><a href="#papers/${t.paper}">${esc(theoryLabel(t))}</a> · ${esc(p.venue)}</div>
-    <div class="statement"><div class="overline">${esc(t.theorem)}</div><p>${esc(t.result)}</p>
-      <div class="refs">${refLink(t.paper,t.page,'Read the source ↗')}${figurePages[t.id]?refLink(t.paper,...figurePages[t.id]):''}<a href="#papers/${t.paper}">Citation & evidence</a><a href="#contrast/${t.id}/${relatedFirst[t.id]||(more[0]||theories.find(x=>x!==t)).id}">Compare theories</a><button class="btn" id="copyTheory">${icon('link')} Copy link</button></div></div>
-    <div class="assumptions"><section><h2>Language</h2><p>${esc(t.model)}</p></section><section><h2>Equality</h2><p>${esc(t.semantics)}</p></section></div>
-    <div class="caveat"><h2>Scope and limitations</h2><p>${esc(t.limits)}</p></div>
-    ${t.rules.length?`<section class="schemes"><h2>Equations <span>${t.rules.length}</span></h2>
-      <p class="muted">Read diagrams from left to right. Formulas use the conventions of this entry. Follow each reference for the original diagrams, conventions and side conditions. ${refLink(t.paper,t.page,'Full source ↗')}</p>
-      ${t.rules.map((r,i)=>`<section class="scheme" id="eq-${i+1}" tabindex="-1">
-        <div class="research-title"><h3><span>${i+1}</span>${esc(r[0])}</h3>
-        <a href="${theoryURL(t)}/${i+1}" aria-label="Permalink to equation ${i+1}">${icon('link')} Link</a></div>
-        ${schemeDrawing(t,r)}<div class="math"><span>${esc(r[1])}</span> <b>=</b> <span>${esc(r[2])}</span></div>
-        <p>${esc(r[3])}</p><div class="refs">${refLink(t.paper,r[5]||t.page,r[4]+' ↗')}</div>
-      </section>`).join('')}</section>`:''}
-    <section class="next-theory"><h2>Connections</h2>
-    ${more.length?'<div class="neighbours">'+more.map(u=>`<a class="t-${u.branch}" href="${theoryURL(u)}"><div class="overline">${branches[u.branch].name}</div>${esc(u.name)} →</a>`).join('')+'</div>':''}
-    <div class="refs">${also.map(k=>`<a href="#papers/${k}">${esc(PAPERS[k].short+' · '+PAPERS[k].year)}</a>`).join('')}
-    ${map.map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} · map</a>`).join('')}
-    <a href="${branchURL(t.branch)}">All in ${b.name.toLowerCase()}</a><a href="#contribute/correction/${t.paper}">Suggest a correction</a></div></section>
-  </article>`;
   const record=byPresentation.get(id);
-  if(record?.kind==='topic'){
-    el.querySelector('.crumb').insertAdjacentHTML('afterbegin','<a href="#sets">Rule sets</a> / ');
-    el.querySelector('.who').insertAdjacentHTML('afterend',coverageNote(record));
-    enableArtwork(record);
-  }
+  const [claim,...conditions]=resultNotes[id]||[t.result,t.model,t.semantics,t.limits];
+  const rows=t.rules.map((r,i)=>{
+    const [label,name]=ruleHeading(t,r,i);
+    return ruleRow('eq-'+(i+1),label,name,`
+      ${schemeDrawing(t,r)}
+      <div class="math"><span>${esc(r[1])}</span> <b>=</b> <span>${esc(r[2])}</span></div>
+      <p>${esc(r[3])}</p>
+      <div class="refs">${refLink(t.paper,r[5]||t.page,r[4]+' ↗')}<a href="${theoryURL(t)}/${i+1}" aria-label="Permalink to equation ${i+1}">Link</a></div>`,selected&&index===i);
+  });
+  const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
+  const heading=record?.full?'Equations':record?'Selected equations':'Examples';
+  el.innerHTML=`<article class="sub research theory-detail result-page t-${t.branch}">
+    <div class="crumb"><a href="${branchURL(t.branch)}">← ${b.name}</a></div>
+    ${resultIntro(t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions)}
+    ${rows.length?resultRules(heading,rows,illustration):''}
+    <details class="study-more"><summary>Notation and proof details</summary>
+      <p>${esc(t.model)}</p><p>${esc(t.semantics)}</p><p>${esc(t.result)}</p><p>${esc(t.limits)}</p>
+      <div class="refs study-links">
+        ${figurePages[t.id]?refLink(t.paper,...figurePages[t.id]):''}
+        <a href="#papers/${t.paper}">Source record</a>
+        <a href="#equacert/scope/${t.id}">Review with EquaCert</a>
+        <a href="#contribute/correction/${t.paper}">Suggest a correction</a>
+        <button class="textbtn" id="copyTheory">Copy link</button>
+      </div>
+    </details>
+    <details class="study-more"><summary>Related results</summary>
+      <div class="refs">
+        <a href="#contrast/${t.id}/${relatedFirst[t.id]||(more[0]||theories.find(x=>x!==t)).id}">Compare theories</a>
+        ${more.map(u=>`<a href="${theoryURL(u)}">${esc(u.name)}</a>`).join('')}
+        ${also.map(k=>`<a href="#papers/${k}">${esc(PAPERS[k].short+' · '+PAPERS[k].year)}</a>`).join('')}
+        ${map.map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} · map</a>`).join('')}
+      </div>
+    </details>
+  </article>`;
+  if(record?.kind==='topic')enableArtwork(record);
   $('#copyTheory').onclick=copyLink;
-  if(selected){
-    const block=$('#eq-'+(index+1));
-    block.setAttribute('data-selected','true');
-    block.focus({preventScroll:true});
-    block.scrollIntoView({block:'start'});
-    return true;
-  }
+  return bindResultRules(selected?'eq-'+(index+1):null);
 }

@@ -82,13 +82,6 @@ function coverageMark(s){
   const key=s.coverage===coverageLabels[0]?'full':s.rows.length?'part':'index';
   return '<span class="art-level art-'+key+'">'+s.coverage+'</span>';
 }
-function coverageNote(s){
-  const n=s.rows.length;
-  const detail=s.coverage==='Indexed'?'Open the source for the equations. This entry gives the reference and scope.':
-    s.full?'Each rule schema has a diagram. A drawing can show a particular instance.':
-    'The diagrams show selected equations. Consult the paper for the full system.';
-  return '<div class="art-note">'+coverageMark(s)+'<span>'+(n?n+' diagram'+(n===1?'':'s')+'. ':'')+esc(s.explanation||detail)+'</span></div>';
-}
 function catalogueScope(s){
   return s.kind==='legacy'?fmt(s,s.complete):s.scope;
 }
@@ -102,11 +95,9 @@ function catalogueCard(s){
     ||s.rows.find(row=>row[2]>0&&row[3].length<28)||s.rows[0];
   const art=r?'<div class="drawing">'+equation(s.kind==='legacy'?s.id:s.name,r)+'</div>':
     '<div class="drawing reference-preview"><span>'+icon('papers',23)+esc(s.gates)+'</span></div>';
-  const context=s.kind==='legacy'?meta(s):
-    '<dl><div><dt>Scope</dt><dd>'+esc(catalogueScope(s))+'</dd></div><div><dt>Minimality</dt><dd>'+catalogueMinimal(s)+'</dd></div></dl>';
-  return '<a class="card catalogue-entry '+s.id+'" href="'+s.href+'">'+art+'<div class="info">'+coverageMark(s)+
-    '<h3>'+esc(s.name)+'</h3><div class="byline">'+esc(source(s))+(r?'<span>'+s.rows.length+' diagram'+(s.rows.length===1?'':'s')+'</span>':'')+
-    '</div>'+context+'</div></a>';
+  return '<a class="card catalogue-entry '+s.id+'" href="'+s.href+'">'+art+'<div class="info">'+
+    '<h3>'+esc(s.name)+'</h3><div class="byline">'+esc(source(s))+'</div>'+
+    '<div class="catalogue-scope">'+esc(catalogueScope(s))+' · '+(r?s.rows.length+' diagram'+(s.rows.length===1?'':'s'):'Source only')+'</div></div></a>';
 }
 function catalogueTable(sets){
   return '<div class="table"><table><thead><tr><th>Rule set</th><th>Coverage</th><th>Diagrams</th><th>Scope</th><th>Minimality</th><th>Minimum size</th><th>Source</th></tr></thead><tbody>'+
@@ -116,52 +107,49 @@ function catalogueTable(sets){
       ext(s.kind==='legacy'?pdf(s):pageURL(s.paper,s.page||s.topic?.page),esc(source(s)))+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function catalogueRules(s,rows){
-  const cards=rows.map(r=>s.kind==='legacy'?ruleCard(s,r):
-    '<a class="card small '+s.id+'" href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.name,r)+
-    '</div><div class="info"><span class="label">'+esc(r[0])+'</span><h3>'+esc(r[1])+'</h3></div></a>');
+  const cards=rows.map(r=>{
+    if(s.kind==='legacy')return ruleCard(s,r);
+    const index=Number(r[0])-1;
+    const [label,name]=s.topic?ruleHeading(s.topic,s.topic.rules[index],index):r;
+    return '<a class="card small '+s.id+'" href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.name,r)+
+      '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
+  });
   return '<section class="group"><h3><a href="'+s.href+'">'+esc(s.name)+'</a> <span>'+esc(source(s))+'</span></h3>'+
-    '<div class="grid">'+cards.slice(0,6).join('')+'</div>'+(cards.length>6?
-      '<details class="more-rules"><summary>Show '+(cards.length-6)+' more in this set</summary><div class="grid">'+cards.slice(6).join('')+'</div></details>':'')+'</section>';
+    '<div class="grid">'+cards.slice(0,3).join('')+'</div>'+(cards.length>3?
+      '<details class="more-rules"><summary>Show '+(cards.length-3)+' more in this set</summary><div class="grid">'+cards.slice(3).join('')+'</div></details>':'')+'</section>';
 }
 function coverageGuide(){
-  return '<details class="catalogue-guide"><summary>What do these counts mean?</summary>'+
-    '<p>The catalogue draws on '+catalogueSources.size+' of the '+Object.keys(PAPERS).length+' papers. <a href="#papers?evidence=Other+references">Other references</a> cover related results or revisit systems listed elsewhere.</p>'+
-    '<p>Each entry groups rules from one presentation or a related group of theorems. A paper may give several sets. The same equation can appear in more than one set. The diagram count includes selected examples and derived laws.</p>'+
-    '<p><b>Fully illustrated</b> means every listed source schema has a picture, sometimes at one width. <b>Partially illustrated</b> marks selections or extensions. <b>Indexed</b> gives the scope and a source link. These labels describe the drawings. Check the theorem for mathematical completeness.</p>'+
-    '<p>Find results on limitations, proof methods and related models in <a href="#theories">Theories</a> and <a href="#papers">Papers</a>.</p></details>';
+  return '<details class="catalogue-guide"><summary>How are diagrams counted?</summary>'+
+    '<p>Each appearance counts once, including examples and derived equations. A drawing may show one instance of a general rule.</p>'+
+    '<p>Fully illustrated sets show every listed rule. Partial sets show a selection. Indexed sets link to the source. These labels describe the drawings only.</p></details>';
 }
 function presentationPage(s,label){
-  const p=PAPERS[s.paper], idx=s.rows.findIndex(r=>r[0]===label);
-  const links=ext(pageURL(s.paper,s.page),s.figure?'Figure '+s.figure+' ↗':'Read source ↗')+
-    '<a href="#papers/'+s.paper+'">Citation &amp; evidence</a>'+proofLinks(s.paper)+
-    (s.id==='tofhad'?'<a href="#equacert/cases/tofhad">Explore the repair →</a>':'')+
-    (s.id==='stabilizer'?'<a href="#equacert/cases/real">See the proof review →</a>':'')+
-    (s.paper==='dyadic'?'<a href="#compare/cnot">Compare minima</a>':'');
+  const idx=s.rows.findIndex(r=>r[0]===label);
+  const [reference,claim,meaning]=editionNotes[s.id]||['Paper',s.note];
+  const citation=refLink(s.paper,s.page,reference+(s.figure?' · Fig. '+s.figure:'')+' ↗');
   const siblings=catalogueEntries.filter(u=>u.id!==s.id&&(u.paper===s.paper||u.family===s.family)).slice(0,9);
-  el.innerHTML='<article class="sub research theory-detail presentation"><div class="crumb"><a href="#sets">Rule sets</a> / '+esc(s.family)+'</div>'+
-    '<h1>'+esc(s.name)+'</h1><div class="who">'+esc(p.authors)+' · '+p.year+'</div>'+coverageNote(s)+
-    '<div class="statement"><div class="overline">'+esc(s.dim+' · '+s.scope)+'</div><p>'+esc(s.note)+'</p><div class="refs">'+links+
-    '<button class="btn" id="copySet">'+icon('link')+' Copy link</button></div></div>'+
-    '<p class="notation"><strong>'+esc(s.gates)+'</strong> '+esc(s.notation||p.note)+'</p>'+
-    (s.rows.length?'<section class="schemes"><h2>Equations <span>'+s.rows.length+'</span></h2><p class="muted">Read from left to right. Select a link to share an equation.</p>'+
-    s.rows.map((r,i)=>{
-      const svg=equation(s.name,r);
-      return '<section class="scheme" id="law-'+i+'" tabindex="-1"><div class="research-title"><h3><span>'+esc(r[0])+'</span>'+esc(r[1])+'</h3>'+
-        '<a href="'+catalogueLink(s,r)+'" aria-label="Permalink to '+esc(r[0])+'">'+icon('link')+' Link</a></div>'+
-        '<div class="scheme-svg" style="--diagram-size:'+Math.round(Number(svg.match(/width="(\d+)"/)[1])*.72)+'px">'+svg+'</div>'+
-        (r[5]?'<p>'+esc(r[5])+'</p>':'')+'<div class="refs">'+refLink(s.paper,r[6]||s.page,'Source · p. '+(r[6]||s.page)+' ↗')+'</div></section>';
-    }).join('')+'</section>':'<div class="refs"><a href="#contribute/diagrams/'+s.paper+'">Contribute diagrams →</a></div>')+
-    '<section class="next-theory"><h2>Related presentations</h2><div class="refs">'+siblings.map(u=>'<a href="'+u.href+'">'+esc(u.name)+'</a>').join('')+
-    '<a href="#sets">All rule sets →</a></div></section></article>';
+  const rows=s.rows.map((r,i)=>{
+    const svg=equation(s.name,r);
+    return ruleRow('law-'+i,r[0],r[1],
+      '<div class="scheme-svg" style="--diagram-size:'+Math.round(Number(svg.match(/width="(\d+)"/)[1])*.72)+'px">'+svg+'</div>'+
+      (r[5]?'<p>'+esc(r[5])+'</p>':'')+'<div class="refs">'+refLink(s.paper,r[6]||s.page,'Source · p. '+(r[6]||s.page)+' ↗')+
+      '<a href="'+catalogueLink(s,r)+'" aria-label="Permalink to '+esc(r[0])+'">Link</a></div>',idx===i);
+  });
+  el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a></div>'+
+    resultIntro(s.name,s.paper,citation,claim,[meaning?'Gates · '+s.gates:'',meaning])+
+    (rows.length?resultRules(s.full?'Equations':'Selected equations',rows):'')+
+    '<details class="study-more"><summary>Notation and sources</summary><p>'+esc(s.notation||PAPERS[s.paper].note)+'</p>'+
+    (s.notation?'<p>'+esc(s.note)+'</p>':'')+
+    '<div class="refs study-links"><a href="#papers/'+s.paper+'">Source record</a>'+proofLinks(s.paper)+
+    (s.id==='tofhad'?'<a href="#equacert/cases/tofhad">Proof repair</a>':'')+
+    (s.id==='stabilizer'?'<a href="#equacert/cases/real">Proof review</a>':'')+
+    (s.paper==='dyadic'?'<a href="#compare/cnot">Compare minima</a>':'')+
+    (!rows.length?'<a href="#contribute/diagrams/'+s.paper+'">Contribute diagrams</a>':'')+
+    '<button class="textbtn" id="copySet">Copy link</button></div></details>'+
+    (siblings.length?'<details class="study-more"><summary>Related presentations</summary><div class="refs">'+siblings.map(u=>'<a href="'+u.href+'">'+esc(u.name)+'</a>').join('')+'</div></details>':'')+'</article>';
   $('#copySet').onclick=copyLink;
   enableArtwork(s);
-  if(idx>=0){
-    const block=$('#law-'+idx);
-    block.setAttribute('data-selected','true');
-    block.focus({preventScroll:true});
-    block.scrollIntoView({block:'start'});
-    return true;
-  }
+  return bindResultRules(idx>=0?'law-'+idx:null);
 }
 function enableArtwork(s){
   const blocks=el.querySelectorAll('.scheme');
