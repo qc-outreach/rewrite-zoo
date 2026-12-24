@@ -37,16 +37,6 @@ const zooGuide=(()=>{
    return '<svg class="zg-equation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(rhs+130)+' 110" role="img" aria-label="'+desc+'"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">'+g+'</g></svg>';
   }
 
-  // The illustrated home and the distraction-free introduction use the same paths.
-  function landing(simple=false){
-    const heading=simple
-      ? '<h1>Can rewrite rules prove<br><em>every circuit equality?</em></h1>'
-      : '<h2>Can rewrite rules prove <em>every circuit equality?</em></h2>';
-    return `<div class="zg-intro ${simple?'zg-simple':'wrap zg-hero'}">${picture()}${heading}
-      <p>A set of rules is <strong>complete</strong> if it can turn any circuit into any equivalent one in its family.</p>
-      <div class="zg-actions">${link('#explore','Explore circuit families','zg-primary')}
-        ${link('#try','Try this example with EquaCert')}</div></div>`;
-  }
   // Preserve the filter and position in result links, including after a reload.
   function suffix(state){
     const params=new URLSearchParams();
@@ -149,7 +139,7 @@ const zooGuide=(()=>{
       <div class="zg-options">${choices.map((v,i)=>'<button class="zg-option" data-zg-choice="'+i+'">'+v+'</button>').join('')}</div>
       <p id="zg-feedback" class="zg-feedback" role="status"></p>${fold('Show the rule',paragraph(hint))}`:
       `<h2>What about all equalities?</h2>
-      <p class="zg-lead">EquaCert verifies that seven rules suffice for every pair of equivalent X, CX and CCX circuits on one to four bits, without extra wires.</p>
+      <p class="zg-lead">A set of rules is <strong>complete</strong> if it can turn any circuit into any equivalent one in its family. EquaCert verifies that seven rules suffice for X, CX and CCX circuits on one to four bits, without extra wires.</p>
       ${link('#explore/rev','Explore the seven rules','zg-primary')}
       ${fold('Check the derivation in Agda','<p>This exercise checks your choices in the browser. The proof files can be checked locally with Agda.</p><p>'+link('#equacert/run','Open the reproduction guide')+'</p>')}
       ${fold('Try replacing a rule','<p>'+link('#equacert/learn/replace','Can this identity replace R2?')+'</p>')}`;
@@ -182,9 +172,7 @@ const zooGuide=(()=>{
   }
   function render(mode,id){
     let html,title='',after;
-    if(mode==='home')html=landing();
-    else if(mode==='explore'&&id==='start'){html=landing(true);title='Quick start'}
-    else if(mode==='try'){
+    if(mode==='try'){
       const step=id==='2'?1:id==='3'?2:0;
       html=exercise(step);
       title='Try a rewrite';

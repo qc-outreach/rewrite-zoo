@@ -3,8 +3,6 @@
   --ink:var(--deep);--soft:var(--body);--blue:var(--accent);--paper:var(--ground);
   --line:#dde5e4;--wash:#edf6f3;--serif:var(--display);
 }
-.dawn-view body:has(.zg-hero){background:var(--ground)}
-.dawn-view body:has(.zg-hero) footer{display:block}
 .dawn-view header.zg{max-width:none;padding:0}
 .dawn-view header .zg-bar{min-height:70px;border:0}
 .dawn-view .zg .zg-brand{font-size:1.2rem;font-weight:600;letter-spacing:-.04em}
@@ -20,27 +18,37 @@
 .dawn-view .zg .zg-equation path[stroke]{stroke:var(--ink)}
 .dawn-view .zg .zg-equation circle[fill="#fdfdff"]{fill:var(--paper)}
 .dawn-view .zg .zg-stage{--paper:var(--wash)}
-/* Keep the introductory exercise below the six featured identities. */
-.dawn-view .zg .zg-hero{
-  min-height:0;max-width:none;display:grid;grid-template-columns:1.18fr 1fr;
-  text-align:left;column-gap:7%;padding:clamp(34px,4vw,70px) 0;
-  border-top:1px solid var(--line)
+/* Only the two principal actions sit on the artwork. */
+.dawn-view .home-actions{
+  display:flex;align-items:center;gap:12px clamp(20px,2vw,32px);flex-wrap:wrap;
+  margin-top:clamp(20px,2vw,32px)
 }
-.dawn-view .zg .zg-hero h2{font-size:clamp(1.6rem,2.7vw,2.5rem);line-height:1.12;letter-spacing:-.04em}
-.dawn-view .zg .zg-hero h2 em{font-style:normal;color:var(--accent)}
-.dawn-view .zg .zg-hero p{margin:1rem 0 0;font-size:1.07rem;text-wrap:pretty}
-.dawn-view .zg .zg-hero .zg-actions{justify-content:flex-start;gap:8px 24px;margin-top:1.3rem}
-.dawn-view .zg .zg-hero .zg-equation{grid-area:1 / 2 / span 3;width:min(100%,405px);margin:auto}
-@media(max-width:900px){
-  .dawn-view .zg .zg-hero{column-gap:4%}
-  .dawn-view .zg .zg-hero .zg-actions{align-items:flex-start;flex-direction:column}
+.dawn-view .home-actions a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:46px;
+  font:550 1rem/1.35 var(--sans);letter-spacing:-.01em
+}
+.dawn-view .home-explore{
+  background:#fffaf0;color:#173b39;border-radius:8px;
+  padding:12px 21px;text-decoration:none
+}
+.dawn-view .home-explore:hover{background:#ffedc8;color:#102d2c}
+.dawn-view .home-try{
+  color:#fffef9;text-underline-offset:.36em;text-decoration-color:#edcf9f;
+  text-decoration-thickness:1px
+}
+.dawn-view .home-try:hover{color:#ffe7c2;text-decoration-thickness:2px}
+@media(min-width:761px) and (max-width:930px){
+  .dawn-view .home-actions{gap:16px}
+  .dawn-view .home-explore{padding-inline:16px}
 }
 @media(max-width:760px){
+  .dawn-view .home-actions{justify-content:center;gap:6px 21px}
+  .dawn-view .home-explore{padding-inline:16px}
+  .dawn-view .intro p{text-wrap:balance}
   .dawn-view header .zg-bar{min-height:62px}
-  .dawn-view .zg .zg-hero{display:flex;text-align:center;padding:32px 0}
-  .dawn-view .zg .zg-hero p{font-size:1rem;text-wrap:balance}
-  .dawn-view .zg .zg-hero .zg-equation{order:1;width:min(94%,330px);margin:1.6rem auto 0}
-  .dawn-view .zg .zg-hero .zg-actions{order:2;align-items:center}
+}
+@media(max-width:355px){
+  .dawn-view .home-actions{flex-direction:column;gap:3px}
 }
 @media(max-width:650px){
   .dawn-view .zg .zg-brand{font-size:1.07rem;gap:7px}

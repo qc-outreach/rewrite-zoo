@@ -8,7 +8,7 @@
   <meta name="description" content="Explore quantum circuit rewrite rules, compare completeness and minimality results, and find the corresponding papers and formal proofs.">
   <link rel="icon" href="preview/observatory.svg" type="image/svg+xml">
   <script>
-    if (!location.hash || location.hash === '#home') {
+    if (!location.hash || location.hash === '#home' || location.hash === '#explore/start') {
       const cover = document.createElement('link');
       cover.rel = 'preload';
       cover.as = 'image';
@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="equacert.css?v=1">
   <link rel="stylesheet" href="preview/views.css?v=3">
   <link rel="stylesheet" href="presentations.css?v=1">
-  <link rel="stylesheet" href="guide.css?v=2">
-  <link rel="stylesheet" href="observatory.css?v=1">
+  <link rel="stylesheet" href="guide.css?v=3">
+  <link rel="stylesheet" href="observatory.css?v=2">
   <link rel="stylesheet" href="family-tree.css?v=leaf-2">
   <script defer src="rules.js?v=4"></script>
   <script defer src="catalogue.js?v=4"></script>
@@ -66,8 +66,8 @@
   <script defer src="equacert.js?v=1"></script>
   <script defer src="presentations.js?v=1"></script>
   <script defer src="guide-data.js?v=1"></script>
-  <script defer src="guide.js?v=2-dawn1"></script>
-  <script defer src="app.js?v=6-ec1-atlas1-group1-guide1-dawn1"></script>
+  <script defer src="guide.js?v=3-dawn1"></script>
+  <script defer src="app.js?v=6-ec1-atlas1-group1-guide1-dawn2"></script>
   <script defer src="featured.js?v=1"></script>
 </head>
 <body>
@@ -88,12 +88,11 @@
       <a class="zg-result-row" href="#try">Try a proof with EquaCert</a>
       <p class="zg-subnote">All tools</p>
       <details name="zg-group"><summary>Explore</summary>
-        <a class="zg-result-row" href="#explore/start">Simple homepage</a>
         <a class="zg-result-row" href="#families/tree">Circuit family tree</a>
         <a class="zg-result-row" href="#families">Circuit family graph</a>
-        <a class="zg-result-row" href="#sets">Rule sets</a>
-        <a class="zg-result-row" href="#rules">Individual rules</a>
-        <a class="zg-result-row" href="#theories">Theories</a>
+        <a class="zg-result-row" href="#sets">Rule sets <span class="zg-count" id="zg-count-sets"></span></a>
+        <a class="zg-result-row" href="#rules">Individual rules <span class="zg-count" id="zg-count-rules"></span></a>
+        <a class="zg-result-row" href="#theories">Theories <span class="zg-count" id="zg-count-theories"></span></a>
         <a class="zg-result-row" href="#map">Completeness by width</a>
       </details>
       <details name="zg-group"><summary>Compare and prove</summary>
@@ -102,7 +101,7 @@
         <a class="zg-result-row" href="#equacert">EquaCert</a>
       </details>
       <details name="zg-group"><summary>Research and sources</summary>
-        <a class="zg-result-row" href="#papers">Papers</a>
+        <a class="zg-result-row" href="#papers">Papers <span class="zg-count" id="zg-count-papers"></span></a>
         <a class="zg-result-row" href="#open">Open problems</a>
         <a class="zg-result-row" href="#about">About the Zoo</a>
         <a class="zg-result-row" href="#contribute">Contribute a result or correction</a>
@@ -115,8 +114,11 @@
       <div class="seascape">
         <div class="wrap intro">
           <h1>Quantum Circuit <span>Rewrite Zoo</span></h1>
-          <p>Explore completeness and minimality across <a href="#families/tree">circuit families</a> or <a href="#try">try a proof with EquaCert</a>.</p>
-          <div id="stats"></div>
+          <p>Can rewrite rules prove every circuit equality?</p>
+          <div class="home-actions">
+            <a class="home-explore" href="#families/tree">Explore circuit families</a>
+            <a class="home-try" href="#try">Try EquaCert</a>
+          </div>
         </div>
       </div>
       <section class="wrap specimen" aria-label="Featured circuit identities">

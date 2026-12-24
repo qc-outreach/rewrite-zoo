@@ -16,7 +16,23 @@ function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
 const count=catalogueRowCount;
-$('#stats').innerHTML=[['sets','grid',catalogueEntries.length,'rule sets'],['rules','rule',count,'diagrams'],['theories','table',theories.length,'results'],['papers','papers',Object.keys(PAPERS).length,'papers']].map(([key,i,n,s])=>'<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
+// The public site shows counts only inside the menu. The artwork preview
+// still uses the original row of linked figures.
+const catalogueCounts=[
+  ['sets','grid',catalogueEntries.length,'rule sets'],
+  ['rules','rule',count,'diagrams'],
+  ['theories','table',theories.length,'results'],
+  ['papers','papers',Object.keys(PAPERS).length,'papers']
+];
+const hasGuide=typeof zooGuide!=='undefined';
+if(!hasGuide){
+  $('#stats').innerHTML=catalogueCounts.map(([key,i,n,s])=>
+    '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
+}else{
+  for(const [key,,n,unit] of catalogueCounts){
+    $('#zg-count-'+key).textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
+  }
+}
 $('.feature-equation').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
 const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
 const values={
@@ -175,14 +191,18 @@ function closeRule(){
   }
 }
 let lastTitle=document.title;
-// The separate artwork preview also loads this router, without the guide.
-const hasGuide=typeof zooGuide!=='undefined';
 function route(){
   let bits;
   try{bits=location.hash.slice(1).split('?')[0].split('/').map(decodeURIComponent)}catch{bits=[]}
   let [page,id,label]=bits;
   if(hasGuide){
     zooGuide.dismiss();
+    if(page==='explore'&&id==='start'){
+      // Old bookmarks should not add another Back step or a second homepage.
+      history.replaceState(null,'','#home');
+      page='home';
+      id=label=undefined;
+    }
     if(!page)page='home';
   }
   const s=getSet(id),presentation=byPresentation.get(id);
@@ -217,7 +237,11 @@ function route(){
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
   }
-  else if(hasGuide&&['home','explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
+  else if(hasGuide&&page==='home'){
+    el.innerHTML='';
+    if(location.hash)$('#content').focus({preventScroll:true});
+  }
+  else if(hasGuide&&['explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
   else if(page==='families')atTarget=familyPage(id,label);
   else if(page==='fragment')familyDetail(id);
   else if(page==='contrast')compareTheories(id,label);

@@ -9,8 +9,16 @@ for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.w
 for(const k of ['sets','rules','theories','families','map','compare','lab','equacert','papers','open','about','contribute']){
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
-function loadSite(source,base=''){
-  const elements=new Map(),location={hash:''};
+const intro=html.split('<div class="wrap intro">')[1].split('<section class="wrap specimen"')[0];
+assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree','#try']);
+assert(intro.includes('every circuit equality?'));
+assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
+assert(!html.includes('id="stats"'));
+for(const key of ['sets','rules','theories','papers']){
+  assert(html.split('</dialog>')[0].includes('id="zg-count-'+key+'"'));
+}
+function loadSite(source,base='',hash=''){
+  const elements=new Map(),location={hash};
   const get=key=>{
     if(!elements.has(key))elements.set(key,{
       querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
@@ -27,9 +35,12 @@ function loadSite(source,base=''){
 }
 vm.runInContext(`
 const navigate=hash=>{location.hash=hash;route();return el.innerHTML};
-assert(el.innerHTML.includes('every circuit equality?'));
-assert.equal(el.innerHTML.match(/<a /g).length,2);
+assert.equal(el.innerHTML,'');
 assert(!$('#hero').hidden);
+assert.equal($('#zg-count-sets').textContent,String(catalogueEntries.length));
+assert.equal($('#zg-count-rules').textContent,catalogueRowCount+' diagrams');
+assert.equal($('#zg-count-theories').textContent,theories.length+' results');
+assert.equal($('#zg-count-papers').textContent,String(Object.keys(PAPERS).length));
 const featured=new Set();
 for(let i=1;i<=6;i++){
   const target=$('.feature').href;
@@ -94,15 +105,17 @@ for(let s=0;s<2;s++){
 }
 assert(navigate('#try/3').includes('One equality proved'));
 navigate('#sets');assert($('#hero').hidden);assert($('#results').innerHTML.includes('#set/rev'));
-const quick=navigate('#explore/start');
-assert(quick.includes('every circuit equality?')&&quick.includes('href="#try"')&&quick.includes('href="#explore"'));
-assert.equal(quick.match(/<a /g).length,2);
-assert($('#hero').hidden);
-assert(navigate('#home').includes('every circuit equality?'));assert(!$('#hero').hidden);
+assert.equal(navigate('#explore/start'),'');
+assert.equal(location.hash,'#home');
+assert.equal(lastPage,'#home');
+assert(!$('#hero').hidden);
+assert.equal(navigate('#home'),'');assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
 `,loadSite(html));
+vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'');assert(!$('#hero').hidden);",loadSite(html,'','#explore/start'));
+console.log('One illustrated homepage, two actions, live menu counts and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
 if(preview.includes('collection.js')&&!preview.includes('guide.js')){
-  vm.runInContext("assert(!hasGuide);assert(!$('#hero').hidden);assert($('#position').textContent);",loadSite(preview,'preview/'));
+  vm.runInContext("assert(!hasGuide);assert(!$('#hero').hidden);assert($('#position').textContent);assert($('#stats').innerHTML.includes('#sets'));",loadSite(preview,'preview/'));
   console.log('The separate artwork preview keeps its own menu and interactive examples.');
 }

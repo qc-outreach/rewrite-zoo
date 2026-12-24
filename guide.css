@@ -1,6 +1,4 @@
 /* Keep the guide separate from the catalogue, proof lab and family map. */
-body:has(.zg-intro){background:#fdfdff}
-body:has(.zg-intro) footer{display:none}
 #page:has(> .zg){width:100%;max-width:none}
 
 .zg{--ink:#15213c;--soft:#516078;--blue:#2549b1;--line:#dce1ec;--paper:#fdfdff;--wash:#edf1fd;--serif:'Iowan Old Style','Palatino Linotype',Georgia,serif}
@@ -14,7 +12,7 @@ body:has(.zg-intro) footer{display:none}
 .zg :focus-visible{outline:3px solid #7999ff;outline-offset:5px}
 .zg h1:focus,.zg main:focus{outline:none}
 header.zg{margin:0 auto;width:100%;border:0;max-width:1230px;padding:0 4vw}
-.zg .zg-bar,.zg .zg-brand,.zg .zg-top,.zg .zg-actions,.zg .zg-result-row,.zg .zg-plain,.zg .zg-trail,.zg .zg-search,.zg .zg-close{display:flex;align-items:center}
+.zg .zg-bar,.zg .zg-brand,.zg .zg-top,.zg .zg-result-row,.zg .zg-plain,.zg .zg-trail,.zg .zg-search,.zg .zg-close{display:flex;align-items:center}
 .zg .zg-bar{min-height:84px;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
 .zg .zg-brand{font-family:var(--serif);font-size:clamp(1.13rem,2.1vw,1.45rem);letter-spacing:-.04em;text-align:left;line-height:1.1;gap:.55rem}
 .zg .zg-brand svg{color:var(--blue);width:35px;flex-shrink:0}
@@ -27,12 +25,7 @@ header.zg{margin:0 auto;width:100%;border:0;max-width:1230px;padding:0 4vw}
 .zg h1{font-size:clamp(2.35rem,5.3vw,3.55rem);letter-spacing:-.045em;line-height:1.09}
 .zg h1 em{color:var(--blue);font-weight:400}
 .zg h2{font-size:1.8rem;line-height:1.19;letter-spacing:-.025em}
-.zg .zg-intro{min-height:calc(100svh - 84px);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:1010px;padding:clamp(45px,6vh,90px) 20px;margin:auto}
-.zg .zg-intro h1{font-size:clamp(2.65rem,6.45vw,5.35rem);line-height:1.045;letter-spacing:-.052em}
-.zg .zg-intro p{font-size:clamp(1.03rem,1.68vw,1.175rem);line-height:1.6;color:var(--soft);max-width:540px;margin:1.4rem auto 0;text-wrap:balance}
 .zg .zg-equation{display:block;width:min(100%,510px);height:auto;color:var(--blue);margin:2rem auto}
-.zg .zg-intro .zg-equation{width:min(88%,415px);margin:0 auto clamp(26px,4.7vh,54px)}
-.zg .zg-actions{justify-content:center;gap:26px;flex-wrap:wrap;margin-top:clamp(30px,5vh,48px)}
 .zg .zg-primary,.zg .zg-option{padding:.87rem 1.52rem;min-height:48px;border-radius:8px;font-size:1rem;font-weight:550;line-height:1.35;background:var(--blue);color:white;display:inline-flex;justify-content:center;align-items:center;text-decoration:none}
 .zg .zg-primary:hover{background:#17368e;color:white}
 .zg .zg-text{color:var(--blue);font-size:1rem;font-weight:550;text-decoration:underline;text-underline-offset:.36rem;text-decoration-color:#9daedb;text-decoration-thickness:1px;min-height:44px}
@@ -84,11 +77,6 @@ dialog.zg .zg-subnote{margin-bottom:.2rem}
 .zg .zg-bar{min-height:68px}
 .zg .zg-longname,.zg .zg-findword{display:none}
 .zg .zg-shortname{display:inline}
-.zg .zg-intro{min-height:calc(100svh - 68px);padding:42px 18px}
-.zg .zg-intro h1{font-size:clamp(2.18rem,8.5vw,3.3rem)}
-.zg .zg-intro .zg-equation{width:94%;margin-bottom:34px}
-.zg .zg-intro p{margin-top:1.15rem}
-.zg .zg-actions{flex-direction:column;gap:8px;margin-top:28px}
 .zg .zg-primary{padding:.88rem 1.15rem}
 .zg .zg-page{padding-top:22px}
 .zg .zg-page h1{font-size:clamp(2.15rem,8.8vw,3rem)}
@@ -108,7 +96,6 @@ dialog.zg .zg-subnote{margin-bottom:.2rem}
 .zg .zg-text{display:inline-flex;align-items:center}
 .zg .zg-result-row b{line-height:1.35}
 .zg .zg-result-row small{overflow-wrap:anywhere}
-.zg .zg-intro svg{flex-shrink:0}
 .zg h1{color:var(--ink)}
 .zg .zg-page{overflow-wrap:anywhere}
 .zg .zg-picker{font:inherit;color:inherit;background:white;width:100%;border:1px solid #b1bfdc;border-radius:4px;padding:.45rem;margin-bottom:1rem}
@@ -120,14 +107,13 @@ dialog.zg .zg-subnote{margin-bottom:.2rem}
 .zg .zg-result-row[aria-current]{color:var(--blue);font-weight:600}
 .zg .zg-again{margin-top:1.1rem}
 .zg .zg-trail span{line-height:1}
-.zg .zg-actions{row-gap:12px}
-@media(max-width:390px){.zg .zg-intro h1{font-size:9.15vw}.zg .zg-top{gap:13px}.zg .zg-intro{padding-inline:13px}}
+@media(max-width:390px){.zg .zg-top{gap:13px}}
 @media(max-width:340px){.zg .zg-shortname{font-size:1rem}.zg .zg-brand{gap:4px}.zg .zg-brand svg{width:24px}}
-
-/* Preserve a shareable, two-choice introduction alongside the artwork. */
-.zg .zg-simple{
-  --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;
-  --ink:#15213c;--soft:#516078;--blue:#2549b1;
-  min-height:calc(100svh - 70px)
+.zg .zg-count{
+  margin-left:auto;color:var(--soft);font-size:.875rem;line-height:1.35;
+  font-variant-numeric:tabular-nums;font-weight:400;text-align:right
 }
-@media(max-width:760px){.zg .zg-simple{min-height:calc(100svh - 62px)}}
+@media(max-width:400px){
+  dialog.zg{padding-inline:19px}
+  dialog.zg .zg-result-row{gap:12px}
+}
