@@ -1,11 +1,32 @@
-/* The home page ends at the edge of the artwork. Credits and contributions
-   remain available in About and in the footer on the other pages. */
+/* Sign the artwork on Home and use the shared footer elsewhere. */
 body:has(#hero:not([hidden])) > footer {display:none}
 #hero .seascape {
   display:grid;
+  grid-template-rows:1fr auto;
   min-height:calc(100svh - 70px);
   background-position:70% center;
   background-size:cover;
+}
+/* Keep the signature legible over the sunlit path. */
+#hero .seascape::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  z-index:-1;
+  height:7.5rem;
+  background:linear-gradient(to top,rgba(7,23,22,.62) 2.625rem,transparent);
+}
+.curator-credit {text-wrap:balance}
+#hero .curator-credit {
+  color:#fff7e8;
+  font-size:.875rem;
+  line-height:1.5;
+  text-align:right;
+  padding-bottom:max(1.25rem,env(safe-area-inset-bottom));
+}
+@media (max-width:950px) {
+  footer .wrap {justify-content:center;text-align:center;column-gap:2rem}
+  footer .curator-credit {flex-basis:100%}
 }
 @media (max-width:760px) {
   #hero .seascape {min-height:calc(100svh - 62px)}
@@ -23,6 +44,8 @@ body:has(#hero:not([hidden])) > footer {display:none}
   }
   #hero .intro p {width:100%;max-width:28em;text-wrap:balance}
   #hero .home-actions {justify-content:center}
+  #hero .seascape::after {display:none}
+  #hero .curator-credit {text-align:center}
 }
 @media (max-width:760px) and (min-aspect-ratio:4/3) {
   #hero .seascape {
