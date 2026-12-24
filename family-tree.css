@@ -19,7 +19,7 @@ circuit-tree{
 }
 .ct-meadow{
   background:linear-gradient(90deg,rgba(8,28,30,.56),rgba(4,26,26,.36) 34%,transparent 58%),url(tree-meadow.webp) 62% 56% / cover no-repeat;
-  transform-origin:72% 54%;transform:scale(calc(1 + .68 * var(--rise,0)));opacity:calc(1 - var(--rise,0));
+  transform-origin:100% 54%;transform:scale(calc(1 + .8 * var(--rise,0)));opacity:clamp(0,1.45 - 2 * var(--rise,0),1);
 }
 .ct-light{
   background:linear-gradient(90deg,rgba(4,28,25,.92),rgba(5,32,28,.76) 25%,rgba(6,29,25,.1) 46%,rgba(6,29,25,.1) 54%,rgba(5,32,28,.76) 75%,rgba(4,28,25,.92));
@@ -67,6 +67,7 @@ circuit-tree :is(a,button):focus-visible,.ct-jump:focus-within{outline:2px solid
 .ct-jump{position:relative;font-size:.98rem;min-height:44px;gap:9px;text-shadow:0 1px 6px #13231b}
 .ct-jump:after{content:"";width:.44em;height:.44em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:translateY(.12em) rotate(-45deg);margin-left:3px}
 .ct-jump select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
+.ct-level{display:none}
 .ct-change{gap:12px}
 .ct-change button{background:rgba(11,39,34,.5)}
 .ct-change button:disabled{opacity:.42}
@@ -131,11 +132,13 @@ circuit-tree :is(a,button):focus-visible,.ct-jump:focus-within{outline:2px solid
   .ct-start{margin:auto;font-size:1rem}
   .ct-start span{width:42px;height:42px}
   .ct-meadow{
+    transform-origin:8% 52%;
     background:linear-gradient(180deg,transparent 23%,#051f1f88 47%,#051e1ee8 75%,#061d1dee),url(tree-meadow.webp) 79% 50% / cover no-repeat;
   }
   .ct-canopy{height:max(250vw,180%);width:178%;left:0;background-size:100% 100%}
   .ct-light{background:linear-gradient(90deg,#0b281ef2,#0d3229cc 52%,#0a271e44 100%)}
   .ct-progress{display:none}
+  .ct-level{display:block;color:#ffefcf;font-size:.86rem;font-variant-numeric:tabular-nums}
   .ct-bough{width:min(69%,390px);--reach:calc(94vw - min(69vw,390px) - 5vw);text-align:left;left:var(--rim);right:auto}
   .ct-bough h2{font-size:clamp(1.47rem,5.9vw,2rem)}
   .ct-left .ct-leaf,.ct-right .ct-leaf{flex-direction:row;justify-content:space-between;gap:6px}
@@ -168,6 +171,14 @@ circuit-tree :is(a,button):focus-visible,.ct-jump:focus-within{outline:2px solid
 }
 @media(max-height:525px){
   body:has(circuit-tree)>header{position:relative}
-  .ct-stage{top:calc(100svh - var(--window))}
+  circuit-tree{--window:max(320px,100svh)}
+  .ct-stage{top:0}
+  .ct-bar{top:4px}
+  .ct-foot{bottom:4px}
+  .ct-leaf{min-height:0;height:clamp(34px,10svh,44px)}
+  .ct-bough h2{font-size:1.2rem}
+  .ct-stage:after{background:linear-gradient(180deg,#0b282bba,transparent 28%,transparent 72%,#072220cc)}
   .ct-intro{bottom:auto;top:49%;transform:translateY(-50%)}
 }
+
+@media(max-width:360px){.ct-jump svg{display:none}.ct-change{gap:4px}.ct-level{font-size:.77rem}}

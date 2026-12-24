@@ -68,6 +68,7 @@ function treeMarkup(focus){
           </select>
         </div>
         <div class="ct-progress" role="group" aria-label="Tree levels"></div>
+        <span class="ct-level"></span>
         <div class="ct-change">
           <button type="button" class="ct-down" aria-label="Previous level" title="Previous level">${treeArrow}</button>
           <button type="button" class="ct-up" aria-label="Next level" title="Next level">${treeArrow}</button>
@@ -76,10 +77,13 @@ function treeMarkup(focus){
     </div>
   </circuit-tree>`;
 }
+function treeIndex(key){
+  return familyBoughs.findIndex(b=>b.keys.includes(key));
+}
 function familyTree(focus){
   el.innerHTML=treeMarkup(focus);
   bindGraphSearch('tree');
-  return !!focus;
+  return !!focus||treeIndex(hashParams().get('branch'))>=0;
 }
 
 // All views share the same single-page router. Disconnect scroll listeners and
@@ -91,12 +95,24 @@ if(typeof customElements!=='undefined')customElements.define('circuit-tree',clas
     const boughs=all('.ct-bough'),up=find('.ct-up'),down=find('.ct-down');
     const header=document.querySelector('body > header'),jump=find('select');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)'),single=matchMedia('(max-width: 800px)');
-    const initial=familyBoughs.findIndex(b=>b.keys.includes(root.dataset.focus));
+    let branch=treeIndex(root.dataset.focus||hashParams().get('branch')),requested=-1;
+    const counter=find('.ct-level');
+    const canopy=find('.ct-canopy');
     let perLevel=1,levels=0,level=-1,step=0,frame=0,dots=[];
     const name=n=>n===0?'The roots':familyBoughs.slice((n-1)*perLevel,n*perLevel).map(b=>b.title).join(' · ');
     const show=n=>{
       if(level===n)return;
+      // A family URL only describes the level on which that leaf is visible.
+      // Keep scroll position shareable without adding history on every step.
+      const here=i=>n>0&&i>=0&&Math.floor(i/perLevel)+1===n;
+      branch=here(requested)?requested:here(branch)?branch:n===0?-1:(n-1)*perLevel;
+      if(branch===requested)requested=-1;
+      if(level>=0&&/^#families(?:\/tree(?:\/[^?]+)?(?:\?.*)?)?$/.test(location.hash)){
+        const key=branch<0?'':familyBoughs[branch].keys[0];
+        saveHash('families/tree',key?'branch='+key:'');
+      }
       level=n;
+      counter.textContent=n?n+' / '+levels:'';
       root.classList.toggle('ct-above',n>0);
       hero.inert=n>0;
       for(const [i,b] of boughs.entries())b.hidden=Math.floor(i/perLevel)+1!==n;
@@ -115,7 +131,7 @@ if(typeof customElements!=='undefined')customElements.define('circuit-tree',clas
       const distance=stage.offsetHeight;
       // Pan up the continuous vertical landscape. The first branch is just
       // above the horizon, with the observatory still visible in the valley.
-      const h=find('.ct-canopy').offsetHeight;
+      const h=canopy.offsetHeight;
       const top=Math.max(0,Math.min(h-distance,h*.62-distance/2));
       const offset=top*(1-Math.max(0,p-1)/(levels-1))+(1-rise)*(h-distance-top);
       stage.style.setProperty('--rise',rise);
@@ -128,15 +144,16 @@ if(typeof customElements!=='undefined')customElements.define('circuit-tree',clas
     const measure=()=>{
       const count=single.matches?1:2;
       const height=header.offsetHeight;
-      const frameHeight=Math.max(448,document.documentElement.clientHeight-height);
+      const oldHead=root.style.getPropertyValue('--head');
+      root.style.setProperty('--head',height+'px');
+      const frameHeight=stage.offsetHeight;
       const next=Math.round(Math.min(900,frameHeight*.78));
-      if(count===perLevel&&step===next&&root.style.getPropertyValue('--head')===height+'px')return;
-      const index=level<0?initial:(level-1)*perLevel;
+      if(count===perLevel&&step===next&&oldHead===height+'px'){paint();return}
+      const index=branch;
       perLevel=count;
       levels=Math.ceil(boughs.length/perLevel);
       step=next;
       level=-1;
-      root.style.setProperty('--head',height+'px');
       root.style.setProperty('--climb',levels*step+'px');
       track.innerHTML=Array.from({length:levels+1},(_,n)=>'<button type="button" data-level="'+n+'" aria-label="'+esc(name(n))+'" title="'+esc(name(n))+'"><i></i></button>').join('');
       dots=[...track.children];
@@ -146,14 +163,26 @@ if(typeof customElements!=='undefined')customElements.define('circuit-tree',clas
     root.onclick=e=>{
       const control=e.target.closest('[data-level]');
       if(control)go(+control.dataset.level);
+      const locate=e.target.closest('#fg-results a');
+      if(locate&&locate.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+        e.preventDefault();
+        find('.ct-leaf[aria-current]')?.focus({preventScroll:true});
+      }
       const leaf=e.target.closest('.ct-leaf');
       if(leaf&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0)
-        history.replaceState(history.state,'','#families/tree/'+leaf.dataset.key);
+        saveHash('families/tree/'+leaf.dataset.key,'');
     };
     up.onclick=()=>go(level+1);
     down.onclick=()=>go(level-1);
     jump.onchange=()=>{
-      go(jump.value==='0'?0:Math.ceil(+jump.value/perLevel));
+      requested=+jump.value-1;
+      const target=Math.ceil(+jump.value/perLevel);
+      if(target===level&&target>0){
+        branch=requested;
+        requested=-1;
+        saveHash('families/tree','branch='+familyBoughs[branch].keys[0]);
+      }
+      go(target);
       jump.value='';
     };
     measure();
