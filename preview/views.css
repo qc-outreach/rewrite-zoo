@@ -1,0 +1,92 @@
+#stats svg{display:none}
+body:has(#sections a[href="#rules"][aria-current]) #hero{display:none}
+body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var(--line)}
+#hero .feature-equation svg{flex-shrink:1}
+#hero .feature-equation svg path{stroke:inherit}
+#hero .feature-equation g{stroke:#234967}
+#hero .feature-equation circle[fill="white"]{fill:#fff}
+#hero .feature-equation circle[r="12.5"]{fill:white}
+#hero .feature-equation rect{fill:#c4e6eb;stroke:#37788a}
+#hero .feature-equation text{fill:#173c54}
+.bar .menu[aria-expanded=true]{color:var(--accent)}
+.bar .github{border-color:var(--line)}
+.bar #sections a[aria-current]{background:transparent}
+.bar #sections .subnav a[aria-current]{background:var(--wash)}
+.bar #sections a{font-size:.955rem;white-space:nowrap}
+.bar #sections{gap:clamp(18px,2.1vw,34px)}
+.bar #sections .subnav a{font-size:.945rem}
+#page .branch:hover{background:none}
+#page .branch+.branch{border-color:var(--line)}
+.branches{gap:0;margin:0;border-block:1px solid var(--line);padding:19px 0}
+.branch{border:0;border-radius:0;display:flex;gap:14px;align-items:center;position:relative;text-decoration:none;padding:3px 22px;line-height:1.35;color:var(--deep)}
+.branch:first-child{padding-left:0}
+.branch:last-child{padding-right:0}
+.branch+.branch{border-left:1px solid var(--line)}
+.branch b{font-family:var(--display);font-weight:600;font-size:1.055rem;letter-spacing:-.024em}
+.branch span{text-wrap:balance}
+.branch:hover i{transform:translateX(2px)}
+.branch:hover b,.branch:hover i{color:var(--accent)}
+.neighbours a:hover,.scheme-row:hover{background:var(--pale);border-color:var(--tone)}
+.branch svg{background:none;padding:0;stroke-width:1.85;color:var(--tone);flex-shrink:0;width:34px;height:34px}
+.branch i{transition:transform .16s;margin-left:auto;color:var(--ink);font-style:normal;font-size:1.12rem}
+
+.fg-matrix,.fg-fixed,.fg-cv{--fg-border:#a4bfda}
+.fg-shared,.fg-angles{--fg-border:#86b6bc}
+.fg-control{--fg-border:#b3a5cc}
+.fg-finite,.fg-paper{--fg-border:#d8b498}
+.refs .ec-entry{box-shadow:inset 0 0 0 1px var(--edge)}
+.ec .ec-cover{display:grid;border-radius:12px;text-decoration:none;padding:24px 28px;color:var(--deep);background:var(--wash)}
+.ec-cover span:first-child{color:var(--accent);font-size:.75rem;text-transform:uppercase;letter-spacing:.095em}
+.ec-cover span:last-child{padding-top:15px;border-top:1px solid var(--edge)}
+.ec-cover g{stroke:var(--deep);stroke-width:1.75}.ec-cover circle{stroke:var(--deep);fill:var(--wash)}.ec-cover circle[r="4.6"]:not([fill="white"]){fill:var(--deep)}
+.ec .ec-source,.ec pre{background:#18394a;color:#f1f8fb}
+.ec .ec-source .ec-kicker,.ec .ec-source .ec-file{color:#b0e1e3}
+.ec .ec-source p{color:#d7e9f1;font-size:.91rem}
+.ec .ec-source pre{color:#fff;background:#224c61;border-left:3px solid #90cbd3;border-radius:0 6px 6px 0;padding:16px;font-size:1rem}
+.drawing rect[fill="#b9d1ff"],.detaildraw rect[fill="#b9d1ff"]{fill:#bfdfe9}
+@media(min-width:1131px) and (max-width:1230px){.bar #sections{gap:17px}}
+@media(max-width:1130px){
+  .bar #sections{gap:4px}
+  .bar #sections a[aria-current]{background:var(--wash)}
+}
+@media(min-width:1101px) and (max-width:1320px){.branch{gap:11px;padding:3px 16px}.branch span{font-size:.855rem}.branch svg{width:30px;height:30px}}
+@media(max-width:1100px){.branch{padding:2px 15px;gap:10px}.branch i{display:none}.branch svg{width:29px;height:29px}}
+@media(max-width:880px){
+  .branches{grid-template-columns:1fr;gap:0;padding:0}
+  .branch+.branch{border-left:0;border-top:1px solid var(--line)}
+  .branch i{display:block}.branch{padding:13px 0;gap:14px}.branch span{margin-top:2px}
+}
+@media(max-width:460px){
+  .branch span{font-size:.82rem;letter-spacing:-.006em}
+  .branch{gap:12px;padding:13px 0}.branch b{font-size:1rem}
+  .branch svg{width:28px;height:28px}
+}
+@media(max-width:355px){.bar #sections a,.bar #sections .subnav a{font-size:.86rem;padding-inline:5px}}
+/* The alternative uses the same content and direct links. */
+.circuit-view #hero{position:relative;isolation:isolate;overflow:hidden;padding-bottom:clamp(42px,5vw,81px)}
+.circuit-view .seascape{position:static;isolation:auto;overflow:visible}
+.circuit-view .coast{width:100%;height:auto;inset:auto 0 0;mask-image:linear-gradient(transparent 76%,#000 90%);opacity:.72}
+.circuit-view .intro{padding:35px 0 15px;min-height:auto;text-align:center;align-items:center}
+.circuit-view .intro h1{font-size:clamp(2.2rem,4.65vw,4.5rem);line-height:1.13}
+.circuit-view .intro h1 span{display:inline}
+.circuit-view .intro p{width:auto;max-width:100%;margin-top:14px;text-wrap:balance}
+.circuit-view #stats{justify-content:center;margin-top:16px}
+.circuit-view .specimen{max-width:610px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'prev drawing next' 'note note note';gap:0 4%;padding:0 0 8px}
+.circuit-view .feature-equation{grid-area:drawing}
+.circuit-view .plate-controls{display:contents}
+.circuit-view #plate-prev{grid-area:prev}
+.circuit-view #plate-next{grid-area:next}
+.circuit-view #position{display:none}
+.circuit-view .specimen-text{display:block;grid-area:note;text-align:center;padding:0}
+.circuit-view #feature-note{display:none}
+.circuit-view .feature{font-weight:500;font-size:1.05rem}
+.circuit-view .feature-equation svg{max-width:400px;height:152px}
+.circuit-view .branches{border-top:none}
+@media(max-width:760px){
+  .circuit-view .intro{padding:23px 0 8px}
+  .circuit-view .intro h1{font-size:clamp(2.05rem,9vw,3rem)}
+  .circuit-view .intro h1 span{display:block}
+  .circuit-view .specimen{gap:0 1%;max-width:440px}
+  .circuit-view .feature-equation svg{height:110px}
+  .circuit-view .coast{width:175%}
+}
