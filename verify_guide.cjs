@@ -81,6 +81,11 @@ for(const [term,id] of [['Toffoli','rev'],['Clifford+T','ct'],['Selinger','selin
   assert($('#zg-hits').innerHTML.includes('#explore/'+id+'?q='),term);
   assert(navigate(location.hash).includes(esc(term)),term);
 }
+for(const term of ['Clifford+T','Clifford + T','Clifford T','T']){
+  const markup=navigate('#explore?q='+encodeURIComponent(term));
+  assert(markup.includes('#explore/ct?'),term);
+  assert(!markup.includes('#explore/cs?')&&!markup.includes('#explore/bscs?'),term);
+}
 assert(!navigate('#explore?q=%3Cimg%3E').includes('<img>'));
 for(let s=0;s<2;s++){
   assert(navigate(s?'#try/2':'#try').includes('Show the rule'));
@@ -89,6 +94,10 @@ for(let s=0;s<2;s++){
 }
 assert(navigate('#try/3').includes('One equality proved'));
 navigate('#sets');assert($('#hero').hidden);assert($('#results').innerHTML.includes('#set/rev'));
+const quick=navigate('#explore/start');
+assert(quick.includes('every circuit equality?')&&quick.includes('href="#try"')&&quick.includes('href="#explore"'));
+assert.equal(quick.match(/<a /g).length,2);
+assert($('#hero').hidden);
 assert(navigate('#home').includes('every circuit equality?'));assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
 `,loadSite(html));

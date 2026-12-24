@@ -37,9 +37,12 @@ const zooGuide=(()=>{
    return '<svg class="zg-equation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(rhs+130)+' 110" role="img" aria-label="'+desc+'"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">'+g+'</g></svg>';
   }
 
-  function landing(){
-    return `<div class="wrap zg-hero">${picture()}
-      <h2>Can rewrite rules prove <em>every circuit equality?</em></h2>
+  // The illustrated home and the distraction-free introduction use the same paths.
+  function landing(simple=false){
+    const heading=simple
+      ? '<h1>Can rewrite rules prove<br><em>every circuit equality?</em></h1>'
+      : '<h2>Can rewrite rules prove <em>every circuit equality?</em></h2>';
+    return `<div class="zg-intro ${simple?'zg-simple':'wrap zg-hero'}">${picture()}${heading}
       <p>A set of rules is <strong>complete</strong> if it can turn any circuit into any equivalent one in its family.</p>
       <div class="zg-actions">${link('#explore','Explore circuit families','zg-primary')}
         ${link('#try','Try this example with EquaCert')}</div></div>`;
@@ -69,7 +72,15 @@ const zooGuide=(()=>{
     const q=normalise(state.term),words=q.split(' ');
     if(!q&&!state.topic)return presets.map(id=>item(id,state)).join('')+
       '<div class="zg-more">'+link('#explore/topics','All topics')+link('#families','Open the family map')+'</div>';
-    const found=searchRows.filter(r=>state.topic?r.d.topic===state.topic:words.every(w=>r.index.includes(w)));
+    // Treat gate names such as T as tokens. A plus joins a named fragment
+    // such as Clifford+T, even if the visitor types spaces around the sign.
+    const fragment=words.length>1&&/[+⁺]/.test(state.term);
+    function matches(r){
+      if(state.topic)return r.d.topic===state.topic;
+      const containsWord=w=>(' '+r.index+' ').includes(' '+w+' ');
+      return fragment?containsWord(q):words.every(w=>w.length===1?containsWord(w):r.index.includes(w));
+    }
+    const found=searchRows.filter(matches);
     const score=r=>8*(r.title===q)+4*r.title.startsWith(q)+2*r.title.includes(q)+Number(!!r.d.rules);
     found.sort((a,b)=>score(b)-score(a)||a.title.localeCompare(b.title));
     if(!found.length)return '<p>No matching entries. Try “Clifford” or “Toffoli”.</p>'+link('#explore/topics','Browse all topics');
@@ -172,6 +183,7 @@ const zooGuide=(()=>{
   function render(mode,id){
     let html,title='',after;
     if(mode==='home')html=landing();
+    else if(mode==='explore'&&id==='start'){html=landing(true);title='Quick start'}
     else if(mode==='try'){
       const step=id==='2'?1:id==='3'?2:0;
       html=exercise(step);
