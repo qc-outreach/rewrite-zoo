@@ -90,3 +90,85 @@ body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var
   .circuit-view .feature-equation svg{height:110px}
   .circuit-view .coast{width:175%}
 }
+.intro p{text-wrap:balance}
+.intro p a{white-space:nowrap}
+#feature-note{text-wrap:balance}
+@media(max-width:440px){
+  .intro p a{white-space:normal}
+  #stats a{font-size:clamp(.72rem,3.15vw,.855rem)}
+  #stats a+a:before{margin:0 1.1vw 0 1.75vw}
+}
+@media(max-width:350px){
+  #stats a{font-size:.72rem}
+  #stats a+a:before{margin:0 2px 0 5px}
+}
+/* Dawn. Keep the instruments in view at both landscape and portrait widths. */
+.dawn-view{
+  --deep:#15373b;--ink:#1f3a40;--body:#385258;--muted:#576970;
+  --accent:#226260;--accent-hover:#104644;--highlight:#497a72;
+  --edge:#bfcece;--line:#dde5e4;--wash:#edf6f3;--paper:#f7f9f8;
+  --quiet:#f1f5f4;--selected:#d3e7e2;--plum:#745574;--lilac:#f6eff6;
+  --umber:#864c29;--blue:#355b82;
+}
+.dawn-view .coast{display:none}
+.dawn-view .seascape{
+  background-color:#102628;
+  background-image:linear-gradient(90deg,rgba(8,26,29,.46) 0%,rgba(9,24,28,.32) 34%,transparent 60%),url("observatory.webp");
+  background-position:56% 48%;background-size:cover;background-repeat:no-repeat;
+}
+.dawn-view .intro{
+  min-height:clamp(360px,31.8vw,640px);
+  padding-block:clamp(42px,4.1vw,76px);
+  color:#fffef9;
+}
+.dawn-view .intro h1{
+  color:inherit;letter-spacing:-.043em;font-weight:500;
+  font-size:clamp(2.6rem,4.7vw,4.8rem);line-height:1.04;
+  text-shadow:0 1px 12px #11212022;
+}
+.dawn-view .intro p{
+  color:#fafbf8;font-size:clamp(1rem,1.3vw,1.2rem);
+  margin-top:1.22em;max-width:48%;line-height:1.55;
+}
+.dawn-view .intro p a{color:inherit;text-decoration-color:#edcf9f;text-underline-offset:.24em}
+.dawn-view .intro p a:hover{color:#ffe5bd;text-decoration-thickness:2px}
+.dawn-view .intro :focus-visible{outline-color:#fff1b7!important}
+.dawn-view #stats{margin-top:clamp(20px,2.1vw,36px)}
+.dawn-view #stats a,.dawn-view #stats b{color:#fffdf9}
+.dawn-view #stats a+a:before{border-color:#f1dfbf85}
+.dawn-view #stats a:hover{color:#ffe7c2}
+.dawn-view #hero .feature-equation g{stroke:#214849}
+.dawn-view #hero .feature-equation rect{fill:#e2ede6;stroke:#436f67}
+.dawn-view #hero .feature-equation text{fill:#15373b}
+.dawn-view #hero .feature-equation circle[r="4.6"]:not([fill="white"]){fill:#254c50}
+.dawn-view #hero .feature-equation circle[r="12.5"]{stroke:#98642d}
+.dawn-view .plate-controls button:hover{background:#f8f2e7}
+.dawn-view .feature>span+span,.dawn-view .branch.t-control svg{color:#95602e}
+@media(min-width:1960px){
+  .dawn-view .intro{width:min(70%,1620px)}
+  .dawn-view .seascape{min-height:31.8vw;display:grid;align-items:center}
+}
+@media(min-width:761px) and (max-width:1090px){
+  .dawn-view .intro{min-height:clamp(325px,34vw,370px);padding-block:30px}
+  .dawn-view .intro h1{font-size:5.16vw}
+  .dawn-view .intro p{max-width:48%;width:48%;font-size:1rem}
+  .dawn-view .seascape{background-position:58% center}
+  .dawn-view .intro p a{white-space:normal}
+  .dawn-view #stats a{font-size:.845rem}
+  .dawn-view #stats a+a:before{margin:0 .6vw 0 1vw}
+}
+@media(max-width:760px){
+  .dawn-view .seascape{
+    background-color:#091a19;
+    background-image:linear-gradient(0deg,#071716 0%,rgba(10,30,27,.56) 24%,transparent 52%),url("observatory-portrait.webp");
+    background-position:center top;background-size:cover,100% auto;
+  }
+  .dawn-view .intro{padding:68vw 0 clamp(28px,6.6vw,48px);min-height:0;align-items:center;text-align:center}
+  .dawn-view .intro h1{font-size:clamp(2.1rem,10vw,3.3rem);line-height:1.06}
+  .dawn-view .intro p{max-width:95%;width:26em;font-size:1rem;line-height:1.45;margin-top:15px}
+  .dawn-view #stats{margin-top:19px;justify-content:center}
+}
+@media(min-width:551px) and (max-width:760px){
+  .dawn-view .seascape{background-size:cover,100% auto;background-position:50% 21%}
+  .dawn-view .intro{padding:55vw 0 35px}
+}

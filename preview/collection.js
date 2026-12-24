@@ -1,16 +1,20 @@
 'use strict';
 // Reuse the production catalogue and router. Only this preview has a gallery.
 (()=>{
-const circuitView=new URLSearchParams(location.search).get('layout')==='circuit';
-if(circuitView) {
-  document.documentElement.classList.add('circuit-view');
+if(layoutChoice==='dawn'){
+  $('.brand img').src='observatory.svg';
+  $('link[rel="icon"]').href='observatory.svg';
+  $('#dawn-link').href='./';
+  $('#dawn-link').textContent='Preview the illustrated layout';
+}
+if(layoutChoice==='circuit'){
   const link=$('#other-layout');
   link.href='./';
   link.textContent='Preview the illustrated layout';
 }
 // Keep each example tied to the same notation and deep link as the catalogue.
 const featuredRules=[
-  ['real','CZr','CNOT reversal','Hadamards on both wires exchange the control and target of a CNOT.'],
+  ['real','CZr','CNOT reversal','Hadamards on both wires reverse the direction of a CNOT.'],
   ['rev','R3','A swap in three CNOTs','Three CNOTs with alternating directions swap the two bits.'],
   ['prime','C11','Fourier gate and swap','Moving a Fourier gate through a swap transfers it to the other qudit.'],
   ['ct','CSH','Complementary controls','These gates commute because they act on opposite values of the control bit.'],
@@ -26,6 +30,7 @@ function selectFeature(index){
   const target=ruleHref(set,row);
   $('.feature').href=target;
   $('.feature-equation').href=target;
+  $('.feature-equation').setAttribute('aria-label','Open '+title+' in '+set.name);
   $('.feature-equation').innerHTML=equation(id,row,'hero');
   $('#feature-name').textContent=title;
   $('#feature-note').textContent=note;
