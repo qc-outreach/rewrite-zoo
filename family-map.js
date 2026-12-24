@@ -163,12 +163,12 @@ function subfamilyDetail(id){
     '<div class="fg-result"><div><h2>Circuit completeness</h2><p>'+esc(f.result)+'</p><div class="refs">'+
     '<a href="#papers/'+f.paper+'">'+esc(PAPERS[f.paper].short+' · '+f.theorem)+' ↗</a>'+
     (id==='affine0'?'<a href="#map/affine/3">Phase-affine result →</a>':'<a href="#compare/cnot">Compare the two minima →</a>')+
-    '</div></div></div><h2>Connections</h2><ul>'+related.join('')+'</ul><div class="refs"><a href="#families/all/'+id+'">← Locate on the full map</a></div></article>';
+    '</div></div></div><h2>Connections</h2><ul>'+related.join('')+'</ul><div class="refs"><a href="#families/all/'+id+'?view=full">← Locate on the full map</a></div></article>';
 }
-function mapDrawing(view){
+function mapDrawing(view,layout=''){
   const nodes=Object.entries(view.positions).map(([id,[x,y]])=>{
     const n=circuitFamilies.get(id).items.length;
-    return `<a href="${familyResultsURL(id)}" data-key="${id}" data-topic="${view.topic(id)}" class="fg-node fm-node"
+    return `<a href="${familyResultsURL(id,'all',layout)}" data-key="${id}" data-topic="${view.topic(id)}" class="fg-node fm-node"
       style="left:${100*x/view.width}%;top:${100*y/view.height}%"
       aria-label="${esc(familyName(id)+' · '+familyCount(id))}" title="${esc(familyName(id)+' · '+familyCount(id))}">
       <span>${esc(view.labels(id)).replaceAll('+','<wbr>+').replaceAll('–','–<wbr>')}</span>${n>1?'<b aria-hidden="true">'+n+'</b>':''}</a>`;
@@ -185,10 +185,10 @@ function renderFamilyMap(view,mode,tabs,focus){
     `<button data-topic="${key}" aria-pressed="false" title="Highlight ${title}">${title}</button>`
   ).join('');
   el.innerHTML=`<article class="fg-page fm-page">
-    ${graphHeader(tabs)}
+    ${graphHeader(tabs,true)}
     <div class="fm-summary"><strong>${nodes.length} families</strong>
     <p>${list?'Follow a link to read the result.':view.intro}</p>
-    <div class="fg-options"><a href="#families/all" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
+    <div class="fg-options"><a href="#families/all?view=full" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
     ${list?graphList(view,'all'):`<section class="fm-panel">
       <div class="fm-bar">
         <div class="fm-controls">
@@ -200,16 +200,16 @@ function renderFamilyMap(view,mode,tabs,focus){
             <button type="button" id="fm-reset">Reset</button>
           </div>
         </div>
-        <div class="fm-topics" role="group" aria-label="Highlight a topic">${topics}</div>
-        <div id="fg-hint" class="fm-hint"><span class="fm-wide">Choose a colour to highlight a topic. Use the line controls to show or hide connections.</span><span class="fm-small">Swipe across the map or choose a topic above.</span></div>
+        <details class="fc-topics"><summary>Highlight a topic</summary><div class="fm-topics" role="group" aria-label="Highlight a topic">${topics}</div></details>
+        <div id="fg-hint" class="fm-hint"><span class="fm-wide">Select a family for results. Hover over a line to read the connection.</span><span class="fm-small">Swipe to explore. Tap a line to read the connection.</span></div>
       </div>
-      ${mapDrawing(view)}
+      ${mapDrawing(view,'full')}
     </section>`}
     <p class="fg-note">${esc(view.note)}</p>
     <div class="refs"><a href="#families/fragments">EquaCert · Figure 2 →</a><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a><button class="btn" id="fg-copy">${icon('link')} Copy graph link</button></div>
   </article>`;
   $('#fg-copy').onclick=copyLink;
-  bindGraphSearch('all');
+  bindGraphSearch('all',list?'list':'full');
   if(!list)return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }
 function bindMapTools(port,board,resetTrace){
@@ -229,7 +229,7 @@ function bindMapTools(port,board,resetTrace){
     }
     const selected=nodes.filter(n=>n.dataset.topic===topic);
     if(!selected.length){delete hint.dataset.instruction;hint.innerHTML=intro;return}
-    hint.dataset.instruction='<strong>'+esc(view.topics[topic])+'</strong> · '+selected.length+' families highlighted. Select the colour again to clear.';
+    hint.dataset.instruction='<strong>'+esc(view.topics[topic])+'</strong> · '+selected.length+' families highlighted. Select the topic again to clear.';
     hint.innerHTML=hint.dataset.instruction;
     const xs=selected.map(n=>n.offsetLeft),ys=selected.map(n=>n.offsetTop);
     const middle=array=>(Math.min(...array)+Math.max(...array))/2;

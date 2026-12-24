@@ -228,8 +228,13 @@ function familyLanding(id){
   const params=hashParams(),source=params.get('from'),layout=params.get('layout');
   const viewId=Object.hasOwn(allFamilyViews,source)&&Object.hasOwn(allFamilyViews[source].positions,id)?source:'all';
   const view=allFamilyViews[viewId];
-  const backName=source==='tree'?'Family tree':view.title;
-  const back=source==='tree'?'#families/tree/'+id:layout==='list'?graphLink(viewId,'list'):'#families/'+viewId+'/'+id+(layout==='groups'&&viewId==='fragments'?'?view=groups':'');
+  const backName=source==='tree'?'Family tree':source==='connection'?'Connection':layout==='full'?'Full graph':view.title;
+  let back='#families/'+viewId+'/'+id;
+  if(source==='tree')back='#families/tree/'+id;
+  else if(source==='connection')back=connectionReturn(id,params);
+  else if(layout==='list')back=graphLink(viewId,'list');
+  else if(layout==='full'&&viewId==='all')back+='?view=full';
+  else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
   const widths=LANDSCAPE.filter(m=>[...g.items,id].some(k=>(widthLinks[k]||k)===m.id));
   const links=widths.filter(m=>!g.items.some(k=>familyNodes.get(k)?.href?.startsWith('#map/'+m.id+'/'))).map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} by width →</a>`);
   if(g.compare)links.unshift(`<a href="${g.compare}">Compare presentations →</a>`);

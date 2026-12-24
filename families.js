@@ -115,7 +115,7 @@ function graphDefinitions(){
     <div class="fg-groups">${Object.entries(FRAGMENTS).map(([id,f])=>`<section><h3><a href="#fragment/${id}">${esc(f.name)} ↗</a></h3>${f.group?'<p>'+esc(f.group)+' · '+esc(f.generators)+'</p>':''}<p>${esc(f.note)}</p></section>`).join('')}</div>
   </details>`;
 }
-function graphSearchResults(q,viewId){
+function familySearchMatches(q,viewId){
   const words=norm(q.trim()).split(/\s+/);
   const results=[];
   for(const [key,g] of circuitFamilies){
@@ -131,13 +131,18 @@ function graphSearchResults(q,viewId){
     results.push({key,section,g,rank:norm(g.name).startsWith(words[0])?0:section===viewId?1:2});
   }
   results.sort((a,b)=>a.rank-b.rank||a.g.name.localeCompare(b.g.name));
-  return results.map(({key,section,g})=>`<div><a href="${familyResultsURL(key,section)}">${esc(g.name)} <span>${familyCount(key)} · ${esc(familySubtitle(key))}</span></a><a href="#families/${section}/${key}" aria-label="Locate ${esc(g.name)} in the ${section==='tree'?'tree':'graph'}">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
+  return results;
 }
-function bindGraphSearch(viewId){
+function graphSearchResults(q,viewId,mode=''){
+  const results=familySearchMatches(q,viewId);
+  const full=mode==='full';
+  return results.map(({key,section,g})=>`<div><a href="${familyResultsURL(key,section,mode)}">${esc(g.name)} <span>${familyCount(key)} · ${esc(familySubtitle(key))}</span></a><a href="#families/${section}/${key}${full?'?view=full':''}" aria-label="Locate ${esc(g.name)} in the ${section==='tree'?'tree':'graph'}">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
+}
+function bindGraphSearch(viewId,mode=''){
   const input=$('#fg-find'),menu=$('#fg-results'),area=$('.fg-find');
   function search(){
     menu.hidden=!input.value.trim();
-    menu.innerHTML=menu.hidden?'':graphSearchResults(input.value,viewId);
+    menu.innerHTML=menu.hidden?'':graphSearchResults(input.value,viewId,mode);
     input.setAttribute('aria-expanded',!menu.hidden);
   }
   input.oninput=input.onfocus=search;
@@ -221,10 +226,11 @@ function bindDiagram(view,focus){
   }
   return false;
 }
-function graphHeader(tabs){
+function graphHeader(tabs,compact=false){
+  const diagrams='<div class="fg-tabs" role="group" aria-label="Family diagrams">'+tabs+'</div>';
   return `<div class="fg-top"><h1>Circuit families</h1>
     <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
-    <div class="fg-tabs" role="group" aria-label="Family diagrams">${tabs}</div>`;
+    ${compact?'<div class="fc-chapters"><a href="#families/all">← One connection at a time</a><details><summary>More diagrams</summary>'+diagrams+'</details></div>':diagrams}`;
 }
 function familyPage(topic,focus){
   const dawnHome=typeof layoutChoice!=='undefined'&&layoutChoice==='dawn'&&!topic&&!hashParams().has('view');
@@ -236,8 +242,9 @@ function familyPage(topic,focus){
   if(focus&&!Object.hasOwn(view.positions,focus))return familyPage('all',focus);
   const main=id==='fragments',choice=hashParams().get('view');
   const mode=choice==='list'||(main&&choice==='groups')?choice:'';
+  if(id==='all'&&!mode&&choice!=='full')return renderConnection(focus);
   const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
-  const tabs='<a href="#families/tree">Family tree</a>'+Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
+  const tabs='<a href="#families/tree">Family tree</a><a href="#families/all">Connections</a>'+Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k,k==='all'?'full':'')}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
   if(id==='all')return renderFamilyMap(view,mode,tabs,focus);
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
   const sources=main?'<span>EquaCert '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';

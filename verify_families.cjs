@@ -28,6 +28,41 @@ assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubi
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
 console.log(leaves.length,'unique families on',familyBoughs.length,'branches with working result links and return paths');
+// Each default scene shows one documented relation, with return links from
+// both result tables. Verify both scoped and unscoped browsing.
+const paths=new Set(Object.values(allFamilyViews).flatMap(v=>v.edges.map(e=>e.a+'-'+e.b)));
+assert.deepEqual(new Set(familyConnections.map(e=>e.id)),paths);
+assert.equal(paths.size,familyConnections.length);
+assert.equal(familyConnections[0].id,'qubit-ct');
+for(const focus of [undefined,...circuitFamilies.keys()]){
+  const choices=connectionSet(focus);
+  assert(choices.length);
+  for(const edge of choices){
+    location.hash=connectionURL(focus,edge);
+    const markup=connectionDrawing(edge,focus);
+    assert.equal(markup.split('class="fc-family"').length-1,2);
+    assert(!/NaN|undefined|<script/.test(markup));
+    for(const id of [edge.a,edge.b]){
+      const url=familyResultsURL(id,'connection')+'&pair='+edge.id+(focus?'&focus='+focus:'');
+      assert(markup.includes('href="'+url+'"'),url);
+      location.hash=url;
+      familyLanding(id);
+      assert(el.innerHTML.includes('href="'+connectionURL(focus,edge)+'"'),url);
+    }
+  }
+}
+location.hash='#families/all';
+familyPage('all');
+assert(el.innerHTML.includes('fc-diagram')&&!el.innerHTML.includes('fm-board'));
+assert(el.innerHTML.includes('#families/all?view=full'));
+assert(graphSearchResults('Selinger','all','full').includes('#families/all/qubit?view=full'));
+for(const id of circuitFamilies.keys()){
+  location.hash=familyResultsURL(id,'all','full');
+  familyLanding(id);
+  assert(el.innerHTML.includes('href="#families/all/'+id+'?view=full"'),id);
+}
+location.hash='';
+console.log(paths.size,'distinct family connections with two-way navigation checked');
 const visited=new Set(),routes=new Set();
 let total=0;
 for(const [chapter,view] of Object.entries(allFamilyViews)){

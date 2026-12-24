@@ -25,7 +25,9 @@ The [diagrams](https://qc-outreach.github.io/rewrite-zoo/index.html#rules) link 
 
 [Climb the circuit family tree](https://qc-outreach.github.io/rewrite-zoo/index.html#families/tree) or use the branch selector. Each leaf opens a family’s comparison table. The height of a branch indicates reading order only. Use Graph for mathematical relationships. Add each new family key to one branch in family-tree.js and run `node verify_families.cjs` to check coverage.
 
-[All families](https://qc-outreach.github.io/rewrite-zoo/index.html#families) shows each family once. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. The expandable section on the result page retains the connections between individual results.
+[Connections](https://qc-outreach.github.io/rewrite-zoo/index.html#families/all) shows one relationship at a time. Choose a family to study its connections, or use the arrows to step through the relations in the map and its topic diagrams. The two clickable endpoints lead to the relevant results.
+
+[Full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/all?view=full) shows each family once. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. The expandable section on the result page retains the connections between individual results.
 
 For example, the [Qubit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qubit) distinguishes structural swaps and ordered wires. The [Qutrit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qutrit) includes the specialisation to p = 3.
 
