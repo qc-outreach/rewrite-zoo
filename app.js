@@ -175,10 +175,16 @@ function closeRule(){
   }
 }
 let lastTitle=document.title;
+// The separate artwork preview also loads this router, without the guide.
+const hasGuide=typeof zooGuide!=='undefined';
 function route(){
   let bits;
   try{bits=location.hash.slice(1).split('?')[0].split('/').map(decodeURIComponent)}catch{bits=[]}
   let [page,id,label]=bits;
+  if(hasGuide){
+    zooGuide.dismiss();
+    if(!page)page='home';
+  }
   const s=getSet(id),presentation=byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
@@ -191,13 +197,14 @@ function route(){
   const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   titles.equacert='Use EquaCert';
+  if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite'});
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
-  $('.menu').setAttribute('aria-expanded','false');
+  if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
   const fromList=['sets','rules'].includes(current);
   if(fromList&&['set','presentation','theory'].includes(page))scrollTop=window.scrollY;
   const restore=['set','presentation','theory'].includes(current)&&page===lastList&&location.hash===listHash;
-  current=page;lastPage=location.hash||'#sets';
-  document.querySelectorAll('nav a').forEach(a=>{
+  current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
+  document.querySelectorAll(hasGuide?'#sections a':'nav a').forEach(a=>{
     if(a.hash==='#'+(['set','presentation'].includes(page)?'sets':page==='fragment'?'families':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=page!=='sets'&&page!=='rules';
@@ -210,6 +217,7 @@ function route(){
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
   }
+  else if(hasGuide&&['home','explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
   else if(page==='families')atTarget=familyPage(id,label);
   else if(page==='fragment')familyDetail(id);
   else if(page==='contrast')compareTheories(id,label);
@@ -251,7 +259,10 @@ document.addEventListener('keydown',e=>{
   }
 });
 const menu=$('.menu');
-menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');
-$('nav').onclick=()=>menu.setAttribute('aria-expanded','false');
+if(hasGuide)zooGuide.mount();
+else{
+  menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');
+  $('nav').onclick=()=>menu.setAttribute('aria-expanded','false');
+}
 window.addEventListener('hashchange',route);
 route();

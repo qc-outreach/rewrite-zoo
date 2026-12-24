@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1020">
+  <meta name="theme-color" content="#fdfdff">
   <title>Quantum Circuit Rewrite Zoo</title>
   <meta name="description" content="Explore quantum circuit rewrite rules, compare completeness and minimality results, and find the corresponding papers and formal proofs.">
   <link rel="icon" href="mark.svg?v=7" type="image/svg+xml">
@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="families.css?v=group-1">
   <link rel="stylesheet" href="equacert.css?v=1">
   <link rel="stylesheet" href="presentations.css?v=1">
+  <link rel="stylesheet" href="guide.css?v=1">
   <script defer src="rules.js?v=4"></script>
   <script defer src="catalogue.js?v=4"></script>
   <script defer src="references.js?v=4"></script>
@@ -49,24 +50,51 @@
   <script defer src="ec-starter.js?v=1"></script>
   <script defer src="equacert.js?v=1"></script>
   <script defer src="presentations.js?v=1"></script>
-  <script defer src="app.js?v=6-ec1-atlas1-group1"></script>
+  <script defer src="guide-data.js?v=1"></script>
+  <script defer src="guide.js?v=1"></script>
+  <script defer src="app.js?v=6-ec1-atlas1-group1-guide1"></script>
   <script defer src="phase-field.js?v=7"></script>
 </head>
 <body>
-  <a class="skip" href="#content">Skip to catalogue</a>
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="#sets"><img src="mark.svg?v=7" alt="" width="37" height="37">QC Rewrite Zoo</a>
-      <button type="button" class="menu" aria-controls="sections" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
-      <nav aria-label="Main" id="sections">
-        <a href="#sets">Rule sets</a><a href="#rules">Rules</a><a href="#theories">Theories</a><a href="#families">Families</a><a href="#map">Landscape</a><a href="#compare">Compare</a><a href="#lab">Proof lab</a><a href="#equacert">EquaCert</a><a href="#papers">Papers</a><a href="#open">Open problems</a><a href="#about">About</a>
-      </nav>
-      <a class="github" href="https://github.com/qc-outreach/rewrite-zoo" aria-label="GitHub repository">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 .6a12 12 0 0 0-3.8 23.38c.6.1.82-.26.82-.58l-.02-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.38-1.32-1.75-1.32-1.75-1.1-.74.08-.72.08-.72 1.2.08 1.84 1.23 1.84 1.23 1.08 1.84 2.82 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.48-1.34-5.48-5.94 0-1.32.47-2.4 1.24-3.24-.12-.31-.53-1.54.12-3.2 0 0 1.01-.32 3.31 1.23a11.6 11.6 0 0 1 6.02 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.89.13 3.2.77.84 1.24 1.92 1.24 3.24 0 4.62-2.82 5.63-5.49 5.93.43.38.81 1.1.81 2.23l-.01 3.29c0 .32.22.69.82.57A12 12 0 0 0 12 .6Z"/></svg> <span>GitHub</span></a>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="zg">
+    <div class="zg-bar">
+      <a class="zg-brand" href="#home" aria-label="Quantum Circuit Rewrite Zoo home"><svg aria-hidden="true" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M2 11h34M2 27h34M27 11v22"/><circle cx="27" cy="27" r="6"/><circle cx="27" cy="11" r="2" fill="currentColor"/><rect x="6" y="5" width="12" height="12" rx="2" fill="currentColor"/><path d="M9.8 8.6v4.8m4.4-4.8v4.8M10 11h4" stroke="white" stroke-width="1.5"/></svg><span class="zg-longname">Quantum Circuit Rewrite Zoo</span><span class="zg-shortname">QC Rewrite Zoo</span></a>
+      <div role="navigation" class="zg-top" aria-label="Shortcuts">
+        <a class="zg-plain" href="#explore/search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="zg-findword">Search</span></a>
+        <button class="zg-plain" id="zg-open" aria-haspopup="dialog" aria-controls="zg-menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
     </div>
   </header>
+  <dialog id="zg-menu" class="zg" aria-labelledby="zg-heading"><div class="zg-bar"><h2 id="zg-heading">Menu</h2><button class="zg-close" id="zg-close" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
+    <div role="navigation" aria-label="Main" id="sections">
+      <a class="zg-result-row" href="#home">Home</a>
+      <a class="zg-result-row" href="#explore">Find a circuit family</a>
+      <a class="zg-result-row" href="#try">Try a proof with EquaCert</a>
+      <p class="zg-subnote">All tools</p>
+      <details name="zg-group"><summary>Explore</summary>
+        <a class="zg-result-row" href="#families">Circuit families and map</a>
+        <a class="zg-result-row" href="#sets">Rule sets</a>
+        <a class="zg-result-row" href="#rules">Individual rules</a>
+        <a class="zg-result-row" href="#theories">Theories</a>
+        <a class="zg-result-row" href="#map">Completeness by width</a>
+      </details>
+      <details name="zg-group"><summary>Compare and prove</summary>
+        <a class="zg-result-row" href="#compare">Compare presentations</a>
+        <a class="zg-result-row" href="#lab">Proof lab</a>
+        <a class="zg-result-row" href="#equacert">EquaCert</a>
+      </details>
+      <details name="zg-group"><summary>Research and sources</summary>
+        <a class="zg-result-row" href="#papers">Papers</a>
+        <a class="zg-result-row" href="#open">Open problems</a>
+        <a class="zg-result-row" href="#about">About the Zoo</a>
+        <a class="zg-result-row" href="#contribute">Contribute a result or correction</a>
+        <a class="zg-result-row" href="https://github.com/qc-outreach/rewrite-zoo">GitHub repository</a>
+      </details>
+    </div>
+  </dialog>
   <main id="content" tabindex="-1">
-    <section id="hero">
+    <section id="hero" hidden>
       <canvas class="phase-field" aria-hidden="true"></canvas>
       <div class="wrap intro">
         <div><h1>Quantum Circuit <em>Rewrite Zoo</em></h1>

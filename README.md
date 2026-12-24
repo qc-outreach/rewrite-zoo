@@ -1,8 +1,14 @@
 # Quantum Circuit Rewrite Zoo
 
-[Browse the catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html)
+[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Find a circuit family](https://qc-outreach.github.io/rewrite-zoo/index.html#explore) · [Try a rewrite](https://qc-outreach.github.io/rewrite-zoo/index.html#try) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
+
+## Homepage and search
+
+The homepage introduces completeness with one equality. Use **Search** or press `/` to look up a family, gate or author. Open **Menu** to reach the original catalogue, map, comparison tools, proof lab, EquaCert, papers and open problems. Existing result links still open directly.
+
+The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` after adding presentations or changing the navigation. The check covers search, exercise choices, the links for every diagram and the separate artwork preview.
 
 ## Rule set catalogue
 
