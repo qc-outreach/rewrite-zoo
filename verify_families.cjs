@@ -12,10 +12,43 @@ vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
-const crown=treeMarkup('qubit');
-const leaves=familyBoughs.flatMap(b=>b.keys);
-assert.deepEqual(leaves.slice().sort(),[...circuitFamilies.keys()].sort());
-assert.equal(crown.split('class="ct-leaf"').length-1,circuitFamilies.size);
+
+const crown=gateTree.markup('qubit');
+const leaves=[...circuitFamilies.keys()];
+assert.equal(crown.split('data-key="').length-1,leaves.length);
+assert(crown.includes('id="fg-find"')&&crown.includes('class="ct-stage"'));
+const shown=new Set(),relations=new Set();
+for(const [plate,proof] of [['overview','affine0-cnot'],['real','integral-tofhad'],['phase','bscs-cs']]){
+  for(const mode of ['gates','widths']){
+    const tree=gateTree.markup(null,new URLSearchParams({plate,mode}));
+    assert(tree.includes('data-plate="'+plate+'"'));
+    assert(!tree.includes('undefined')&&!tree.includes('NaN'));
+    const views=tree.split('class="plate">').slice(1);
+    assert.equal(views.length,2);
+    let previous;
+    for(const view of views){
+      const svg=view.split('</svg>')[0];
+      const nodes=svg.split('data-node="').slice(1).map(s=>s.split('"')[0]);
+      const edges=svg.split('data-arrow="').slice(1).map(s=>s.split('"')[0]);
+      assert.equal(new Set(nodes).size,nodes.length);
+      assert.equal(new Set(edges).size,edges.length);
+      if(previous)assert.deepEqual([nodes.slice().sort(),edges],previous);
+      previous=[nodes.slice().sort(),edges];
+      for(const id of nodes){shown.add(id);assert(circuitFamilies.has(id),id)}
+      for(const pair of edges){
+        relations.add(pair);
+        assert(pair.split('-').every(id=>nodes.includes(id)),pair);
+      }
+      assert.equal(svg.split('class="edge proof"').length-1,mode==='widths'?1:0);
+      if(mode==='widths')assert(svg.split('class="edge proof"')[1].split('data-arrow="')[1].startsWith(proof+'"'));
+    }
+  }
+}
+assert.equal(shown.size,15);assert.equal(relations.size,25);
+assert(gateTree.markup('gaussian').includes('data-plate="phase"'));
+assert(gateTree.markup(null,new URLSearchParams('branch=fullreal')).includes('data-plate="real"'));
+assert(gateTree.markup('qutrit').includes('<details open>'));
+assert(!gateTree.markup(null,new URLSearchParams('plate=__proto__&branch=%3Cimg%3E')).includes('<img>'));
 for(const id of leaves){
   const url=familyResultsURL(id,'tree');
   assert(crown.includes('href="'+url+'"'),id);
@@ -27,7 +60,7 @@ for(const id of leaves){
 assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubit"'));
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
-console.log(leaves.length,'unique families on',familyBoughs.length,'branches with working result links and return paths');
+console.log(shown.size,'tree families,',relations.size,'gate extensions and',leaves.length,'family result and return links passed');
 // Opening Graph, including through an old pair bookmark, skips the single-edge view.
 assert(crown.includes('href="#families/all"'));
 for(const [hash,topic,focus] of [

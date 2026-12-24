@@ -31,7 +31,9 @@ The [diagrams](https://qc-outreach.github.io/rewrite-zoo/index.html#rules) link 
 
 ## Circuit families
 
-[Climb the circuit family tree](https://qc-outreach.github.io/rewrite-zoo/index.html#families/tree) or use the branch selector. Each leaf opens a family’s comparison table. The height of a branch indicates reading order only. Use Graph for mathematical relationships. Add each new family key to one branch in family-tree.js and run `node verify_families.cjs` to check coverage.
+[Read the circuit family tree](https://qc-outreach.github.io/rewrite-zoo/#families/tree) from the bottom up. Each branch adds gates to generate the family above at the same positive qubit width, including global phase and without ancillas. Choose **Real gates** or **Complex phases** for more families. Select a branch for the gate identities or a family for its results. **Completeness** shows the scope of the cited presentations. A highlighted branch in each view illustrates a documented use of an earlier result. Inclusion alone does not transfer completeness.
+
+The searchable directory below the figure lists every family. The data and wide and narrow layouts for the three illustrated views live in gate-tree.js. Run `node verify_families.cjs` to check the diagrams, directory and return links. The separate artwork preview keeps its illustrated tree.
 
 The [full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/all) shows each family once. Hover over a line or tap it to see how two families are related. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. The expandable section on the result page retains the connections between individual results.
 
