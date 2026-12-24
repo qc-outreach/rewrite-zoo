@@ -21,11 +21,6 @@
   font-family: var(--sans);
 }
 
-/* Keep the original label metrics in the six circuit illustrations. */
-.feature-equation text {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
 .dawn-view .zg .zg-brand {
   font-weight: 550;
   letter-spacing: -.015em;

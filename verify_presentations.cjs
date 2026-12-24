@@ -42,6 +42,20 @@ for(const s of catalogueEntries){
     const svg=equation(s.name,r);
     valid(svg,href);
     assert(svg.includes('viewBox=')&&svg.includes('<title>'));
+    // Downloads and inline diagrams share the same single-ink SVG.
+    for(const [,paint] of svg.matchAll(/(?:stroke|fill)="([^"]+)"/g)){
+      assert(paint==='none'||paint==='#163f40',href);
+    }
+    // Wire segments must not cross a hollow gate, even with no background.
+    const lines=Array.from(svg.matchAll(/<path d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)"/g),m=>m.slice(1).map(Number));
+    for(const rect of svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*>/g)){
+      assert(rect[0].includes('fill="none"'),href);
+      const [x,y,w,h]=rect.slice(1).map(Number);
+      for(const [a,b,c,d] of lines){
+        if(a===c&&a>x&&a<x+w)assert(Math.max(b,d)<=y||Math.min(b,d)>=y+h,href);
+        if(b===d&&b>y&&b<y+h)assert(Math.max(a,c)<=x||Math.min(a,c)>=x+w,href);
+      }
+    }
     for(const word of [r[3],r[4]]){
       const shape=layout(word,s.id,r[2]);
       for(const i of [...shape.hidden,...shape.loops])assert(i>=0&&i<r[2],href);

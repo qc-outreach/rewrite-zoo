@@ -38,7 +38,6 @@
 .ec-cover span:last-child b{font-size:1.4rem}
 .ec-cover svg{display:block;width:88%;height:auto;max-height:174px;margin:12px auto;transition:transform .18s}
 .ec-cover:hover svg{transform:translateY(-3px)}
-.ec-cover g{stroke:#dbe7ff;stroke-width:1.55}.ec-cover circle{stroke:#8ab9ff;fill:#16274d}.ec-cover circle[r="4.6"]{fill:#8ab9ff}
 .ec .ec-paths,.ec .ec-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:1px solid var(--line);padding:26px 0;margin:6px 0 32px}
 .ec-paths a,.ec-three section{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);padding:0 clamp(16px,2.7vw,34px)}
 .ec-paths a:first-child,.ec-three section:first-child{padding-left:0}

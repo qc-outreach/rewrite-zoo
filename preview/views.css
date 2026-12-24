@@ -2,12 +2,6 @@
 body:has(#sections a[href="#rules"][aria-current]) #hero{display:none}
 body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var(--line)}
 #hero .feature-equation svg{flex-shrink:1}
-#hero .feature-equation svg path{stroke:inherit}
-#hero .feature-equation g{stroke:#234967}
-#hero .feature-equation circle[fill="white"]{fill:#fff}
-#hero .feature-equation circle[r="12.5"]{fill:white}
-#hero .feature-equation rect{fill:#c4e6eb;stroke:#37788a}
-#hero .feature-equation text{fill:#173c54}
 .bar .menu[aria-expanded=true]{color:var(--accent)}
 .bar .github{border-color:var(--line)}
 .bar #sections a[aria-current]{background:transparent}
@@ -38,12 +32,10 @@ body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var
 .ec .ec-cover{display:grid;border-radius:12px;text-decoration:none;padding:24px 28px;color:var(--deep);background:var(--wash)}
 .ec-cover span:first-child{color:var(--accent);font-size:.75rem;text-transform:uppercase;letter-spacing:.095em}
 .ec-cover span:last-child{padding-top:15px;border-top:1px solid var(--edge)}
-.ec-cover g{stroke:var(--deep);stroke-width:1.75}.ec-cover circle{stroke:var(--deep);fill:var(--wash)}.ec-cover circle[r="4.6"]:not([fill="white"]){fill:var(--deep)}
 .ec .ec-source,.ec pre{background:#18394a;color:#f1f8fb}
 .ec .ec-source .ec-kicker,.ec .ec-source .ec-file{color:#b0e1e3}
 .ec .ec-source p{color:#d7e9f1;font-size:.91rem}
 .ec .ec-source pre{color:#fff;background:#224c61;border-left:3px solid #90cbd3;border-radius:0 6px 6px 0;padding:16px;font-size:1rem}
-.drawing rect[fill="#b9d1ff"],.detaildraw rect[fill="#b9d1ff"]{fill:#bfdfe9}
 @media(min-width:1131px) and (max-width:1230px){.bar #sections{gap:17px}}
 @media(max-width:1130px){
   .bar #sections{gap:4px}
@@ -137,11 +129,6 @@ body:has(#sections a[href="#rules"][aria-current]) header{box-shadow:0 1px 0 var
 .dawn-view #stats a,.dawn-view #stats b{color:#fffdf9}
 .dawn-view #stats a+a:before{border-color:#f1dfbf85}
 .dawn-view #stats a:hover,.dawn-view #stats a:hover b{color:#ffe7c2}
-.dawn-view #hero .feature-equation g{stroke:#214849}
-.dawn-view #hero .feature-equation rect{fill:#e2ede6;stroke:#436f67}
-.dawn-view #hero .feature-equation text{fill:#15373b}
-.dawn-view #hero .feature-equation circle[r="4.6"]:not([fill="white"]){fill:#254c50}
-.dawn-view #hero .feature-equation circle[r="12.5"]{stroke:#98642d}
 .dawn-view .plate-controls button:hover{background:#f8f2e7}
 .dawn-view .feature>span+span,.dawn-view .branch.t-control svg{color:#95602e}
 @media(min-width:1960px){

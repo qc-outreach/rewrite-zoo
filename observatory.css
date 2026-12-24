@@ -15,9 +15,6 @@
 .dawn-view .zg .zg-text{text-decoration-color:var(--highlight)}
 .dawn-view .zg .zg-primary:hover{background:var(--accent-hover)}
 .dawn-view .zg .zg-page h1,.dawn-view .zg h2{font-weight:550}
-.dawn-view .zg .zg-equation path[stroke]{stroke:var(--ink)}
-.dawn-view .zg .zg-equation circle[fill="#fdfdff"]{fill:var(--paper)}
-.dawn-view .zg .zg-stage{--paper:var(--wash)}
 /* Only the two principal actions sit on the artwork. */
 .dawn-view .home-actions{
   display:flex;align-items:center;gap:12px clamp(20px,2vw,32px);flex-wrap:wrap;

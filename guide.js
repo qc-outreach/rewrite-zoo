@@ -20,21 +20,10 @@ const zooGuide=(()=>{
   const page=(body,cl='')=>'<div class="zg-page '+cl+'">'+body+'</div>';
 
   function picture(step=0){
-   const words=[['C','a','C'],['C','a','C','a','a'],['b','a']][step];
-   const top=25, bot=85;
-   const gate=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="14" fill="#fdfdff"/><path d="M'+(x-14)+' '+y+'h28M'+x+' '+(y-14)+'v28"/>';
-   const wires=(x,w)=>'<path d="M'+x+' 25h'+w+'M'+x+' 85h'+w+'" stroke="#253758" stroke-width="2.2"/>';
-   const w=words.length*61+23;
-   const rhs=w+111;
-   const desc=['CNOT, X on the top wire, CNOT','CNOT, X on the top wire, CNOT, two X gates on the top wire','X on the bottom wire, X on the top wire'][step]+' equals X on both wires';
-   let g=wires(7,w)+wires(rhs,123);
-   words.forEach((v,i)=>{
-    const x=49+i*61;
-    const body=v==='C'?'<path d="M'+x+' 25v60"/><circle cx="'+x+'" cy="25" r="6" fill="currentColor"/>'+gate(x,bot):gate(x,v==='a'?top:bot);
-    g+='<g'+(step===1&&i>2?' stroke="#b04d2c"':'')+'>'+body+'</g>';
-   });
-   g+='<path d="M'+(w+45)+' 49h28m-28 12h28" stroke="#253758"/>'+gate(rhs+61,top)+gate(rhs+61,bot);
-   return '<svg class="zg-equation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(rhs+130)+' 110" role="img" aria-label="'+desc+'"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">'+g+'</g></svg>';
+    // Separate the two final flips on the left to show the last rewrite.
+    const left=['CX01 X0 CX01','CX01 X0 CX01 X0 X0','X1 | X0'][step];
+    const desc=['CNOT, X on the top wire, CNOT','CNOT, X on the top wire, CNOT, two X gates on the top wire','X on the bottom wire, X on the top wire'][step]+' equals X on both wires';
+    return equation('rev',['',desc,2,left,'X0 X1'],'exercise',step===1?3:Infinity);
   }
 
   // Preserve the filter and position in result links, including after a reload.

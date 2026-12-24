@@ -1,5 +1,5 @@
 // SVG circuit notation. Each column holds disjoint operations with time running left to right.
-const INK = '#192e50';
+const INK = '#163f40';
 const XML = 'http://www.w3.org/2000/svg';
 function esc(s) {
   return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,7 +41,7 @@ function layout(word,id,n){
     let label=literal?literal[0].replace(/^[:&<>]/,''):gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
     if(type==='effect'&&!['Tr','drop','discard'].includes(label))label='⟨'+label+'|';
     if(type==='state')label='|'+label+'⟩';
-    const w=type==='W'?54:Math.max(43,25+label.length*10);
+    const w=Math.max(54,34+label.length*10);
     let c=cols.at(-1);
     if(!c||c.items.some(a=>lo<=a.hi&&hi>=a.lo)){
       c={w:0,items:[]}; cols.push(c);
@@ -51,99 +51,93 @@ function layout(word,id,n){
   }
   if(!n&&!factors.length)factors.push('1');
   const factor=factors.join(' · '), pad=factor?factor.length*11+16:0;
-  return {cols,factor,pad,hidden,loops,width:pad+(n>hidden.size?Math.max(68,cols.reduce((a,c)=>a+c.w,0)+22):0)};
+  return {cols,factor,pad,hidden,loops,width:pad+(n>hidden.size?Math.max(78,cols.reduce((a,c)=>a+c.w,0)+24):0)};
 }
-function equation(id,row,variant='full'){
+// Horizontal wires and vertical connectors both stop at the edge of a symbol.
+// The same bounds drive the drawing and the gaps, even on a transparent SVG.
+function gateSymbols({type,label,wires,lo,hi}){
+  const symbol=(kind,i,dx,dy=dx,end=i)=>({kind,lo:i,hi:end,dx,dy});
+  const control=(i,open=false)=>open?symbol('open',i,5.1):symbol('dot',i,0);
+  const box=(i,end=i)=>symbol('box',i,Math.max(34,label.length*10+14)/2,17,end);
+  if(type==='W')return [symbol('swap',lo,16,0,hi)];
+  if(label==='f⊗I')return [control(lo),box(lo+1,hi)];
+  if(['state','effect','block','divide','merge','splitter'].includes(type))return [box(lo,hi)];
+  if(type==='P')return wires.map(i=>symbol('parity',i,6));
+  if(type.startsWith('CZ'))return wires.map(i=>control(i));
+  // Assign polarity in token order, then connect neighboring symbols in wire
+  // order. In particular a multi-controlled X can target the middle wire.
+  const parts=wires.slice(0,-1).map((i,j)=>control(i,type==='openGate'||type[j]==='o'));
+  const target=wires.at(-1);
+  parts.push(type.endsWith('X')||type==='CXi'?symbol('plus',target,13.5):box(target));
+  return parts;
+}
+function equation(id,row,variant='full',emphasizeFrom=Infinity){
   const [code,name,n,left,right]=row;
   const a=layout(left,id,n), b=layout(right,id,n);
-  const gap=variant==='hero'?78:52;
+  const gap=variant==='hero'?78:64;
   const width=a.width+b.width+gap+10;
-  const h=Math.max(1,n)*48+20+(a.loops.size||b.loops.size?26:0), mid=h/2;
-  const Y=i=>34+48*i;
-  const line=(x,y,r,s,style='')=>'<path d="M'+x+' '+y+' L'+r+' '+s+'" '+style+'/>';
-  const text=(x,y,str,size=18,attr='')=>'<text x="'+x+'" y="'+(y+size*.34)+'" fill="'+INK+'" stroke="none" font-size="'+size+'" '+attr+'>'+esc(str)+'</text>';
-  const circle=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
-  function gate(g,x){
-    let {type,wires,lo,hi,label,times}=g;
-    const target=Y(wires.at(-1));
-    let out='';
-    if(type==='W'){
-      
-      out+=line(x-16,Y(lo),x+16,Y(hi))+line(x-16,Y(hi),x+16,Y(lo));
-      return out;
-    }
-    if(label==='f⊗I'){
-      out+=line(x,Y(lo),x,Y(lo+1))+circle(x,Y(lo),4.6,INK);
-      return out+'<rect x="'+(x-22)+'" y="'+(Y(lo+1)-13)+'" width="44" height="74" rx="5" fill="#dfebfe"/>'+text(x,Y(lo+1)+24,label,17);
-    }
-    if(['state','effect','block','divide','merge'].includes(type)){
-      const w=Math.max(32,label.length*10+12), y=Y(lo)-16, h=Y(hi)-Y(lo)+32;
-      const fill=type==='block'?'#dceafa':type==='state'?'#e1f3eb':'#fae8db';
-      return '<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(type==='block'?4:12)+'" fill="'+fill+'"/>'+text(x,y+h/2,label,17);
-    }
-    if(type==='splitter'){
-      const w=label.length*10+12;
-      return '<rect x="'+(x-w/2)+'" y="'+(Y(lo)-13)+'" width="'+w+'" height="'+(Y(hi)-Y(lo)+26)+'" rx="5" fill="#c6e7ff"/>'+text(x,(Y(hi)+Y(lo))/2,label,17);
-    }
-    if(wires.length>1)out+=line(x,Y(lo),x,Y(hi));
-    if(type==='P'){
-      for(const i of wires)out+='<rect x="'+(x-6)+'" y="'+(Y(i)-6)+'" width="12" height="12" fill="'+(wires.length===2?'#92b4ff':'#b8a7f6')+'"/>';
-    }else if(type.startsWith('CZ')){
-      for(const i of wires)out+=circle(x,Y(i),4.6,INK);
-    }else{
-      wires.slice(0,-1).forEach((i,j)=>{out+=circle(x,Y(i),4.6,type==='openGate'||type[j]==='o'?'white':INK)});
-      if(type.endsWith('X')||type==='CXi'){
-        out+=circle(x,target,12.5,'#d5e7ff')+line(x-12,target,x+12,target)+line(x,target-12,x,target+12);
-      }else{
-        const fill=({H:'#b9d1ff',S:'#d8caff',T:'#ffc4ac',Z:'#f8c7e0',M:'#bee5fa',K:'#ffd797'})[label[0]]||'#dfebfe';
-        const w=Math.max(32,label.length*10+12);
-        out+='<rect x="'+(x-w/2)+'" y="'+(target-16)+'" width="'+w+'" height="32" rx="4" fill="'+fill+'"/>';
-        out+=text(x,target,label,17);
-      }
-    }
-    const exp=({CZg:'g',CZp:'p',CXi:'−1'})[type]||((type==='P'||type.startsWith('CZ')||type==='CX')&&times>1?times:'');
-    if(exp)out+=text(x+10,Y(lo)-15,exp,14);
-    return out;
-  }
+  const h=Math.max(1,n)*54+18+(a.loops.size||b.loops.size?26:0), mid=h/2;
+  const Y=i=>36+54*i;
+  const line=(x,y,r,s)=>'<path d="M'+x+' '+y+' L'+r+' '+s+'"/>';
+  const text=(x,y,str,size)=>'<text x="'+x+'" y="'+(y+size*.355)+'" fill="'+INK+'" stroke="none" font-size="'+size+'">'+esc(str)+'</text>';
+  const circle=(x,y,r,fill='none')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"'+(fill===INK?' stroke="none"':'')+'/>';
   function draw(side,start){
-    let out=side.factor?text(start+side.pad/2,mid,side.factor,19,'font-family="Georgia, serif"'):'';
+    let out=side.factor?text(start+side.pad/2,mid,side.factor,18):'';
+    const end=start+side.width;
     start+=side.pad;
+    const from=Array(n).fill(start);
+    let p=start+12;
+    for(const [index,c] of side.cols.entries()){
+      const x=p+c.w/2;
+      for(const g of c.items){
+        const {type,label,lo,hi,times}=g;
+        let glyph='',last=null;
+        for(const part of gateSymbols(g).sort((a,b)=>a.lo-b.lo)){
+          const {kind,dx,dy}=part, top=Y(part.lo),bottom=Y(part.hi);
+          for(let i=part.lo;i<=part.hi;i++){
+            // Swaps cross only the two named wires, not intermediate ports.
+            if(kind==='swap'&&i!==lo&&i!==hi)continue;
+            const starts=type==='state'||(type==='divide'&&i===hi);
+            const ends=type==='effect'||(type==='merge'&&i===hi);
+            if(!starts&&from[i]!==null)out+=line(from[i],Y(i),x-dx,Y(i));
+            from[i]=ends?null:x+dx;
+          }
+          if(last!==null)glyph+=line(x,last,x,top-dy);
+          last=bottom+dy;
+          if(kind==='swap'){
+            glyph+=line(x-dx,top,x+dx,bottom)+line(x-dx,bottom,x+dx,top);
+          }else if(kind==='dot'){
+            glyph+=circle(x,top,5.1,INK);
+          }else if(kind==='open'){
+            glyph+=circle(x,top,dx);
+          }else if(kind==='plus'){
+            glyph+=circle(x,top,dx)+line(x-dx,top,x+dx,top)+line(x,top-dy,x,top+dy);
+          }else{
+            const radius=kind==='parity'?0:['state','effect','divide','merge'].includes(type)?14:7;
+            glyph+='<rect x="'+(x-dx)+'" y="'+(top-dy)+'" width="'+(2*dx)+'" height="'+(bottom-top+2*dy)+'" rx="'+radius+'" fill="none"/>';
+            if(kind==='box')glyph+=text(x,(top+bottom)/2,label,label.length===1?18.75:17);
+          }
+        }
+        const exp=({CZg:'g',CZp:'p',CXi:'−1'})[type]||((type==='P'||type.startsWith('CZ')||type==='CX')&&times>1?times:'');
+        if(exp)glyph+=text(x+10,Y(lo)-16,exp,14);
+        out+=side===a&&index>=emphasizeFrom?'<g stroke-width="2.8">'+glyph+'</g>':glyph;
+      }
+      p+=c.w;
+    }
     for(let i=0;i<n;i++){
       if(side.hidden.has(i))continue;
-      const ports=side.cols.flatMap(c=>c.items.filter(g=>g.wires.includes(i)));
-      const starts=g=>g?.type==='state'||(g?.type==='divide'&&i===g.hi);
-      const ends=g=>g?.type==='effect'||(g?.type==='merge'&&i===g.hi);
-      let from=starts(ports[0])?null:start, pos=start+11;
-      for(const col of side.cols){
-        const x=pos+col.w/2;
-        const op=col.items.find(g=>g.wires.includes(i));
-        if(starts(op))from=x;
-        else if(ends(op)){
-          if(from!==null)out+=line(from,Y(i),x,Y(i));
-          from=null;
-        }else if(op?.type==='W'){
-          out+=line(from,Y(i),x-16,Y(i));
-          from=x+16;
-        }
-        pos+=col.w;
-      }
-      const end=start+side.width-side.pad;
-      if(from!==null)out+=line(from,Y(i),end,Y(i));
+      if(from[i]!==null)out+=line(from[i],Y(i),end,Y(i));
       if(side.loops.has(i)){
         const y=Y(i);
         out+='<path d="M'+end+' '+y+' v19 q0 10 -10 10 H'+(start+10)+' q-10 0 -10 -10 V'+y+'"/>';
       }
     }
-    let p=start+11;
-    for(const c of side.cols){
-      for(const g of c.items)out+=gate(g,p+c.w/2);
-      p+=c.w;
-    }
     return out;
   }
   const eq=a.width+5+gap/2;
-  const title=esc((SETS.find(s=>s.id===id)?.name||id)+' · '+code+' · '+name);
-  return '<svg xmlns="'+XML+'" viewBox="0 0 '+width+' '+h+'" width="'+width+'" height="'+h+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+
-    '<g fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif" font-weight="600" text-anchor="middle">'+
-    draw(a,5)+line(eq-9,mid-4,eq+9,mid-4)+line(eq-9,mid+4,eq+9,mid+4)+draw(b,a.width+gap+5)+'</g></svg>';
+  const title=esc(code?(SETS.find(s=>s.id===id)?.name||id)+' · '+code+' · '+name:name);
+  const cls=variant==='exercise'?' class="zg-equation"':'';
+  return '<svg xmlns="'+XML+'"'+cls+' viewBox="0 0 '+width+' '+h+'" width="'+width+'" height="'+h+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+
+    '<g fill="none" stroke="'+INK+'" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" font-family="DM Sans, Helvetica Neue, Arial, sans-serif" font-weight="400" text-anchor="middle">'+
+    draw(a,5)+line(eq-9,mid-3.6,eq+9,mid-3.6)+line(eq-9,mid+3.6,eq+9,mid+3.6)+draw(b,a.width+gap+5)+'</g></svg>';
 }
