@@ -228,7 +228,8 @@ function familyLanding(id){
   const params=hashParams(),source=params.get('from'),layout=params.get('layout');
   const viewId=Object.hasOwn(allFamilyViews,source)&&Object.hasOwn(allFamilyViews[source].positions,id)?source:'all';
   const view=allFamilyViews[viewId];
-  const back=layout==='list'?graphLink(viewId,'list'):'#families/'+viewId+'/'+id+(layout==='groups'&&viewId==='fragments'?'?view=groups':'');
+  const backName=source==='tree'?'Family tree':view.title;
+  const back=source==='tree'?'#families/tree/'+id:layout==='list'?graphLink(viewId,'list'):'#families/'+viewId+'/'+id+(layout==='groups'&&viewId==='fragments'?'?view=groups':'');
   const widths=LANDSCAPE.filter(m=>[...g.items,id].some(k=>(widthLinks[k]||k)===m.id));
   const links=widths.filter(m=>!g.items.some(k=>familyNodes.get(k)?.href?.startsWith('#map/'+m.id+'/'))).map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} by width →</a>`);
   if(g.compare)links.unshift(`<a href="${g.compare}">Compare presentations →</a>`);
@@ -237,7 +238,7 @@ function familyLanding(id){
   const connected=mapOfFamilies.edges.filter(e=>e.a===id||e.b===id);
   const more=connected.map(e=>{
     const other=e.a===id?e.b:e.a;
-    return '<a href="'+familyResultsURL(other)+'" title="'+esc(e.why)+'">'+esc(familyName(other))+' →</a>';
+    return '<a href="'+familyResultsURL(other,source==='tree'?'tree':'all')+'" title="'+esc(e.why)+'">'+esc(familyName(other))+' →</a>';
   });
   const keys=new Set([...g.items,...g.notes]);
   const details=mapOfFamilies.records.filter(e=>keys.has(e.a)||keys.has(e.b)).map(e=>{
@@ -246,7 +247,7 @@ function familyLanding(id){
   });
   const title=g.items.some(k=>['imaginary','gaussian'].includes(k))?'Circuit completeness status':'Completeness results';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${back}">← ${esc(view.title)}</a><button type="button" class="btn" id="fr-copy">${icon('link')} Copy family link</button></div>
+    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a><button type="button" class="btn" id="fr-copy">${icon('link')} Copy family link</button></div>
     <div class="overline">${esc(mapOfFamilies.topics[g.topic])}</div>
     <h1>${esc(g.name)}</h1>
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+'</p>':''}
@@ -258,7 +259,7 @@ function familyLanding(id){
       <ul class="fr-notes">${g.notes.map(familyNote).join('')}</ul>`:''}
     <h2>Connected families</h2><div class="refs">${more.join('')}</div>
     ${details.length?'<details class="fr-related"><summary>Connections between individual results</summary><ul>'+details.join('')+'</ul></details>':''}
-    <div class="fr-bottom"><a href="${back}">← Return to ${esc(view.title)}</a></div>
+    <div class="fr-bottom"><a href="${back}">← Return to ${esc(backName)}</a></div>
   </article>`;
   $('#fr-copy').onclick=copyLink;
 }

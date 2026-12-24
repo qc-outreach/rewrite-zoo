@@ -1,7 +1,7 @@
 'use strict';
 // The diagram and the accessible list are generated from the same records.
 // The same family URL is shared by all presentations and diagrams.
-const graphLink=(id,mode='')=>'#families'+(id==='all'?'':'/'+id)+(mode?'?view='+mode:'');
+const graphLink=(id,mode='')=>'#families/'+id+(mode?'?view='+mode:'');
 const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
 const graphRelation={inclusion:'Inclusion',translation:'Translation',comparison:'Comparison'};
 const graphSymbol={inclusion:'→',translation:'↦',comparison:'–'};
@@ -127,11 +127,11 @@ function graphSearchResults(q,viewId){
       return words.every(w=>tokens.includes(w));
     });
     if(!hits)continue;
-    const section=graphViewFor(key).includes(viewId)?viewId:'all';
+    const section=viewId==='tree'||graphViewFor(key).includes(viewId)?viewId:'all';
     results.push({key,section,g,rank:norm(g.name).startsWith(words[0])?0:section===viewId?1:2});
   }
   results.sort((a,b)=>a.rank-b.rank||a.g.name.localeCompare(b.g.name));
-  return results.map(({key,section,g})=>`<div><a href="${familyResultsURL(key,section)}">${esc(g.name)} <span>${familyCount(key)} · ${esc(familySubtitle(key))}</span></a><a href="#families/${section}/${key}" aria-label="Locate ${esc(g.name)} in the graph">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
+  return results.map(({key,section,g})=>`<div><a href="${familyResultsURL(key,section)}">${esc(g.name)} <span>${familyCount(key)} · ${esc(familySubtitle(key))}</span></a><a href="#families/${section}/${key}" aria-label="Locate ${esc(g.name)} in the ${section==='tree'?'tree':'graph'}">Locate ↗</a></div>`).join('')||'<p>No matching family. Try “Clifford”, “control” or “Gaussian”.</p>';
 }
 function bindGraphSearch(viewId){
   const input=$('#fg-find'),menu=$('#fg-results'),area=$('.fg-find');
@@ -227,6 +227,8 @@ function graphHeader(tabs){
     <div class="fg-tabs" role="group" aria-label="Family diagrams">${tabs}</div>`;
 }
 function familyPage(topic,focus){
+  const dawnHome=typeof layoutChoice!=='undefined'&&layoutChoice==='dawn'&&!topic&&!hashParams().has('view');
+  if(topic==='tree'||dawnHome)return familyTree(familyKey(focus));
   if(topic==='results'&&familyKey(focus))return familyLanding(familyKey(focus));
   focus=familyKey(focus);
   const fallback=hashParams().get('view')==='groups'?'fragments':'all';
@@ -235,7 +237,7 @@ function familyPage(topic,focus){
   const main=id==='fragments',choice=hashParams().get('view');
   const mode=choice==='list'||(main&&choice==='groups')?choice:'';
   const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
-  const tabs=Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
+  const tabs='<a href="#families/tree">Family tree</a>'+Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
   if(id==='all')return renderFamilyMap(view,mode,tabs,focus);
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
   const sources=main?'<span>EquaCert '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';

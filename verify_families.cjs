@@ -4,7 +4,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const button={};
-const sandbox=vm.createContext({assert,console,URLSearchParams,location:{hash:''},el:{},$:()=>button,copyLink(){},icon:()=>''});
+const sandbox=vm.createContext({assert,console,URLSearchParams,location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,copyLink(){},icon:()=>''});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 }
@@ -12,6 +12,22 @@ vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
+const crown=treeMarkup('qubit');
+const leaves=familyBoughs.flatMap(b=>b.keys);
+assert.deepEqual(leaves.slice().sort(),[...circuitFamilies.keys()].sort());
+assert.equal(crown.split('class="ct-leaf"').length-1,circuitFamilies.size);
+for(const id of leaves){
+  const url=familyResultsURL(id,'tree');
+  assert(crown.includes('href="'+url+'"'),id);
+  location.hash=url;
+  familyLanding(id);
+  assert(el.innerHTML.includes('href="#families/tree/'+id+'"'),id);
+  assert(el.innerHTML.includes('← Family tree'));
+}
+assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubit"'));
+assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
+location.hash='';
+console.log(leaves.length,'unique families on',familyBoughs.length,'branches with working result links and return paths');
 const visited=new Set(),routes=new Set();
 let total=0;
 for(const [chapter,view] of Object.entries(allFamilyViews)){

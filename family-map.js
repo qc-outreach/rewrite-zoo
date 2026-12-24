@@ -188,7 +188,7 @@ function renderFamilyMap(view,mode,tabs,focus){
     ${graphHeader(tabs)}
     <div class="fm-summary"><strong>${nodes.length} families</strong>
     <p>${list?'Follow a link to read the result.':view.intro}</p>
-    <div class="fg-options"><a href="#families" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
+    <div class="fg-options"><a href="#families/all" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
     ${list?graphList(view,'all'):`<section class="fm-panel">
       <div class="fm-bar">
         <div class="fm-controls">
