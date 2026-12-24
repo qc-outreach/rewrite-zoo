@@ -8,15 +8,6 @@
   font-display: swap;
 }
 
-/* Subset to "Rewrite Zoo" at opsz 60, SOFT 12 and WONK 0. */
-@font-face {
-  font-family: "Fraunces";
-  src: url("fonts/fraunces-italic.woff2") format("woff2");
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   --sans: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: var(--sans);
@@ -43,12 +34,9 @@
 .dawn-view .zg :is(h1, h2) {
   letter-spacing: -.015em;
 }
+
+/* Keep the original observatory title on both lines. The Dawn styles
+   already supply the weight, tracking and responsive line height. */
 #hero .intro h1 {
-  font-weight: 400;
-  letter-spacing: -.015em;
-  line-height: 1.1;
-}
-#hero .intro h1 > span {
-  font-family: "Fraunces", Georgia, serif;
-  font-style: italic;
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
