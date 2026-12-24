@@ -21,7 +21,7 @@ assert(!intro.includes('specimen')&&!intro.includes('feature-equation'));
 assert.equal(html.split('class="wrap specimen"').length,2);
 assert(html.includes('<div id="explore-examples" hidden>'));
 assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree']);
-assert(intro.includes('every circuit equality?'));
+assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
 for(const key of ['sets','rules','theories','papers']){
