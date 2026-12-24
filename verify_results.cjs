@@ -46,6 +46,8 @@ let total=0;
 for(const t of theories){
   const [claim,...conditions]=resultNotes[t.id];
   const html=checkResult(theoryURL(t),t.rules.length,claim);
+  assert(!html.includes('#equacert/scope/'),t.id);
+  assert.equal(html.includes('EquaCert · proof archive'),t.id==='realch',t.id);
   for(const s of conditions)assert(html.includes(esc(s)),t.id);
   for(const [i,r] of t.rules.entries()){
     const href=theoryURL(t)+'/'+(i+1);
@@ -66,8 +68,18 @@ for(const s of catalogueEntries.filter(s=>s.kind==='edition')){
 }
 for(const s of SETS){
   const html=checkResult('#set/'+s.id,RULES[s.id].length,discreteResults[s.id]);
-  for(const row of RULES[s.id])assert(html.includes('href="'+ruleHref(s,row)+'"'));
+  const archived=Object.hasOwn(EC_CODE,s.id);
+  const target='#equacert/verify/'+s.id;
+  assert.equal(html.includes('href="'+target+'"'),archived,s.id);
+  if(s.id==='prime')assert(html.includes('>Algebraic model</a>'));
+  for(const row of RULES[s.id]){
+    assert(html.includes('href="'+ruleHref(s,row)+'"'));
+    const ruleTarget=target+'/'+encodeURIComponent(row[0]);
+    assert.equal(ruleEvidence(s,row).includes('href="'+ruleTarget+'"'),archived,ruleTarget);
+  }
 }
+location.hash='#papers/makary';route();
+assert.doesNotMatch(el.innerHTML,/#equacert|<summary>Proof details/);
 // The source varies by row in the two Clifford minimum presentations.
 for(const id of ['makqubit','makreal']){
   const s=getSet(id);

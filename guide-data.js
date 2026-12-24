@@ -35,7 +35,7 @@ function createGuideData(){
   }
   for(const id of ids){
     const node=familyNodes.get(id),family=circuitFamilies.get(familyKey(id));
-    const theory=theoryById(id),ev=EC_EVIDENCE.byId[id];
+    const theory=theoryById(id),ev=proofRecord(id);
     // In particular cxr uses the dyadic edition and dyadic uses dyadicx.
     // Resolving by raw ID first would swap the two minimum-size claims.
     const edition=familyEdition(id);
@@ -59,7 +59,7 @@ function createGuideData(){
       src:[paper.short+' · '+paper.year,paper.title,'#papers/'+paperKey],
       href:node?.href||presentation.href,status:node?.status||presentation?.scope||'',
       gates:theory?'':presentation?.gates||'',rules:presentation?.rows.length||0,
-      ec:!!ev&&ev.kind!=='paper',near:family?.items.filter(k=>k!==id&&ids.has(k))||[],
+      ec:!!ev,near:family?.items.filter(k=>k!==id&&ids.has(k))||[],
       group:family?familyResultsURL(family.id):'',presentation
     };
   }

@@ -146,7 +146,7 @@ function theoryPage(id,number){
       <div class="refs study-links">
         ${figurePages[t.id]?refLink(t.paper,...figurePages[t.id]):''}
         <a href="#papers/${t.paper}">Source record</a>
-        <a href="#equacert/scope/${t.id}">Review with EquaCert</a>
+        ${proofLinks(t.paper)}${corrections[t.paper]?refLink('equa',corrections[t.paper],'Correction record'):''}
         <a href="#contribute/correction/${t.paper}">Suggest a correction</a>
         <button class="textbtn" id="copyTheory">Copy link</button>
       </div>

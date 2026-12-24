@@ -9,14 +9,17 @@ assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
-for(const k of ['sets','rules','theories','families','map','compare','equacert','papers','open','about','contribute']){
+for(const k of ['sets','rules','theories','families','map','compare','papers','open','about','contribute']){
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
+}
+for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
+  assert.doesNotMatch(shell,/href="#(?:equacert|try)|Try EquaCert/i);
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
 assert(!intro.includes('specimen')&&!intro.includes('feature-equation'));
 assert.equal(html.split('class="wrap specimen"').length,2);
 assert(html.includes('<div id="explore-examples" hidden>'));
-assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree','#try']);
+assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree']);
 assert(intro.includes('every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
@@ -98,6 +101,7 @@ for(const [id,d] of Object.entries(data)){
   assert(!/undefined|NaN|\\[object Object\\]/.test(markup),id);
   assert(markup.includes(esc(d.short))&&markup.includes('href="'+d.href+'"'),id);
   assert(markup.includes('href="'+d.src[2]+'"'),id);
+  assert.equal(markup.includes('#equacert/verify/'),Object.hasOwn(EC_CODE,id),id);
   if(d.group)assert(markup.includes('href="'+d.group+'"'),id);
   if(!d.presentation)continue;
   const s=d.presentation;
@@ -143,7 +147,7 @@ vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'
 // A cached copy of the previous menu can load the latest scripts.
 const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
 vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);assert.equal($('#position').textContent,'1 / 6');",loadSite(cached,'','#explore/start'));
-console.log('Two home actions, six Explore examples, live counts and old bookmarks passed.');
+console.log('One homepage action, six Explore examples, live counts and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
 for(const [shell,base] of [[html,''],[preview,'preview/']]){
   assert.doesNotMatch(shell,/proof lab|#lab\b|\blab\.(?:js|css)\b/i);

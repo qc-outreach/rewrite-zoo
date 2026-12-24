@@ -1,14 +1,14 @@
 # Quantum Circuit Rewrite Zoo
 
-[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Find a circuit family](https://qc-outreach.github.io/rewrite-zoo/index.html#explore) · [Try a rewrite](https://qc-outreach.github.io/rewrite-zoo/index.html#try) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
+[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Find a circuit family](https://qc-outreach.github.io/rewrite-zoo/index.html#explore) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
 ## Homepage and search
 
-The header links directly to **Family tree**, **Rules**, **Completeness**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** keeps the full list of tools, including rule sets, theories, comparisons and EquaCert.
+The header links directly to **Family tree**, **Rules**, **Completeness**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** also links to rule sets, theories and comparisons.
 
-On the homepage, choose **Explore circuit families** to open the family tree or **Try EquaCert** to work through a two-step derivation. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
+On the homepage, choose **Explore circuit families** to open the family tree. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
 The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` after adding presentations or changing the navigation. The check covers search, exercise choices, the links for every diagram and the separate artwork preview.
 
@@ -37,7 +37,7 @@ The [full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/a
 
 For example, the [Qubit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qubit) distinguishes structural swaps and ordered wires. The [Qutrit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qutrit) includes the specialisation to p = 3.
 
-The [Clifford+T diagram](https://qc-outreach.github.io/rewrite-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [EquaCert, Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
+The [Clifford+T diagram](https://qc-outreach.github.io/rewrite-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [Bian et al., Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
 
 Choose **Across families** for translations between models. In every view, the node opens the family’s results, and **List** gives the connections in text. The search covers all views. **Locate** highlights a family and its neighbours.
 
@@ -90,11 +90,9 @@ The site redraws and labels equations from the following papers. Rule occurrence
 
 For corrections, [open an issue](https://github.com/qc-outreach/rewrite-zoo/issues) with a rule link and a reference.
 
-## EquaCert companion
+## Formal verification
 
-[Use EquaCert](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert) connects the catalogue to the [public v1.0.0 proof archive](https://doi.org/10.5281/zenodo.24562505). The [rule viewer](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/verify/rev/R2) pairs 105 diagrams with declarations from the archive and links to matching lines in the public GitHub quickstart. The other 14 diagrams have teaching syntax only. A declaration gives the permitted equation. The theorem, proof and scope are separate.
+Where a proof is available, follow the links under **Sources and proof details** for the relevant result. For example, the [reversible circuit presentation](https://qc-outreach.github.io/rewrite-zoo/index.html#set/rev) links to the [formal record for R2](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/verify/rev/R2) and the [EquaCert v1.0.0 proof archive](https://doi.org/10.5281/zenodo.24562505). A rule declaration specifies an equation. The completeness theorem states which circuits the proof covers.
 
-- Use the [playground](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/learn) to check a permutation, derive D, recover R2 after replacing it and find a parity invariant for a Clifford rule. The browser checks the exercise steps locally in JavaScript.
-- The [starter](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/start) makes a local ZIP. Its README explains how to check the standalone Agda example and two fixed derivations using EquaCert. The transfer proof takes the old theorem as input. Entering a new specification creates goals for the researcher to formalise.
 - Run `node verify_equacert.cjs` with Node 18 or later to exercise these views. Pass a ZIP filename as the optional first argument to save a fresh test project. The [reproduction guide](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/run) separates the exercises, the published checks and the working GitHub release.
 - Keep the MIT notice on the Agda excerpts in `ec-source.js`. When updating versions, compare the declarations, theorem statements, paths and source line numbers against the pinned archive and commit before changing links.

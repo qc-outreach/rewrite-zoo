@@ -37,7 +37,7 @@ function paperCard(key,full=false){
     <p class="authors">${citation} ${source}</p>
     <p>${esc(p.note)}</p><p>${esc(p.scope)}</p>
     ${resultCount>3?'<details class="record-more"><summary>Rule sets and results ('+resultCount+')</summary>'+resultLinks+'</details>':resultLinks}
-    ${formal[key]||sets.length?'<details class="record-more"><summary>'+(corrections[key]?'Corrections and proof details':'Proof details')+'</summary>'+(formalDetails(key)||'<div class="formal-note"></div>')+'</details>':''}
+    ${formal[key]?'<details class="record-more"><summary>'+(corrections[key]?'Corrections and proof details':'Proof details')+'</summary>'+formalDetails(key)+'</details>':''}
     ${coverage||compare?'<details class="record-more"><summary>Compare results</summary><div class="refs">'+coverage+compare+'</div></details>':''}
     <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a><button class="btn" id="copyRecord">${icon('link')} Copy link</button></div>
     </section>`;
@@ -49,7 +49,7 @@ function problemCard(item,full=false) {
   if(!full)return `<section class="record"><h2><a href="#open/${id}">${title}</a></h2><p>${detail}</p></section>`;
   return `<section class="record"><div class="overline">${kind} · ${width}${id==='independence'?'':'+'} wires</div>
     <h1>${title}</h1><p>${detail}</p>
-    <div class="refs">${refLink('equa',row==='rev'?13:12,row==='rev'?'EquaCert · §6':'EquaCert · Figure 6')}
+    <div class="refs">${refLink('equa',row==='rev'?13:12,row==='rev'?'Bian et al. · §6':'Bian et al. · Figure 6')}
     <a href="${path}">Width map</a>${m.set?'<a href="#set/'+row+'">Equations</a>':'<a href="#papers/'+m.paper+'">Source paper</a>'}</div>
     <div class="refs record-actions"><a href="#contribute/update/${id}">Report progress</a><button class="btn" id="copyRecord">Copy link</button></div>
     </section>`;
@@ -92,7 +92,7 @@ function libraryPage(page,id) {
       const evidence=filters[1]?.value;
       if(evidence==='Other references'&&catalogueSources.has(x))return false;
       if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
-      const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+','EquaCert'];
+      const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+',PAPERS.equa.short];
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });

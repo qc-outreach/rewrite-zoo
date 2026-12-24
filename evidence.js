@@ -38,6 +38,18 @@ function discreteSource(s,row){
   return {figure,url:pageURL(s.paper,inherited?4:s.page)};
 }
 function refLink(key, num, text){return ext(pageURL(key,num),esc(text))}
+// Teaching notation alone provides no evidence about completeness.
+function proofRecord(id){
+  const rec=EC_EVIDENCE.byId[id];
+  return rec&&rec.kind!=='paper'&&Object.hasOwn(EC_CODE,id)?rec:null;
+}
+function verificationLink(s,r){
+  const rec=proofRecord(s.id);
+  if(!rec)return '';
+  const dest='#equacert/verify/'+s.id+(r?'/'+encodeURIComponent(r[0]):'');
+  const label=r?'Agda rule declaration':rec.kind==='model'?'Algebraic model':'Formal verification';
+  return '<a href="'+esc(dest)+'">'+label+'</a>';
+}
 function proofLinks(key){
   if(key==='prime')return ext(AGDA,'Agda · projective')+ext(LEAN,'Lean · exact');
   if(!Object.hasOwn(formal,key))return '';
@@ -80,7 +92,7 @@ function boundSentence(s){
 }
 function independentNote(s,r){
   if(s.minimal===Infinity)return isMak(s)?'Independent. A redundant rule would contradict the seven-equation lower bound.':'Independent by Blake’s Theorem 37 at arbitrary width.';
-  if(s.id==='rev')return 'Independence of the seven equations is open in EquaCert §6.';
+  if(s.id==='rev')return 'Bian et al. leave independence of the seven equations open (§6).';
   if(!s.minimal)return 'No independence result is indexed for this rule.';
   if(s.id==='ct'&&['B','CZ','CPh'].includes(r[0]))return 'Independent in the two-qubit presentation by Blake’s Theorem 37.';
   if(s.id==='cs'&&r[0]==='I')return 'Independent in the three-qubit presentation by Blake’s Theorem 37.';
@@ -111,5 +123,5 @@ function setEvidence(s){
 function ruleEvidence(s,r){
   const proof= s.paper==='blake'?refLink('blake',16,'Figure 8'): isMak(s)?boundSource(s):'';
   return '<div class="rule-evidence"><b>Independence</b> '+independentNote(s,r)+' '+proof+
-    '<div class="refs"></div></div>';
+    '<div class="refs">'+verificationLink(s,r)+'</div></div>';
 }

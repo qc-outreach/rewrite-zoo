@@ -172,7 +172,7 @@ function setPage(s){
     <details class="study-more"><summary>Sources and proof details</summary>
       <p>${esc(s.note)}</p>
       <div class="refs study-links">${ext(pdf(s),'Figure '+s.figure)}${isMak(s)?refLink('makary',4,'Figure 1'):''}
-      ${proofLinks(s.paper)}${s.id==='qutrit'||s.id==='li'?refLink('equa',25,'Correction'):''}
+      ${verificationLink(s)}${proofLinks(s.paper)}${s.id==='qutrit'||s.id==='li'?refLink('equa',25,'Correction'):''}
       <button class="textbtn" id="copySet">Copy link</button></div>
       ${setEvidence(s)}
     </details>
@@ -199,7 +199,7 @@ function aboutPage(){
     <details class="study-more"><summary>Sources, checks and credits</summary>
       <p>Reviewed ${ZOO_REVIEW}. The diagrams redraw equations from the <a href="#papers">source papers</a>. Blake’s figures are adapted under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p>
       <p>The ${ext(REPO+'/blob/main/verify_rules.py','numerical tests')} check the original discrete rules on all basis inputs, retaining phase. Prime-dimensional instances use p = 3, 5 and 7.</p>
-      <div class="refs"><a href="#papers?evidence=Formal+evidence">Formal proofs</a><a href="#papers?evidence=Corrections">Corrections</a><a href="#equacert">EquaCert</a>${ext(ARCHIVE,'Proof archive')}</div>
+      <div class="refs"><a href="#papers?evidence=Formal+evidence">Formal proofs</a><a href="#papers?evidence=Corrections">Corrections</a></div>
     </details>
     <p><a href="#contribute">Suggest a paper, proof, problem or correction</a></p></article>`;
 }
@@ -266,7 +266,7 @@ function route(){
   const s=getSet(id),presentation=byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
-    showRule(s,getRule(s,label)); equaCert.bridge(page,id,label); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
+    showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
     return;
   }
   if(modal.open)modal.close();
@@ -323,7 +323,6 @@ function route(){
     exploreExamples.hidden=!host;
     if(host)host.append(exploreExamples);
   }
-  equaCert.bridge(page,id,label);
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
   if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
 }

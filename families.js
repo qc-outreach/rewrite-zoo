@@ -23,7 +23,7 @@ function familyDetail(id){
   el.innerHTML=`<article class="sub research fg-detail">
     <a class="fr-back" href="#families/fragments">← Qubit families</a>
     <h1>${esc(f.name)}</h1>
-    <div class="fr-source"><a href="#papers/equa">EquaCert</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
+    <div class="fr-source"><a href="#papers/equa">Bian et al. (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
     <p><strong>Gates</strong> ${esc(f.gates)}</p>
     <h2>Circuit completeness</h2><p>${esc(f.circuit)}</p><p>${esc(f.note)}</p>
     ${result?'<div class="refs">'+result+'</div>':''}
@@ -252,7 +252,7 @@ function familyPage(topic,focus){
   const tabs=Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
   if(id==='all')return renderFamilyMap(view,mode,tabs,focus);
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
-  const sources=main?'<span>EquaCert '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
+  const sources=main?'<span>Bian et al. (2026) '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
   el.innerHTML=`<article class="fg-page">
     ${graphHeader(tabs)}
     <div class="fg-description"><h2>${esc(view.headline)}</h2><p>${esc(view.intro)}</p></div>

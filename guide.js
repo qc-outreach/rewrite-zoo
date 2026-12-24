@@ -94,7 +94,7 @@ const zooGuide=(()=>{
     const definitions=reading?reading.slice(1).map(paragraph).join(''):(language?'<p><strong>'+(theory||['cvheurtel','normal','lafont','iwama'].includes(d.id)?'Model':'Gates')+'</strong> '+esc(language)+'</p>':'')+
       (equality?'<p><strong>Equality</strong> '+esc(equality)+'</p>':'')+paragraph(terms);
     const scope=[...new Set([d.note,d.scope].filter(x=>x&&x!==equality&&x!==d.short))].map(paragraph).join('');
-    const proof=d.ec?link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),'Formal statement'):'';
+    const proof=d.ec?link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),d.id==='prime'?'Algebraic model':'Formal statement'):'';
     const more=[d.href!==source?link(d.href,'View result'):'',proof,d.group?link(d.group,'All family results'):'',
       d.id==='rev'?link('#try','Try a rewrite'):''].filter(Boolean).join('');
     const context=scope&&!reading?fold('Scope and assumptions',scope):'';

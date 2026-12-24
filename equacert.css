@@ -8,8 +8,6 @@
 }
 #hero .ec-hero-link{color:inherit;text-decoration-color:#8faff4;text-underline-offset:4px}
 #hero .ec-hero-link:hover{color:white;text-decoration-color:white}
-.refs .ec-entry{color:var(--accent);box-shadow:inset 0 0 0 1px #b6cbff}
-.lp-tabs a.ec-entry{white-space:nowrap}
 .ec{padding:0 0 24px;overflow-wrap:anywhere;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 .ec :where(section,div,form,a,label){min-width:0}
 .ec :is(.ec-nav,.ec-heading,.ec-stepper,.ec-next,.ec-moves,.ec-small,.ec-options){display:flex;align-items:center;gap:12px;flex-wrap:wrap}

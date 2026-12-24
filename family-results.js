@@ -13,12 +13,12 @@ groupFamily('qubit','Qubit Clifford','qubit','qubit makqubit selinger orderedQ',
 groupFamily('real','Real Clifford','qubit','real makreal stabilizer orderedR','',
   'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/real');
 groupFamily('ct','Clifford+T','qubit','ct bst','normal rigdiscrete signaturewidth',
-  'EquaCert lists completeness for three or more qubits as open for this fixed gate set.');
+  'Bian et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','cnot acr dyadic','',
   'This family includes X. The phase gate Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3.','#compare/cnot');
 groupFamily('cxr','CNOT + Rₖ','qubit','cxr cxt','',
   'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.','#compare/cnot');
-groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. EquaCert lists completeness beyond three qubits as open.');
+groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian et al. list completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
 groupFamily('tofhad','Toffoli–Hadamard','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. The width-three result uses the repaired matrix proof.');
@@ -190,7 +190,7 @@ function familyEntry(group,key){
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'Complete at all widths for reversible affine maps without added phases at every prime dimension.'};
   if(key==='tofhad'||key==='bscs'){
     const scope=key==='tofhad'?'The seven laws on three qubits supplement the repaired paired-Hadamard equations.':'Seventeen relation families for three qubits with K = exp(−iπ/4)H and adjacent CS.';
-    const claim=scope+' EquaCert Figure 6 lists the smaller widths separately and leaves larger widths open.';
+    const claim=scope+' Figure 6 of Bian et al. lists the smaller widths separately and leaves larger widths open.';
     return {...base,paper:key,label:familyEdition(key).gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
   }
   if(f.href.startsWith('#map/')){
@@ -248,7 +248,7 @@ function familyLanding(id){
   const links=widths.filter(m=>!g.items.some(k=>familyNodes.get(k)?.href?.startsWith('#map/'+m.id+'/'))).map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} by width →</a>`);
 
   const fragment=Object.keys(FRAGMENTS).find(k=>familyKey(k)===id);
-  if(fragment&&!g.items.some(k=>familyNodes.get(k)?.href==='#fragment/'+fragment))links.push('<a href="#fragment/'+fragment+'">EquaCert · scope and gates →</a>');
+  if(fragment&&!g.items.some(k=>familyNodes.get(k)?.href==='#fragment/'+fragment))links.push('<a href="#fragment/'+fragment+'">Gates and scope →</a>');
   const connected=mapOfFamilies.edges.filter(e=>e.a===id||e.b===id);
   const more=connected.map(e=>{
     const other=e.a===id?e.b:e.a;

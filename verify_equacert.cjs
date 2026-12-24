@@ -6,7 +6,7 @@ const env=vm.createContext({assert,console,URLSearchParams,Blob,TextEncoder});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file==='app.js')continue;
   const src=fs.readFileSync(file,'utf8');
-  vm.runInContext(file==='equacert.js'?src.replace('return {page,bridge};','return {home,inspect,scope,cases,reproduce,starter,tutorial,derivation,truth,independence};'):src,env,{filename:file});
+  vm.runInContext(file==='equacert.js'?src.replace('return {page};','return {home,inspect,scope,cases,reproduce,starter,tutorial,derivation,truth,independence};'):src,env,{filename:file});
 }
 vm.runInContext(`
   const getSet=id=>SETS.find(s=>s.id===id),getRule=(s,k)=>RULES[s.id].find(r=>r[0]===k);

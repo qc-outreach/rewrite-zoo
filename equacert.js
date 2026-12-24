@@ -35,23 +35,6 @@ const equaCert = (() => {
     a.download=name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   }
-  function bridge(page,id,label) {
-    const add=(target,html)=>{if(target && !target.querySelector('.ec-entry'))target.insertAdjacentHTML('beforeend',html)};
-    const entry=(dest,text)=>link(dest,text,'ec-entry');
-    if(page==='set'||page==='rule'){
-      const s=getSet(id);
-      if(!s||!Object.hasOwn(EC_EVIDENCE.byId,id))return;
-      const rec=EC_EVIDENCE.byId[id], isRule=page==='rule';
-      const target=isRule?modal.querySelector('.rule-evidence .refs')||modal.querySelector('.refs'):el.querySelector('.study-links')||el.querySelector('.split .refs');
-      const dest='verify/'+id+(isRule?'/'+encodeURIComponent(label):'');
-      add(target,entry(dest,rec.kind==='paper'?'Agda notation':isRule?'View rule in Agda':'EquaCert proof'));
-    } else if(page==='papers'&&id) {
-      const match=SETS.filter(s=>s.paper===id);
-      const target=el.querySelector('.formal-note')||el.querySelector('.record');
-      if(match.length)add(target,`<div class="refs">${match.map(s=>entry('verify/'+s.id,esc(s.name)+' · inspect rules')).join('')}</div>`);
-      else if(target&&Object.hasOwn(formal,id))add(target,`<div class="refs">${entry(id==='tofhad'?'cases/tofhad':id==='stabilizer'?'cases/real':'run/all','Explore EquaCert →')}</div>`);
-    }
-  }
   function home(){
     return `<section class="ec-hero"><div>
       <h1>EquaCert</h1>
@@ -351,5 +334,5 @@ const equaCert = (() => {
     if(proof)proof.onclick=()=>save('ReplaceR2.agda',EC_PROOF);
     if(zip)zip.onclick=()=>EC_STARTER.download({},EC_PROOF);
   }
-  return {page,bridge};
+  return {page};
 })();

@@ -266,7 +266,7 @@ const CONTROL_THEORIES = [
     model: 'A single involution X generates the base theory. Apply either polarity of control to any circuit, including an already controlled one.',
     semantics: 'Equality of permutations on all 2ⁿ strings at every width n.',
     result: 'The authors encode adjacent transpositions along a Gray ordering as controlled flips and prove the inverse correspondence. The eight control laws plus involutivity present all permutations.',
-    limits: 'This permits controls of arbitrary depth. It changes the syntax of the ancilla-free X, CX, CCX presentation studied in EquaCert.',
+    limits: 'This permits controls of arbitrary depth. It changes the syntax of the ancilla-free X, CX, CCX presentation studied by Bian et al.',
     related: ['feng','lafont','equa','tofcat'],
     rules: [
       ['Involution','X X','I₁','The only generator of the base PROP is a self-inverse bit flip.','Def. 4 and §3',5],

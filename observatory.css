@@ -15,9 +15,8 @@
 .dawn-view .zg .zg-text{text-decoration-color:var(--highlight)}
 .dawn-view .zg .zg-primary:hover{background:var(--accent-hover)}
 .dawn-view .zg .zg-page h1,.dawn-view .zg h2{font-weight:550}
-/* Only the two principal actions sit on the artwork. */
 .dawn-view .home-actions{
-  display:flex;align-items:center;gap:12px clamp(20px,2vw,32px);flex-wrap:wrap;
+  display:flex;align-items:center;
   margin-top:clamp(20px,2vw,32px)
 }
 .dawn-view .home-actions a{
@@ -29,23 +28,14 @@
   padding:12px 21px;text-decoration:none
 }
 .dawn-view .home-explore:hover{background:#ffedc8;color:#102d2c}
-.dawn-view .home-try{
-  color:#fffef9;text-underline-offset:.36em;text-decoration-color:#edcf9f;
-  text-decoration-thickness:1px
-}
-.dawn-view .home-try:hover{color:#ffe7c2;text-decoration-thickness:2px}
 @media(min-width:761px) and (max-width:930px){
-  .dawn-view .home-actions{gap:16px}
   .dawn-view .home-explore{padding-inline:16px}
 }
 @media(max-width:760px){
-  .dawn-view .home-actions{justify-content:center;gap:6px 21px}
+  .dawn-view .home-actions{justify-content:center}
   .dawn-view .home-explore{padding-inline:16px}
   .dawn-view .intro p{text-wrap:balance}
   .dawn-view header .zg-bar{min-height:62px}
-}
-@media(max-width:355px){
-  .dawn-view .home-actions{flex-direction:column;gap:3px}
 }
 @media(max-width:650px){
   .dawn-view .zg .zg-brand{font-size:1.07rem;gap:7px}
