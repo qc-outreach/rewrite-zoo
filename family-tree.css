@@ -12,13 +12,25 @@ circuit-tree{
 .ct-meadow,.ct-canopy,.ct-light,.ct-stage:after{
   position:absolute;inset:0;pointer-events:none;z-index:-1;
 }
+/* The tall moving layer is enlarged even on standard desktop displays. */
+@supports (background-image:image-set(url("a.avif") type("image/avif"))) {
+  @media (min-resolution:1.35dppx), (min-width:1800px), (min-height:1100px) {
+    circuit-tree{--meadow-art:image-set(url(tree-meadow-hd.avif) type("image/avif"),url(tree-meadow.webp))}
+  }
+  @media (min-width:801px), (min-resolution:1.35dppx) {
+    circuit-tree{--canopy-art:image-set(url(tree-canopy-medium.avif) type("image/avif"),url(tree-canopy.webp))}
+  }
+  @media (min-width:801px) and (min-resolution:1.35dppx), (min-width:1600px) {
+    circuit-tree{--canopy-art:image-set(url(tree-canopy-hd.avif) type("image/avif"),url(tree-canopy.webp))}
+  }
+}
 .ct-canopy{
   height:max(250vw,290%);bottom:auto;
-  background:#284b39 url(tree-canopy.webp) center / 100% 100% no-repeat;
+  background:#284b39 var(--canopy-art,url(tree-canopy.webp)) center / 100% 100% no-repeat;
   transform:translate3d(0,var(--offset,-64%),0);
 }
 .ct-meadow{
-  background:linear-gradient(90deg,rgba(8,28,30,.56),rgba(4,26,26,.36) 34%,transparent 58%),url(tree-meadow.webp) 62% 56% / cover no-repeat;
+  background:linear-gradient(90deg,rgba(8,28,30,.56),rgba(4,26,26,.36) 34%,transparent 58%),var(--meadow-art,url(tree-meadow.webp)) 62% 56% / cover no-repeat;
   transform-origin:100% 54%;transform:scale(calc(1 + .8 * var(--rise,0)));opacity:clamp(0,1.45 - 2 * var(--rise,0),1);
 }
 .ct-light{
@@ -133,7 +145,7 @@ circuit-tree :is(a,button):focus-visible,.ct-jump:focus-within{outline:2px solid
   .ct-start span{width:42px;height:42px}
   .ct-meadow{
     transform-origin:8% 52%;
-    background:linear-gradient(180deg,transparent 23%,#051f1f88 47%,#051e1ee8 75%,#061d1dee),url(tree-meadow.webp) 79% 50% / cover no-repeat;
+    background:linear-gradient(180deg,transparent 23%,#051f1f88 47%,#051e1ee8 75%,#061d1dee),var(--meadow-art,url(tree-meadow.webp)) 79% 50% / cover no-repeat;
   }
   .ct-canopy{height:max(250vw,180%);width:178%;left:0;background-size:100% 100%}
   .ct-light{background:linear-gradient(90deg,#0b281ef2,#0d3229cc 52%,#0a271e44 100%)}

@@ -7,6 +7,16 @@ body:has(#hero:not([hidden])) > footer {display:none}
   background-position:70% center;
   background-size:cover;
 }
+/* Preload the same source in index.html. Keep the WebP for smaller displays. */
+@supports (background-image:image-set(url("a.avif") type("image/avif"))) {
+  @media (min-resolution:1.35dppx), (min-height:820px), (min-width:2200px) {
+    #hero .seascape {
+      --dawn-wide:image-set(url("preview/observatory-hd.avif") type("image/avif"),url("preview/observatory.webp"));
+      --dawn-tall:image-set(url("preview/observatory-portrait-hd.avif") type("image/avif"),url("preview/observatory-portrait.webp"));
+      background-image:var(--dawn-light),var(--dawn-wide);
+    }
+  }
+}
 /* Keep the signature legible over the sunlit path. */
 #hero .seascape::after {
   content:"";
@@ -34,7 +44,7 @@ body:has(#hero:not([hidden])) > footer {display:none}
 @media (max-aspect-ratio:1/1), (max-width:760px) and (max-aspect-ratio:4/3) {
   #hero .seascape {
     background-image:linear-gradient(0deg,#071716 0%,rgba(10,30,27,.63) 28%,transparent 55%),
-                     url("preview/observatory-portrait.webp");
+                     var(--dawn-tall,url("preview/observatory-portrait.webp"));
     background-position:center top;
   }
   #hero .intro {
@@ -50,7 +60,7 @@ body:has(#hero:not([hidden])) > footer {display:none}
 @media (max-width:760px) and (min-aspect-ratio:4/3) {
   #hero .seascape {
     background-image:linear-gradient(90deg,rgba(8,26,29,.6) 0%,rgba(9,24,28,.38) 42%,transparent 68%),
-                     url("preview/observatory.webp");
+                     var(--dawn-wide,url("preview/observatory.webp"));
   }
   #hero .intro {align-items:flex-start;text-align:left;padding-block:20px}
   #hero .intro h1 {font-size:clamp(1.8rem,5.6vw,2.6rem)}
