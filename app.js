@@ -15,16 +15,19 @@ const icons={
 function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
-const count=Object.values(RULES).flat().length;
-$('#stats').innerHTML=[['sets','grid',SETS.length,'rule sets'],['rules','rule',count,'rules'],['theories','table',theories.length,'results'],['papers','papers',Object.keys(PAPERS).length,'papers']].map(([key,i,n,s])=>'<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
+const count=catalogueRowCount;
+$('#stats').innerHTML=[['sets','grid',catalogueEntries.length,'rule sets'],['rules','rule',count,'diagrams'],['theories','table',theories.length,'results'],['papers','papers',Object.keys(PAPERS).length,'papers']].map(([key,i,n,s])=>'<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
 $('.feature-equation').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');
-const attrs={family:'Circuit family',dim:'Dimension',result:'Result'};
+const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
 const values={
- family:[...new Set(SETS.map(s=>s.family))],
- dim:['Qubits','Qutrits','Odd prime qudits','Bits'],
+ coverage:coverageLabels,
+ family:[...new Set(catalogueEntries.map(s=>s.family))],
+ dim:[...new Set(catalogueEntries.map(s=>s.dim))],
  result:['Complete at all widths','Minimal at all widths','Minimal at some widths','Minimum size attained','Open minimality','Minimality unlisted','Formal evidence']
 };
-const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,s=>lowerBounds[s.id]===RULES[s.id].length,s=>s.id==='rev',s=>!s.minimal&&s.id!=='rev',s=>!!formal[s.paper]];
+const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,
+ s=>s.paper==='dyadic'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
+ s=>catalogueMinimal(s)==='Not listed',s=>!!formal[s.paper]];
 const match=(s,k,v)=>k==='result'?resultTests[values.result.indexOf(v)](s):s[k]===v;
 const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
 const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
@@ -45,27 +48,21 @@ function minimum(s){
 function meta(s){
   return '<dl><div><dt>Completeness</dt><dd>'+status(s,'complete')+'</dd></div><div><dt>Minimality</dt><dd>'+status(s,'minimal')+'</dd></div><div><dt>Minimum size</dt><dd>'+minimum(s)+'</dd></div></dl>';
 }
-function setCard(s){
-  return '<a class="card '+s.id+'" href="#set/'+s.id+'"><div class="drawing">'+equation(s.id,getRule(s,s.example))+'</div><div class="info"><h3>'+s.name+'</h3><div class="byline">'+source(s)+'<span>'+RULES[s.id].length+' rules</span></div>'+meta(s)+'</div></a>';
-}
 function ruleCard(s,r){
   return '<a class="card small '+s.id+'" href="'+ruleHref(s,r)+'"><div class="drawing">'+equation(s.id,r)+'</div><div class="info"><span class="label">'+esc(r[0])+'</span><h3>'+esc(r[1])+'</h3></div></a>';
 }
-function table(sets){
-  return '<div class="table"><table><thead><tr><th>Rule set</th><th>Rules</th><th>Completeness</th><th>Minimality</th><th>Minimum size</th><th>Source</th></tr></thead><tbody>'+
-    sets.map(s=>'<tr><td><a href="#set/'+s.id+'">'+s.name+'</a></td><td>'+RULES[s.id].length+'</td><td>'+status(s,'complete')+'</td><td>'+status(s,'minimal')+'</td><td>'+minimum(s)+'</td><td>'+ext(pdf(s),source(s))+'</td></tr>').join('')+'</tbody></table></div>';
-}
-const emptyFilters=()=>({family:new Set(),dim:new Set(),result:new Set()});
+const emptyFilters=()=>Object.fromEntries(Object.keys(attrs).map(k=>[k,new Set()]));
 let current='', filters=emptyFilters(),query='', mode='grid',previousFocus,backHash='',scrollTop=0;
 function reset(){
   filters=emptyFilters(); query='';
 }
 function controls(){
   const rules=current==='rules';
-  const options=Object.keys(attrs).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+SETS.filter(s=>match(s,k,v)).length+'</small></label>').join('')+'</fieldset>').join('');
+  const amount=(k,v)=>catalogueEntries.reduce((n,s)=>n+(match(s,k,v)?(rules?s.rows.length:1):0),0);
+  const options=Object.keys(attrs).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>!amount(k,v)?'':'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+amount(k,v)+'</small></label>').join('')+'</fieldset>').join('');
   el.innerHTML=branchCards()+'<div class="catalogue"><aside><div class="filtertop"><b>'+icon('filters')+' Filters</b><button class="textbtn" data-reset>Reset</button></div>'+options+'</aside>'+
     '<section class="library"><div class="toolbar"><div class="search">'+icon('search',21)+'<input type="search" aria-label="Search catalogue" title="Search by circuit, gate, rule or author" placeholder="Search the Zoo…" value="'+esc(query)+'"><kbd>/</kbd></div><button id="mobile" class="btn" aria-expanded="false">'+icon('filters')+' Filters</button></div>'+
-    '<div id="theorySuggestion"></div><div class="heading"><h2>'+(rules?'Illustrated rules':'Illustrated rule sets')+' <span id="total" aria-live="polite"></span></h2>'+(rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>')+'</div><div id="results"></div></section></div>';
+    '<div id="theorySuggestion"></div><div class="heading"><h2>'+(rules?'Circuit diagrams':'Rule sets')+' <span id="total" aria-live="polite"></span></h2>'+(rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>')+'</div>'+coverageGuide()+'<div id="results"></div></section></div>';
   const search = $('input[type=search]');
   const hint = () => {
     search.placeholder = search.clientWidth < 300 ? 'Search the Zoo…' : 'Search by circuit, gate, rule or author…';
@@ -82,39 +79,39 @@ function controls(){
   results();
 }
 function norm(x){
-  return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
+  return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
 }
 function results(){
   const opts=new URLSearchParams();
   if(query)opts.set('q',query);
   if(mode==='table'&&current==='sets')opts.set('view','table');
   for(const key of Object.keys(attrs))for(const value of filters[key])opts.append(key,value);
-  if(current==='sets'||current==='rules')saveHash(current,opts);
+  if(current==='sets'||current==='rules'){saveHash(current,opts);listHash=lastPage}
   const hits=[], words=norm(query.trim()).split(/\s+/);
   const isRules=current==='rules';
-  for(const s of SETS){
+  for(const s of catalogueEntries){
     if(Object.keys(filters).some(k=>filters[k].size&&![...filters[k]].some(v=>match(s,k,v))))continue;
-    const p=PAPERS[s.paper];
-    const common=norm([s.name,s.family,s.dim,s.gates,p.authors,p.title,p.id,p.year,p.short].join(' '));
-    const selected=RULES[s.id].filter(r=>{
-      const hay=common+' '+norm([r[0],r[1],r[3],r[4]].join(' '));
-      // A numbered reference such as C4 matches just that rule, even when
-      // the presentation notes discuss it or a longer label contains it.
-      return words.every(w=>/^[cr][0-9]+$/.test(w)?norm(r[0])===w:hay.includes(w));
+    const p=PAPERS[s.paper],t=s.topic;
+    const common=norm([s.name,s.family,s.dim,s.gates,s.coverage,s.id,p.authors,p.title,p.id,p.year,p.short,
+      t?.theorem,t?.semantics,s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
+    const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
+    const selected=s.rows.filter(r=>{
+      const hay=common+' '+norm([r[0],r[1],r[3],r[4],r[5],...(t?.rules[+r[0]-1]||[])].join(' '));
+      return matches(hay,r[0]);
     });
-    if(selected.length)hits.push([s,selected]);
+    if(selected.length||(!isRules&&matches(common+' '+norm((s.note||t?.result||'')+' '+(t?.limits||'')),'')))hits.push([s,selected]);
   }
   const sets=hits.map(a=>a[0]);
   const n=isRules?hits.reduce((a,[,r])=>a+r.length,0):sets.length;
   const active=Object.values(filters).some(v=>v.size)||query!=='';
-  $('#total').textContent=active?n+' of '+(isRules?count:SETS.length):n;
+  $('#total').textContent=active?n+' of '+(isRules?count:catalogueEntries.length):n;
   $('[data-reset]').disabled=!active;
   $('kbd').hidden=!!query;
   if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
   $('#theorySuggestion').innerHTML=theorySuggestion(query);
   $('#results').innerHTML=n===0?'<div class="empty"><h3>No matching '+(isRules?'rules':'rule sets')+'</h3><p>Try a different search or remove a filter.</p><button class="btn" data-reset>Clear search and filters</button></div>':
-    isRules?hits.map(([s,rs])=>'<section class="group"><h3><a href="#set/'+s.id+'">'+s.name+'</a> <span>'+source(s)+'</span></h3><div class="grid">'+rs.map(r=>ruleCard(s,r)).join('')+'</div></section>').join(''):
-    mode==='grid'?'<div class="grid">'+sets.map(setCard).join('')+'</div>':table(sets);
+    isRules?hits.map(([s,rs])=>catalogueRules(s,rs)).join(''):
+    mode==='grid'?'<div class="grid">'+sets.map(catalogueCard).join('')+'</div>':catalogueTable(sets);
 }
 function refs(s){
   const figures=(isMak(s)?refLink('makary',4,'Figure 1'):'')+ext(pdf(s),'Figure '+s.figure);
@@ -125,6 +122,7 @@ function refs(s){
 function setPage(s){
   const p=PAPERS[s.paper];
   el.innerHTML='<article class="sub"><div class="crumb"><a href="#sets">Rule sets</a> / '+s.name+'</div><div class="split"><div><h1>'+s.name+'</h1><p class="muted">'+p.authors+' · '+p.year+'</p><p>'+s.note+'</p>'+refs(s)+'</div><div class="bounds"><b>'+s.dim+'</b><p>'+s.gates+'</p>'+meta(s)+'</div></div><p class="notation">'+s.notation+'</p>'+setEvidence(s)+'<div class="heading"><h2>Rules <span>'+RULES[s.id].length+'</span></h2><button class="btn" id="copySet">'+icon('link')+' Copy link</button></div><div class="grid wide">'+RULES[s.id].map(r=>ruleCard(s,r)).join('')+'</div></article>';
+  $('.split').insertAdjacentHTML('afterend',coverageNote(byPresentation.get(s.id)));
   $('#copySet').onclick=copyLink;
 }
 async function copyLink(e){
@@ -136,8 +134,8 @@ function aboutPage(){
   el.innerHTML='<article class="sub reading"><h1>About the Zoo</h1><p>The Quantum Circuit Rewrite Zoo collects equations between circuits and the theorems that explain what those equations can prove. It takes inspiration from the '+ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')+'.</p>'+
     '<section><h2>How to read a rule</h2><p>Read circuits from left to right. A rule lets you replace one side by the other in either direction. On a qubit, a filled control tests for 1, an open control tests for 0 and a circled plus flips the target. For a qudit, controlled addition is modulo the local dimension. Each presentation specifies its own scalars and gate conventions.</p></section>'+
     '<section><h2>What do the results mean?</h2><p><strong>Soundness</strong> means both sides of each rule have the same semantics. <strong>Completeness</strong> means that the rules can derive every valid equality in the specified circuit family.</p><p><strong>Minimality</strong> means that no individual rule follows from the remaining rules. A different presentation might use fewer rules. <strong>Minimum size</strong> is the smallest number of equations in any complete presentation for a fixed alphabet and conventions. <a href="#compare">Compare examples</a>. Width refers to the number of wires available to a derivation. In a bounded minimality theorem, only equations applicable within the bound are considered.</p><p>“Open” records a question explicitly left open by the source. “Not listed” means this catalogue makes no minimality claim. Comparisons depend on the generators, structural laws, phases and allowed ancillas. In Blake’s presentations, wire permutations are structural.</p></section>'+
-    '<section><h2>Sources and checks</h2><p>Each occurrence of a rule belongs to a specific presentation. Shared equations appear in multiple sets. The SVG diagrams redraw the equations in the <a href="#papers">source papers</a>. Blake’s figures are adapted under '+ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+' with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p><p>The '+ext(REPO+'/blob/main/verify_rules.py','numerical tests')+' compare both sides on all basis inputs, including global phase. Parametric rules are sampled at p = 3, 5 and 7. The <a href="#papers">papers</a> and '+ext(ARCHIVE,'EquaCert archive')+' supply the proof evidence.</p></section>'+
-    '<section><h2>Coverage and review</h2><p>Last reviewed '+ZOO_REVIEW+'. The <a href="#theories">theory index</a> separates continuous angles, coherent control and infinite-dimensional systems. It links to primary sources and gives selected equations in compact notation. Completeness applies to the system in the paper. Interactive examples illustrate its semantics. The <a href="#map">landscape</a> includes results beyond the illustrated sets. The <a href="#papers">reading list</a> covers selected publications and preprints. It distinguishes formal proofs of circuit theorems from the algebraic results they use. The browser does not run Agda or Lean.</p><div class="refs"><a href="#papers?evidence=Formal+evidence">Formal evidence</a><a href="#papers?evidence=Corrections">Corrections</a><a href="#open">Open problems</a></div></section>'+
+    '<section><h2>Sources and checks</h2><p>Each occurrence of a rule belongs to a specific presentation. Shared equations appear in multiple sets. Several schemata are illustrated at a particular width. The SVG diagrams redraw the equations in the <a href="#papers">source papers</a>. Blake’s figures are adapted under '+ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+' with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p><p>For the original discrete catalogue, the '+ext(REPO+'/blob/main/verify_rules.py','numerical tests')+' compare both sides on all basis inputs, including global phase. Parametric rules are sampled at p = 3, 5 and 7. The <a href="#papers">papers</a> and '+ext(ARCHIVE,'EquaCert archive')+' supply the proof evidence.</p></section>'+
+    '<section><h2>Coverage and review</h2><p>Last reviewed '+ZOO_REVIEW+'. The <a href="#sets">catalogue</a> groups presentations by source. Repeated and inherited rules count once per appearance. A diagram can specialise a schema, include a derived example or illustrate a structural law. The coverage label describes how much is illustrated. The <a href="#theories">theory index</a> separates continuous angles, coherent control and infinite-dimensional systems. It links to primary sources and gives selected equations in compact notation. Completeness applies to the system in the paper. Interactive examples illustrate its semantics. The <a href="#map">landscape</a> includes results beyond the illustrated sets. The <a href="#papers">reading list</a> covers selected publications and preprints. It distinguishes formal proofs of circuit theorems from the algebraic results they use. The browser does not run Agda or Lean.</p><div class="refs"><a href="#papers?evidence=Formal+evidence">Formal evidence</a><a href="#papers?evidence=Corrections">Corrections</a><a href="#open">Open problems</a></div></section>'+
     '<section><h2>Contribute</h2><p><a href="#contribute">Suggest a paper, proof, problem or correction</a>. Include the statement, its scope and a link to the original source.</p></section></article>';
 }
 function showRule(s,r){
@@ -181,7 +179,7 @@ function route(){
   let bits;
   try{bits=location.hash.slice(1).split('?')[0].split('/').map(decodeURIComponent)}catch{bits=[]}
   let [page,id,label]=bits;
-  const s=getSet(id);
+  const s=getSet(id),presentation=byPresentation.get(id);
   if(page==='rule'&&s&&getRule(s,label)){
     if(!current){$('#hero').hidden=true;setPage(s)}
     showRule(s,getRule(s,label)); equaCert.bridge(page,id,label); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
@@ -191,15 +189,16 @@ function route(){
   let atTarget=false;
   const previousHash=lastPage;
   const titles={families:'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',lab:'Proof lab',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  if(presentation?.kind==='edition')titles.presentation=presentation.name;
   titles.equacert='Use EquaCert';
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   $('.menu').setAttribute('aria-expanded','false');
   const fromList=['sets','rules'].includes(current);
-  if(fromList&&page==='set')scrollTop=window.scrollY;
-  const restore=current==='set'&&page===lastList;
+  if(fromList&&['set','presentation','theory'].includes(page))scrollTop=window.scrollY;
+  const restore=['set','presentation','theory'].includes(current)&&page===lastList&&location.hash===listHash;
   current=page;lastPage=location.hash||'#sets';
   document.querySelectorAll('nav a').forEach(a=>{
-    if(a.hash==='#'+(page==='set'?'sets':page==='fragment'?'families':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(a.hash==='#'+(['set','presentation'].includes(page)?'sets':page==='fragment'?'families':['contrast','theory'].includes(page)?'theories':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=page!=='sets'&&page!=='rules';
   window.onresize=null;
@@ -207,7 +206,7 @@ function route(){
     const p=hashParams();
     reset();
     query=p.get('q')||'';
-    for(const k of Object.keys(attrs))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)));
+    for(const k of Object.keys(attrs))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)&&!(page==='rules'&&v==='Indexed')));
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
   }
@@ -222,13 +221,14 @@ function route(){
   else if(page==='papers'||page==='open')libraryPage(page,id);
   else if(page==='contribute')contributePage(id,label);
   else if(page==='set')setPage(s);
+  else if(page==='presentation')atTarget=presentationPage(presentation,label);
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
   equaCert.bridge(page,id,label);
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
   if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
 }
-let lastList='sets';
+let lastList='sets',listHash='';
 modal.addEventListener('cancel',e=>{e.preventDefault();closeRule()});
 modal.addEventListener('click',e=>{
   if(e.target!==modal)return;

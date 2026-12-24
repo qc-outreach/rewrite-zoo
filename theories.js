@@ -76,7 +76,7 @@ function theoriesPage(topic){
     <div class="research-title"><h1>${b?b.name:'Circuit theories'}</h1><a class="btn" href="#contrast/${({control:'polycontrol/hqc',angles:'exactqc/projectiveqc',cv:'cvgaussian/cvzxgaussian'})[id]||'qcwidth/cqc'}">Compare theories ⇄</a></div>
     <p class="lede">${b?b.intro:'What can a rewrite system prove? Start with a model, then check the gate language, allowed operations and meaning of equality.'}</p>
     ${theoryTabs(id)}
-    ${id?demoPanel(id):'<div class="reading-note">Choose a topic above for an interactive example. Completeness refers to each cited system. The equations here are selected examples. Open the source for the full presentation.</div>'}
+    ${id?demoPanel(id):'<div class="reading-note">Choose a topic above for an interactive example. Completeness refers to each cited system. The <a href="#sets">rule set catalogue</a> distinguishes full illustrations from selections. Check each source for the full hypotheses.</div>'}
     ${id==='control'?controlledGallery():''}
     <div class="research-filters collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search theories" placeholder="Search gates, conditions, papers or equations…" value="${esc(params.get('q')||'')}"></div>
@@ -140,6 +140,12 @@ function theoryPage(id,number){
     ${map.map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} · map</a>`).join('')}
     <a href="${branchURL(t.branch)}">All in ${b.name.toLowerCase()}</a><a href="#contribute/correction/${t.paper}">Suggest a correction</a></div></section>
   </article>`;
+  const record=byPresentation.get(id);
+  if(record?.kind==='topic'){
+    el.querySelector('.crumb').insertAdjacentHTML('afterbegin','<a href="#sets">Rule sets</a> / ');
+    el.querySelector('.who').insertAdjacentHTML('afterend',coverageNote(record));
+    enableArtwork(record);
+  }
   $('#copyTheory').onclick=copyLink;
   if(selected){
     const block=$('#eq-'+(index+1));

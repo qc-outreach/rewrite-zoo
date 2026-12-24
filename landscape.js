@@ -65,7 +65,7 @@ function mapInfo(m,w,mode) {
     <h2>${esc(m.name)}</h2><p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
     <p>${mapNote(m,w,mode)}</p>
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}</div>
-    <p>${esc(m.detail)}</p><div class="refs">${scope}${related}<a href="#papers/${m.paper}">Source record</a>${theoryLinks(m.paper)}
+    <p>${esc(m.detail)}</p><div class="refs">${scope}${related}<a href="#papers/${m.paper}">Source record</a>${paperPresentations(m.paper)}${theoryLinks(m.paper)}
     ${s?'<a href="#set/'+s.id+'">View '+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
     ${evidence}<div class="refs"><button class="btn" id="copyMap">${icon('link')} Copy selection</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
 }

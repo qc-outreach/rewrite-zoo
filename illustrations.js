@@ -70,8 +70,18 @@ drawList('cvpassiveminimal',[
   [2,'B(α₁)@01 P(α₀)@0 P(α₂)@1 B(α₃)@01','P(β₁)@1 B(β₂)@01 P(β₀)@0 P(β₃)@1'],
   [3,'B(γ₁)@01 B(γ₂)@12 B(γ₃)@01','B(δ₁)@12 B(δ₂)@01 B(δ₃)@12']
 ]);
+// A shared word pair may have a different convention in a different paper.
+const localArt=new Map();
+function addArt(id,number,n,a,b,note=''){
+  const r=theoryById(id)?.rules[number-1];
+  if(!r||localArt.has(r))throw new Error('Invalid or repeated illustration '+id+' / '+number);
+  localArt.set(r,{n,a,b,note});
+}
+function schemeSpec(r){
+  return localArt.get(r)||illustratedSchemes.get(JSON.stringify(r.slice(1,3)));
+}
 function schemeDrawing(t,r){
-  const spec=illustratedSchemes.get(JSON.stringify(r.slice(1,3)));
+  const spec=schemeSpec(r);
   if(!spec)return '';
   const {n,a,b,note}=spec;
   const svg=equation(t.name,[r[0],r[1]+' = '+r[2],n,a,b]);

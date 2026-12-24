@@ -17,22 +17,30 @@ function scalar(token,id){
   return ({w:omega,m:token.length>1?'(−1)':'−1',n:'(−ω)'})[token[0]]+power(token.slice(1));
 }
 function layout(word,id,n){
-  const cols=[], factors=[];
+  const cols=[], factors=[], hidden=new Set(), loops=new Set();
   const tokens=word?word.split(' '):[];
   for(let i=0;i<tokens.length;i++){
     const token=tokens[i], factor=scalar(token,id);
+    if(token.startsWith('~@')){loops.add(Number(token.slice(2)));continue}
+    if(token==='|'){cols.push({w:0,items:[]});continue}
     if(factor){factors.push(factor);continue}
     // A literal gate label precedes @ and the wire indices. A colon
     // marks an open control. A beam splitter spans both optical modes.
     const literal=token.includes('@')?token.split('@'):null;
-    const [,type,digits]=literal?[null,literal[0].startsWith('B(')?'splitter':literal[0].startsWith(':')?'openGate':'gate',literal[1]]:token.match(/^([A-Za-z]+)(\d+)$/);
+    // & spans a register, > and < create and terminate ports, _ hides padding.
+    const kind=token==='>D@01'?'divide':token==='<M@01'?'merge':literal&&({':':'openGate','&':'block','>':'state','<':'effect','_':'skip'}[literal[0][0]]||
+      (literal[0].startsWith('B(')?'splitter':'gate'));
+    const [,type,digits]=literal?[null,kind,literal[1]]:token.match(/^([A-Za-z]+)(\d+)$/);
     const wires=[...digits].map(Number), lo=Math.min(...wires), hi=Math.max(...wires);
+    if(type==='skip'){wires.forEach(k=>hidden.add(k));continue}
     let times=1;
     // Keep cancellation rules expanded. In long words, collect adjacent powers.
     if(!literal && tokens.length>5 && !type.startsWith('W')){
       while(tokens[i+1]===token){times++;i++}
     }
-    const label=literal?literal[0].replace(/^:/,''):gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
+    let label=literal?literal[0].replace(/^[:&<>]/,''):gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
+    if(type==='effect'&&!['Tr','drop','discard'].includes(label))label='⟨'+label+'|';
+    if(type==='state')label='|'+label+'⟩';
     const w=type==='W'?54:Math.max(43,25+label.length*10);
     let c=cols.at(-1);
     if(!c||c.items.some(a=>lo<=a.hi&&hi>=a.lo)){
@@ -43,14 +51,14 @@ function layout(word,id,n){
   }
   if(!n&&!factors.length)factors.push('1');
   const factor=factors.join(' · '), pad=factor?factor.length*11+16:0;
-  return {cols,factor,pad,width:pad+(n?Math.max(68,cols.reduce((a,c)=>a+c.w,0)+22):0)};
+  return {cols,factor,pad,hidden,loops,width:pad+(n>hidden.size?Math.max(68,cols.reduce((a,c)=>a+c.w,0)+22):0)};
 }
 function equation(id,row,variant='full'){
   const [code,name,n,left,right]=row;
   const a=layout(left,id,n), b=layout(right,id,n);
   const gap=variant==='hero'?78:52;
   const width=a.width+b.width+gap+10;
-  const h=Math.max(1,n)*48+20, mid=h/2;
+  const h=Math.max(1,n)*48+20+(a.loops.size||b.loops.size?26:0), mid=h/2;
   const Y=i=>34+48*i;
   const line=(x,y,r,s,style='')=>'<path d="M'+x+' '+y+' L'+r+' '+s+'" '+style+'/>';
   const text=(x,y,str,size=18,attr='')=>'<text x="'+x+'" y="'+(y+size*.34)+'" fill="'+INK+'" stroke="none" font-size="'+size+'" '+attr+'>'+esc(str)+'</text>';
@@ -68,6 +76,11 @@ function equation(id,row,variant='full'){
       out+=line(x,Y(lo),x,Y(lo+1))+circle(x,Y(lo),4.6,INK);
       return out+'<rect x="'+(x-22)+'" y="'+(Y(lo+1)-13)+'" width="44" height="74" rx="5" fill="#dfebfe"/>'+text(x,Y(lo+1)+24,label,17);
     }
+    if(['state','effect','block','divide','merge'].includes(type)){
+      const w=Math.max(32,label.length*10+12), y=Y(lo)-16, h=Y(hi)-Y(lo)+32;
+      const fill=type==='block'?'#dceafa':type==='state'?'#e1f3eb':'#fae8db';
+      return '<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(type==='block'?4:12)+'" fill="'+fill+'"/>'+text(x,y+h/2,label,17);
+    }
     if(type==='splitter'){
       const w=label.length*10+12;
       return '<rect x="'+(x-w/2)+'" y="'+(Y(lo)-13)+'" width="'+w+'" height="'+(Y(hi)-Y(lo)+26)+'" rx="5" fill="#c6e7ff"/>'+text(x,(Y(hi)+Y(lo))/2,label,17);
@@ -78,7 +91,7 @@ function equation(id,row,variant='full'){
     }else if(type.startsWith('CZ')){
       for(const i of wires)out+=circle(x,Y(i),4.6,INK);
     }else{
-      wires.slice(0,-1).forEach((i,j)=>{out+=circle(x,Y(i),4.6,type[j]==='o'?'white':INK)});
+      wires.slice(0,-1).forEach((i,j)=>{out+=circle(x,Y(i),4.6,type==='openGate'||type[j]==='o'?'white':INK)});
       if(type.endsWith('X')||type==='CXi'){
         out+=circle(x,target,12.5,'#d5e7ff')+line(x-12,target,x+12,target)+line(x,target-12,x,target+12);
       }else{
@@ -96,16 +109,30 @@ function equation(id,row,variant='full'){
     let out=side.factor?text(start+side.pad/2,mid,side.factor,19,'font-family="Georgia, serif"'):'';
     start+=side.pad;
     for(let i=0;i<n;i++){
-      let from=start, pos=start+11;
+      if(side.hidden.has(i))continue;
+      const ports=side.cols.flatMap(c=>c.items.filter(g=>g.wires.includes(i)));
+      const starts=g=>g?.type==='state'||(g?.type==='divide'&&i===g.hi);
+      const ends=g=>g?.type==='effect'||(g?.type==='merge'&&i===g.hi);
+      let from=starts(ports[0])?null:start, pos=start+11;
       for(const col of side.cols){
         const x=pos+col.w/2;
-        if(col.items.some(g=>g.type==='W'&&g.wires.includes(i))){
+        const op=col.items.find(g=>g.wires.includes(i));
+        if(starts(op))from=x;
+        else if(ends(op)){
+          if(from!==null)out+=line(from,Y(i),x,Y(i));
+          from=null;
+        }else if(op?.type==='W'){
           out+=line(from,Y(i),x-16,Y(i));
           from=x+16;
         }
         pos+=col.w;
       }
-      out+=line(from,Y(i),start+side.width-side.pad,Y(i));
+      const end=start+side.width-side.pad;
+      if(from!==null)out+=line(from,Y(i),end,Y(i));
+      if(side.loops.has(i)){
+        const y=Y(i);
+        out+='<path d="M'+end+' '+y+' v19 q0 10 -10 10 H'+(start+10)+' q-10 0 -10 -10 V'+y+'"/>';
+      }
     }
     let p=start+11;
     for(const c of side.cols){

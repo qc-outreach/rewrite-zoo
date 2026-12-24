@@ -4,6 +4,17 @@
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
+## Rule set catalogue
+
+[Rule sets](https://qc-outreach.github.io/rewrite-zoo/index.html#sets) groups the discrete presentations, selected circuit theories and references to other presentations. Browse the [full illustrations](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Fully+illustrated), [selections](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Partially+illustrated) or [index entries](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Indexed). The labels describe diagram coverage. A fully illustrated list can show a particular instance of a parameterised law. Completeness and independence depend on the precise source theorem. Repeated laws, inherited axioms and selected derived equations each count once per appearance.
+
+The [diagrams](https://qc-outreach.github.io/rewrite-zoo/index.html#rules) link to their presentation, source and SVG downloads. Theories also includes examples about limitations and related methods. These examples stay outside the rule set counts. [Other references](https://qc-outreach.github.io/rewrite-zoo/index.html#papers?evidence=Other+references) lists the bibliography entries that supply no separate catalogue record.
+
+- `presentations.js` combines existing sources without changing the original identifiers. Check each whole list against the source before marking it fully illustrated. The theory index keeps its original equation numbers.
+- `more-sets.js`, `affine-art.js` and `boolean-art.js` use the circuit word format below, followed by an optional caption and PDF page. The `art-*.js` files attach diagrams to a specific theory and one-based equation number. The same formula can have different conventions in two sources.
+- In the renderer, `&U@01` spans two wires, `>0@0` prepares a state, `<0@0` applies an effect, `<Tr@0` discards a wire, `_@0` hides a padding wire and `~@1` closes the bottom path. `|` separates columns. The D and M boxes on coloured PBS diagrams split and merge the two polarisations.
+- Run `node verify_presentations.cjs --finite`, `node check_boolean.cjs` and `node check_affine.cjs` alongside the checks below. These check routing and rendering, discrete qubit instances, Boolean partial maps and prime-field samples. Symbolic and optical illustrations require manual comparison with the cited source. The tests do not establish completeness.
+
 ## Circuit families
 
 [All families](https://qc-outreach.github.io/rewrite-zoo/index.html#families) combines the seven diagrams on one connected map. Each node links to a presentation, a theorem or a related result. Several nodes can describe one family. Use the coloured labels to highlight a topic and the line controls to toggle inclusions, translations and comparisons. **Fit** shows the entire graph and **Reset** restores the default size and connections.

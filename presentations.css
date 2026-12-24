@@ -1,0 +1,50 @@
+/* Catalogue and the edition pages share the site's type, spacing and palette. */
+.catalogue-guide {color:var(--muted);max-width:71ch;font-size:.925rem;margin:-7px 0 20px}
+.catalogue-guide summary,.more-rules summary {color:var(--accent);cursor:pointer;width:fit-content}
+.catalogue-guide p {margin:.6em 0;line-height:1.55}
+.more-rules {margin-top:12px}
+.more-rules[open] summary {margin-bottom:13px}
+.art-level {display:inline-flex;align-items:center;gap:.45em;font-size:.79rem;line-height:1.35;letter-spacing:.008em;font-weight:600;white-space:nowrap;color:var(--muted)}
+.art-level::before {content:"";width:.75em;height:.75em;border-radius:50%;border:1.35px solid currentColor;box-sizing:border-box}
+.art-full {color:#237058}
+.art-full::before {background:currentColor}
+.art-part {color:#8e5313}
+.art-part::before {background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.catalogue-entry .art-level {margin-bottom:.55rem}
+.catalogue-entry .info h3,.catalogue-entry .byline,.catalogue-entry dd,.group .small h3 {overflow-wrap:anywhere;white-space:normal}
+.catalogue-entry .byline {flex-wrap:wrap;gap:4px 8px}
+.catalogue-entry .info dl {margin-top:auto}
+.catalogue-entry dd {text-align:right}
+.catalogue-entry dt {flex-shrink:0}
+.catalogue-entry dl div {align-items:baseline;gap:6px}
+.catalogue-entry .reference-preview span {display:flex;align-items:center;gap:11px;color:var(--muted);font:1.05rem/1.35 Georgia,serif}
+.catalogue-entry .reference-preview svg {height:24px;width:24px;flex-shrink:0}
+.catalogue .group .small h3 {margin:0;display:block}
+.catalogue .group .small .label {min-width:fit-content}
+.art-note {display:flex;gap:10px 18px;align-items:baseline;flex-wrap:wrap;color:var(--muted);font-size:.92rem;margin:16px 0}
+.art-note .art-level {font-size:.875rem}
+.presentation {--tone:var(--accent);--pale:var(--wash)}
+.presentation h1 {margin:14px 0}
+.presentation .notation {margin:16px 0;line-height:1.6}
+.presentation .scheme h3 span {min-width:fit-content;padding:0 6px}
+.presentation .schemes {padding-bottom:8px}
+.presentation .scheme-svg {margin-bottom:15px}
+.theory-detail .scheme .scheme-svg {justify-content:flex-start;overflow:auto;padding:6px 1px}
+.theory-detail .scheme-svg svg {margin:auto;min-width:var(--diagram-size);flex:none}
+.scheme .refs button {font-size:.9rem}
+.scheme .refs button:hover {text-decoration:underline}
+.library,.catalogue-entry,.catalogue .group,.catalogue .group .info {min-width:0}
+.catalogue .group,.catalogue .catalogue-entry {content-visibility:auto;contain-intrinsic-size:auto 320px}
+.catalogue .group {contain-intrinsic-size:auto 500px}
+@media(max-width:850px){
+  .catalogue aside.open {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalogue-guide {margin:0 0 16px}
+}
+@media(max-width:560px){
+  .catalogue aside.open {display:block}
+  .catalogue .heading {flex-wrap:wrap;gap:8px}
+  .catalogue .heading h2 {flex-wrap:wrap}
+  .catalogue .heading h2 span {font-size:.81rem}
+  .presentation .scheme h3 {align-items:baseline}
+  .art-note {gap:5px;margin:12px 0}
+}

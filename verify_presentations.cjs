@@ -1,0 +1,102 @@
+'use strict';
+// Exercise the real site entrypoint with a minimal DOM. This checks data,
+// templates, links, search and filter logic. Browser layout is a separate check.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const nodes=new Map();
+const node=k=>{
+  if(!nodes.has(k))nodes.set(k,{setAttribute(){},addEventListener(){},insertAdjacentHTML(){},
+    querySelector:node,querySelectorAll:()=>[],focus(){},scrollIntoView(){},clientWidth:320});
+  return nodes.get(k);
+};
+const location={hash:'#sets'};
+const sandbox=vm.createContext({console,assert,URLSearchParams,location,
+  document:node('document'),window:{addEventListener(){},scrollTo(){}},
+  history:{replaceState(a,b,hash){location.hash=hash}}});
+for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
+  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
+}
+vm.runInContext(String.raw`
+const valid=(html,id)=>assert(!/undefined|NaN|\[object Object\]/.test(html),id);
+assert.equal(catalogueEntries.length,byPresentation.size);
+const links=new Set();
+for(const s of catalogueEntries){
+  assert(paperKey(s.paper),s.id);
+  assert(coverageLabels.includes(s.coverage));
+  assert.equal(!s.rows.length,s.coverage==='Indexed');
+  assert.equal(new Set(s.rows.map(r=>r[0])).size,s.rows.length,s.id);
+  assert(catalogueCard(s).includes('href="'+s.href+'"'));
+  assert(paperCard(s.paper).includes('href="'+s.href+'"'),s.id);
+  valid(catalogueCard(s),s.id);
+  if(s.kind==='edition') {
+    presentationPage(s);
+    valid(el.innerHTML,s.id);
+    assert.equal((el.innerHTML.match(/class="scheme"/g)||[]).length,s.rows.length);
+  }
+  for(const r of s.rows){
+    const href=catalogueLink(s,r);
+    assert(!links.has(href),href);
+    links.add(href);
+    if(s.kind==='edition')assert(el.innerHTML.includes('href="'+href+'"'),href);
+    if(s.kind==='topic')assert.equal(s.topic.rules[Number(r[0])-1][0],r[1]);
+    const svg=equation(s.name,r);
+    valid(svg,href);
+    assert(svg.includes('viewBox=')&&svg.includes('<title>'));
+    for(const word of [r[3],r[4]]){
+      const shape=layout(word,s.id,r[2]);
+      for(const i of [...shape.hidden,...shape.loops])assert(i>=0&&i<r[2],href);
+      for(const col of shape.cols)for(const g of col.items){
+        assert(g.lo>=0&&g.hi<r[2]&&g.wires.every(i=>!shape.hidden.has(i)),href);
+      }
+    }
+  }
+}
+assert.equal(links.size,catalogueRowCount);
+for(const label of coverageLabels){
+  location.hash='#sets?coverage='+encodeURIComponent(label);
+  route();
+  const got=$('#results').innerHTML;
+  for(const s of catalogueEntries)assert.equal(got.includes('href="'+s.href+'"'),s.coverage===label,s.id);
+}
+location.hash='#sets?view=table';route();
+valid($('#results').innerHTML,'table');
+assert.equal($('#results').innerHTML.split('<tr>').length-2,catalogueEntries.length);
+for(const [term,href] of [['Toffoli-Hadamard','#presentation/tofhad'],['Real Clifford+CH','#theory/realch'],
+  ['Selinger','#presentation/selinger'],['vacuum','#theory/cvvacuum'],['CNOT','#presentation/cnotcat']]){
+  location.hash='#sets?q='+encodeURIComponent(term);route();
+  assert($('#results').innerHTML.includes(href),term);
+}
+location.hash='#rules';route();
+const gallery=$('#results').innerHTML;
+valid(gallery,'gallery');
+for(const href of links)assert(gallery.includes('href="'+href+'"'),href);
+for(const id of ['tofhad','bst','cnotcat','affcubic']){
+  const s=byPresentation.get(id);
+  location.hash=catalogueLink(s,s.rows.at(-1));route();
+  assert(document.title.startsWith(s.name));
+}
+console.log(catalogueEntries.length,'catalogue entries,',links.size,'diagram links,',new Set(catalogueEntries.map(s=>s.paper)).size,'sources');
+for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverage===c).length);
+`,sandbox);
+if(process.argv.includes('--finite')){
+  const data=vm.runInContext('JSON.stringify(moreSets)',sandbox);
+  // Cross-check qubit instances against the existing independent simulator.
+  const source=`
+import sys,json,re,verify_rules
+checked=0
+for s in json.load(sys.stdin):
+    for code,name,n,lhs,rhs,*notes in s['rules']:
+        def expand(word):
+            return re.sub(r'K([01])',r'w7 H\\1',word.replace('#i³','w6').replace('#i⁴','w8'))
+        instances=[(expand(lhs),expand(rhs))]
+        if s['id']=='bst' and code=='C1':
+            instances=[('w '+a,a+' w') for a in ('H0','H1','S0','S1','T0','T1','CZ01')]
+        if s['id']=='bst' and code=='C2':
+            instances=[(a+'0 '+b+'1',b+'1 '+a+'0') for a in 'HST' for b in 'HST']
+        for left,right in instances:
+            verify_rules.check([code,name,n,left,right],2)
+            checked+=1
+print(checked,'discrete instances checked on all basis inputs, retaining phase.')
+`;
+  require('node:child_process').execFileSync('python3',['-c',source],{input:data,stdio:['pipe','inherit','inherit']});
+}

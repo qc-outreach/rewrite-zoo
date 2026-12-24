@@ -22,7 +22,7 @@ function paperCard(key,full=false){
   const info=[p.venue,p.year,p.id?'arXiv '+p.id:''].filter(Boolean).join(' · ');
   const sets=SETS.filter(s=>s.paper===key),mapped=LANDSCAPE.filter(m=>m.paper===key);
   const title=full?'<h1>'+esc(p.title)+'</h1>':'<h2><a href="#papers/'+key+'">'+esc(p.title)+'</a></h2>';
-  const links=sets.map(s=>'<a href="#set/'+s.id+'">'+s.name+'</a>').join('');
+  const links=paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+s.name+'</a>').join('');
   const coverage=mapped.map(m=>'<a href="#map/'+m.id+'/'+Math.min(3,m.complete)+'">'+esc(m.name)+' · map</a>').join('');
   return `<section class="record">
     <div class="overline">${esc(p.topic)}${formal[key]?' · Formal evidence':''}${corrections[key]?' · Correction':''}</div>
@@ -65,7 +65,7 @@ function libraryPage(page,id) {
     <div class="research-filters collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Search by title, gate, author or theorem…':'Search by gate, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
       ${selectField('topic',papers?'Topic':'Question',options,params.get('topic'))}
-      ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries'],params.get('evidence')):''}
+      ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries','Other references'],params.get('evidence')):''}
       <button class="textbtn" data-clear>Clear filters</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div></article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll('select')];
@@ -78,8 +78,9 @@ function libraryPage(page,id) {
     const hits=items.filter(x=>{
       if(filters[0].value&&filters[0].value!==topic(x))return false;
       const evidence=filters[1]?.value;
-      if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!SETS.some(s=>s.paper===x))return false;
-      const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...SETS.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+','EquaCert'];
+      if(evidence==='Other references'&&catalogueSources.has(x))return false;
+      if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
+      const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+','EquaCert'];
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });
@@ -91,8 +92,8 @@ function libraryPage(page,id) {
   draw();
 }
 function contributePage(kind,key){
-  const kinds={paper:'New paper',correction:'Correction',problem:'Open problem',update:'Research update',proof:'Proof or derivation'};
-  const paper=kind==='correction'&&paperKey(key)?PAPERS[key]:null;
+  const kinds={diagrams:'Circuit diagrams',paper:'New paper',correction:'Correction',problem:'Open problem',update:'Research update',proof:'Proof or derivation'};
+  const paper=['correction','diagrams'].includes(kind)&&paperKey(key)?PAPERS[key]:null;
   const issue=kind==='update'&&problems.find(p=>p[0]===key);
   const context=paper?paper.title:issue?issue[3]:'';
   const url=paper?articleURL(paper):issue?'https://qc-outreach.github.io/rewrite-zoo/#open/'+issue[0]:'';
