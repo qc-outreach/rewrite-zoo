@@ -30,7 +30,9 @@ if(!hasGuide){
     '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
 }else{
   for(const [key,,n,unit] of catalogueCounts){
-    $('#zg-count-'+key).textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
+    // Older cached menus have no count labels. Keep routing and examples usable.
+    const badge=$('#zg-count-'+key);
+    if(badge)badge.textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
   }
 }
 $('.feature-equation').innerHTML=equation('real',RULES.real.find(r=>r[0]==='CZr'),'hero');

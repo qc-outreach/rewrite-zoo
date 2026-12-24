@@ -20,6 +20,7 @@ for(const key of ['sets','rules','theories','papers']){
 function loadSite(source,base='',hash=''){
   const elements=new Map(),location={hash};
   const get=key=>{
+    if(key.startsWith('#zg-count-')&&!source.includes('id="'+key.slice(1)+'"'))return null;
     if(!elements.has(key))elements.set(key,{
       querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
       showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(){}
@@ -113,6 +114,9 @@ assert.equal(navigate('#home'),'');assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
 `,loadSite(html));
 vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'');assert(!$('#hero').hidden);",loadSite(html,'','#explore/start'));
+// A cached copy of the previous menu can load the latest scripts.
+const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
+vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);assert.equal($('#position').textContent,'1 / 6');",loadSite(cached,'','#explore/start'));
 console.log('One illustrated homepage, two actions, live menu counts and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
 if(preview.includes('collection.js')&&!preview.includes('guide.js')){
