@@ -9,7 +9,10 @@ for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.w
 for(const k of ['sets','rules','theories','families','map','compare','lab','equacert','papers','open','about','contribute']){
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
-const intro=html.split('<div class="wrap intro">')[1].split('<section class="wrap specimen"')[0];
+const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
+assert(!intro.includes('specimen')&&!intro.includes('feature-equation'));
+assert.equal(html.split('class="wrap specimen"').length,2);
+assert(html.includes('<div id="explore-examples" hidden>'));
 assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree','#try']);
 assert(intro.includes('every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
@@ -20,9 +23,14 @@ for(const key of ['sets','rules','theories','papers']){
 function loadSite(source,base='',hash=''){
   const elements=new Map(),location={hash};
   const get=key=>{
+    const rendered=elements.get('#page')?.innerHTML||'';
+    if(key==='#zg-query'&&!rendered.includes('id="zg-query"'))return null;
+    if(key==='circuit-tree .ct-stage'&&!rendered.includes('<circuit-tree'))return null;
+    if(key==='#explore-examples'&&!source.includes('id="explore-examples"'))return null;
     if(key.startsWith('#zg-count-')&&!source.includes('id="'+key.slice(1)+'"'))return null;
     if(!elements.has(key))elements.set(key,{
       querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
+      append(child){child.parentNode=this},
       showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(){}
     });
     return elements.get(key);
@@ -42,6 +50,11 @@ assert.equal($('#zg-count-sets').textContent,String(catalogueEntries.length));
 assert.equal($('#zg-count-rules').textContent,catalogueRowCount+' diagrams');
 assert.equal($('#zg-count-theories').textContent,theories.length+' results');
 assert.equal($('#zg-count-papers').textContent,String(Object.keys(PAPERS).length));
+const bar=$('#explore-examples');
+assert(bar.hidden);
+assert(navigate('#families/tree').includes('<circuit-tree'));
+assert($('#hero').hidden&&!bar.hidden);
+assert.equal(bar.parentNode,$('circuit-tree .ct-stage'));
 const featured=new Set();
 for(let i=1;i<=6;i++){
   const target=$('.feature').href;
@@ -57,7 +70,15 @@ $('#plate-prev').onclick();assert.equal($('#position').textContent,'6 / 6');
 $('#zg-open').onclick();assert($('#zg-menu').open);
 assert(navigate('#explore').includes('Reversible circuits'));
 assert(!$('#zg-menu').open);assert($('#hero').hidden);
+assert(!bar.hidden&&bar.parentNode===el);
+assert.equal($('#position').textContent,'6 / 6');
 assert(navigate('#explore/topics').includes('Continuous variables'));
+assert(bar.hidden);
+navigate('#explore/rev');assert(bar.hidden);
+navigate('#try');assert(bar.hidden);
+navigate('#home');assert(bar.hidden&&!$('#hero').hidden);
+navigate('#families/tree');assert(!bar.hidden&&bar.parentNode===$('circuit-tree .ct-stage'));
+$('#plate-next').onclick();assert.equal($('#position').textContent,'1 / 6');
 const data=createGuideData(), seen=new Set(), presentations=new Set(), diagrams=new Set();
 for(const topic of new Set(Object.values(data).map(d=>d.topic))){
   for(let page=1;page<50;page++){
@@ -108,7 +129,7 @@ assert(navigate('#try/3').includes('One equality proved'));
 navigate('#sets');assert($('#hero').hidden);assert($('#results').innerHTML.includes('#set/rev'));
 assert.equal(navigate('#explore/start'),'');
 assert.equal(location.hash,'#home');
-assert.equal(lastPage,'#home');
+assert.equal(lastPage,'#home');assert(bar.hidden);
 assert(!$('#hero').hidden);
 assert.equal(navigate('#home'),'');assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
@@ -117,7 +138,7 @@ vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'
 // A cached copy of the previous menu can load the latest scripts.
 const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
 vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);assert.equal($('#position').textContent,'1 / 6');",loadSite(cached,'','#explore/start'));
-console.log('One illustrated homepage, two actions, live menu counts and old bookmarks passed.');
+console.log('Two home actions, six Explore examples, live counts and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
 if(preview.includes('collection.js')&&!preview.includes('guide.js')){
   vm.runInContext("assert(!hasGuide);assert(!$('#hero').hidden);assert($('#position').textContent);assert($('#stats').innerHTML.includes('#sets'));",loadSite(preview,'preview/'));

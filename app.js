@@ -192,6 +192,9 @@ function closeRule(){
     if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
   }
 }
+// Keep one carousel and its keyboard handlers across route changes. The
+// standalone artwork preview has its own permanently mounted specimen.
+const exploreExamples=hasGuide && $('#explore-examples');
 let lastTitle=document.title;
 function route(){
   let bits;
@@ -258,6 +261,12 @@ function route(){
   else if(page==='presentation')atTarget=presentationPage(presentation,label);
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
+  if(exploreExamples){
+    const host=page==='families' ? $('circuit-tree .ct-stage')
+      : page==='explore' && $('#zg-query') ? el : null;
+    exploreExamples.hidden=!host;
+    if(host)host.append(exploreExamples);
+  }
   equaCert.bridge(page,id,label);
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
   if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
