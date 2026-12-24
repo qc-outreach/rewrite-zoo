@@ -186,6 +186,7 @@
 .fm-topics button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--fm-hue)}
 .fm-hint{background:var(--deep);color:#e4ecfc;min-height:36px;padding:8px 17px;font-size:.86rem;line-height:1.45}
 .fm-hint strong{color:white!important}
+.fm-small{display:none}
 .fm-port{overflow:auto;overscroll-behavior-x:contain;scrollbar-color:#97abcb transparent;scrollbar-width:thin;border-radius:0 0 11px 11px}
 .fm-port:focus-visible{outline-offset:-3px}
 .fm-board{aspect-ratio:1280 / var(--fg-height);width:max(100%,1040px);margin:auto}
@@ -194,7 +195,7 @@
   color:var(--fm-ink);background:var(--fm-wash);border:1px solid var(--fm-hue);border-color:color-mix(in srgb,var(--fm-hue) 51%,white);
   box-shadow:0 .12cqw .22cqw #10213e0c;scroll-margin-block:150px 20px}
 .fm-node span{text-wrap:balance;overflow-wrap:anywhere}
-.fm-board .fm-node:is(.is-hot,:focus-visible,:hover){border-color:var(--fm-hue);background:var(--fm-hue);color:white;box-shadow:0 0 0 .17cqw var(--fm-wash),0 .25cqw .6cqw #192e5726;opacity:1}
+.fm-board .fm-node:is(.is-hot,:focus-visible){border-color:var(--fm-hue);background:var(--fm-hue);color:white;box-shadow:0 0 0 .17cqw var(--fm-wash),0 .25cqw .6cqw #192e5726;opacity:1}
 .fm-board .fm-node.is-near:not(.is-hot){border-color:var(--fm-hue);box-shadow:0 0 0 .07cqw var(--fm-hue);opacity:1}
 .fm-board .fg-edge.fm-off{display:none}
 .fm-board .fg-cut{stroke-width:6px}
@@ -205,7 +206,6 @@
 .fm-board .fg-edge.is-hot .fg-line:not([marker-end]){stroke:var(--deep)}
 .fm-board.is-tracing .fg-edge:not(.is-hot),.fm-board .fm-dim.fg-edge:not(.is-hot){opacity:.11}
 .fm-board.is-tracing .fg-node:not(.is-near),.fm-board .fm-dim.fg-node:not(.is-near){opacity:.32}
-.fm-board.is-tracing .fg-node:not(.is-near):hover{opacity:1}
 .fm-page .fg-list{padding-inline:0}
 @media(max-width:1110px){
   .fm-summary{gap:12px;flex-wrap:wrap}
@@ -222,9 +222,11 @@
   .fm-topics{display:grid;grid-template-columns:repeat(3,auto);gap:2px;justify-content:space-between;padding:1px 5px 5px}
   .fm-topics button{font-size:.78rem;gap:5px;padding:4px}
   .fm-hint{font-size:.8rem;padding:7px 10px}
-  .fm-hint span{display:none}
+  .fm-hint .fm-wide{display:none}
+  .fm-hint .fm-small{display:inline}
   .fm-board{width:max(100%,932px)}
-  .fm-board .fm-node{font-size:1.17cqw}
+  .fm-board .fm-node{font-size:1.15cqw}
+  .fm-board .fm-node[data-key="polycontrol"]{font-size:1.02cqw}
 }
 @media(max-width:560px){
   .fm-types{width:100%;gap:3px}

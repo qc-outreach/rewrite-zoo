@@ -88,6 +88,9 @@ const mapOfFamilies = (() => {
     note:'An inclusion compares what the circuits can express, at the same width and local dimension. A translation may change the encoding or equality convention. Dashed lines compare related results. Each completeness claim depends on its own gates and proof language.'
   };
   routeMap(view,dx,dy);
+  // Paint arrowheads above the comparison lines wherever the paths cross.
+  const layer={comparison:0,translation:1,inclusion:2};
+  edges.sort((a,b)=>layer[a.type]-layer[b.type]);
   return view;
 })();
 
@@ -136,6 +139,26 @@ function routeMap(view,dx,dy){
       const A=e.bends[i-1],B=e.bends[i],axis=A[0]===B[0]?0:1;
       lanes.push({axis,t:A[axis],lo:Math.min(A[1-axis],B[1-axis]),hi:Math.max(A[1-axis],B[1-axis])});
     }
+  }
+  // Separate ports at busy junctions. Keep each bend in the same corridor
+  // as the automatically routed path, moving the end nearest the node.
+  const ends={
+    'cqc-ancillak':[[-87,-15]], 'cqc-polycontrol':[[-80,12],[-80,-16]],
+    'exactqc-qcoriginal':[null,[-80,-8]],
+    'bst-ct':[null,[-17,-42]], 'mixedtoffoli-tofhad':[null,[14,-42]],
+    'ct-linearzx':[[-87,12]], 'ct-exactqc':[[-80,26]],
+    'linearzx-allzx':[[-72,14],[-72,-14]], 'rigmodal-rigv':[[72,14],[72,-14]],
+    'exactqc-polycontrol':[[92,14],[-68,-42]]
+  };
+  for(const e of view.edges){
+    const ports=ends[e.a+'-'+e.b];
+    if(!ports)continue;
+    ports.forEach((offset,i)=>{
+      if(!offset)return;
+      const [x,y]=p[i?e.b:e.a];
+      e.bends[i?e.bends.length-1:0]=[x+offset[0],y+offset[1]];
+    });
+    if(e.a==='exactqc'&&e.b==='polycontrol')e.bends.push([p[e.b][0]-12,p[e.b][1]-dy/2]);
   }
 }
 function subfamilyDetail(id){
@@ -186,7 +209,7 @@ function renderFamilyMap(view,mode,tabs,focus){
           </div>
         </div>
         <div class="fm-topics" role="group" aria-label="Highlight a topic">${topics}</div>
-        <div id="fg-hint" class="fm-hint">Choose a colour to highlight a topic. <span>Use the line controls to show or hide connections.</span></div>
+        <div id="fg-hint" class="fm-hint"><span class="fm-wide">Choose a colour to highlight a topic. Use the line controls to show or hide connections.</span><span class="fm-small">Swipe across the map or choose a topic above.</span></div>
       </div>
       ${mapDrawing(view)}
     </section>`}

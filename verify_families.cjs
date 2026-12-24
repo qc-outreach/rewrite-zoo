@@ -57,6 +57,15 @@ for(const [chapter,view] of Object.entries(allFamilyViews)){
 const every=mapOfFamilies,allKeys=Object.keys(every.positions);
 assert.deepEqual(allKeys.sort(),[...familyNodes.keys()].sort());
 assert.equal(new Set(allKeys.map(k=>familyNodes.get(k).href)).size,allKeys.length);
+// Each endpoint on the full map must remain distinguishable from its neighbours.
+const ports=[];
+for(const e of every.edges){
+  const pts=graphPorts(every,e);
+  for(const [x,y] of [pts[0],pts.at(-1)]){
+    for(const [a,b,id] of ports)assert(Math.hypot(a-x,b-y)>=8,'Crowded endpoints: '+id+' / '+e.a+'-'+e.b);
+    ports.push([x,y,e.a+'-'+e.b]);
+  }
+}
 const aliases={ch:'realch',feng:'mixedtoffoli',minimal:'exactqc',projective:'projectiveqc',ancilla:'ancillak',iso:'isometries',discard:'channelk',control:'cqc',poly:'polycontrol'};
 for(const m of LANDSCAPE)assert(allKeys.includes(aliases[m.id]||m.id),m.id);
 for(const [id] of problems)assert(allKeys.includes(id==='independence'?'rev':id),id);

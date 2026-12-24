@@ -176,8 +176,16 @@ function bindDiagram(view,focus){
     else if(line)paint(null,Number(line.dataset.edge));
     else paint(locked);
   }
-  board.onpointerover=board.onfocusin=inspect;
-  board.onpointerleave=board.onfocusout=()=>paint(locked);
+  board.onfocusin=inspect;
+  // Scrolling to a topic can move a different link under a stationary mouse.
+  // Wait for pointer movement before overriding a deliberate selection.
+  let previousTarget=null;
+  board.onpointermove=e=>{
+    if(e.pointerType==='touch'||e.target===previousTarget)return;
+    previousTarget=e.target;
+    inspect(e);
+  };
+  board.onpointerleave=board.onfocusout=()=>{previousTarget=null;paint(locked)};
   board.onclick=e=>{
     if(e.target.closest('a'))return;
     if(e.target.closest('[data-edge]')){inspect(e);return}
@@ -185,7 +193,7 @@ function bindDiagram(view,focus){
     inspect(e);
   };
   if(view===mapOfFamilies){
-    bindMapTools(port,board,()=>{locked=null;paint(null)});
+    bindMapTools(port,board,()=>{previousTarget=null;locked=null;paint(null)});
   }
   const zoom=$('#fg-zoom');
   if(zoom)zoom.onclick=()=>{
