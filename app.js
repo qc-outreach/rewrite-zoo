@@ -159,6 +159,13 @@ function searchEntry(s){
   return entry;
 }
 
+// Offscreen groups use estimated heights. Native End and restored positions
+// need their actual sizes, but the diagrams can still be drawn on demand.
+function measureGallery(root,groups=root.querySelectorAll('.group')){
+  for(const group of groups)group.style.contentVisibility='visible';
+  void root.offsetHeight; // Flush layout once before the browser chooses the offset.
+}
+
 // Keep every link, heading and fixed-height drawing box in the initial grid.
 // Observe whole groups so content-visibility can skip their descendants.
 let stopGallery;
@@ -186,25 +193,30 @@ function drawGallery(root,hits){
   const observer=new IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);
   },{rootMargin:'900px 0px'});
-  root.querySelectorAll('.group').forEach((group,i)=>{
+  const groups=root.querySelectorAll('.group');
+  groups.forEach((group,i)=>{
     pending.set(group,hits[i]);
     observer.observe(group);
   });
   const focus=e=>reveal(e.target.closest('.group'));
   const revealAll=()=>{for(const group of pending.keys())reveal(group)};
-  // Native Find can also target text inside an SVG. Keep the browser shortcut.
-  const find=e=>{
+  const onKey=e=>{
+    // Native Find can also target text inside an SVG.
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f')revealAll();
+    if(e.key==='End'||(e.metaKey&&e.key==='ArrowDown')){
+      if(e.defaultPrevented||e.target.closest('input[type=search],textarea,select,[contenteditable],dialog'))return;
+      measureGallery(root,groups);
+    }
   };
   root.addEventListener('focusin',focus);
   window.addEventListener('beforeprint',revealAll);
-  window.addEventListener('keydown',find);
+  window.addEventListener('keydown',onKey);
   stopGallery=()=>{
     observer.disconnect();
     pending.clear();
     root.removeEventListener('focusin',focus);
     window.removeEventListener('beforeprint',revealAll);
-    window.removeEventListener('keydown',find);
+    window.removeEventListener('keydown',onKey);
     stopGallery=null;
   };
 }
@@ -410,6 +422,7 @@ function route(){
     for(const k of filterKeys(page))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)));
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
+    if(restore&&rulesGallery&&scrollTop>0)measureGallery($('#results'));
   }
   else if(hasGuide&&page==='home'){
     el.innerHTML='';

@@ -186,7 +186,7 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
   const collect=markup=>markup.split('<section class="group">').slice(1).map(section=>{
     const boxes=Array.from(section.matchAll(/<div class="drawing">(.*?)<\/div>/gs),
       ([,svg])=>({innerHTML:svg,firstChild:!!svg}));
-    return {boxes,querySelectorAll(selector){assert.equal(selector,'.drawing');return boxes}};
+    return {boxes,style:{},querySelectorAll(selector){assert.equal(selector,'.drawing');return boxes}};
   });
   const hydrated=()=>{
     const boxes=groups.flatMap(g=>g.boxes);
@@ -221,6 +221,12 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
   assert(first>0&&first<=18,'Keep first-draw work bounded');
   assert.equal(groups.flatMap(g=>g.boxes).length,catalogueRowCount);
   for(const href of links)assert(root.innerHTML.includes('href="'+href+'"'),href);
+  const keydown=listeners.get('keydown');
+  keydown({key:'End',target:{closest:()=>true}});
+  assert(groups.every(g=>!g.style.contentVisibility));
+  keydown({key:'End',target:{closest:()=>null}});
+  assert(groups.every(g=>g.style.contentVisibility==='visible'));
+  assert.equal(groups.flatMap(g=>g.boxes).filter(b=>b.innerHTML).length,first);
   const end=groups.at(-1),middle=groups.at(-2);
   active.notify([{isIntersecting:true,target:end},{isIntersecting:false,target:middle}]);
   assert(end.boxes.every(b=>b.innerHTML)&&middle.boxes.every(b=>!b.innerHTML));
@@ -242,8 +248,17 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
   for(const target of groups.slice().reverse())active.notify([{target,isIntersecting:true}]);
   assert.equal(hydrated(),cnot);
   search('');
+  listeners.get('keydown')({key:'ArrowDown',metaKey:true,target:{closest:()=>null}});
+  assert(groups.every(g=>g.style.contentVisibility==='visible'));
   listeners.get('keydown')({key:'f',metaKey:true});
   assert.equal(hydrated(),gallery);
+  window.scrollY=52000;
+  location.hash='#presentation/tofhad';route();
+  let restored;
+  window.scrollTo=(x,y)=>{restored=y};
+  location.hash='#rules/all';route();
+  assert.equal(restored,52000);
+  assert(groups.every(g=>g.style.contentVisibility==='visible'));
   search('CNOT');
   location.hash='#home';route();
   assert.equal(active.targets.size,0);
