@@ -1,4 +1,4 @@
-import {createClient} from 'npm:@supabase/supabase-js@2';
+import {createClient} from 'npm:@supabase/supabase-js@2.121.0';
 import {handle} from './handler.mjs';
 
 const key=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}').default

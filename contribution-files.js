@@ -1,7 +1,7 @@
 'use strict';
 // Only a public function URL belongs here. Credentials stay on the server.
 const zooContributions=(()=>{
-  const endpoint='';
+  const endpoint='https://afcxtxnwtdtzpfjdztvp.supabase.co/functions/v1/zoo-files';
   const email='sarah.li@uva.nl';
   const formats=new Map(Object.entries({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',
     jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',txt:'text/plain',md:'text/markdown',tex:'text/plain'}));
