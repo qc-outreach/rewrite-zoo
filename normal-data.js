@@ -32,7 +32,7 @@ const normalData=(()=>{
     '2612.39927': ['A complete characterization of fermionic Gaussian unitaries in the Clifford hierarchy','Berta Casas, Paolo Braccia and Diego García-Martín','Casas et al.',2026],
     '2611.40581': ['Normal forms and complete relations for circuits in Agda','Xiaoning Bian and Yuan Feng','Bian & Feng',2026],
   };
-  const classes={completeness:'Completeness',optimisation:'Optimisation',others:'Others'};
+  const classes={completeness:'Completeness',optimisation:'Optimisation',others:'Structure and synthesis'};
   const forms=[];
   const topics={
     cliff:'Clifford circuits',reversible:'Reversible circuits',phase:'Phase circuits',
