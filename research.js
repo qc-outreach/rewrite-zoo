@@ -91,7 +91,8 @@ function libraryPage(page,id) {
     const searching=!!search.value||activeFilters>0;
     $('[data-clear]').hidden=!searching;
     $('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
-    $('.index-count').textContent=searching?hits.length+' of '+items.length+' '+heading.toLowerCase():'';
+    const total=items.length+' '+heading.toLowerCase();
+    $('.index-count').textContent=searching?hits.length+' of '+total:(papers?total:'');
     $('.records').innerHTML=hits.length?hits.map(x=>papers?paperCard(x):problemCard(x)).join(''):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
   }
   search.oninput=draw;filters.forEach(f=>f.onchange=draw);

@@ -5,7 +5,7 @@ const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   ['#families/forest','#map/papers','#rules/all','#normal-forms','#open','#papers','#about']);
-assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>([^<]+)/g)].map(m=>m[1].trim()),
+assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
   ['Circuit families','Completeness','Rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
 const exploreMenu=html.split('<summary>Explore</summary>')[1].split('</details>')[0];
@@ -76,8 +76,6 @@ assert.equal($('#zg-count-sets').textContent,String(catalogueEntries.length));
 assert.equal($('#zg-count-rules').textContent,catalogueRowCount+' diagrams');
 assert.equal($('#zg-count-theories').textContent,theories.length+' results');
 assert.equal($('#zg-count-papers').textContent,String(Object.keys(PAPERS).length));
-assert.equal($('#zg-nav-rules').textContent,String(catalogueRowCount));
-assert.equal($('#zg-nav-papers').textContent,String(Object.keys(PAPERS).length));
 assert(navigate('#families/all').includes('fm-board'));
 assert($('#hero').hidden);
 const noCarousel=hash=>{
@@ -236,6 +234,22 @@ assert.equal(navigate('#home'),'');assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
 `,loadSite(html));
 vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'');assert(!$('#hero').hidden);",loadSite(html,'','#explore/start'));
+// The Papers page keeps the total visible when a search is cleared.
+vm.runInContext(`{
+  const filters=[{name:'topic',value:''},{name:'evidence',value:''}];
+  el.querySelectorAll=selector=>selector==='select'?filters:[];
+  const search=$('input');
+  search.value='';
+  location.hash='#papers';
+  route();
+  const total=Object.keys(PAPERS).length+' papers';
+  assert.equal($('.index-count').textContent,total);
+  search.value='__no_matching_paper__';
+  search.oninput();
+  assert.equal($('.index-count').textContent,'0 of '+total);
+  $('[data-clear]').onclick();
+  assert.equal($('.index-count').textContent,total);
+}`,loadSite(html));
 // A cached copy of the previous menu can load the latest scripts.
 const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
 vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);",loadSite(cached,'','#explore/start'));

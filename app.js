@@ -15,7 +15,7 @@ function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
 const count=catalogueRowCount;
-// The header and full menu share the same live catalogue totals.
+// Catalogue totals for the full menu and the preview.
 const catalogueCounts=[
   ['sets','grid',catalogueEntries.length,'rule sets'],
   ['rules','rule',count,'diagrams'],
@@ -34,11 +34,6 @@ if(!hasGuide){
     // Older cached menus have no count labels.
     const badge=$('#zg-count-'+key);
     if(badge)badge.textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
-    const total=$('#zg-nav-'+key);
-    if(total){
-      total.textContent=String(n);
-      total.title=n+' '+unit;
-    }
   }
 }
 const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
