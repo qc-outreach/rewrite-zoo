@@ -294,7 +294,9 @@ function setPage(s){
   enableArtwork(byPresentation.get(s.id));
 }
 function aboutPage(){
-  el.innerHTML='<article class="sub reading"><h1>About the Zoo</h1><p>The Quantum Circuit Rewrite Zoo collects equations between circuits and the theorems that explain what those equations can prove. It takes inspiration from the '+ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')+', curated by '+ext('https://vdwetering.name/','John van de Wetering')+'.</p>'+
+  el.innerHTML='<article class="sub reading"><h1>About the Zoo</h1>'+
+    '<p>The zookeepers are <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" title="Sarah Meng Li" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah</a>, <a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" title="John van de Wetering" aria-label="John van de Wetering (personal website, opens in a new tab)">John</a>, and <a href="https://www.mathstat.dal.ca/~xbian/" target="_blank" rel="noopener noreferrer" title="Xiaoning Bian" aria-label="Xiaoning Bian (personal website, opens in a new tab)">Bian</a>.</p>'+
+    '<p>The Quantum Circuit Rewrite Zoo collects equations between circuits and the theorems that explain what those equations can prove. It takes inspiration from the '+ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')+', curated by '+ext('https://vdwetering.name/','John van de Wetering')+'.</p>'+
     `<section><h2>Reading a result</h2>
       <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
       <p><strong>Minimality</strong> means no rule follows from the others. <strong>Minimum size</strong> is the smallest number of rules in any complete presentation with the same gates and conventions.</p>

@@ -151,6 +151,11 @@ assert.equal($('#total').textContent,(matches.split('class="card small ').length
 const bookmarked=location.hash;
 const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
+const keepers=about.split('</h1>')[1].split('</p>')[0];
+assert.equal(keepers.replace(/<[^>]+>/g,''),'The zookeepers are Sarah, John, and Bian.');
+assert.deepEqual([...keepers.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
+  'https://sarahmengli.com/','https://vdwetering.name/','https://www.mathstat.dal.ca/~xbian/'
+]);
 assert(about.includes('diagram count')&&about.includes('examples and derived equations'));
 const setsPage=navigate('#sets');
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
