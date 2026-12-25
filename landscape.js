@@ -69,10 +69,11 @@ function mapInfo(m,w,mode) {
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
     ${s?'<div><span>Gates</span><b>'+esc(s.gates)+'</b></div>':''}</div>
     ${s?'':'<p>'+esc(m.detail)+'</p>'}
+    <a class="map-paper" href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} (${PAPERS[m.paper].year}) · Results and rules →</a>
     <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
     <details class="record-more"><summary>Sources and proof details</summary>
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
-      <div class="refs">${source===scope?related:scope}<a href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} · ${PAPERS[m.paper].year}</a>${paperPresentations(m.paper)}${theoryLinks(m.paper)}</div>
+      <div class="refs">${source===scope?related:scope}${paperPresentations(m.paper)}${theoryLinks(m.paper)}</div>
       ${evidence}</details>
     <div class="refs"><button class="textbtn" id="copyMap">Copy link</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
 }
@@ -82,6 +83,7 @@ function mapPage(id,width) {
   const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
   const filtered=Object.keys(mapFields).some(k=>params.has(k));
   el.innerHTML=`<article class="sub research width-overview"><h1 id="mapHeading">Completeness by circuit width</h1>
+    ${paperPages.views(false)}
     <p class="lede" id="mapDefinition"></p>
     <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
     <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>

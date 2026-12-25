@@ -287,7 +287,10 @@ function ruleHeading(t,r,i){
 function resultIntro(title,key,sourceLink,claim,definitions){
   const p=PAPERS[key];
   return '<h1>'+esc(title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+'</div>'+
-    '<p class="result-claim">'+esc(claim)+'</p>'+
+    resultText(claim,definitions);
+}
+function resultText(claim,definitions){
+  return '<p class="result-claim">'+esc(claim)+'</p>'+
     (definitions.length?'<div class="result-defs">'+definitions.filter(Boolean).map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'');
 }
 function ruleRow(id,label,name,href,body,source='',selected=false){
@@ -295,9 +298,10 @@ function ruleRow(id,label,name,href,body,source='',selected=false){
     '<th scope="row"><a class="law-anchor" href="'+esc(href)+'"><span class="law-label">'+esc(label)+'</span> '+esc(name)+'</a>'+
     '<div class="refs">'+source+'</div></th><td class="law-content">'+body+'</td></tr>';
 }
-function resultRules(heading,rows,extra=''){
-  return '<section class="law-list"><h2 id="laws-title">'+esc(heading)+' <span>'+rows.length+'</span></h2>'+extra+
-    '<table class="law-table" aria-labelledby="laws-title"><thead><tr><th scope="col">Rule</th>'+
+function resultRules(heading,rows,extra='',prefix=''){
+  const title=prefix+'laws-title',tag=prefix?'h3':'h2';
+  return '<section class="law-list"><'+tag+' id="'+title+'">'+esc(heading)+' <span>'+rows.length+'</span></'+tag+'>'+extra+
+    '<table class="law-table" aria-labelledby="'+title+'"><thead><tr><th scope="col">Rule</th>'+
     '<th scope="col">Equation</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></section>';
 }
 function bindResultRules(id){

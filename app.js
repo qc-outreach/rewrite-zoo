@@ -195,20 +195,23 @@ function refs(s){
     '<a href="#papers/'+s.paper+'">Theorem details</a>'+proofLinks(s.paper)+
     (s.id==='qutrit'||s.id==='li'?refLink('equa',25,'Correction'):'')+'</div>';
 }
-function discreteTable(s){
+function discreteTable(s,prefix=''){
   return resultRules('Rules',RULES[s.id].map((r,i)=>{
     const {url,figure}=discreteSource(s,r);
-    return ruleRow('rule-'+i,r[0],r[1],ruleHref(s,r),lawDrawing(equation(s.id,r)),ext(url,'Fig. '+esc(figure)+' ↗'));
-  }));
+    return ruleRow(prefix+'rule-'+i,r[0],r[1],ruleHref(s,r),lawDrawing(equation(s.id,r)),ext(url,'Fig. '+esc(figure)+' ↗'));
+  }),'',prefix);
 }
-function setPage(s){
-  const [page,theorem]=theoremOf(s);
+function discreteDefinitions(s){
   const scope=hasTest(s)?'Wire permutations are structural. No ancillas are needed.':
     s.id==='prime'?'The scalar is retained. The Agda proof uses projective equality and the separate Lean proof uses adjacent generators with exact phase.':
     '';
+  return ['Gates · '+s.gates,s.notation,scope];
+}
+function setPage(s){
+  const [page,theorem]=theoremOf(s);
   el.innerHTML=`<article class="sub research theory-detail result-page">
     <div class="crumb"><a href="#sets">← Rule sets</a></div>
-    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,['Gates · '+s.gates,s.notation,scope])}
+    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,discreteDefinitions(s))}
     ${discreteTable(s)}
     <details class="study-more"><summary>Sources and proof details</summary>
       <p>${esc(s.note)}</p>
@@ -326,7 +329,9 @@ function route(){
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
-    const active=a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
+    const active=hasGuide&&page==='map'
+      ? a.hash===(id==='papers'||a.closest('.zg-links')?'#map/papers':'#map')
+      : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
@@ -350,8 +355,18 @@ function route(){
   else if(page==='contrast')compareTheories(id,label);
   else if(page==='theories')theoriesPage(id);
   else if(page==='theory')atTarget=theoryPage(id,label);
+  else if(page==='map'&&id==='papers'){
+    paperPages.index();
+    // The paper index has no width panel to focus when leaving a family.
+    page='paper-index';
+    titles[page]='Completeness by paper';
+  }
   else if(page==='map')mapPage(id,label);
   else if(page==='compare')comparePage(id);
+  else if(page==='papers'&&paperKey(id)){
+    titles.papers=PAPERS[id].title;
+    atTarget=paperPages.render(id,label);
+  }
   else if(page==='papers'||page==='open')libraryPage(page,id);
   else if(page==='contribute')contributePage(id,label);
   else if(page==='set')setPage(s);

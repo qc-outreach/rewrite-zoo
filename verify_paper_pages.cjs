@@ -1,0 +1,108 @@
+'use strict';
+// Exercise the shipped routes in both entry points. Build expectations from the
+// source catalogues so dropping a paper or a result from the index fails here.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+
+function load(base){
+  const nodes=new Map(),location={hash:'#map/papers'};
+  function get(key){
+    if(!nodes.has(key))nodes.set(key,{querySelector:get,querySelectorAll:()=>[],
+      value:'',innerHTML:'',addEventListener(){},setAttribute(){},insertAdjacentHTML(){},
+      focus(){},scrollIntoView(){this.scrolled=true}});
+    return nodes.get(key);
+  }
+  const ctx=vm.createContext({console,URLSearchParams,location,document:get('document'),layoutChoice:'dawn',
+    history:{replaceState(a,b,hash){location.hash=hash}},window:{addEventListener(){},scrollTo(){}}});
+  const shell=fs.readFileSync(base+'index.html','utf8');
+  for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
+    vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
+  }
+  return vm.runInContext('({PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+    'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
+}
+
+const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
+const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
+for(const base of ['','preview/']){
+  const {PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+    catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
+
+  // Theory entries also present in the rule catalogue are a single result.
+  const entries=[...catalogueEntries.filter(s=>s.kind!=='topic'),...theories];
+  const index=links(visible(navigate('#map/papers')+$('.paper-list').innerHTML));
+  assert(index.has('#map'),'Width matrix unavailable from Completeness');
+  for(const key of new Set(['cvheurtel',...entries.map(s=>s.paper)])){
+    assert(index.has('#papers/'+key),'Missing paper '+key);
+  }
+  navigate('#map/papers?q=Makary&topic='+encodeURIComponent(PAPERS.makary.topic));
+  const filtered=links($('.paper-list').innerHTML);
+  assert(filtered.has('#papers/makary')&&!filtered.has('#papers/minimal'));
+  $('#paper-clear').onclick();
+  assert(links($('.paper-list').innerHTML).has('#papers/minimal'));
+  for(const path of ['#map','#map/ct/2']){
+    $('#matrix').innerHTML='';
+    assert(links(visible(navigate(path))).has('#map/papers'),'Missing link back to By paper');
+    const matrix=$('#matrix').innerHTML;
+    assert.match(matrix,/class="width-map"/);
+    for(const m of LANDSCAPE)assert(matrix.includes('data-row="'+m.id+'"'),m.id);
+    assert.match($('#mapInfo').innerHTML,/Clifford\+T/);
+  }
+
+  for(const m of LANDSCAPE){
+    navigate('#map/'+m.id+'/2');
+    assert(links(visible($('#mapInfo').innerHTML)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
+  }
+
+  let total=0,drawings=0;
+  for(const [key,paper] of Object.entries(PAPERS)){
+    const path='#papers/'+key,html=navigate(path),shown=visible(html);
+    assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
+    assert(shown.includes(esc(paper.title)),path);
+    const ids=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
+    assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs in '+path);
+    for(const [,id] of html.matchAll(/<table [^>]*aria-labelledby="([^"]+)"/g)){
+      assert(ids.includes(id),'Missing table heading '+id+' in '+path);
+    }
+    if(key==='cvheurtel'){
+      for(const name of ['cvpassiveminimal','cvvacuum','cvfinitephoton']){
+        assert(shown.includes(esc(scopedFamilySource[name][1])),name);
+      }
+    }
+    if(key==='equa'){
+      for(const f of Object.values(FRAGMENTS))assert(shown.includes(esc(f.circuit)),f.name);
+    }
+    const expected=entries.filter(s=>s.paper===key);
+    const starts=Array.from(shown.matchAll(/<section\b[^>]*\sid="result-([^"]+)"[^>]*>/g));
+    assert.deepEqual(starts.map(m=>m[1]).sort(),expected.map(s=>s.id).sort(),path);
+    for(const [i,start] of starts.entries()){
+      const id=start[1],s=expected.find(r=>r.id===id),target=path+'/'+id;
+      const body=shown.slice(start.index,starts[i+1]?.index);
+      const claim=s.kind==='legacy'?discreteResults[id]:s.kind==='edition'?editionNotes[id][1]:resultNotes[id][0];
+      assert(body.includes(esc(claim)),'Missing claim at '+target);
+      if(expected.length>1)assert(shown.includes('href="'+target+'"'),'Missing jump to '+target);
+      const rows=s.kind?s.rows:s.rules;
+      assert.equal((body.match(/<table class="law-table"/g)||[]).length,Number(rows.length>0),target);
+      const rendered=Array.from(body.matchAll(/<tr class="scheme"[^>]*>[\s\S]*?<\/tr>/g),m=>m[0]);
+      assert.equal(rendered.length,rows.length,target);
+      for(const [j,row] of rows.entries()){
+        const href=s.kind?catalogueLink(s,row):'#theory/'+id+'/'+(j+1);
+        // Some rows come from an earlier paper, or from a different figure.
+        const source=s.kind==='legacy'?discreteSource(s,row).url:s.kind==='edition'
+          ?pageURL(key,row[6]||s.page):pageURL(sourceForLaw(s,row),row[5]||s.page);
+        const rowLinks=links(rendered[j]);
+        assert(rowLinks.has(esc(href)),'Missing link to '+href);
+        assert(rowLinks.has(esc(source)),'Missing source for '+href);
+        assert.match(rendered[j],/<svg\b[^>]*role="img"/,href);
+      }
+      drawings+=rendered.length;
+      total++;
+    }
+  }
+  assert.equal(total,entries.length);
+  for(const [paper,id,other] of [['minimal','alternativeqc','exactqc'],['makary','makreal','makqubit']]){
+    const html=navigate('#papers/'+paper+'/'+id);
+    assert($('#result-'+id).scrolled,'Did not jump to '+id);
+    for(const key of [id,other])assert(html.includes('id="result-'+key+'"'),key);
+  }
+  console.log(base+'index.html:',Object.keys(PAPERS).length,'papers,',total,'results,',drawings,'illustrations and width matrix passed.');
+}

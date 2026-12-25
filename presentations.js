@@ -131,13 +131,13 @@ function coverageGuide(){
     '<p>Each appearance counts once, including examples and derived equations. A drawing may show one instance of a general rule.</p>'+
     '<p>Fully illustrated means every rule in the cited presentation has a diagram. Indexed entries link to the source. Diagram coverage is separate from mathematical completeness and formal verification.</p></details>';
 }
-function editionTable(s,idx=-1){
+function editionTable(s,idx=-1,prefix=''){
   const rows=s.rows.map((r,i)=>{
-    return ruleRow('law-'+i,r[0],r[1],catalogueLink(s,r),
+    return ruleRow(prefix+'law-'+i,r[0],r[1],catalogueLink(s,r),
       lawDrawing(equation(s.name,r))+(r[5]?'<p>'+esc(r[5])+'</p>':''),
       refLink(s.paper,r[6]||s.page,'p. '+(r[6]||s.page)+' ↗'),idx===i);
   });
-  return rows.length?resultRules(s.full?'Equations':'Selected equations',rows):'';
+  return rows.length?resultRules(s.full?'Equations':'Selected equations',rows,'',prefix):'';
 }
 function presentationPage(s,label){
   const idx=s.rows.findIndex(r=>r[0]===label);
@@ -161,8 +161,8 @@ function presentationPage(s,label){
   enableArtwork(s);
   return bindResultRules(idx>=0?'law-'+idx:null);
 }
-function enableArtwork(s){
-  const blocks=el.querySelectorAll('.scheme');
+function enableArtwork(s,root=el){
+  const blocks=root.querySelectorAll('.scheme');
   blocks.forEach((section,i)=>{
     const svg=section.querySelector('svg[role="img"]');
     if(!svg)return;

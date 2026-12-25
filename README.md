@@ -22,6 +22,10 @@ To add a result, edit `normal-data.js`. Reuse an existing citation key when poss
 
 ## Reading a result
 
+[Completeness by paper](https://qc-outreach.github.io/rewrite-zoo/#map/papers) lists papers with indexed results, including related work and limits of completeness. Search by author, title, gate or theorem. Select a paper to read its results and illustrated rules together. The links above the results jump to individual theorems on the same page. [By circuit width](https://qc-outreach.github.io/rewrite-zoo/#map) opens the completeness and minimality matrix.
+
+The paper pages use the same claims, diagrams, corrections and source links as individual presentations. Each result in a paper has a link of the form `#papers/<key>/<result>`. Run `node verify_paper_pages.cjs` to check the index, matrix, citations and illustrated tables in both site layouts.
+
 Each result opens with a linked citation, the claim and the assumptions that determine its scope. One table shows every listed diagram and its conditions. Select a rule name to link to that equation or use SVG to download the diagram. A bookmark takes readers directly to the rule. Further notation and proof references follow the table.
 
 Keep the short statements in `result-notes.js` in sync with the source records. Preserve the width, phase convention, auxiliary wires and any limits on independence when editing a result. Run `node verify_results.cjs` to check the summaries and equation links, together with the catalogue checks below.

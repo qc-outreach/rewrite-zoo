@@ -17,29 +17,16 @@ const problems=[
   ['rev','Completeness',5,'Do the seven reversible equations suffice on five or more bits?','Derivations may use only X, CX and CCX on the original bits, without ancillas.'],
   ['independence','Independence',4,'Is each of the seven reversible equations necessary?','For each rule R1–R7, can the other six derive it? A separating interpretation can establish independence. A bounded search alone cannot.']
 ];
-function paperCard(key,full=false){
+function paperCard(key){
   const p=PAPERS[key];
-  const sets=SETS.filter(s=>s.paper===key),mapped=LANDSCAPE.filter(m=>m.paper===key);
+  const sets=SETS.filter(s=>s.paper===key);
   const links=(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
-  const source=ext(articleURL(p),p.id?'arXiv'+(full?' '+esc(p.id):'')+' ↗':'Source ↗');
-  const citation=esc(p.authors)+(full&&p.venue&&p.venue.includes(String(p.year))?'':' ('+p.year+')')+(full&&p.venue?' · '+esc(p.venue):'');
-  if(!full)return `<section class="record">
+  const source=ext(articleURL(p),p.id?'arXiv ↗':'Source ↗');
+  const citation=esc(p.authors)+' ('+p.year+')';
+  return `<section class="record">
     <h2><a href="#papers/${key}">${esc(p.title)}</a></h2>
     <p class="authors">${citation} ${source}${corrections[key]?' '+refLink('equa',corrections[key],'Correction ↗'):''}</p>
     <details class="record-more"><summary>Results</summary><p>${esc(p.note)}</p><p>${esc(p.scope)}</p><div class="refs">${links}</div></details>
-    </section>`;
-  const resultCount=sets.length+catalogueEntries.filter(s=>s.paper===key&&s.kind==='edition').length+theories.filter(t=>t.paper===key).length;
-  const resultLinks=links?'<div class="refs">'+links+'</div>':'';
-  const coverage=mapped.map(m=>'<a href="#map/'+m.id+'/'+Math.min(3,m.complete)+'">'+esc(m.name)+' · map</a>').join('');
-  const compare=key==='dyadic'||key==='makary'?'<a href="#compare/'+(key==='dyadic'?'cnot':'qubit')+'">Compare minima</a>':'';
-  return `<section class="record">
-    <h1>${esc(p.title)}</h1>
-    <p class="authors">${citation} ${source}</p>
-    <p>${esc(p.note)}</p><p>${esc(p.scope)}</p>
-    ${resultCount>3?'<details class="record-more"><summary>Rule sets and results ('+resultCount+')</summary>'+resultLinks+'</details>':resultLinks}
-    ${formal[key]?'<details class="record-more"><summary>'+(corrections[key]?'Corrections and proof details':'Proof details')+'</summary>'+formalDetails(key)+'</details>':''}
-    ${coverage||compare?'<details class="record-more"><summary>Compare results</summary><div class="refs">'+coverage+compare+'</div></details>':''}
-    <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a><button class="btn" id="copyRecord">${icon('link')} Copy link</button></div>
     </section>`;
 }
 function problemCard(item,full=false) {
@@ -56,11 +43,11 @@ function problemCard(item,full=false) {
 }
 function libraryPage(page,id) {
   const papers=page==='papers', heading=papers?'Papers':'Open problems';
-  const record=papers?paperKey(id):problems.find(p=>p[0]===id);
+  const record=!papers&&problems.find(p=>p[0]===id);
   const flag=`<p class="muted">Open in the cited sources as of ${ZOO_REVIEW}.</p>`;
   if(record){
     el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#${page}">← All ${heading.toLowerCase()}</a></div>
-      ${papers?paperCard(id,true):problemCard(record,true)+flag}</article>`;
+      ${problemCard(record,true)+flag}</article>`;
     $('#copyRecord').onclick=copyLink;
     return;
   }

@@ -109,7 +109,7 @@ function theoriesPage(topic){
 function sourceForLaw(t,rule){
   return (typeof ruleSources!=='undefined'&&ruleSources.get(rule))||t.paper;
 }
-function theoryTable(t,index=-1){
+function theoryTable(t,index=-1,prefix=''){
   const record=byPresentation.get(t.id);
   const rows=t.rules.map((r,i)=>{
     const [label,name]=ruleHeading(t,r,i);
@@ -125,13 +125,13 @@ function theoryTable(t,index=-1){
     let note=basic?'':esc(r[3]);
     if(t.id==='alternativeqc'&&label==='E′')
       note=note.replace('QC rule E','<a href="#theory/exactqc/9">QC rule E</a>');
-    return ruleRow('eq-'+(i+1),label,name,theoryURL(t)+'/'+(i+1),
+    return ruleRow(prefix+'eq-'+(i+1),label,name,theoryURL(t)+'/'+(i+1),
       diagram+formula+(note?'<p>'+note+'</p>':''),
       refLink(paper,r[5]||t.page,citation+' ↗'),index===i);
   });
   const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
   const heading=t.id==='cvfinitephoton'?'Illustrated rule families':record?.full?'Equations':record?'Selected equations':'Examples';
-  return rows.length?resultRules(heading,rows,illustration):'';
+  return rows.length?resultRules(heading,rows,illustration,prefix):'';
 }
 function theoryPage(id,number){
   const t=theoryById(id);

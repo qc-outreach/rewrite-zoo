@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/tree','#rules','#normal-forms','#map','#open','#papers']);
+  ['#families/tree','#rules','#normal-forms','#map/papers','#open','#papers']);
 assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
 assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
