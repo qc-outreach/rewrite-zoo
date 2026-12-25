@@ -48,7 +48,7 @@ const normalForms=(()=>{
           <div class="nf-tabs" role="navigation" aria-label="Purpose">${bar}</div>
           ${focus?`<a class="nf-all" href="${path(category)}">← Back to ${classes[category]}</a>`:
             `<div class="nf-filters"><select aria-label="Circuit family" id="nf-family"><option value="">All circuit families</option>${choices}</select>
-            <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search this category by gate, family or author" placeholder="Gate, family or author"></label></div>`}
+            <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search this category by gate, family or author" placeholder="Gate or author"></label></div>`}
         </div>
         <div id="nf-live" role="status"></div><div id="nf-list"></div>
         <dialog class="nf-detail" aria-labelledby="nf-detail-name"></dialog>
@@ -65,7 +65,7 @@ const normalForms=(()=>{
         return terms.every(t=>t.length===1?(' '+text+' ').includes(' '+t+' '):text.includes(t));
       });
       list.innerHTML=draw(hits);
-      $('#nf-live').textContent=hits.length+' matching normal forms';
+      $('#nf-live').textContent=hits.length+' matching normal form'+(hits.length===1?'':'s');
       const next=new URLSearchParams();
       if(group)next.set('family',group);
       if(q)next.set('q',q);

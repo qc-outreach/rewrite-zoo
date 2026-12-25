@@ -61,7 +61,7 @@ const normalData=(()=>{
   const grt='C [repeat T Hʳ Sˢ ] [optional T H²ᵉ ]';
   add('qubit','cliff','Qubit Clifford','n qubits','Recursive Clifford form',3,shrink+' #ω₈ᵏ',
     'Each pair of Z-normal (L) and X-normal (M) blocks frees one wire.',
-    'Recover a circuit from its action on Paulis.',
+    'Recover a Clifford up to phase from its action on Paulis.',
     'Unique for each exact operator when the scalar ω₈ᵏ is included.',
     ['selinger','Def. 4.3, Props. 5.5 & 6.3',5]);
   add('real','cliff','Real Clifford','n qubits','Typed Clifford form',3,'L₃ M₃ N₂@12 #±1',

@@ -74,6 +74,7 @@ for(const f of forms){
 location.hash='#normal-forms/optimisation?q=Matsumoto';
 normalForms.render('optimisation');
 assert(list.innerHTML.includes('Matsumoto–Amano form'));
+assert.equal($('#nf-live').textContent,'1 matching normal form');
 assert.equal(list.innerHTML.split('<article ').length-1,1);
 assert(gateTree.markup(null).includes('href="#families/all"'));
 console.log(forms.length,'drawings,',sources.size,'sources,',Object.keys(PAPERS).length,'papers total.');
