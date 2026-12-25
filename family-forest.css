@@ -21,6 +21,14 @@
   color:inherit;font:500 4cqw/1.15 "Avenir Next","DM Sans",sans-serif;letter-spacing:-.03em;
   text-shadow:0 2px 12px #11282294
 }
+.ff-intro p{
+  margin-top:.4em;max-width:42ch;font-size:max(15px,1.45cqw);text-wrap:balance;
+  text-shadow:0 1px 3px #051d22,0 1px 9px #051d22
+}
+@media(min-width:581px){
+  .ff-intro{display:grid;grid-template-columns:1fr auto}
+  .ff-intro a{grid-column:2;grid-row:1}
+}
 .ff-intro a,.ff-tree a{color:inherit;text-decoration:none}
 .ff-intro a{font-size:max(15px,1.48cqw);font-weight:570;text-shadow:0 1px 6px #001c1a,0 1px 15px #001c1a;padding:.49em 0}
 .ff-intro a:hover,.ff-tree a:hover{color:var(--ff-gold);text-decoration:underline}

@@ -4,8 +4,9 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/forest','#rules/all','#normal-forms','#map/papers','#open','#papers']);
-assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
+  ['#families/forest','#map/papers','#rules/all','#normal-forms','#open','#papers']);
+assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>([^<]+)/g)].map(m=>m[1].trim()),
+  ['Circuit families','Completeness','Rules','Normal forms','Open problems','Papers']);
 assert(html.includes('class="dawn-view"'));
 const exploreMenu=html.split('<summary>Explore</summary>')[1].split('</details>')[0];
 assert(exploreMenu.includes('href="#sets">Rule sets'));
@@ -27,6 +28,7 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
 assert.doesNotMatch(html,/id="explore-examples"|class="wrap specimen"|feature-equation|featured\.js|plate-(?:prev|next)/);
 assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/forest']);
+assert(intro.includes('>Explore circuit families</a>'));
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
@@ -71,7 +73,9 @@ const noCarousel=hash=>{
   assert.doesNotMatch(markup,/Featured circuit identities|id="explore-examples"|plate-next|feature-equation/);
   return markup;
 };
-assert(noCarousel('#families/forest').includes('Circuit family forest'));
+const forest=noCarousel('#families/forest');
+assert(forest.includes('Circuit family forest'));
+assert(forest.includes('Explore how circuit families are related and where completeness has been proved.'));
 for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/'+t).includes('<circuit-tree'));
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));

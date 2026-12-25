@@ -88,7 +88,7 @@ header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
 .dawn-view #hero .seascape,.dawn-view .fc-page{
   min-height:calc(100svh - var(--zg-top-height) - var(--zg-repos-height) - var(--zg-links-height))
 }
-@media(width < 58rem){
+@media(width < 59rem){
   .dawn-view {--zg-top-height:56px;--zg-repos-height:50px;--zg-links-height:48px}
   .dawn-view header.zg .zg-bar{
     grid-template-rows:minmax(var(--zg-top-height),auto) minmax(var(--zg-repos-height),auto) minmax(var(--zg-links-height),auto);
@@ -103,7 +103,7 @@ header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
     box-shadow:0 -1px var(--line);font-size:.925rem;
   }
 }
-@media(max-width:38rem){
+@media(max-width:40rem){
   .dawn-view{--zg-top-height:52px;--zg-links-height:88px}
   header.zg .zg-links{
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));

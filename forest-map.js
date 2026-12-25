@@ -72,6 +72,7 @@ const forestMap=(()=>{
           <img src="forest-morning-2048.webp" srcset="forest-morning-1280.webp 1280w, forest-morning-2048.webp 2048w" sizes="100vw" alt="" width="2048" height="1152" fetchpriority="high">
         </picture>
         <div class="ff-intro"><h1 id="ff-title">Circuit family forest</h1>
+          <p>Explore how circuit families are related and where completeness has been proved.</p>
           <a href="#families/all">Explore all families →</a>
         </div>
         <svg class="ff-pins" viewBox="0 0 1600 900" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">${pins}</svg>
