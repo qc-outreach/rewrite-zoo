@@ -14,6 +14,12 @@ for(const k of ['sets','rules/all','rules/families','theories','families','map',
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
+  const header=shell.split('<header')[1].split('</header>')[0];
+  const repositories=header.split('class="repo-links"')[1].split('</div>')[0];
+  assert.deepEqual([...repositories.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
+    ['https://github.com/qc-outreach/rewrite-zoo','https://github.com/qc-outreach/EquaCert']);
+  assert.match(repositories,/>Rewrite Zoo /);
+  assert.match(repositories,/>EquaCert /);
   assert.doesNotMatch(shell,/href="#(?:equacert|try)|Try EquaCert/i);
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];

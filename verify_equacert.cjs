@@ -15,7 +15,7 @@ vm.runInContext(`
   const safe=html=>{assert(!/undefined|NaN|\\[object Object\\]/.test(html));return html};
   const ec=equaCert;
   assert.equal(EC_EVIDENCE.cases.length,4);
-  const home=safe(ec.home()), repo='https://github.com/SarahMMMLi/EquaCert';
+  const home=safe(ec.home()), repo='https://github.com/qc-outreach/EquaCert';
   const download=home.split('</a>').find(a=>a.includes('Download EquaCert'));
   assert(download?.includes('href="'+repo+'#run-your-first-example"'));
   assert(home.includes('#equacert/learn')&&home.includes('#equacert/verify/rev/R2'));

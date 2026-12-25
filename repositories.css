@@ -1,0 +1,38 @@
+/* Direct source links in both catalogue headers. */
+header .repo-links,
+header .repo-links > * {display:flex;align-items:center}
+header .repo-links {
+  gap:2rem;
+  color:var(--deep);
+  font:570 1.0625rem/1.35 var(--sans);
+  white-space:nowrap;
+}
+header .repo-links > span {gap:.5rem}
+header .repo-links svg {width:1.32em;height:1.32em}
+header .repo-links a {
+  gap:.375rem;
+  min-height:44px;
+  color:var(--accent);
+  text-decoration:none;
+}
+header .repo-links a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.25em}
+header .repo-links a:focus-visible {outline-offset:2px}
+header .repo-links a span {font:normal 1em/1 sans-serif}
+
+/* The alternate catalogue has its own single-row menu. */
+.bar .repo-links {margin-left:1rem;font-size:1rem;gap:1.25rem}
+@media(max-width:76rem){
+  .bar .repo-links {margin-left:.5rem;gap:1rem}
+}
+@media(max-width:46rem){
+  .bar .repo-links {flex-basis:100%;margin-left:0;justify-content:center}
+}
+@media(max-width:38rem){
+  header .repo-links {font-size:1rem;gap:clamp(1rem,5.5vw,1.75rem)}
+  header .repo-links > span {gap:.375rem}
+  header .repo-links a {gap:.2rem}
+}
+@media(width < 375px){
+  header .repo-links svg {width:1.15em;height:1.15em}
+  header .repo-links a span {display:none}
+}

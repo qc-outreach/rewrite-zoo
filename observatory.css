@@ -4,7 +4,6 @@
   --line:#dde5e4;--wash:#edf6f3;--serif:var(--display);
 }
 .dawn-view header.zg{max-width:none;padding:0}
-.dawn-view header .zg-bar{min-height:70px;border:0}
 .dawn-view .zg .zg-brand{font-size:1.2rem;font-weight:600;letter-spacing:-.04em}
 .dawn-view .zg .zg-brand img{flex:none}
 .dawn-view .zg :focus-visible{outline-color:var(--accent)}
@@ -35,7 +34,6 @@
   .dawn-view .home-actions{justify-content:center}
   .dawn-view .home-explore{padding-inline:16px}
   .dawn-view .intro p{text-wrap:balance}
-  .dawn-view header .zg-bar{min-height:62px}
 }
 @media(max-width:650px){
   .dawn-view .zg .zg-brand{font-size:1.07rem;gap:7px}
@@ -46,11 +44,27 @@
   .dawn-view .zg .zg-brand img{width:26px}
 }
 
-/* Keep the primary destinations visible alongside the full tools menu. */
+/* The first row pairs the site name with source links. Keep navigation separate. */
+.dawn-view {--zg-top-height:66px;--zg-links-height:52px;--zg-repos-height:0px}
+.dawn-view header.zg .zg-bar {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:minmax(var(--zg-top-height),auto) minmax(var(--zg-links-height),auto);
+  gap:0 2rem;
+  border:0;
+}
+header.zg .zg-identity {
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  align-self:stretch;
+  box-shadow:0 1px var(--line);
+}
 header.zg .zg-links{
   display:flex;align-items:center;justify-content:space-between;
-  flex:1;max-width:39rem;gap:1rem;
-  font-size:.96rem;font-weight:510;letter-spacing:-.012em;
+  max-width:50rem;gap:1rem;
+  font-size:1rem;font-weight:510;letter-spacing:-.012em;
 }
 header.zg .zg-links a{
   display:inline-flex;align-items:center;justify-content:center;gap:.32rem;
@@ -70,43 +84,27 @@ header.zg .zg-links a:is(:hover,[aria-current])::after{
 header.zg .zg-links a:focus-visible{outline-offset:1px}
 header.zg .zg-top{gap:1.25rem}
 header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
-@media(min-width:60rem){
-  .dawn-view header.zg .zg-bar{gap:clamp(1.25rem,2.4vw,2.75rem)}
-  header.zg .zg-top{position:relative}
-  header.zg .zg-top::before{
-    content:"";width:1px;height:1.25rem;background:var(--edge);
-    position:absolute;left:clamp(-1.375rem,-1.2vw,-.625rem)
-  }
+/* Subtract the same header rows that are present at each breakpoint. */
+.dawn-view #hero .seascape,.dawn-view .fc-page{
+  min-height:calc(100svh - var(--zg-top-height) - var(--zg-repos-height) - var(--zg-links-height))
 }
-@media(min-width:60rem) and (max-width:77rem){
-  header.zg .zg-findword{display:none}
-  header.zg .zg-top{gap:.7rem}
-  header.zg .zg-links{font-size:.92rem;gap:.6rem}
-}
-@media(min-width:60rem) and (max-width:71rem){
-  header.zg .zg-longname{display:none}
-  header.zg .zg-shortname{display:inline}
-  .dawn-view header.zg .zg-brand{font-size:1.08rem}
-}
-/* Narrow screens keep all links on screen without horizontal scrolling. */
-@media(width < 60rem){
-  .dawn-view{--zg-top-height:58px;--zg-links-height:44px}
+@media(width < 58rem){
+  .dawn-view {--zg-top-height:56px;--zg-repos-height:50px;--zg-links-height:48px}
   .dawn-view header.zg .zg-bar{
-    display:grid;grid-template-columns:1fr auto;
-    grid-template-rows:minmax(var(--zg-top-height),auto) auto;gap:0;
+    grid-template-rows:minmax(var(--zg-top-height),auto) minmax(var(--zg-repos-height),auto) minmax(var(--zg-links-height),auto);
+    gap:0;
   }
-  header.zg .zg-top{grid-area:1 / 2;gap:.85rem}
+  header.zg .zg-identity{display:contents}
   header.zg .zg-brand{justify-self:start}
+  header.zg .zg-top{grid-area:1 / 2;gap:.85rem}
+  header.zg .repo-links{grid-area:2 / 1 / 3 / -1;justify-content:center}
   header.zg .zg-links{
-    grid-column:1 / -1;max-width:none;gap:.6rem;
+    grid-column:1 / -1;max-width:none;gap:.35rem;align-self:stretch;
     box-shadow:0 -1px var(--line);font-size:.925rem;
-  }
-  .dawn-view #hero .seascape,.dawn-view .fc-page{
-    min-height:calc(100svh - var(--zg-top-height) - var(--zg-links-height))
   }
 }
 @media(max-width:38rem){
-  .dawn-view{--zg-top-height:54px;--zg-links-height:88px}
+  .dawn-view{--zg-top-height:52px;--zg-links-height:88px}
   header.zg .zg-links{
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     gap:0;font-size:clamp(.83rem,3.8vw,.94rem);
@@ -120,5 +118,5 @@ header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
   header.zg .zg-top{gap:0}
 }
 @media(max-width:38rem) and (max-height:47rem) and (orientation:portrait){
-  #hero .seascape .intro{padding-top:clamp(7.5rem,calc(100svh - 30rem),61vw)}
+  #hero .seascape .intro{padding-top:clamp(5.5rem,calc(100svh - 32rem),61vw)}
 }

@@ -4,7 +4,7 @@ const equaCert = (() => {
   const base='#equacert', url=s=>base+(s?'/'+s:'');
   const paper='https://arxiv.org/abs/2612.27300', archive='https://zenodo.org/records/24562505/files/equacert-proofs.zip?download=1';
   const sections=[['','Overview'],['learn','Exercises'],['verify','Proofs'],['cases','Case studies'],['run','Setup'],['start','Starter project']];
-  const repository='https://github.com/SarahMMMLi/EquaCert';
+  const repository='https://github.com/qc-outreach/EquaCert';
   const github=repository+'/blob/main/', quickstart=repository+'#run-your-first-example';
   const proofIndex=github+'docs/PROOFS.md';
   // The archived excerpts use file paths and line numbers from this exact revision.
