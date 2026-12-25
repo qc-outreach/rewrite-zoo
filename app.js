@@ -443,6 +443,10 @@ function route(){
     page='paper-index';
     titles[page]='Completeness by paper';
   }
+  else if(page==='map'&&id==='matrix'){
+    matrixPages.index();
+    titles.map='Completeness by matrix dimension';
+  }
   else if(page==='map')mapPage(id,label);
   else if(page==='compare')comparePage(id);
   else if(page==='papers'&&paperKey(id)){

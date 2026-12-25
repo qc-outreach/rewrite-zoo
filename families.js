@@ -24,6 +24,7 @@ function familyDetail(id){
     ${result?'<div class="refs">'+result+'</div>':''}
     ${f.group?`<h2>Matrix presentation</h2>
       <p><strong>${esc(f.group)}</strong> ${esc(f.matrix)}</p>
+      ${matrixPages.family(id)}
       <p>The group description allows up to one clean ancilla. ${refLink('equa',4,'Figure 2 ↗')}</p>`:''}
     ${notation.length?'<p class="fr-notation">'+esc(notation.join(' · '))+'</p>':''}
     ${f.group?`<details class="fr-related"><summary>Matrix generators</summary>

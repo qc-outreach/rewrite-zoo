@@ -19,6 +19,7 @@ const proofRecords = {
   // Numbers follow docs/PROOFS.md. An archive entry alone conveys no review.
   releaseReview: {
     revision: '3e47983c4cf53e3f85b8d48f6071206b7d050ea1',
+    matrix: {mlgrey:1, mlgauss:2, mlorth:3, mlscaled:3, mlpi:4, mlclem:5},
     complete: {
       selinger:6, prime:7, stabilizer:8, acr:9,
       affine0:10, affine:10, affquadratic:10, affcubic:10,
@@ -28,6 +29,51 @@ const proofRecords = {
     minimal: {qubit:16, real:16, qutrit:16, ct:16, cs:16, cnot:16}
   },
   approvals: {},
+  // Table 1, rows 1–5. These certificates do not fill circuit-width cells.
+  matrix: {
+    "mlgrey": {
+      "source": "archive",
+      "title": "Greylyn · Cyclotomic unitaries",
+      "scope": "Uₙ(𝔻[ω]), 1 ≤ n ≤ 4. Table 3.1 with the two-level swap included.",
+      "agda": "Agda/Examples/Groups/Clifford+T-2qubit-TwoLevel/MainTheorem.agda#L54",
+      "lean": "Lean/QCert/Greylyn/Theorem.lean#L21"
+    },
+    "mlgauss": {
+      "source": "archive",
+      "title": "Bian–Selinger · Gaussian dyadics",
+      "scope": "Uₙ(𝔻[i]), all positive dimensions. Figure 1 uses K = ω⁻¹H.",
+      "agda": "Agda/Examples/Groups/Clifford+CS-TwoLevel/MainTheorem.agda#L52",
+      "lean": "Lean/QCert/BianSelingerUn/Theorem.lean#L18"
+    },
+    "mlorth": {
+      "source": "archive",
+      "title": "Li–Ross–Selinger · Dyadic orthogonal matrices",
+      "scope": "Oₙ(𝔻), all positive dimensions. Table 1 with four-level K.",
+      "agda": "Agda/Examples/Groups/CCX+HH-TwoLevel/MainTheorem.agda#L55",
+      "lean": "Lean/QCert/LiRossSelinger/Theorem.lean#L39"
+    },
+    "mlscaled": {
+      "source": "archive",
+      "title": "Li–Ross–Selinger · Scaled integral matrices",
+      "scope": "Lₙ for even n ≥ 2. Tables 1 and 2 including the repaired (7d).",
+      "agda": "Agda/Examples/Groups/CCX+HH-TwoLevel/MainTheorem.agda#L87",
+      "lean": "Lean/QCert/LiRossSelinger/Theorem.lean#L56"
+    },
+    "mlpi": {
+      "source": "archive",
+      "title": "Fang–Heunen–Kaarsgaard · Hadamard-Π",
+      "scope": "Oₙ(ℤ[1/√2]), all positive dimensions. Figure 6 with the repaired completeness proof.",
+      "agda": "Agda/Examples/Groups/Real-Clifford+CH-TwoLevel/MainTheorem.agda#L68",
+      "lean": "Lean/QCert/HadamardPi/Theorem.lean#L27"
+    },
+    "mlclem": {
+      "source": "archive",
+      "title": "Clément · Real orthogonal matrices",
+      "scope": "Oₙ(ℤ[1/√2]), all positive dimensions. Lean includes (22) at n = 2. Agda encodes reverse pairs by conjugation.",
+      "agda": "Agda/Examples/Groups/Real-Clifford+CH-TwoLevel-Clement/Thesis/MainTheorem.agda#L51",
+      "lean": "Lean/QCert/Clement2019/Theorem.lean#L37"
+    }
+  },
   results: {
     acr: {
       "source": "archive",

@@ -5,7 +5,7 @@
 const FRAGMENTS = {
   ct: {
     name:'Clifford+T', gates:'H, T, CZ', kind:'matrix',
-    group:'Uₙ(𝔻[ω])', generators:'ω[a], H[a,b]',
+    group:'Uₙ(𝔻[ω])', generators:'ω[a], X[a,b], H[a,b]',
     status:'k ≤ 2', href:'#set/ct',
     circuit:'EquaCert checks completeness on one and two qubits. Figure 6 lists three or more qubits as open.',
     matrix:'EquaCert checks the matrix presentation through dimension four. Figure 6 lists dimensions five and above as open.',
@@ -49,7 +49,7 @@ const FRAGMENTS = {
   },
   tofhad: {
     name:'Toffoli–Hadamard', gates:'H, Z, CZ, CCZ', kind:'matrix',
-    group:'Lₙ', generators:'(−1)[a], (H ⊗ H)[a,b,c,d], Iₙ⁄₂ ⊗ H',
+    group:'Lₙ', generators:'(−1)[a], X[a,b], (H ⊗ H)[a,b,c,d], Iₙ⁄₂ ⊗ H',
     status:'k ≤ 3', href:'#map/tofhad/3',
     circuit:'EquaCert checks widths one to three. The three-qubit presentation includes r_K. Figure 6 lists larger widths as open.',
     matrix:'EquaCert checks the presentation of Lₙ for even n. Its elements are real orthogonal matrices M / 2^(q/2) with integer M and a common nonnegative integer exponent q.',
@@ -73,7 +73,7 @@ const FRAGMENTS = {
   },
   fullreal: {
     name:'Real', gates:'H, Z, CZ, CCZ, CH', kind:'matrix',
-    group:'Oₙ(𝔻[√2])', generators:'(−1)[a], H[a,b]',
+    group:'Oₙ(𝔻[√2])', generators:'(−1)[a], X[a,b], H[a,b]',
     status:'k ≤ 2', href:'#fragment/fullreal',
     circuit:'EquaCert checks widths one and two. Figure 6 marks width three as open and does not treat larger widths.',
     matrix:'EquaCert checks the matrix presentation at every dimension n. Section 5.1 explains how the proof was repaired using Clément’s case analysis.',
@@ -81,7 +81,7 @@ const FRAGMENTS = {
   },
   gaussian: {
     name:'Gaussian', gates:'ωH, S, CZ, CCZ', kind:'matrix',
-    group:'Uₙ(𝔻[i])', generators:'i[a], (ωH)[a,b]',
+    group:'Uₙ(𝔻[i])', generators:'i[a], X[a,b], (ω⁻¹H)[a,b]',
     status:'Open from k = 4', href:'#fragment/gaussian',
     circuit:'Figure 6 does not treat widths one to three. It lists circuit completeness from four qubits onwards as open.',
     matrix:'EquaCert checks a presentation of the unitary group over the Gaussian dyadic numbers for every dimension n.',

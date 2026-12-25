@@ -22,7 +22,7 @@ function paperCard(key){
   if(paperCards.has(key))return paperCards.get(key);
   const p=PAPERS[key];
   const sets=SETS.filter(s=>s.paper===key);
-  const links=(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
+  const links=matrixPages.links(key)+(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
   const source=ext(articleURL(p),p.id?'arXiv ↗':'Source ↗');
   const citation=esc(p.authors)+' ('+p.year+')';
   const card=`<section class="record">
@@ -83,7 +83,7 @@ function libraryPage(page,id) {
       if(evidence==='Other references'&&catalogueSources.has(x))return false;
       if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
       if(!words[0])return true;
-      const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+',PAPERS.equa.short];
+      const hay=papers?[...Object.values(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+',PAPERS.equa.short];
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });

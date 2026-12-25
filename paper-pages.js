@@ -12,14 +12,16 @@ const paperPages=(()=>{
   }
 
   function views(byPaper){
+    const matrix=byPaper==='matrix';
     return `<div class="paper-views" role="navigation" aria-label="Browse completeness">
-      <a href="#map/papers"${byPaper?' aria-current="page"':''}>By paper</a>
-      <a href="#map"${byPaper?'':' aria-current="page"'}>By circuit width</a>
+      <a href="#map/papers"${byPaper===true?' aria-current="page"':''}>By paper</a>
+      <a href="#map"${byPaper===false?' aria-current="page"':''}>By circuit width</a>
+      <a href="#map/matrix"${matrix?' aria-current="page"':''}>By matrix dimension</a>
     </div>`;
   }
   const link=key=>'#papers/'+key;
   const optical=['cvpassiveminimal','cvvacuum','cvfinitephoton'];
-  const researchKeys=()=>Object.keys(PAPERS).filter(key=>key==='cvheurtel'||entries(key).length)
+  const researchKeys=()=>Object.keys(PAPERS).filter(key=>key==='cvheurtel'||entries(key).length||matrixLibrary.forPaper(key).length)
     .sort((a,b)=>PAPERS[b].year-PAPERS[a].year||PAPERS[a].short.localeCompare(PAPERS[b].short));
   // The fragment record and ordered-wire results have no separate gallery tables.
   const additional=key=>key==='makary'?[
@@ -29,11 +31,11 @@ const paperPages=(()=>{
   let items;
   function index(){
     items??=researchKeys().map(key=>{
-      const p=PAPERS[key],list=[...entries(key),...additional(key)];
+      const p=PAPERS[key],list=[...entries(key),...additional(key),...matrixLibrary.forPaper(key)];
       const n=list.length||(key==='cvheurtel'?optical.length:0);
       const related=n===1&&list[0].topic&&list[0].topic.status!=='complete';
-      const keywords=[p.title,p.authors,p.year,p.id,p.topic,p.note,p.scope,
-        ...list.flatMap(s=>[s.name,s.family,s.gates,s.topic?.theorem,s.topic?.model,
+      const keywords=[p.title,p.authors,p.year,p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
+        ...list.flatMap(s=>[s.name,s.family,s.gates,s.group,s.where,s.range,s.topic?.theorem,s.topic?.model,
           ...(resultNotes[s.id]||editionNotes[s.id]||[discreteResults[s.id]])])];
       const row=`<a class="paper-item" href="${link(key)}">
         <span class="paper-year">${p.year}</span>
@@ -104,7 +106,7 @@ const paperPages=(()=>{
     return `<section class="paper-result" id="result-${id}" aria-labelledby="papers/${paper}/${id}" tabindex="-1">
       <h2 id="papers/${paper}/${id}">${esc(s.name)}</h2>
       <div class="paper-locator">${esc(type)} · ${where}${proof?' · '+proof:''}${proofStatus.forEntry(id)}</div>
-      ${resultText(claim,definitions)}${sourceDisclosure(id)}
+      ${matrixPages.mode(id)}${resultText(claim,definitions)}${sourceDisclosure(id)}
       ${table}
       <div class="paper-return"><a href="${s.href}">View this result separately →</a>
         ${multiple?'<a href="'+link(paper)+'">Back to results ↑</a>':''}</div>
@@ -126,14 +128,15 @@ const paperPages=(()=>{
     }
     if(key==='equa'){
       return `<div class="paper-scopes"><h2>Circuit completeness by fragment</h2>
-        <p>${refLink(key,12,'Figure 6 ↗')} · Width counts circuit wires. Matrix results are listed separately in the fragment records.</p>
+        <p>${refLink(key,12,'Figure 6 ↗')} · Width counts circuit wires. <a href="#map/matrix">Browse matrix presentations by dimension.</a></p>
         <dl>${Object.entries(FRAGMENTS).map(([id,f])=>`<div${id==='integral'?' id="result-integral" tabindex="-1"':''}><dt><a href="#fragment/${id}">${esc(f.name)}</a></dt><dd>${esc(f.circuit)}${id==='integral'?proofStatus.mark(id)+sourceDisclosure('integral'):''}</dd></div>`).join('')}</dl></div>`;
     }
     return '';
   }
 
   function render(key,target){
-    const p=PAPERS[key],list=entries(key),all=[...list,...additional(key)],many=all.length>1;
+    const p=PAPERS[key],list=entries(key),matrices=matrixLibrary.forPaper(key);
+    const all=[...list,...additional(key),...matrices],many=all.length>1;
     const active=all.find(s=>s.id===target);
     const citation=esc(p.authors)+(p.venue?.includes(String(p.year))?'':' ('+p.year+')')+(p.venue?' · '+esc(p.venue):'');
     const source=ext(articleURL(p),p.id?'arXiv '+esc(p.id)+' ↗':'Source ↗');
@@ -141,18 +144,19 @@ const paperPages=(()=>{
       <strong>${all.length} results</strong>
       ${all.map(s=>`<a href="${link(key)}/${s.id}">${esc(s.name)}</a>`).join('')}
     </div>`:'';
-    const back=list.length||key==='cvheurtel'?'<a href="#map/papers">← Completeness</a>':'';
+    const back=all.length||key==='cvheurtel'?'<a href="#map/papers">← Completeness</a>':'';
     const proof=formal[key]?`<details class="record-more"><summary>Formal verification</summary>${formalDetails(key)}</details>`:'';
     el.innerHTML=`<article class="sub research theory-detail result-page publication paper-page" id="papers/${key}">
-      <div class="crumb">${back}<a href="#papers">${back?'All papers':'← All papers'}</a></div>
+      <div class="crumb">${back}${matrixPages.back(key)}<a href="#papers">${back?'All papers':'← All papers'}</a></div>
       <h1>${esc(p.title)}</h1>
       <p class="authors">${citation} ${source}</p>
       ${jumps}
-      ${many||!list.length?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
+      ${list.length>1||(!list.length&&!matrices.length)?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       ${proof}
       ${list.map(s=>section(s,many)).join('')}
       ${sourceScopes(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
-      ${all.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
+      ${matrices.map(s=>matrixPages.section(s,many)).join('')}
+      ${list.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a></div>
     </article>`;
     for(const s of list)enableArtwork(s,$('#result-'+s.id));

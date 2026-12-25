@@ -17,14 +17,14 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
 const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 for(const base of ['','preview/']){
-  const {sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {matrixLibrary,proofStatus,sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
 
   assert.equal(PAPERS.equa.short,'Bian, Li et al.');
@@ -81,15 +81,22 @@ for(const base of ['','preview/']){
     if(key==='equa'){
       for(const f of Object.values(FRAGMENTS))assert(shown.includes(esc(f.circuit)),f.name);
     }
-    const expected=entries.filter(s=>s.paper===key);
+    const expected=[...entries.filter(s=>s.paper===key),...matrixLibrary.forPaper(key)];
     const starts=Array.from(shown.matchAll(/<section\b[^>]*\sid="result-([^"]+)"[^>]*>/g));
     assert.deepEqual(starts.map(m=>m[1]).sort(),expected.map(s=>s.id).sort(),path);
     for(const [i,start] of starts.entries()){
       const id=start[1],s=expected.find(r=>r.id===id),target=path+'/'+id;
       const body=shown.slice(start.index,starts[i+1]?.index);
-      const claim=s.kind==='legacy'?discreteResults[id]:s.kind==='edition'?editionNotes[id][1]:resultNotes[id][0];
+      const claim=s.group&&s.claim?s.claim:s.kind==='legacy'?discreteResults[id]:s.kind==='edition'?editionNotes[id][1]:resultNotes[id][0];
       assert(body.includes(esc(claim)),'Missing claim at '+target);
       if(expected.length>1)assert(shown.includes('href="'+target+'"'),'Missing jump to '+target);
+      if(matrixLibrary.rows.includes(s)){
+        assert.equal((body.match(/<th scope="row">/g)||[]).length,s.rules.length,target);
+        assert(body.includes(esc(s.range))&&body.includes('href="#map/matrix"'),target);
+        assert(links(body).has(esc(s.url||pageURL(key,s.at))),target);
+        assert(body.includes('data-proof-id="'+id+'"'),target);
+        continue;
+      }
       const rows=s.kind?s.rows:s.rules;
       assert.equal((body.match(/<table class="law-table"/g)||[]).length,Number(rows.length>0),target);
       const rendered=Array.from(body.matchAll(/<tr class="scheme"[^>]*>[\s\S]*?<\/tr>/g),m=>m[0]);
@@ -108,6 +115,49 @@ for(const base of ['','preview/']){
       total++;
     }
   }
+  // The dimension index links to paper sections, never to wire counts.
+  const verified=new Set(['mlgrey','mlgauss','mlorth','mlscaled','mlpi','mlclem']);
+  assert(index.has('#map/matrix'));
+  assert(links(navigate('#map')).has('#map/matrix'));
+  const all=navigate('#map/matrix');
+  assert.match(all,/href="#map\/matrix" aria-current="page"/);
+  const items=links($('#ml-list').innerHTML);
+  assert.equal(items.size,matrixLibrary.all.length);
+  for(const s of matrixLibrary.all){
+    const href='#papers/'+s.paper+'/'+s.id;
+    assert(index.has('#papers/'+s.paper)&&items.has(href),href);
+    const html=navigate(href);
+    assert($('#result-'+s.id).scrolled,href);
+    if(s.existing)continue;
+    assert.equal(proofStatus.state(s.id)==='human',verified.has(s.id),href);
+    assert.equal(proofStatus.state(s.id,'complete',2),'none',href+' counted as two wires');
+    if(s.note){
+      assert(html.includes('data-note-for="'+s.id+'"><summary>'+s.note[0]+'</summary>'));
+      assert(!visible(html).includes(esc(s.note[2]))&&html.includes(esc(s.note[2])));
+      for(const [url] of s.note[4])assert(links(html).has(esc(url)),url);
+    }
+  }
+  for(const n of [1,2,3,4,5,8,9,16]){
+    navigate('#map/matrix?n='+n);
+    const list=$('#ml-list').innerHTML;
+    for(const [id,show] of Object.entries({mlgrey:n<=4,mlscaled:n%2===0,mlorth:true,mlthree:n===3,
+      mlfour:n===4,mleight:n===8,mlpairs:n>=8,mlreduced:n>=4,mlcomplex:n>=2,mlrot:n>=3})){
+      assert.equal(list.includes('/'+id+'?n='+n+'"'),show,id+' at dimension '+n);
+    }
+  }
+  navigate('#map/matrix?n=0');
+  assert.equal($('#ml-list').innerHTML,'');
+  $('#ml-clear').onclick();
+  assert.equal(links($('#ml-list').innerHTML).size,items.size);
+  navigate('#map/matrix?q=Greylyn');
+  assert($('#ml-list').innerHTML.includes('/mlgrey'));
+  assert(navigate('#papers/dyadicorthogonal/mlscaled?n=4').includes('href="#map/matrix?n=4"'));
+  navigate('#map/matrix?n=4&q=Selinger');
+  const filteredResult='#papers/dyadicorthogonal/mlscaled?n=4&q=Selinger';
+  assert($('#ml-list').innerHTML.includes(esc(filteredResult)));
+  assert(navigate(filteredResult).includes(esc('#map/matrix?n=4&q=Selinger')));
+  navigate('#map/papers?q=m-level');
+  assert($('.paper-list').innerHTML.includes('href="#papers/greylyn"'));
   // Correction history is opt-in. The usable rule and its premises remain visible.
   for(const [id,record] of Object.entries(sourceNotes)){
     const s=entries.find(x=>x.id===id);
@@ -140,5 +190,5 @@ for(const base of ['','preview/']){
     assert($('#result-'+id).scrolled,'Did not jump to '+id);
     for(const key of [id,other])assert(html.includes('id="result-'+key+'"'),key);
   }
-  console.log(base+'index.html:',Object.keys(PAPERS).length,'papers,',total,'results,',drawings,'illustrations and width matrix passed.');
+  console.log(base+'index.html:',Object.keys(PAPERS).length,'papers,',total,'results,',drawings,'illustrations,',items.size,'matrix presentations and width matrix passed.');
 }

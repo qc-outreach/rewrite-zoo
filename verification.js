@@ -23,13 +23,16 @@ const proofStatus=(()=>{
   const scopeLabels={controlledonewire:'Thm 3.33',cnotcat:'Prop. C.26',integral:'3 qubits',
     bscs:'3 qubits',tofhad:'3 qubits',bst:'2 qubits'};
   const scope=(id,kind)=>kind==='complete'?scopeLabels[id]||terms.complete:terms[kind];
+  const matrixRecord=id=>Object.hasOwn(proofRecords.matrix||{},id)?proofRecords.matrix[id]:null;
   function record(id,kind){
+    if(matrixRecord(id))return matrixRecord(id);
     return kind==='minimal'&&Object.hasOwn(proofRecords.indexedMinimal||{},id)?
       proofRecords.indexedMinimal[id]:results[id];
   }
   const eligible=(id,kind,w)=>{
     if(!['complete','minimal'].includes(kind))return false;
     const entry=record(id,kind);
+    if(matrixRecord(id))return kind==='complete'&&w===0;
     if(!Object.hasOwn(results,id)&&!(kind==='minimal'&&entry?.indexedOnly))return false;
     if(!Number.isInteger(w)||w<0)return false;
     // A new index entry is evidence only for its stated scope. Never infer
@@ -47,6 +50,7 @@ const proofStatus=(()=>{
   function releaseEntry(id,kind){
     if(!releaseReview||record(id,kind).source!=='archive'||
        releaseReview.revision!==sources.archive.revision)return;
+    if(matrixRecord(id))return releaseReview.matrix?.[id];
     return releaseReview[kind]?.[id];
   }
   // No automatic promotion on merge or on a successful Actions run.
