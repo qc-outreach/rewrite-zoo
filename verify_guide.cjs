@@ -7,7 +7,7 @@ assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   ['#families/forest','#rules','#normal-forms','#map/papers','#open','#papers']);
 assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
 assert(html.includes('class="dawn-view"'));
-for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
+for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
 for(const k of ['sets','rules','theories','families','map','compare','papers','open','about','contribute']){
