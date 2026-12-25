@@ -15,7 +15,7 @@ on:
 permissions:
   contents: write
   pages: write
-  deployments: read
+  actions: read
 
 concurrency:
   group: equacert-proof-sync
@@ -47,26 +47,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          request_build() {
-            for delay in 5 15 30; do
-              if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then return 0; fi
-              sleep "$delay"
-            done
-            return 1
-          }
           if git diff --quiet -- verification-sync.js; then
             echo "Verification records are current."
-            # Retry a missed build after a successful push and a Pages outage.
-            if [[ "$(git log -1 --format=%s)" == "Sync checked EquaCert declarations" ]]; then
-              live=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" --jq '.[0].sha')
-              if [[ "$live" != "$GITHUB_SHA" ]]; then request_build; fi
-            fi
-            exit 0
+            # A previous bot push could have succeeded during a Pages outage.
+            if [[ "$(git log -1 --format=%s)" != "Sync checked EquaCert declarations" ]]; then exit 0; fi
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- verification-sync.js
+            git commit -m "Sync checked EquaCert declarations" -- verification-sync.js
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+            sleep 10
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- verification-sync.js
-          git commit -m "Sync checked EquaCert declarations" -- verification-sync.js
-          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
-          # Pushes with GITHUB_TOKEN do not trigger a branch Pages build.
-          request_build
+          # Request a branch build only if Pages has not already picked up
+          # this revision. A newer main has its own build and includes our data.
+          sha=$(git rev-parse HEAD)
+          for delay in 5 15 30; do
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [[ "$latest" != "$sha" ]]; then exit 0; fi
+            built=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&per_page=30" \
+              --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment") |
+                     select(.status != "completed" or .conclusion == "success")] | length')
+            if [[ "$built" -gt 0 ]]; then
+              echo "Pages has already picked up this revision."
+              exit 0
+            fi
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then exit 0; fi
+            sleep "$delay"
+          done
+          exit 1
