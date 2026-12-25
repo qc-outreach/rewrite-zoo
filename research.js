@@ -40,7 +40,7 @@ function problemCard(item,full=false) {
   if(!full)return `<section class="record"><h2><a href="#open/${id}">${title}</a></h2><p>${detail}</p></section>`;
   return `<section class="record"><div class="overline">${kind} · ${width}${id==='independence'?'':'+'} wires</div>
     <h1>${title}</h1><p>${detail}</p>
-    <div class="refs">${refLink('equa',row==='rev'?13:12,row==='rev'?'Bian et al. · §6':'Bian et al. · Figure 6')}
+    <div class="refs">${refLink('equa',row==='rev'?13:12,PAPERS.equa.short+(row==='rev'?' · §6':' · Figure 6'))}
     <a href="${path}">Width map</a>${m.set?'<a href="#set/'+row+'">Equations</a>':'<a href="#papers/'+m.paper+'">Source paper</a>'}</div>
     <div class="refs record-actions"><a href="#contribute/update/${id}">Report progress</a></div>
     </section>`;

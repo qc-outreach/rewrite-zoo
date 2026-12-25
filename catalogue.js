@@ -15,7 +15,7 @@ const PAPERS = {
   equa: {
     title: 'EquaCert: Verifying Completeness Results for Quantum Circuits in Agda',
     authors: 'Xiaoning Bian, Sarah Meng Li, John van de Wetering and Yuan Feng',
-    short: 'Bian et al.', venue: 'Preprint', year: 2026, id: '2612.27300',
+    short: 'Bian, Li et al.', venue: 'Preprint', year: 2026, id: '2612.27300',
     note: 'Table 1 catalogues formal proofs. Section 6 proves completeness for reversible circuits on up to four wires without ancillas.'
   },
   li: {

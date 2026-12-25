@@ -27,9 +27,11 @@ for(const base of ['','preview/']){
   const {sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
 
+  assert.equal(PAPERS.equa.short,'Bian, Li et al.');
   // Theory entries also present in the rule catalogue are a single result.
   const entries=[...catalogueEntries.filter(s=>s.kind!=='topic'),...theories];
   const index=links(visible(navigate('#map/papers')+$('.paper-list').innerHTML));
+  assert($('.paper-list').innerHTML.includes('Bian, Li et al.'),'EquaCert credit in the paper list');
   assert(index.has('#map'),'Width matrix unavailable from Completeness');
   for(const key of new Set(['cvheurtel',...entries.map(s=>s.paper)])){
     assert(index.has('#papers/'+key),'Missing paper '+key);
@@ -55,7 +57,7 @@ for(const base of ['','preview/']){
     const info=$('#mapInfo').innerHTML;
     assert(links(visible(info)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
     assert.doesNotMatch(info,/href="#(?:theory|presentation)\//,m.id);
-    if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian et al. · Figure 6'),m.id);
+    if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li et al. · Figure 6'),m.id);
   }
 
   let total=0,drawings=0;

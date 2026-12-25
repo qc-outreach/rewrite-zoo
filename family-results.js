@@ -13,12 +13,12 @@ groupFamily('qubit','Qubit Clifford','qubit','qubit makqubit selinger orderedQ',
 groupFamily('real','Real Clifford','qubit','real makreal stabilizer orderedR','',
   'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/real');
 groupFamily('ct','Clifford+T','qubit','ct bst','normal rigdiscrete signaturewidth',
-  'Bian et al. list completeness for three or more qubits as open for this fixed gate set.');
+  'Bian, Li et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','cnot acr dyadic','',
   'This family includes X. The phase gate Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3.','#compare/cnot');
 groupFamily('cxr','CNOT + Rₖ','qubit','cxr cxt','',
   'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.','#compare/cnot');
-groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian et al. list completeness beyond three qubits as open.');
+groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian, Li et al. list completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
 groupFamily('tofhad','Toffoli–Hadamard','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. At three qubits the presentation includes r_K.');
@@ -189,7 +189,7 @@ function familyEntry(group,key){
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'Complete at all widths for reversible affine maps without added phases at every prime dimension.'};
   if(key==='tofhad'||key==='bscs'){
     const scope=key==='tofhad'?'The seven laws on three qubits supplement the paired-Hadamard equations including r_K.':'Seventeen relation families for three qubits with K = exp(−iπ/4)H and adjacent CS.';
-    const claim=scope+' Figure 6 of Bian et al. lists the smaller widths separately and leaves larger widths open.';
+    const claim=scope+' Figure 6 of '+PAPERS.equa.short+' lists the smaller widths separately and leaves larger widths open.';
     return {...base,paper:key,label:familyEdition(key).gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
   }
   if(f.href.startsWith('#map/')){
@@ -210,7 +210,7 @@ function familyRow(g,key){
   const label=primary==='#papers/'+row.paper?esc(row.label):`<a href="${primary}">${esc(row.label)}</a>`;
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
     `<a class="fr-alt" href="${row.href}">${esc(row.action)} →</a>`:'';
-  const widthSource=key==='tofhad'||key==='bscs'?'<small>'+refLink('equa',12,'Bian et al. · Figure 6 ↗')+'</small>':'';
+  const widthSource=key==='tofhad'||key==='bscs'?'<small>'+refLink('equa',12,PAPERS.equa.short+' · Figure 6 ↗')+'</small>':'';
   const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proofStatus.mark(key,'complete',0,g.items.length>1)}${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}${widthSource}`;
   if(g.items.length===1)return `<section class="fr-single">
     <h2>${label}</h2><p>${esc(row.claim)}</p>
@@ -257,7 +257,11 @@ function familyLanding(id){
 
 function familySubtitle(id){
   const g=circuitFamilies.get(id);
-  const authors=g.items.map(k=>PAPERS[familyEntry(g,k).paper].short);
+  const authors=g.items.map(k=>{
+    const {paper}=familyEntry(g,k);
+    const {short}=PAPERS[paper];
+    return paper==='equa'?short:short.split(/,| and | & | et al/)[0];
+  });
   if(!authors.length)return 'Partial results';
-  return [...new Set(authors.map(a=>a.split(/,| and | & | et al/)[0]))].join(' · ');
+  return [...new Set(authors)].join(' · ');
 }

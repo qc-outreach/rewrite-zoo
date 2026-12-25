@@ -13,6 +13,9 @@ for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
 vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
+for(const id of ['rev','integral','fullreal','imaginary','gaussian','superg']){
+  assert.equal(familySubtitle(id),'Bian, Li et al.',id);
+}
 for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamilies)]){
   familyDetail(id);
   assert.doesNotMatch(el.innerHTML,/Direct inclusions|<h2>Connections|Compare the two minima|Phase-affine result/,id);

@@ -16,7 +16,7 @@ const classicalTree = {
     rev: {
       name: 'Reversible gates', sub: 'X, CX, CCX', status: '1–4 bits', family: 'rev',
       info: 'X flips a bit. CCX flips a target when both controls are 1. No auxiliary bits are allowed. On four or more bits each gate induces an even permutation.',
-      result: 'Bian et al., Theorem 6.1. The seven equations of Figure 7 are sound at every width and complete on one to four bits. The paper leaves larger widths open.',
+      result: PAPERS.equa.short+', Theorem 6.1. The seven equations of Figure 7 are sound at every width and complete on one to four bits. The paper leaves larger widths open.',
       refs: ['equa']
     },
     mixed: {

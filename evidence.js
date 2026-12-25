@@ -87,7 +87,7 @@ function boundSentence(s){
 }
 function independentNote(s,r){
   if(s.minimal===Infinity)return isMak(s)?'Independent. A redundant rule would contradict the seven-equation lower bound.':'Independent by Blake’s Theorem 37 at arbitrary width.';
-  if(s.id==='rev')return 'Bian et al. leave independence of the seven equations open (§6).';
+  if(s.id==='rev')return PAPERS.equa.short+' leave independence of the seven equations open (§6).';
   if(!s.minimal)return 'No independence result is indexed for this rule.';
   if(s.id==='ct'&&['B','CZ','CPh'].includes(r[0]))return 'Independent in the two-qubit presentation by Blake’s Theorem 37.';
   if(s.id==='cs'&&r[0]==='I')return 'Independent in the three-qubit presentation by Blake’s Theorem 37.';

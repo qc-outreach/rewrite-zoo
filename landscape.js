@@ -12,8 +12,8 @@ const MAP_SETS=SETS.map(s=>{
 });
 const MAP_MORE=[
   ['ch','Real Clifford+CH','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',12,'Theorem 8.9','Add controlled Hadamard to real Clifford gates. The proof uses a matrix presentation and a reduction to circuit equations.'],
-  ['tofhad','Toffoli–Hadamard','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',14,'Theorem 6.3','Figure 6 of Bian et al. covers one to three wires. At width three, include r_K in the paired-Hadamard presentation.'],
-  ['bscs','Clifford+CS · i','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',4,'Theorem 3.1','Figure 6 of Bian et al. covers the lower widths. The three-wire presentation uses the scalar i, K, S and adjacent CS gates. The ω₈ extension has its own row.'],
+  ['tofhad','Toffoli–Hadamard','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',14,'Theorem 6.3','Figure 6 of '+PAPERS.equa.short+' covers one to three wires. At width three, include r_K in the paired-Hadamard presentation.'],
+  ['bscs','Clifford+CS · i','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',4,'Theorem 3.1','Figure 6 of '+PAPERS.equa.short+' covers the lower widths. The three-wire presentation uses the scalar i, K, S and adjacent CS gates. The ω₈ extension has its own row.'],
   ['affine','Phase-affine','Qutrits and qudits','Prime qudits','Exact unitary','None','Fixed gates',13,'Theorem 2','Separate affine transformations from diagonal phases. Linear phases work for prime d, quadratic for odd primes and cubic for primes above three.'],
   ['feng','Mixed-polarity Toffoli','Reversible','Bits','Permutation','None','Variable controls',12,'Theorem 3','Here an arbitrary number of positive or negative controls is allowed. Five schemata yield a canonical form. This changes the alphabet of the X, CX, CCX problem.'],
   ['minimal','Unitary QC','Universal languages','Qubits','Exact unitary','None','Continuous gates',9,'Theorems 3.11 and 4.8','Ordinary circuit composition with arbitrary phase angles. Every complete system needs axioms of unbounded width. The paper proves independence of the QC axioms.'],
@@ -46,13 +46,13 @@ function mapNote(m,w,mode) {
   if(mode==='complete'){
     if(status==='open')return 'The cited result covers up to '+m.complete+' wires.';
     if(['ancilla','iso','discard'].includes(m.id))return 'The theorem covers every input and output width allowed by this model. This column does not bound the number of temporary wires in a derivation.';
-    if(m.id==='tofhad'&&w<3)return 'Figure 6 of Bian et al. records completeness for the lower widths. Theorem 6.3 concerns three qubits.';
+    if(m.id==='tofhad'&&w<3)return 'Figure 6 of '+PAPERS.equa.short+' records completeness for the lower widths. Theorem 6.3 concerns three qubits.';
     if(m.id==='bscs'&&w<3)return 'Figure 6 records completeness up to two qubits separately from the three-qubit formalisation.';
     return m.complete===Infinity?'The rules are complete at every circuit width.':'The rules are complete for circuits of up to '+m.complete+' wires.';
   }
   if(status==='yes' && ['minimal','projective'].includes(m.id))return 'Independence applies to the full family of equation schemata over all widths. An individual width does not impose a cutoff on the instances allowed in a proof.';
   if(status==='partial')return m.id==='ct'?'CPh, B and CZ are independent at two wires. The proof for the complete list covers one wire.':'Rule I is independent on three wires. The whole-list result covers up to two wires.';
-  if(status==='open')return 'Bian et al. leave independence of the seven rules open. The question concerns the full list, including its four-wire rule.';
+  if(status==='open')return PAPERS.equa.short+' leave independence of the seven rules open. The question concerns the full list, including its four-wire rule.';
   if(status==='unknown')return 'The catalogue lists no independence result for the full rule set at this width.';
   return m.minimal===Infinity?'The rules are independent at unrestricted width. Each rule requires at least its own number of wires.':'All equations in the restriction through '+m.minimal+' '+(m.minimal===1?'wire are':'wires are')+' independent within that restriction.';
 }
@@ -61,7 +61,7 @@ function mapInfo(m,w,mode) {
   const label=mode==='complete'?'Completeness':'Minimality';
   const scope=s?.paper==='blake' && mode==='minimal'?refLink('blake',16,'Theorem 37 & Figure 8'):refLink(m.paper,m.page,m.theorem);
   const splitWidths=m.id==='tofhad'||m.id==='bscs';
-  const widthSource=m.id==='rev'?refLink('equa',13,'Bian et al. · §6'):refLink('equa',12,'Bian et al. · Figure 6');
+  const widthSource=m.id==='rev'?refLink('equa',13,PAPERS.equa.short+' · §6'):refLink('equa',12,PAPERS.equa.short+' · Figure 6');
   const useWidthSource=status==='open'||(splitWidths&&w<3&&mode==='complete');
   const source=useWidthSource?widthSource:scope;
   const detailSource=useWidthSource?scope:splitWidths?widthSource:'';

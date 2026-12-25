@@ -55,7 +55,7 @@ The [full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/a
 
 For example, the [Qubit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qubit) distinguishes structural swaps and ordered wires. The [Qutrit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qutrit) includes the specialisation to p = 3.
 
-The [Clifford+T diagram](https://qc-outreach.github.io/rewrite-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [Bian et al., Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
+The [Clifford+T diagram](https://qc-outreach.github.io/rewrite-zoo/index.html#families/fragments) uses the 13 gate sets and 18 inclusions of [Bian, Li et al., Figure 2](https://arxiv.org/pdf/2612.27300#page=4). Circuit completeness follows [Figure 6](https://arxiv.org/pdf/2612.27300#page=12). The matrix groups allow up to one clean ancilla. The arrows compare exact expressibility without ancillas at the same width.
 
 Choose **Across families** for translations between models. In every view, the node opens the family’s results, and **List** gives the connections in text. The search covers all views. **Locate** highlights a family and its neighbours.
 
