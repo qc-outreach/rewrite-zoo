@@ -29,9 +29,15 @@ const schemeCount=list=>list.reduce((n,t)=>n+t.rules.length,0);
 function theoryLinks(key){
   return theories.filter(t=>t.paper===key).map(t=>`<a href="${theoryURL(t)}">${esc(t.name)} →</a>`).join('');
 }
+const theorySearchIndex=new Map();
 function theoryMatches(t,words,row){
-  const b=branches[t.branch];
-  const hay=norm([b.name,b.hint,t.branch,independentSets.has(t.id)?'minimality independence':'',...Object.values(PAPERS[t.paper]),t.name,...(resultNotes[t.id]||[]),t.model,t.semantics,t.theorem,t.result,t.limits,theoryStatus[t.status],...(row||t.rules.flat())].join(' '));
+  if(words.length===1&&!words[0])return true;
+  let hay=!row&&theorySearchIndex.get(t);
+  if(!hay){
+    const b=branches[t.branch];
+    hay=norm([b.name,b.hint,t.branch,independentSets.has(t.id)?'minimality independence':'',...Object.values(PAPERS[t.paper]),t.name,...(resultNotes[t.id]||[]),t.model,t.semantics,t.theorem,t.result,t.limits,theoryStatus[t.status],...(row||t.rules.flat())].join(' '));
+    if(!row)theorySearchIndex.set(t,hay);
+  }
   return words.every(w=>hay.includes(w));
 }
 function theorySuggestion(q){

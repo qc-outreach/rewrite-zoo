@@ -142,6 +142,72 @@ function controls(){
 function norm(x){
   return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
 }
+// Search the whole catalogue even when only visible equations are drawn.
+const ruleSearchIndex=new Map();
+function searchEntry(s){
+  if(ruleSearchIndex.has(s))return ruleSearchIndex.get(s);
+  const p=PAPERS[s.paper],t=s.topic;
+  const common=norm([s.name,s.family,s.dim,s.gates,s.coverage,s.id,p.authors,p.title,p.id,p.year,p.short,
+    t?.theorem,t?.semantics,...(resultNotes[s.id]||[]),s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
+  const rows=s.rows.map(r=>{
+    const i=+r[0]-1;
+    const hay=norm([r[0],r[1],r[3],r[4],r[5],...(t?.rules[i]||[])].join(' '));
+    return hay+(t?' '+norm(ruleHeading(t,t.rules[i],i)[1]):'');
+  });
+  const entry={common,rows,notes:norm((s.note||t?.result||'')+' '+(t?.limits||''))};
+  ruleSearchIndex.set(s,entry);
+  return entry;
+}
+
+// Keep every link, heading and fixed-height drawing box in the initial grid.
+// Observe whole groups so content-visibility can skip their descendants.
+let stopGallery;
+function drawGallery(root,hits){
+  const lazy=hasGuide&&typeof IntersectionObserver==='function';
+  let remaining=lazy?12:Infinity;
+  root.innerHTML=hits.map(([s,rows])=>{
+    const markup=catalogueRules(s,rows,hasGuide,'',null,remaining);
+    remaining-=rows.length;
+    return markup;
+  }).join('');
+  if(remaining>=0)return;
+
+  const pending=new Map();
+  function reveal(group){
+    const pair=pending.get(group);
+    if(!pair)return;
+    pending.delete(group);
+    observer.unobserve(group);
+    const [s,rows]=pair;
+    group.querySelectorAll('.drawing').forEach((box,i)=>{
+      if(!box.firstChild)box.innerHTML=catalogueDrawing(s,rows[i]);
+    });
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);
+  },{rootMargin:'900px 0px'});
+  root.querySelectorAll('.group').forEach((group,i)=>{
+    pending.set(group,hits[i]);
+    observer.observe(group);
+  });
+  const focus=e=>reveal(e.target.closest('.group'));
+  const revealAll=()=>{for(const group of pending.keys())reveal(group)};
+  // Native Find can also target text inside an SVG. Keep the browser shortcut.
+  const find=e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f')revealAll();
+  };
+  root.addEventListener('focusin',focus);
+  window.addEventListener('beforeprint',revealAll);
+  window.addEventListener('keydown',find);
+  stopGallery=()=>{
+    observer.disconnect();
+    pending.clear();
+    root.removeEventListener('focusin',focus);
+    window.removeEventListener('beforeprint',revealAll);
+    window.removeEventListener('keydown',find);
+    stopGallery=null;
+  };
+}
 function results(){
   const opts=new URLSearchParams();
   if(query)opts.set('q',query);
@@ -151,19 +217,18 @@ function results(){
     saveHash(current==='rules'&&hasGuide?'rules/all':current,opts);
     listHash=lastPage;
   }
-  const hits=[], words=norm(query.trim()).split(/\s+/);
+  const hits=[],term=norm(query.trim()),words=term.split(/\s+/);
   const isRules=current==='rules';
+  const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
   for(const s of catalogueEntries){
     if(Object.keys(filters).some(k=>filters[k].size&&![...filters[k]].some(v=>match(s,k,v))))continue;
-    const p=PAPERS[s.paper],t=s.topic;
-    const common=norm([s.name,s.family,s.dim,s.gates,s.coverage,s.id,p.authors,p.title,p.id,p.year,p.short,
-      t?.theorem,t?.semantics,...(resultNotes[s.id]||[]),s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
-    const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
-    const selected=s.rows.filter(r=>{
-      const hay=common+' '+norm([r[0],r[1],r[3],r[4],r[5],...(t?.rules[+r[0]-1]||[])].join(' '));
-      return matches(hay+(t?' '+norm(ruleHeading(t,t.rules[+r[0]-1],+r[0]-1)[1]):''),r[0]);
-    });
-    if(selected.length||(!isRules&&matches(common+' '+norm((s.note||t?.result||'')+' '+(t?.limits||'')),'')))hits.push([s,selected]);
+    if(!term){
+      if(s.rows.length||!isRules)hits.push([s,s.rows]);
+      continue;
+    }
+    const index=searchEntry(s);
+    const selected=s.rows.filter((r,i)=>matches(index.common+' '+index.rows[i],r[0]));
+    if(selected.length||(!isRules&&matches(index.common+' '+index.notes,'')))hits.push([s,selected]);
   }
   const sets=hits.map(a=>a[0]);
   const n=isRules?hits.reduce((a,[,r])=>a+r.length,0):sets.length;
@@ -175,8 +240,10 @@ function results(){
   $('kbd').hidden=!!query;
   if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
   $('#theorySuggestion').innerHTML=theorySuggestion(query);
-  $('#results').innerHTML=n===0?'<div class="empty"><h3>No matching '+(isRules?'rules':'rule sets')+'</h3><p>Try a different search or remove a filter.</p><button class="btn" data-reset>Clear search and filters</button></div>':
-    isRules?hits.map(([s,rs])=>catalogueRules(s,rs,hasGuide)).join(''):
+  stopGallery?.();
+  const root=$('#results');
+  if(isRules&&n)return drawGallery(root,hits);
+  root.innerHTML=n===0?'<div class="empty"><h3>No matching '+(isRules?'rules':'rule sets')+'</h3><p>Try a different search or remove a filter.</p><button class="btn" data-reset>Clear search and filters</button></div>':
     mode==='grid'?'<div class="grid">'+sets.map(catalogueCard).join('')+'</div>':catalogueTable(sets);
 }
 function refs(s){
@@ -267,6 +334,7 @@ function closeRule(){
   else{
     document.title=lastTitle;
     if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+    previousFocus=null;
   }
 }
 let lastTitle=document.title;
@@ -295,6 +363,8 @@ function route(){
     showRule(s,getRule(s,label)); document.title=getRule(s,label)[1]+' | Quantum Circuit Rewrite Zoo';
     return;
   }
+  stopGallery?.();
+  previousFocus=null;
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;

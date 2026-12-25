@@ -178,6 +178,78 @@ for(const id of ['tofhad','bst','cnotcat','affcubic']){
 }
 console.log(catalogueEntries.length,'catalogue entries,',links.size,'diagram links,',new Set(catalogueEntries.map(s=>s.paper)).size,'sources');
 for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverage===c).length);
+// Exercise the deferred path separately from the no-observer fallback above.
+// Full and filtered galleries must hydrate to exactly the original HTML.
+{
+  const root=$('#results'),listeners=new Map();
+  let active,groups;
+  const collect=markup=>markup.split('<section class="group">').slice(1).map(section=>{
+    const boxes=Array.from(section.matchAll(/<div class="drawing">(.*?)<\/div>/gs),
+      ([,svg])=>({innerHTML:svg,firstChild:!!svg}));
+    return {boxes,querySelectorAll(selector){assert.equal(selector,'.drawing');return boxes}};
+  });
+  const hydrated=()=>{
+    const boxes=groups.flatMap(g=>g.boxes);
+    let i=0;
+    return root.innerHTML.replace(/<div class="drawing">.*?<\/div>/gs,
+      ()=>'<div class="drawing">'+boxes[i++].innerHTML+'</div>');
+  };
+  root.querySelectorAll=selector=>{
+    assert.equal(selector,'.group');
+    groups=collect(root.innerHTML);
+    return groups;
+  };
+  root.addEventListener=window.addEventListener=(name,fn)=>{
+    assert(!listeners.has(name),name);
+    listeners.set(name,fn);
+  };
+  root.removeEventListener=window.removeEventListener=(name,fn)=>{
+    assert.equal(listeners.get(name),fn);
+    listeners.delete(name);
+  };
+  class Observer{
+    constructor(notify){this.notify=notify;this.targets=new Set();active=this}
+    observe(group){this.targets.add(group)}
+    unobserve(group){this.targets.delete(group)}
+    disconnect(){this.targets.clear()}
+  }
+  location.hash='#rules/all?q=CNOT';route();
+  const cnot=root.innerHTML;
+  globalThis.IntersectionObserver=Observer;
+  location.hash='#rules/all';route();
+  const first=groups.flatMap(g=>g.boxes).filter(b=>b.innerHTML).length;
+  assert(first>0&&first<=18,'Keep first-draw work bounded');
+  assert.equal(groups.flatMap(g=>g.boxes).length,catalogueRowCount);
+  for(const href of links)assert(root.innerHTML.includes('href="'+href+'"'),href);
+  const end=groups.at(-1),middle=groups.at(-2);
+  active.notify([{isIntersecting:true,target:end},{isIntersecting:false,target:middle}]);
+  assert(end.boxes.every(b=>b.innerHTML)&&middle.boxes.every(b=>!b.innerHTML));
+  listeners.get('focusin')({target:{closest:()=>middle}});
+  assert(middle.boxes.every(b=>b.innerHTML));
+  listeners.get('beforeprint')();
+  assert.equal(active.targets.size,0);
+  assert.equal(hydrated(),gallery);
+  const search=value=>$('input[type=search]').oninput({target:{value}});
+  search('CNOT');
+  const stale=active,old=groups.at(-1);
+  search('C11');
+  assert.equal(stale.targets.size,0);
+  assert.equal(listeners.size,0);
+  stale.notify([{target:old,isIntersecting:true}]);
+  assert(old.boxes.every(b=>!b.innerHTML));
+  assert(root.innerHTML.includes('#rule/prime/C11')&&!root.innerHTML.includes('<div class="drawing"></div>'));
+  search('CNOT');
+  for(const target of groups.slice().reverse())active.notify([{target,isIntersecting:true}]);
+  assert.equal(hydrated(),cnot);
+  search('');
+  listeners.get('keydown')({key:'f',metaKey:true});
+  assert.equal(hydrated(),gallery);
+  search('CNOT');
+  location.hash='#home';route();
+  assert.equal(active.targets.size,0);
+  assert.equal(listeners.size,0);
+  console.log('Progressive diagrams, focus, print, search replacement and route cleanup passed.');
+}
 `,sandbox);
 if(process.argv.includes('--finite')){
   const data=vm.runInContext(`JSON.stringify([...moreSets,{id:'realch',rules:byPresentation.get('realch').rows,expansions:{'−I@01234':'CCCZ0123'}}])`,sandbox);

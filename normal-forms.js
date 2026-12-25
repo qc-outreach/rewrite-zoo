@@ -18,8 +18,10 @@ const normalForms=(()=>{
       `<a href="${permanent(f)}">Normal form · ${esc(f.name)}</a>`).join('');
   }
   const heading=`<div class="nf-head nf-grid" aria-hidden="true"><div>Circuit family</div><div>Normal form</div><div>Purpose</div><div>Guarantees</div><div>Reference</div></div>`;
+  const rowCache=new Map();
   function row(f){
-    return `<article class="nf-row nf-grid" aria-labelledby="nf-${f.id}">
+    if(rowCache.has(f))return rowCache.get(f);
+    const markup=`<article class="nf-row nf-grid" aria-labelledby="nf-${f.id}">
       <div class="nf-family"><h3 id="nf-${f.id}">${esc(f.family)}</h3><span>${esc(f.scope)}</span></div>
       <figure><button type="button" class="nf-zoom" data-form="${f.id}" aria-haspopup="dialog" aria-label="Enlarge ${esc(f.name)} for ${esc(f.family)}"><b>${esc(f.name)}</b>${normalCircuit(f)}</button>
         <figcaption>${esc(f.legend)}</figcaption></figure>
@@ -27,6 +29,8 @@ const normalForms=(()=>{
       <p class="nf-guarantee"><b>Guarantees</b>${esc(f.guarantee)}</p>
       <div class="nf-refs">${f.refs.map(cite).join('')}</div>
     </article>`;
+    rowCache.set(f,markup);
+    return markup;
   }
   function draw(list){
     if(!list.length)return '<p class="nf-empty">No matches in this category. <button data-nf-reset>Clear filters</button></p>';
@@ -60,6 +64,7 @@ const normalForms=(()=>{
       const terms=fold(q).split(' ');
       const hits=rows.filter(f=>{
         if(group&&group!==f.topic)return false;
+        if(!terms[0])return true;
         const text=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,f.guarantee,f.word,
           ...f.refs.flatMap(r=>{const p=PAPERS[r.key];return [p.title,p.authors,p.year,p.id]})].join(' '));
         return terms.every(t=>t.length===1?(' '+text+' ').includes(' '+t+' '):text.includes(t));

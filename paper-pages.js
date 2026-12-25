@@ -25,8 +25,10 @@ const paperPages=(()=>{
   const additional=key=>key==='makary'?[
     {id:'orderedQ',name:'Ordered complex Clifford'},{id:'orderedR',name:'Ordered real Clifford'}
   ]:key==='equa'?[{id:'integral',name:'Integral'}]:[];
+  // A visit gets fresh controls. The paper list only changes with site data.
+  let items;
   function index(){
-    const items=researchKeys().map(key=>{
+    items??=researchKeys().map(key=>{
       const p=PAPERS[key],list=[...entries(key),...additional(key)];
       const n=list.length||(key==='cvheurtel'?optical.length:0);
       const related=n===1&&list[0].topic&&list[0].topic.status!=='complete';

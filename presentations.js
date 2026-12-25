@@ -91,10 +91,16 @@ function catalogueMinimal(s){
   if(s.id==='colouredpbs')return 'Independent for nontrivial M';
   return independentSets.has(s.id)?'Independent':s.paper==='dyadic'?'Minimum proved':'Not listed';
 }
+// Catalogue rows are immutable for this page load. Cache markup, never DOM nodes.
+const catalogueImages=new Map();
 function catalogueDrawing(s,r){
+  const key=catalogueLink(s,r);
+  if(catalogueImages.has(key))return catalogueImages.get(key);
   const directed=s.id==='cvpprs';
   const word=directed?[r[0],r[1]+' · left to right',...r.slice(2)]:r;
-  return equation(s.kind==='legacy'?s.id:s.name,word,'full',Infinity,directed);
+  const svg=equation(s.kind==='legacy'?s.id:s.name,word,'full',Infinity,directed);
+  catalogueImages.set(key,svg);
+  return svg;
 }
 function catalogueCard(s){
   const examples={tofhad:'105',affcubic:'38',cvpassiveminimal:'3',exactqc:'5',cqc:'9',realch:'2'};
@@ -113,12 +119,12 @@ function catalogueTable(sets){
       s.paper==='dyadic'?(s.id==='dyadic'?'k + 4':'k + 8'):'Not listed')+'</td><td>'+
       ext(s.kind==='legacy'?pdf(s):pageURL(s.paper,s.page||s.topic?.page),esc(source(s)))+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function catalogueRules(s,rows,gallery=false,caption='',samples=null){
+function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Infinity){
   const cards=rows.map((r,i)=>{
     const sample=samples?samples.includes(r[0]):i<3;
     const index=Number(r[0])-1;
     const [label,name]=s.topic?ruleHeading(s.topic,s.topic.rules[index],index):r;
-    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+catalogueDrawing(s,r)+
+    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+(i<initial?catalogueDrawing(s,r):'')+
       '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
   });
   const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+esc(caption||source(s))+'</span>'+proofStatus.forEntry(s.id,true)+'</h3>';

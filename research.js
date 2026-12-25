@@ -17,17 +17,21 @@ const problems=[
   ['rev','Completeness',5,'Do the seven reversible equations suffice on five or more bits?','Derivations may use only X, CX and CCX on the original bits, without ancillas.'],
   ['independence','Independence',4,'Is each of the seven reversible equations necessary?','For each rule R1–R7, can the other six derive it? A separating interpretation can establish independence. A bounded search alone cannot.']
 ];
+const paperCards=new Map();
 function paperCard(key){
+  if(paperCards.has(key))return paperCards.get(key);
   const p=PAPERS[key];
   const sets=SETS.filter(s=>s.paper===key);
   const links=(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
   const source=ext(articleURL(p),p.id?'arXiv ↗':'Source ↗');
   const citation=esc(p.authors)+' ('+p.year+')';
-  return `<section class="record">
+  const card=`<section class="record">
     <h2><a href="#papers/${key}">${esc(p.title)}</a></h2>
     <p class="authors">${citation} ${source}${corrections[key]?' '+refLink('equa',corrections[key],'Correction ↗'):''}</p>
     <details class="record-more"><summary>Results</summary><p>${esc(p.note)}</p><p>${esc(p.scope)}</p><div class="refs">${links}</div></details>
     </section>`;
+  paperCards.set(key,card);
+  return card;
 }
 function problemCard(item,full=false) {
   const [id,kind,width,title,detail]=item;
@@ -78,6 +82,7 @@ function libraryPage(page,id) {
       const evidence=filters[1]?.value;
       if(evidence==='Other references'&&catalogueSources.has(x))return false;
       if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
+      if(!words[0])return true;
       const hay=papers?[...Object.values(PAPERS[x]),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+',PAPERS.equa.short];
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
