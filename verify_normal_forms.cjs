@@ -16,24 +16,84 @@ const {forms,classes,topics}=normalData;
 const sources=new Set();
 assert.equal(new Set(forms.map(f=>f.id)).size,forms.length);
 const list=$('#nf-list');
+const ids=()=>Array.from(list.innerHTML.matchAll(/data-form="([^"]+)"/g),m=>m[1]);
+const show=(hash='#normal-forms')=>{
+  location.hash=hash;
+  normalForms.render(...hash.split('?')[0].split('/').slice(1));
+  assert.doesNotMatch(list.innerHTML,/NaN|undefined|Infinity/);
+};
+const expected=rows=>assert.deepEqual(ids().sort(),rows.map(f=>f.id).sort());
+const choose=value=>{$('#nf-family').value=value;$('#nf-family').onchange()};
+const query=value=>{$('#nf-search').value=value;$('#nf-search').oninput()};
+const purpose=(value,checked=true)=>$('#nf-purposes').onchange({target:{value,checked}});
+show();
+expected(forms);
+assert(el.innerHTML.includes('The same circuit family can admit several normal forms, each suited to a different purpose.'));
+assert.doesNotMatch(el.innerHTML,/nf-tabs|Read blocks from left|Search this category/);
+assert.deepEqual(ids().slice(0,3),['qubit','bruhat','sample']);
+const grouped=new Map();
+for(const f of forms){
+  if(!grouped.has(f.family))grouped.set(f.family,[]);
+  grouped.get(f.family).push(f);
+}
+const groups=list.innerHTML.split('<section class="nf-group">').slice(1);
+assert.equal(groups.length,grouped.size);
+const all=list.innerHTML;
+for(const [family,rows] of grouped){
+  const sections=groups.filter(g=>g.startsWith('<h2>'+esc(family)+'</h2>'));
+  assert.equal(sections.length,1,family);
+  assert.equal(sections[0].split('<article ').length-1,rows.length);
+  for(const f of rows){
+    assert(sections[0].includes('data-form="'+f.id+'"'));
+    assert(sections[0].includes(esc(f.scope))&&sections[0].includes(normalCircuit(f)));
+  }
+  const option=Array.from(el.innerHTML.matchAll(/<option value="([^"]+)">([^<]+)<[/]option>/g)).find(m=>m[2]===esc(family));
+  assert(option,family);
+  choose(option[1]);expected(rows);
+  assert(location.hash.includes('family='+option[1]));
+  show(location.hash);expected(rows);
+}
+show();
+const purposes=Array.from(el.innerHTML.matchAll(/name="purpose" value="([^"]+)"/g),m=>m[1]);
+const covered=new Set();
+for(const key of purposes){
+  show();purpose(key);
+  assert(ids().length,key);
+  ids().forEach(id=>covered.add(id));
+  const visible=ids();show(location.hash);assert.deepEqual(ids(),visible);
+  assert(el.innerHTML.includes('value="'+key+'" checked'));
+}
+assert.equal(covered.size,forms.length);
+show();choose('qubit-clifford');
+expected(forms.filter(f=>f.family==='Qubit Clifford'));
+purpose('completeness');assert.deepEqual(ids(),['qubit']);
+purpose('sampling');assert.deepEqual(ids(),['qubit','sample']);
+assert.equal($('#nf-choice').textContent,'2 purposes');
+const share=location.hash;show(share);assert.deepEqual(ids(),['qubit','sample']);
+query('Selinger');assert.deepEqual(ids(),['qubit']);
+query('');purpose('completeness',false);assert.deepEqual(ids(),['sample']);
+$('#nf-clear').onclick();
+assert.equal(location.hash,'#normal-forms');
+assert.equal(list.innerHTML,all);
+choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','t-depth']);
+choose('');purpose('synthesis');purpose('optimisation');
+assert.equal(ids().filter(id=>id==='cs-two').length,1);
+assert(ids().includes('ma')&&ids().includes('shannon'));
+query('unknownxyz');assert(list.innerHTML.includes('No matches'));
+list.onclick({target:{closest:s=>s==='[data-nf-reset]'}});
+assert.equal(list.innerHTML,all);
+assert($('#nf-clear').hidden);
 for(const c of Object.keys(classes)){
   const rows=forms.filter(f=>f.category===c);
-  assert(rows.length>0);
-  location.hash='#normal-forms/'+c;
-  normalForms.render(c);
-  assert.equal(list.innerHTML.split('<article ').length-1,rows.length);
-  assert.doesNotMatch(list.innerHTML,/NaN|undefined|Infinity/);
+  show('#normal-forms/'+c);expected(rows);
+  show(location.hash);expected(rows);
   for(const t of new Set(rows.map(f=>f.topic))){
-    $('#nf-family').value=t;$('#nf-family').onchange();
-    assert.equal(list.innerHTML.split('<article ').length-1,rows.filter(f=>f.topic===t).length);
-    assert(location.hash.includes('family='+t));
+    show('#normal-forms/'+c+'?family='+t);
+    expected(rows.filter(f=>f.topic===t));
   }
-  $('#nf-family').value='';
-  $('#nf-search').value='unknownxyz';$('#nf-search').oninput();
-  assert(list.innerHTML.includes('No matches'));
-  list.onclick({target:{closest:s=>s==='[data-nf-reset]'}});
-  assert.equal(list.innerHTML.split('<article ').length-1,rows.length);
 }
+show('#normal-forms?family=not-a-family&purpose=unknown');expected(forms);
+assert.equal(location.hash,'#normal-forms');
 for(const f of forms){
   assert(classes[f.category]&&topics[f.topic]&&f.family&&f.scope&&f.purpose&&f.guarantee&&f.legend&&f.word&&f.name,f.id);
   assert(f.refs.length>0);
@@ -69,6 +129,8 @@ for(const f of forms){
   }
   list.onclick({target:{closest:s=>s==='button[data-form]'?{dataset:{form:f.id}}:null}});
   assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(url));
+  assert($('.nf-detail').innerHTML.includes(esc(f.legend))&&$('.nf-detail').innerHTML.includes(esc(f.purpose)));
+  assert($('.nf-detail').innerHTML.includes(normalCircuit(f,true)));
   $('button').onclick();assert(!$('.nf-detail').open);
 }
 location.hash='#normal-forms/optimisation?q=Matsumoto';
@@ -78,5 +140,5 @@ assert.equal($('#nf-live').textContent,'1 matching normal form');
 assert.equal(list.innerHTML.split('<article ').length-1,1);
 assert(gateTree.markup(null).includes('href="#families/all"'));
 console.log(forms.length,'drawings,',sources.size,'sources,',Object.keys(PAPERS).length,'papers total.');
-console.log('All categories, family filters, search, permalinks, reference links and zoom controls passed.');
+console.log(grouped.size,'families,',purposes.length,'purposes, combined filters, old URLs, search, references and zoom passed.');
 `,ctx);
