@@ -35,7 +35,7 @@ body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155d
   background:radial-gradient(#9bcec3 1px,transparent 1.4px) 0 0/17px 17px;
   mask-image:radial-gradient(ellipse at center,#000 20%,transparent 71%);
 }
-.rules-example svg {width:91%;height:auto;max-width:436px}
+.rules-example svg {width:91%;height:auto;max-width:436px;background:#fff;border-radius:12px}
 .rules-example:hover svg {transform:scale(1.035)}
 
 .rules-gallery .branches {gap:15px;margin-top:24px;padding:0;border:none}
@@ -66,11 +66,8 @@ body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155d
 .rules-toggle[aria-expanded=false] span:first-child,
 .rules-group-title:has([aria-expanded=false]) + .grid .card:nth-child(n+4) {display:none}
 .rules-gallery .card {border-radius:12px}
-.rules-gallery .drawing {background:#edf7f6}
-.rules-gallery :is(.prime,.cs) .drawing {background:#f2effb}
-.rules-gallery :is(.ct,.cnot) .drawing {background:#fff5e9}
-.rules-gallery :is(.real,.li) .drawing {background:#eff5fc}
-.rules-gallery .rev .drawing {background:#fceff1}
+.rules-gallery .drawing,
+body:has(#page > .rules-gallery) #detail .detaildraw {background:#fff}
 
 @media(max-width:1100px) {
   .rules-stats {column-gap:12px}
