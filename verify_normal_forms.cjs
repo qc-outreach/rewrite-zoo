@@ -108,6 +108,23 @@ selectAll();assert.equal(location.hash,familySearch);assert.deepEqual(ids(),['qu
 purpose('sampling');purpose('sampling',false);
 assert(allPurposes.checked);assert.equal(location.hash,familySearch);
 assert.deepEqual(ids(),['qubit']);
+const readingOpen='<details class="nf-reading" open>';
+assert(!all.includes(readingOpen));
+show();query('Mazumder');assert.deepEqual(ids(),['t-count']);
+assert(list.innerHTML.includes(readingOpen));
+show(location.hash);assert(list.innerHTML.includes(readingOpen));
+query('');assert.equal(list.innerHTML,all);
+purpose('verification');assert(ids().includes('instrument'));
+for(const [category,added] of Object.entries({
+  completeness:['real-one','clausal','pauli-standard'],
+  optimisation:['global-four','cx-classes','parity-network','parity-layers'],
+  others:['instrument']
+})){
+  for(const id of added)assert.equal(formById(id).category,category,id);
+}
+const variants=formById('cx-classes').variants;
+assert.deepEqual(variants.map(v=>v.word.split('⊕').length-1),[0,1,2,3]);
+assert.equal(normalCircuit(formById('instrument')).split('class="nf-classical"').length-1,2);
 const covered=new Set();
 for(const key of purposes){
   show();purpose(key);
@@ -129,7 +146,7 @@ $('#nf-clear').onclick();
 assert(allPurposes.checked);assert.deepEqual(checkedPurposes(),[]);
 assert.equal(location.hash,'#normal-forms');
 assert.equal(list.innerHTML,all);
-choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','t-depth']);
+choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','pauli-standard','t-depth']);
 choose('');purpose('synthesis');purpose('optimisation');
 assert.equal(ids().filter(id=>id==='cs-two').length,1);
 assert(ids().includes('ma')&&ids().includes('shannon'));
@@ -172,19 +189,30 @@ for(const f of forms){
   const url='#normal-forms/'+f.category+'/'+f.id;
   location.hash=url;normalForms.render(f.category,f.id);
   assert.equal(list.innerHTML.split('<article ').length-1,1);
-  assert(list.innerHTML.includes(svg)&&list.innerHTML.includes(esc(f.guarantee)));
-  for(const ref of f.refs){
+  const views=f.variants?.map(v=>({...f,...v}))||[f];
+  for(const view of views)assert(list.innerHTML.includes(normalCircuit(view)));
+  assert(list.innerHTML.includes(esc(f.guarantee)));
+  assert(!list.innerHTML.includes(readingOpen));
+  for(const ref of f.refs.concat(f.related||[])){
     const p=PAPERS[ref.key];
     assert(p&&p.title&&p.year&&p.authors&&p.short&&ref.where&&p.note&&p.scope);
     assert(normalForms.forPaper(ref.key).includes(url));
     assert(/^https:\\/\\//.test(pageURL(ref.key,ref.page)));
     assert(list.innerHTML.includes(esc(pageURL(ref.key,ref.page))));
+    if(ref.note){
+      assert(list.innerHTML.includes(esc(ref.note)));
+      const deepLink=url+'?paper='+encodeURIComponent(ref.key);
+      assert(normalForms.forPaper(ref.key).includes(deepLink));
+      show(deepLink);
+      assert(list.innerHTML.includes(readingOpen));
+      show(url);
+    }
     sources.add(articleURL(p));
   }
   list.onclick({target:{closest:s=>s==='button[data-form]'?{dataset:{form:f.id}}:null}});
   assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(url));
   assert($('.nf-detail').innerHTML.includes(esc(f.legend))&&$('.nf-detail').innerHTML.includes(esc(f.purpose)));
-  assert($('.nf-detail').innerHTML.includes(normalCircuit(f,true)));
+  for(const view of views)assert($('.nf-detail').innerHTML.includes(normalCircuit(view,true)));
   checkCorrection(f,list.innerHTML);
   checkCorrection(f,$('.nf-detail').innerHTML);
   $('button').onclick();assert(!$('.nf-detail').open);

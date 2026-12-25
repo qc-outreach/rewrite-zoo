@@ -11,12 +11,12 @@ const normalForms=(()=>{
   // Tag the use in the cited result. A unique form alone does not establish
   // completeness, and a resource bound does not imply optimality.
   const uses={
-    synthesis:['tableau','shannon','cs-two','gs-lc','linear','three-cx','rectangular','matchgate'],
+    synthesis:['cx-classes','parity-network','parity-layers','global-four','tableau','shannon','cs-two','gs-lc','linear','three-cx','rectangular','matchgate'],
     sampling:['sample'],
-    classification:['graph','hierarchy','fermion','kak'],
+    classification:['cx-classes','graph','hierarchy','fermion','kak'],
     structure:['genpzx','pzx','channel','qudit-t','qif','bloch','affine','dihedral','phase-affine'],
     simulation:['graph'],
-    verification:['alternating']
+    verification:['alternating','instrument']
   };
   const purposes=new Map(forms.map(f=>[f,Object.keys(labels).filter(k=>
     k===f.category||uses[k]?.includes(f.id))]));
@@ -41,48 +41,69 @@ const normalForms=(()=>{
     const label=esc(short+' ('+p.year+')');
     return `<a class="nf-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(p.title)}"><span>${label} <span aria-hidden="true">↗</span></span><small>${esc(where)}</small></a>`;
   };
+  const references=f=>f.refs.concat(f.related||[]);
   function forPaper(key){
-    return forms.filter(f=>f.refs.some(c=>c.key===key)).map(f=>
-      `<a href="${permanent(f)}">Normal form · ${esc(f.name)}</a>`).join('');
+    return forms.filter(f=>references(f).some(c=>c.key===key)).map(f=>{
+      const primary=f.refs.some(r=>r.key===key);
+      const related=f.related?.some(r=>r.key===key);
+      const href=permanent(f)+(related?'?paper='+encodeURIComponent(key):'');
+      return '<a href="'+href+'">'+(primary?'Normal form':'Related result')+' · '+esc(f.name)+'</a>';
+    }).join('');
   }
   const heading=`<div class="nf-head nf-grid" aria-hidden="true"><div>Normal form</div><div>Purpose</div><div>Guarantees</div><div>Reference</div></div>`;
   const correction=f=>normalData.corrections[f.id]
     ?sourceDisclosure('nf-'+f.id,normalData.corrections[f.id]):'';
-  const rowCache=new Map(),index=new Map();
-  function matches(f,terms){
-    if(!terms.length)return true;
-    if(!index.has(f))index.set(f,fold([f.family,f.scope,topics[f.topic],f.name,f.legend,
-      f.purpose,...purposes.get(f).map(k=>labels[k]),f.guarantee,f.word,
-      ...f.refs.flatMap(r=>{const p=PAPERS[r.key];return [p.title,p.authors,p.year,p.id]})].join(' ')));
-    const text=index.get(f);
-    return terms.every(t=>t.length===1?(' '+text+' ').includes(' '+t+' '):text.includes(t));
+  function more(f,expanded=false){
+    if(!f.related)return '';
+    const items=f.related.map(r=>'<li>'+cite(r)+'<span>'+esc(r.note)+'</span></li>').join('');
+    return '<details class="nf-reading"'+(expanded?' open':'')+'><summary>Related results ('+f.related.length+')</summary><ul>'+items+'</ul></details>';
   }
-  function row(f){
-    if(rowCache.has(f))return rowCache.get(f);
+  function diagram(f,large){
+    if(!f.variants)return normalCircuit(f,large);
+    const rows=f.variants.map(v=>'<span><span>'+esc(v.name)+'</span>'+normalCircuit({...f,...v},large)+'</span>');
+    return '<span class="nf-variants">'+rows.join('')+'</span>';
+  }
+  const rowCache=new Map(),index=new Map();
+  function searchText(f){
+    if(!index.has(f)){
+      const source=r=>{
+        const p=PAPERS[r.key];
+        return [p.title,p.authors,p.year,p.id,r.where,r.note||''];
+      };
+      const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,
+        ...purposes.get(f).map(k=>labels[k]),f.guarantee,f.word,...f.refs.flatMap(source)].join(' '));
+      const extra=fold((f.related||[]).flatMap(source).join(' '));
+      index.set(f,{main,full:main+' '+extra});
+    }
+    return index.get(f);
+  }
+  const matches=(text,terms)=>terms.every(t=>t.length===1?(' '+text+' ').includes(' '+t+' '):text.includes(t));
+  function row(f,single,expanded){
+    if(!single&&!expanded&&rowCache.has(f))return rowCache.get(f);
     const markup=`<article class="nf-row nf-grid" aria-labelledby="nf-${f.id}">
       <figure>
         <h3 id="nf-${f.id}"><button type="button" class="nf-zoom" data-form="${f.id}" aria-haspopup="dialog" aria-label="Enlarge ${esc(f.name)} for ${esc(f.family)}">
           ${esc(f.name)}<svg class="nf-enlarge" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5 M7 10h6 M10 7v6"/>
           </svg>
-          <span class="nf-scope">${esc(f.scope)}</span>
-          ${normalCircuit(f)}
+          <span class="nf-scope">${esc(f.scope)}${!single&&f.variants?' · 3 CX shown':''}</span>
+          ${single?diagram(f,false):normalCircuit(f)}
         </button></h3>
         <figcaption>${esc(f.legend)}</figcaption></figure>
       <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span></p>
       <p class="nf-guarantee"><b>Guarantees</b>${esc(f.guarantee)}</p>
       <div class="nf-refs">${f.refs.map(cite).join('')}</div>
-      ${correction(f)}
+      ${more(f,expanded)}${correction(f)}
     </article>`;
-    rowCache.set(f,markup);
+    if(!single&&!expanded)rowCache.set(f,markup);
     return markup;
   }
-  function draw(hits){
+  function draw(hits,expanded,single=false){
     if(!hits.size)return '<p class="nf-empty">No matches. <button data-nf-reset>Clear filters</button></p>';
     let markup=heading;
     for(const [name,group] of families){
       const rows=group.filter(f=>hits.has(f));
-      if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(row).join('')}</section>`;
+      if(rows.length)markup+=`<section class="nf-group"><h2>${esc(name)}</h2>${rows.map(f=>row(f,single,expanded.has(f))).join('')}</section>`;
     }
     return markup;
   }
@@ -127,16 +148,27 @@ const normalForms=(()=>{
     const picker=$('#nf-purposes'),clear=$('#nf-clear');
     const allPurposes=$('#nf-all-purposes');
     function refresh(){
-      if(focus){list.innerHTML=draw(new Set([focus]));return}
+      // Open supporting evidence when it is the reason for the visit.
+      const expanded=new Set();
+      if(focus){
+        if(focus.related?.some(r=>r.key===params.get('paper')))expanded.add(focus);
+        list.innerHTML=draw(new Set([focus]),expanded,true);
+        return;
+      }
       const q=search.value, group=filter.value;
       const terms=fold(q).split(' ').filter(Boolean);
       const hits=new Set(forms.filter(f=>{
         if(group&&group!==familyKey(f.family)&&group!==f.topic)return false;
         if(selected.size&&!purposes.get(f).some(k=>selected.has(k))&&
           !(selected.has('others')&&f.category==='others'))return false;
-        return matches(f,terms);
+        if(!terms.length)return true;
+        const {main,full}=searchText(f);
+        if(matches(main,terms))return true;
+        if(!matches(full,terms))return false;
+        expanded.add(f);
+        return true;
       }));
-      list.innerHTML=draw(hits);
+      list.innerHTML=draw(hits,expanded);
       const active=[...selected].map(k=>choices[k]);
       allPurposes.checked=!selected.size;
       for(const box of picker.querySelectorAll('input[name="purpose"]'))box.checked=selected.has(box.value);
@@ -188,9 +220,9 @@ const normalForms=(()=>{
       const f=forms.find(r=>r.id===button.dataset.form);
       zoom.innerHTML=`<div class="nf-modal-head"><span>${esc(f.family)} · ${esc(f.scope)}</span><button aria-label="Close diagram" autofocus>×</button></div>
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
-        <figure>${normalCircuit(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
+        <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>Guarantees</b>${esc(f.guarantee)}</p>
-        ${correction(f)}
+        ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
         <div class="nf-modal-foot">${f.refs.map(cite).join('')}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
       zoom.querySelector('button').onclick=()=>zoom.close();
       zoom.querySelector('.nf-perma').onclick=()=>zoom.close();

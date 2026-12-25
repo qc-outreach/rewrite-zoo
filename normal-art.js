@@ -2,7 +2,7 @@
 // A template describes circuit time, not matrix multiplication. One-based rails
 // run from the top. A bare box covers the register, @ selects rails, | tensors
 // operations in one column. Optional and repeated subcircuits have labelled spans.
-function normalCircuit({rails,word,name,legend},large=false){
+function normalCircuit({rails,word,name,legend,feedForward},large=false){
   const pitch=35, cap=word.includes('[')?30:0, Y=i=>cap+19+(i-1)*pitch;
   const h=Y(rails)+19, ops=[], spans=[], labels=[], start=Array(rails+1).fill(0),end=[];
   const all=Array.from({length:rails},(_,i)=>i+1).join('');
@@ -19,7 +19,7 @@ function normalCircuit({rails,word,name,legend},large=false){
     return '<tspan font-size="11.5" baseline-shift="'+(low?'-3.5':'5')+'">'+letters+'</tspan>';
   });
   const label=(x,y,str)=>`<text x="${x}" y="${y+5.25}">${typeset(str)}</text>`;
-  let cursor=9,group;
+  let cursor=9,group,record;
   for(const [index,column] of columns.entries()){
     if(column.startsWith('[')){
       group={x:cursor+3,label:column==='[repeat'?'0 or more':column.slice(1)};
@@ -54,6 +54,14 @@ function normalCircuit({rails,word,name,legend},large=false){
       const y1=Y(wires[0]),y2=Y(wires.at(-1)),y=(y1+y2)/2;
       if(prep)wires.forEach(i=>start[i]=x);
       if(effect)wires.forEach(i=>end[i]=x);
+      // A measured quantum wire ends at the box. Only its classical result
+      // continues to the conditional Pauli, shown with a double line.
+      if(feedForward?.from===text)record={x:x+w/2,y};
+      if(record&&feedForward.to===text){
+        for(const offset of [-2,2])
+          ops.push('<path class="nf-classical" fill="none" d="M'+record.x+' '+(record.y+offset)+'H'+(x-offset)+'V'+(y1-13)+'"/>');
+        labels.push('classical outcome controls the next gate');
+      }
       names.push((prep?'prepare ':effect?'effect ':'')+(glyphs[text]||text)+(wires.length<rails?' on '+wires.join(', '):''));
       if(text==='●'||text==='○')ops.push(`<circle cx="${x}" cy="${y}" r="4.3" ${text==='●'?'class="nf-dot"':''}/>`);
       else if(text==='■')ops.push(box(x,y,9,9,0));

@@ -134,6 +134,19 @@ const paperPages=(()=>{
     return '';
   }
 
+  // These lemmas reduce the proof to simpler factors without selecting a
+  // canonical circuit. Keep them with the paper, outside the form catalogue.
+  const proofSteps={
+    tofhad: [14,'Lemmas 6.1–6.2','Three-qubit Toffoli–Hadamard words reduce to a dyadic orthogonal factor and a parity bit fixed by the operator. The factor word can vary.'],
+    poly: [8,'Def. 3.7 & Lemma 3.8','Value-controlled circuits in dimension d ≥ 2 reduce to a sequence of elementary factors. The lemma leaves their order open.'],
+    prop: [25,'Lemma 7.5','For controlled circuits with clean ancillas, prepare zero wires at the start and release clean zeros at the end. The workspace can vary.'],
+  };
+  function proofStep(key){
+    if(!Object.hasOwn(proofSteps,key))return '';
+    const [page,where,note]=proofSteps[key];
+    return '<details class="record-more"><summary>Proof reduction</summary><p>'+esc(note)+' '+refLink(key,page,where+' ↗')+'</p></details>';
+  }
+
   function render(key,target){
     const p=PAPERS[key],list=entries(key),matrices=matrixLibrary.forPaper(key);
     const all=[...list,...additional(key),...matrices],many=all.length>1;
@@ -152,12 +165,14 @@ const paperPages=(()=>{
       <p class="authors">${citation} ${source}</p>
       ${jumps}
       ${list.length>1||(!list.length&&!matrices.length)?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
-      ${proof}
+      ${proof}${proofStep(key)}
       ${list.map(s=>section(s,many)).join('')}
       ${sourceScopes(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
       ${matrices.map(s=>matrixPages.section(s,many)).join('')}
       ${list.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
-      <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a></div>
+      <div class="refs record-actions">
+        ${typeof normalForms==='undefined'?'':normalForms.forPaper(key)}
+        <a href="#contribute/correction/${key}">Suggest a correction</a></div>
     </article>`;
     for(const s of list)enableArtwork(s,$('#result-'+s.id));
     if(active){

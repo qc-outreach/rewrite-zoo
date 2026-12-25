@@ -84,6 +84,19 @@
 .nf-source{display:block;font-size:.935rem;font-weight:555;text-decoration:none;line-height:1.35;overflow-wrap:anywhere}
 .nf-source small{font-weight:400;font-variant-numeric:tabular-nums;font-size:.845rem}
 .nf-source:hover>span,.nf-source:focus-visible>span{text-decoration:underline}
+.nf-reading{font-size:.9rem;line-height:1.45;color:var(--ink)}
+.nf-row>.nf-reading{grid-column:1/-1;margin-top:6px}
+.nf-reading summary{cursor:pointer;width:fit-content;font-weight:550;color:var(--accent);padding:4px 0}
+.nf-reading summary:is(:hover,:focus-visible){text-decoration:underline}
+.nf-reading ul{list-style:none;padding:0 12px;margin:6px 0 0;background:var(--nf-wash);border-radius:6px}
+.nf-reading li{display:grid;grid-template-columns:minmax(155px,26%) 1fr;gap:12px;padding:12px 0;align-items:baseline}
+.nf-reading li+li{border-top:1px solid var(--rule)}
+.nf-reading .nf-source{font-size:.9rem}
+.nf-detail .nf-reading{margin-top:14px}
+.nf-variants{display:block}
+.nf-variants>span{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:12px 0}
+.nf-variants>span>span{color:var(--soft);font-size:.86rem;font-weight:550}
+.nf-variants .nf-circuit{margin:0 auto}
 .nf-empty{padding:64px 0;text-align:center}
 .nf-empty button{color:var(--accent);text-decoration:underline}
 .nf-all{font-size:.95rem}
@@ -136,6 +149,7 @@
   .nf-row figure{margin:0 0 8px}
   .nf-detail{padding:12px 16px 21px}
   .nf-detail h2{font-size:1.32rem}
+  .nf-reading li{grid-template-columns:1fr;gap:4px}
   .nf-detail p{display:block}
   .nf-detail p b{margin-right:8px}
   .nf-perma{margin-left:0}
