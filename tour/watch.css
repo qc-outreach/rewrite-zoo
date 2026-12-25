@@ -1,4 +1,4 @@
-/* A quiet third action in the existing cover credit line. */
+/* Language choices share the cover credit line. */
 #hero .home-signoff {
   display:flex;
   align-items:center;
@@ -7,7 +7,16 @@
   padding-bottom:max(.55rem,env(safe-area-inset-bottom));
 }
 #hero .home-signoff .curator-credit {padding-bottom:0}
-#watch-tour {
+.home-tours {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:0 1.5rem;
+  flex-shrink:0;
+  max-width:100%;
+}
+.home-tours button {
   display:inline-flex;
   align-items:center;
   gap:.6rem;
@@ -18,13 +27,22 @@
   text-shadow:0 1px 5px #07171699;
   border-radius:4px;
 }
-#watch-tour svg {width:27px;height:27px;fill:currentColor}
-#watch-tour circle {fill:none;stroke:currentColor;stroke-width:1.4}
-#watch-tour span {font-size:.875rem;color:#ffe9bf;font-variant-numeric:tabular-nums}
-#watch-tour:hover, #watch-tour:focus-visible {color:#ffe1a3}
-#watch-tour:hover circle {fill:#fff2}
-#hero #watch-tour:focus-visible {outline-color:#ffe1a3}
+.home-tours button svg {width:27px;height:27px;fill:currentColor}
+.home-tours button circle {fill:none;stroke:currentColor;stroke-width:1.4}
+.home-tours .tour-time {font-size:.875rem;color:#ffe9bf;font-variant-numeric:tabular-nums}
+.home-tours button:hover, .home-tours button:focus-visible {color:#ffe1a3}
+.home-tours button:hover circle {fill:#fff2}
+#hero .home-tours button:focus-visible {outline-color:#ffe1a3}
 
+@media (max-width:470px) {
+  .home-tours {column-gap:1rem}
+  .home-tours button {gap:.375rem;font-size:.9rem}
+  .home-tours button svg {width:22px;height:22px}
+  .home-tours .tour-time {font-size:.8rem}
+}
+@media (max-width:370px) {
+  .home-tours .tour-time {display:none}
+}
 @media (max-aspect-ratio:1/1), (max-width:760px) and (max-aspect-ratio:4/3), (max-width:680px) {
   #hero .home-signoff {
     flex-direction:column;
@@ -66,7 +84,7 @@
 #tour-dialog button:hover {background:#fff2}
 #tour-dialog button:focus-visible {outline:2px solid #ffe1a3;outline-offset:-3px}
 #tour-dialog svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#tour-dialog video {display:block;width:100%;aspect-ratio:16/9;background:#071716}
+#tour-dialog video:not([hidden]) {display:block;width:100%;aspect-ratio:16/9;background:#071716}
 #tour-dialog.portrait {width:min(94vw,calc((94dvh - 52px) * 9 / 16))}
 #tour-dialog.portrait video {aspect-ratio:9/16}
 #tour-dialog .tour-fallback:not([hidden]) {display:block;padding:1rem;text-align:center;color:#ffe1a3}

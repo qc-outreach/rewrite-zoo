@@ -1,25 +1,31 @@
 (() => {
-  const trigger = document.querySelector('#watch-tour');
   const dialog = document.querySelector('#tour-dialog');
-  const video = dialog.querySelector('video');
+  const title = dialog.querySelector('#tour-title');
   const fallback = dialog.querySelector('.tour-fallback');
+  let active;
 
-  trigger.addEventListener('click', () => {
-    // Select a single movie on demand. Rotating the device won't interrupt playback.
-    const portrait = matchMedia('(orientation: portrait)').matches;
-    dialog.classList.toggle('portrait', portrait);
-    const url = portrait ? 'tour/portrait.mp4' : 'tour/landscape.mp4';
-    if (video.getAttribute('src') !== url) {
-      video.src = url;
+  for (const trigger of document.querySelectorAll('.home-tours [data-tour]')) {
+    const video = document.getElementById(trigger.dataset.tour);
+    trigger.addEventListener('click', () => {
+      // Only load the selected language. Rotation never interrupts a playing tour.
+      const portrait = !!video.dataset.portrait && matchMedia('(orientation: portrait)').matches;
+      const url = portrait ? video.dataset.portrait : video.dataset.src;
+      dialog.classList.toggle('portrait', portrait);
+      title.textContent = video.getAttribute('aria-label');
       fallback.href = url;
-    }
-    dialog.showModal();
-    // Native controls stay available if the browser blocks playback.
-    video.play().catch(() => {});
-  });
+      fallback.hidden = true;
+      active = video;
+      video.hidden = false;
+      if (video.getAttribute('src') !== url || video.error) video.src = url;
+      dialog.showModal();
+      // Leave native controls available if automatic playback is blocked.
+      video.play().catch(() => {});
+    });
+    video.addEventListener('error', () => {
+      if (video === active) fallback.hidden = false;
+    });
+  }
 
-  video.addEventListener('error', () => { fallback.hidden = false; });
-  video.addEventListener('canplay', () => { fallback.hidden = true; });
   dialog.querySelector('button').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
@@ -27,10 +33,16 @@
   dialog.addEventListener('keydown', event => {
     if (event.key === '/') event.stopPropagation();
   });
-  dialog.addEventListener('close', () => video.pause());
+  dialog.addEventListener('close', () => {
+    if (active) {
+      active.pause();
+      active.hidden = true;
+      active = null;
+    }
+  });
   function dismissTour() {
     if (dialog.open) {
-      video.pause();
+      active.pause();
       dialog.close();
     }
   }
