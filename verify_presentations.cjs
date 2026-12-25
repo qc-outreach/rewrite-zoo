@@ -149,6 +149,8 @@ for(const g of ruleFamilies.byId.values()){
     }
     for(const row of s.rows)assert(page.includes('href="'+catalogueLink(s,row)+'"'),s.id+' '+row[0]);
   }
+  assert.doesNotMatch(page,/catalogue-guide|How are diagrams counted|Fully illustrated/,g.id);
+  if(g.diagrams)assert(page.includes('Illustrated rules <span>'+g.diagrams+' diagrams</span>'),g.id);
   assert.equal(page.split('class="card small ').length-1,g.diagrams,g.id);
   diagramTotal+=g.diagrams;
 }

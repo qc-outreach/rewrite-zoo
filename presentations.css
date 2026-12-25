@@ -1,7 +1,5 @@
 /* Catalogue and the edition pages share the site's type, spacing and palette. */
-.catalogue-guide {color:var(--muted);max-width:71ch;font-size:.925rem;margin:-7px 0 20px}
-.catalogue-guide summary,.more-rules summary {color:var(--accent);cursor:pointer;width:fit-content}
-.catalogue-guide p {margin:.6em 0;line-height:1.55}
+.more-rules summary {color:var(--accent);cursor:pointer;width:fit-content}
 .more-rules {margin-top:12px}
 .more-rules[open] summary {margin-bottom:13px}
 .art-level {display:inline-flex;align-items:center;gap:.45em;font-size:.79rem;line-height:1.35;letter-spacing:.008em;font-weight:600;white-space:nowrap;color:var(--muted)}
@@ -38,7 +36,6 @@
 .catalogue .group {contain-intrinsic-size:auto 500px}
 @media(max-width:850px){
   .catalogue aside.open {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .catalogue-guide {margin:0 0 16px}
 }
 @media(max-width:560px){
   .catalogue aside.open {display:block}
@@ -137,7 +134,6 @@
 .browse-rules fieldset {margin:0}
 .browse-rules .catalogue-meta {display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin:15px 0 23px}
 .catalogue-meta #total {font-size:.96rem;color:var(--muted)}
-.catalogue-meta .catalogue-guide {margin:0}
 .browse-rules .catalogue-entry .byline {margin:6px 0}
 .browse-rules .catalogue-scope {font-size:.9rem;color:var(--body);margin-top:auto}
 .browse-rules .group .small h3 {margin:0}

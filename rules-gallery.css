@@ -46,8 +46,6 @@ body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155d
   background:var(--wash);color:var(--accent);border-radius:18px;padding:4px 9px;
   align-self:center;margin:0;font-weight:600;
 }
-.rules-gallery .catalogue-guide {margin:0}
-.rules-gallery .catalogue-guide[open] {flex-basis:100%}
 .rules-gallery #mobile {flex-shrink:0;white-space:nowrap}
 .rules-group-title {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
 .rules-gallery .rules-group-title h3 {margin:0;gap:4px 10px}

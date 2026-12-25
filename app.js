@@ -107,7 +107,7 @@ function controls(){
         <section class="library">
           ${toolbar}
           <div id="theorySuggestion"></div>
-          <div class="heading"><h2>Illustrated rules ${total}</h2>${coverageGuide()}</div>
+          <div class="heading"><h2>Illustrated rules ${total}</h2></div>
           ${proofStatus.legend('Completeness checks')}
           <div id="results"></div>
         </section>
@@ -120,7 +120,7 @@ function controls(){
     ${toolbar}
     ${sidebar}
     <div id="theorySuggestion"></div>
-    <div class="catalogue-meta">${total}${coverageGuide()}</div>
+    <div class="catalogue-meta">${total}</div>
     <div id="results"></div>
   </article>`;
   if(gallery)$('#results').onclick=toggleRules;
@@ -223,7 +223,8 @@ function aboutPage(){
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
       <p>Read circuits from left to right. An equation works in either direction. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
-      <p>The <a href="#sets">catalogue</a> counts repeated rules in each presentation. Some diagrams show one instance of a general rule. “Open” identifies a question in the source. “Not listed” makes no claim.</p>
+      <p>The <a href="#rules/all">diagram count</a> includes examples and derived equations. If the same rule appears in three rule sets, it counts three times. A diagram may show one instance of a general rule.</p>
+      <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
     <details class="study-more"><summary>Sources, checks and credits</summary>
       <p>Reviewed ${ZOO_REVIEW}. The diagrams redraw equations from the <a href="#papers">source papers</a>. Blake’s figures are adapted under ${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} with new labels, colours, gate groupings and the corrected qutrit Euler scalar.</p>

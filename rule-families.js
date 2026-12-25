@@ -232,7 +232,7 @@ const ruleFamilies=(()=>{
           ${table(g,main)}
           ${independence(g)}
         </section>
-        ${groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2>'+coverageGuide()+'</div><div id="rf-diagrams">'+groups+'</div></section>':''}
+        ${groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2></div><div id="rf-diagrams">'+groups+'</div></section>':''}
       </div></article>`;
     if(groups)$('#rf-diagrams').onclick=toggleRules;
   }

@@ -132,11 +132,6 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null){
     '<div class="grid">'+cards.slice(0,3).join('')+'</div>'+(cards.length>3?
       '<details class="more-rules"><summary>Show '+(cards.length-3)+' more in this set</summary><div class="grid">'+cards.slice(3).join('')+'</div></details>':'')+'</section>';
 }
-function coverageGuide(){
-  return '<details class="catalogue-guide"><summary>How are diagrams counted?</summary>'+
-    '<p>Each appearance counts once, including examples and derived equations. A drawing may show one instance of a general rule.</p>'+
-    '<p>Fully illustrated means every rule in the cited presentation has a diagram. Indexed entries link to the source. Diagram coverage is separate from mathematical completeness and formal verification.</p></details>';
-}
 function editionTable(s,idx=-1,prefix=''){
   const rows=s.rows.map((r,i)=>{
     return ruleRow(prefix+'law-'+i,r[0],r[1],catalogueLink(s,r),

@@ -113,7 +113,8 @@ assert($('#hero').hidden);
 assert(gallery.includes('class="rules-gallery"')&&gallery.includes('aria-label="Search catalogue"'));
 assert(!gallery.includes('class="branches"')&&!gallery.includes('href="#theories/'));
 assert.equal(gallery,landing);
-assert(gallery.includes(coverageGuide()));
+assert.doesNotMatch(gallery,/catalogue-guide|How are diagrams counted|Fully illustrated/);
+assert.equal($('#total').textContent,catalogueRowCount+' diagrams');
 assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
@@ -130,8 +131,12 @@ $('aside').onchange({target:{value:String(values.family.indexOf(getSet('real').f
 assert.equal($('#mobile span').textContent,'Filters (1)');
 const matches=$('#results').innerHTML;
 assert(matches.includes('class="card small ')&&matches.length<cards.length);
+assert.equal($('#total').textContent,(matches.split('class="card small ').length-1)+' of '+catalogueRowCount+' diagrams');
 const bookmarked=location.hash;
+const about=navigate('#about');
+assert(about.includes('diagram count')&&about.includes('examples and derived equations'));
 const setsPage=navigate('#sets');
+assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
 assert(!setsPage.includes('rules-gallery')&&setsPage.includes('data-key="coverage"'));
 assert.equal(navigate('#home'),'');
 navigate(bookmarked+'&coverage=Partially+illustrated');
@@ -227,6 +232,7 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       assert.equal(location.hash,hasGuide?'#rules/all':'#rules');
       assert.equal(current,'rules');
       assert(!el.innerHTML.includes('href="#sets"'));
+      assert.doesNotMatch(el.innerHTML,/catalogue-guide|How are diagrams counted|Fully illustrated/);
       if(hasGuide)assert(el.innerHTML.includes('<h1>All diagrams</h1>'));
       assert($('#results').innerHTML.includes('#rule/'));
     }
