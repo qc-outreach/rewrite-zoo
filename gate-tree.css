@@ -4,7 +4,7 @@ circuit-tree{display:block;background:#f0ede3}
 circuit-tree .ct-stage{min-width:0}
 .gt-view{
   --ink:#143e3b;--green:#365d57;--gold:#894a1c;--paper:#fcfaf1;--rule:#d8dac9;
-  width:100%;max-width:min(max(1010px,calc((100svh - 128px) * 1.52)),1680px);
+  width:100%;max-width:min(max(1120px,calc((100svh - 132px) * 1.48)),1780px);
   margin:0 auto;background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--sans);
   box-shadow:0 12px 64px #62563512;color-scheme:light
 }
@@ -30,31 +30,34 @@ circuit-tree .ct-stage{min-width:0}
 .gt-view a:hover,.gt-view button:hover{color:var(--gold)}
 .gt-view a:focus-visible,.gt-view button:focus-visible{outline:2px solid #986025;outline-offset:3px}
 
-.gt-view .gt-tools{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-inline:3.85%;min-height:62px;font-weight:520;gap:12px}
-.gt-view #gt-chapters,.gt-view #gt-modes,.gt-view .right,.gt-view #gt-guide{display:flex;align-items:center}
-.gt-view #gt-chapters{gap:clamp(16px,2.4vw,36px);align-self:stretch}
-.gt-view #gt-chapters button{position:relative;height:100%}
-.gt-view #gt-chapters [aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -1px;height:2px;border-radius:4px;background:var(--gold)}
-.gt-view #gt-chapters [aria-pressed=true]{color:var(--gold);font-weight:640}
-.gt-view .right{gap:20px}
-.gt-view #gt-modes{background:#e8e9dc;border-radius:30px;padding:3px;font-size:.925rem}
-.gt-view #gt-modes button{min-height:34px;padding:3px 16px;border-radius:24px}
+.gt-view .gt-tools{display:flex;align-items:center;gap:clamp(16px,2.1vw,32px);border-bottom:1px solid var(--rule);padding:9px 3.52%;min-height:62px;font-weight:520}
+.gt-view #gt-modes,.gt-view #gt-guide,.gt-view #gt-toggle,.gt-view #gt-proof{display:flex;align-items:center}
+.gt-view #gt-toggle,.gt-view #gt-proof{gap:9px;font-size:.94rem;min-height:38px}
+.gt-view #gt-toggle{cursor:pointer}
+.gt-view #gt-toggle input{margin:0;width:17px;height:17px;accent-color:var(--ink);cursor:pointer}
+.gt-view #gt-proof{color:var(--gold);font-weight:550}
+.gt-view #gt-proof:before{content:"";width:20px;height:3px;border-radius:4px;background:#ad5919}
+.gt-view #gt-guide{gap:6px;min-height:40px;margin-left:auto}
+.gt-view #gt-modes{background:#e8e9dc;border-radius:30px;padding:3px;font-size:.94rem}
+.gt-view #gt-modes button{min-height:35px;padding:3px 17px;border-radius:24px}
 .gt-view #gt-modes [aria-pressed=true]{background:var(--ink);color:#fffdf4}
-.gt-view #gt-guide{gap:6px;min-height:40px}
 .gt-view figure{position:relative;container-type:inline-size}
 .gt-view .plate{width:100%;height:auto;display:block}
 .gt-view #gt-small{display:none}
-.gt-view .hd,.gt-view .explain{position:absolute;z-index:2;top:3.8%;pointer-events:none}
-.gt-view .hd{left:3.84%}
-
-.gt-view h1{font-family:'Avenir Next','DM Sans',sans-serif;font-weight:520;font-size:2.95cqw;letter-spacing:-.046em;line-height:1.12;margin:0 0 .58cqw}
-.gt-view .hd p,.gt-view .explain p{font-size:clamp(13px,1.32cqw,21px);line-height:1.4;color:var(--green)}
-.gt-view .explain{left:71.4%;width:26%}
-.gt-view .explain h2{font-size:clamp(15px,1.52cqw,24px);font-weight:600;letter-spacing:-.018em;line-height:1.4;display:flex;align-items:center;gap:8px;margin-bottom:.67cqw}
-.gt-view .explain strong{font-weight:650;color:var(--gold)}
+.gt-view .hd,.gt-view .explain{position:absolute;z-index:2;top:3.5%;pointer-events:none}
+.gt-view .hd{left:3.52%;width:26.7%}
+.gt-view h1{font-family:"Avenir Next","DM Sans",sans-serif;font-weight:520;font-size:2.78cqw;letter-spacing:-.043em;line-height:1.12;margin:0 0 .58cqw}
+.gt-view .hd p,.gt-view .explain p{font-size:clamp(12.5px,1.28cqw,22px);line-height:1.4;color:var(--green);text-wrap:balance}
+.gt-view .gt-explore{display:inline-flex;align-items:center;min-height:36px;margin-top:.24cqw;pointer-events:auto;font-weight:620;font-size:clamp(13px,1.18cqw,20px);color:var(--gold);text-decoration:none}
+.gt-view .gt-explore:hover{text-decoration:underline}
+.gt-view .explain{left:73.3%;width:24.6%}
+.gt-view .explain h2{font-size:clamp(15px,1.38cqw,26px);font-weight:600;letter-spacing:-.018em;line-height:1.4;display:flex;align-items:center;gap:8px;margin-bottom:.62cqw}
 .gt-view .explain svg{width:.82em;flex:none}
 .gt-view .plate text{font-family:"DM Sans","Avenir Next","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
-.gt-view .edge,.gt-view .family{cursor:pointer;transition:opacity .24s}
+.gt-view .edge,.gt-view .family{cursor:pointer;transition:opacity .15s}
+.gt-view .family text{transition:opacity .14s,transform .15s}
+.gt-view .gt-compact .family:not([data-node="ct"],[data-node="affine0"],.near,.active) text:first-of-type{transform:translateY(var(--gt-shift,10px))}
+.gt-view .gt-compact .family:not([data-node="ct"],[data-node="affine0"],.near,.active) .gt-subline{opacity:0}
 .gt-view .edge:focus,.gt-view .family:focus{outline:none}
 .gt-view .edge:is(:focus-visible,.active) .cut{fill:#fff6d8;stroke:#915026;stroke-width:1.6}
 .gt-view .edge:is(:focus-visible,.active) text{fill:#824015}
@@ -62,7 +65,12 @@ circuit-tree .ct-stage{min-width:0}
 .gt-view .edge:is(:focus-visible,.active) .arrow{fill:#945119}
 .gt-view .family:is(:focus-visible,.active) .target{fill:#fff9eb;stroke:#b88846;stroke-width:1.6}
 .gt-view .family:is(:focus-visible,.active) text:first-of-type{fill:#7d4015}
-.gt-view .plate .fade{opacity:.36}
+.gt-view .plate .fade{opacity:.23}
+.gt-view .plate .family.fade{opacity:.37}
+.gt-view .plate .family.near text:first-of-type{fill:#123833}
+.gt-view .plate .edge.proof .cut{fill:#984913}
+.gt-view .plate .edge.proof text{fill:white}
+.gt-view .plate .edge.proof.active .gt-stem{stroke-width:4}
 .gt-view dialog #gt-dt:focus{outline:none}
 .gt-view .gt-foot{padding:14px 3.84%;font-size:.92rem;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fffdf6;color:#385751}
 .gt-view .gt-foot a{white-space:nowrap;font-weight:570}
@@ -86,29 +94,28 @@ circuit-tree .ct-stage{min-width:0}
 .gt-view #gt-back{font-size:.9rem;font-weight:600}
 .gt-view #gt-back[hidden]{display:none}
 
-@media(min-width:761px) and (max-width:930px){
-  .gt-view .gt-tools{font-size:.91rem;padding:0 2.5%}
-  .gt-view .right{gap:9px}
-  .gt-view #gt-chapters{gap:15px}
-  .gt-view #gt-modes button{padding-inline:12px}
-  .gt-view .explain{left:70%;width:28%}
-  .gt-view .hd,.gt-view .explain{top:2.6%}
-  .gt-view .explain p,.gt-view .hd p{font-size:12px}
+.gt-view dialog .row span:last-child{text-align:right}
+.gt-view dialog .row:hover{background:#f9f2e3}
+.gt-view dialog a.gt-results{font-weight:620;min-height:30px}
+@media(min-width:901px) and (max-width:1070px){
+  .gt-view .hd,.gt-view .explain{top:2.25%}
+  .gt-view .explain{left:72.4%;width:26%}
+  .gt-view .hd p,.gt-view .explain p{font-size:1.32cqw}
 }
-@media(max-width:760px){
-  .gt-view{max-width:540px}
-  .gt-view .gt-tools{padding:0 4% 5px;flex-direction:column;gap:6px;font-size:clamp(13px,3.8vw,16px)}
-  .gt-view #gt-chapters,.gt-view .right{width:100%;justify-content:space-between;gap:8px}
-  .gt-view #gt-chapters{height:40px;flex:none}
-  .gt-view .right{gap:6px}
-  .gt-view #gt-modes{font-size:.98em}
-  .gt-view #gt-modes button{min-height:31px;padding-inline:12px}
+@media screen and (max-width:900px){
+  .gt-view{max-width:600px;--gt-shift:7px}
+  .gt-view .gt-tools{padding:7px 4%;min-height:56px;font-size:.94rem;flex-wrap:wrap;gap:4px}
+  .gt-view #gt-toggle,.gt-view #gt-proof{order:3;flex:0 0 100%;min-height:33px;font-size:.9rem}
+  .gt-view #gt-modes{font-size:.9rem}
+  .gt-view #gt-modes button{min-height:35px;padding-inline:12px}
   .gt-view #gt-guide{gap:4px}
   .gt-view #gt-guide svg{width:16px}
   .gt-view .hd,.gt-view .explain{position:static;padding:0 4.65%;width:100%;pointer-events:all}
-  .gt-view .hd{padding-top:14px}
-  .gt-view h1{font-size:clamp(20px,5.8vw,26px);margin:0 0 5px}
-  .gt-view .hd p{display:none}
+  .gt-view .hd{padding-top:16px}
+  .gt-view h1{font-size:clamp(22px,6.6vw,32px);margin:0 0 5px}
+  .gt-view .hd p{font-size:14px;text-wrap:pretty}
+  .gt-view .gt-explore{font-size:14px;min-height:38px;margin:0 0 4px}
+  .gt-view .edge.active .gt-stem{stroke-width:2.1}
   .gt-view .explain h2{display:inline;font-size:14px}
   .gt-view .explain h2 svg{display:none}
   .gt-view .explain h2:after{content:'. '}
@@ -124,7 +131,7 @@ circuit-tree .ct-stage{min-width:0}
 }
 @media(max-width:355px){
   .gt-view #gt-modes button{padding-inline:9px}
-  .gt-view #gt-chapters{gap:4px}
+  .gt-view #gt-modes{font-size:.86rem}
   .gt-view .explain p,.gt-view .explain h2{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.gt-view *{transition:none!important}}

@@ -17,36 +17,41 @@ const crown=gateTree.markup('qubit');
 const leaves=[...circuitFamilies.keys()];
 assert.equal(crown.split('data-key="').length-1,leaves.length);
 assert(crown.includes('id="fg-find"')&&crown.includes('class="ct-stage"'));
-const shown=new Set(),relations=new Set();
-for(const [plate,proof] of [['overview','affine0-cnot'],['real','integral-tofhad'],['phase','bscs-cs']]){
-  for(const mode of ['gates','widths']){
-    const tree=gateTree.markup(null,new URLSearchParams({plate,mode}));
-    assert(tree.includes('data-plate="'+plate+'"'));
-    assert(!tree.includes('undefined')&&!tree.includes('NaN'));
-    const views=tree.split('class="plate">').slice(1);
-    assert.equal(views.length,2);
-    let previous;
-    for(const view of views){
-      const svg=view.split('</svg>')[0];
-      const nodes=svg.split('data-node="').slice(1).map(s=>s.split('"')[0]);
-      const edges=svg.split('data-arrow="').slice(1).map(s=>s.split('"')[0]);
-      assert.equal(new Set(nodes).size,nodes.length);
-      assert.equal(new Set(edges).size,edges.length);
-      if(previous)assert.deepEqual([nodes.slice().sort(),edges],previous);
-      previous=[nodes.slice().sort(),edges];
-      for(const id of nodes){shown.add(id);assert(circuitFamilies.has(id),id)}
-      for(const pair of edges){
-        relations.add(pair);
-        assert(pair.split('-').every(id=>nodes.includes(id)),pair);
-      }
-      assert.equal(svg.split('class="edge proof"').length-1,mode==='widths'?1:0);
-      if(mode==='widths')assert(svg.split('class="edge proof"')[1].split('data-arrow="')[1].startsWith(proof+'"'));
-    }
+// Both responsive drawings must contain the entire tree, even on old chapter links.
+const shown='affine0 rev real cnot tofhad qubit realch cs ct integral fullreal imaginary gaussian superg bscs'.split(' ').sort();
+const relations=[
+  'affine0-cnot','affine0-rev','affine0-real','rev-integral','real-tofhad','real-qubit','real-realch',
+  'integral-tofhad','integral-imaginary','integral-gaussian','cnot-ct','imaginary-ct',
+  'gaussian-bscs','gaussian-superg','tofhad-superg','tofhad-fullreal','qubit-superg',
+  'realch-fullreal','superg-cs','bscs-cs','cs-ct','fullreal-ct'
+].sort();
+const proofs=['affine0-cnot','bscs-cs','integral-tofhad'];
+for(const id of shown)assert(circuitFamilies.has(id),id);
+for(const mode of ['gates','widths']){
+  const tree=gateTree.markup(null,new URLSearchParams({mode}));
+  assert(!/data-page=|data-plate=|Choose a tree|Real gates|Complex phases|undefined|NaN/.test(tree));
+  assert(tree.includes('A selection of circuit families and their gate-set inclusions.'));
+  const graphLinks=tree.matchAll(new RegExp('<a [^>]*href="#families/all"[^>]*>(.*?)</a>','gs'));
+  assert([...graphLinks].some(m=>m[1].includes('Explore all families')));
+  const drawings=markup=>markup.split('class="plate"').slice(1).map(view=>view.split('</svg>')[0]);
+  const views=drawings(tree);
+  assert.equal(views.length,2);
+  for(const svg of views){
+    const nodes=svg.split('data-node="').slice(1).map(s=>s.split('"')[0]);
+    const edges=svg.split('data-arrow="').slice(1).map(s=>s.split('"')[0]);
+    assert.deepEqual(nodes.sort(),shown);
+    assert.deepEqual(edges.sort(),relations);
+    const gold=[...svg.matchAll(/<g [^>]*class="edge proof"[^>]*>/g)].map(m=>m[0].split('data-arrow="')[1].split('"')[0]);
+    assert.deepEqual(gold.sort(),mode==='widths'?proofs:[]);
+    assert(svg.includes(mode==='widths'?'>1–2 qubits</text>':'>⟨H, T, CZ⟩</text>'));
+  }
+  for(const plate of ['overview','real','phase']){
+    const legacy=gateTree.markup(null,new URLSearchParams({plate,mode}));
+    assert.deepEqual(drawings(legacy),views,plate+' bookmark changed the tree');
   }
 }
-assert.equal(shown.size,15);assert.equal(relations.size,25);
-assert(gateTree.markup('gaussian').includes('data-plate="phase"'));
-assert(gateTree.markup(null,new URLSearchParams('branch=fullreal')).includes('data-plate="real"'));
+assert(gateTree.markup('gaussian').includes('data-focus="gaussian"'));
+assert(gateTree.markup(null,new URLSearchParams('plate=real&branch=fullreal')).includes('data-focus="fullreal"'));
 assert(gateTree.markup('qutrit').includes('<details open>'));
 assert(!gateTree.markup(null,new URLSearchParams('plate=__proto__&branch=%3Cimg%3E')).includes('<img>'));
 for(const id of leaves){
@@ -60,7 +65,7 @@ for(const id of leaves){
 assert(graphSearchResults('Selinger','tree').includes('href="#families/tree/qubit"'));
 assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('qutrit','tree')+'"'));
 location.hash='';
-console.log(shown.size,'tree families,',relations.size,'gate extensions and',leaves.length,'family result and return links passed');
+console.log(shown.length,'tree families,',relations.length,'visible gate extensions and',leaves.length,'family result and return links passed');
 // Opening Graph, including through an old pair bookmark, skips the single-edge view.
 assert(crown.includes('href="#families/all"'));
 for(const [hash,topic,focus] of [
