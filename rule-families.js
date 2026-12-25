@@ -124,7 +124,7 @@ const ruleFamilies=(()=>{
       <div class="rules-banner"><div class="wrap rules-intro">
         <div><h1>Rewrite rules</h1>
           <p>Choose a circuit family to compare complete rule sets.</p>
-          <div class="rules-actions">${allLink()}<a href="#sets" class="rf-index-link">Rule set index →</a></div>
+          <div class="rules-actions">${allLink()}</div>
         </div>
         <a class="rules-example" href="#rule/real/CZr" aria-label="Explore the CNOT reversal rule">${equation('real',getRule(getSet('real'),'CZr'),'hero')}</a>
       </div></div>

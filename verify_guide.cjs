@@ -7,6 +7,8 @@ assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   ['#families/forest','#rules/all','#normal-forms','#map/papers','#open','#papers']);
 assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
 assert(html.includes('class="dawn-view"'));
+const exploreMenu=html.split('<summary>Explore</summary>')[1].split('</details>')[0];
+assert(exploreMenu.includes('href="#sets">Rule sets'));
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
@@ -90,6 +92,7 @@ const landing=navigate('#rules');
 assert(landing.includes('<h1>All diagrams</h1>')&&landing.includes('href="#rules/families"'));
 assert.equal(location.hash,'#rules/all');
 const directory=navigate('#rules/families');
+for(const page of [landing,directory])assert.doesNotMatch(page,/href="#sets"|Rule set index/);
 assert(directory.includes('href="#rules/all"')&&directory.includes('href="#rule/real/CZr"'));
 assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
 $('#rf-topic').value='clifford';$('#rf-topic').onchange();
@@ -223,6 +226,7 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       location.hash=hash;route();
       assert.equal(location.hash,hasGuide?'#rules/all':'#rules');
       assert.equal(current,'rules');
+      assert(!el.innerHTML.includes('href="#sets"'));
       if(hasGuide)assert(el.innerHTML.includes('<h1>All diagrams</h1>'));
       assert($('#results').innerHTML.includes('#rule/'));
     }

@@ -78,7 +78,6 @@ function reset(){
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
     <div><a class="rf-back" href="#rules/families">← Circuit families</a><h1>All diagrams</h1></div>
-    <a class="btn" href="#sets">Rule set index →</a>
   </div></div>`;
 }
 function toggleRules(e){
@@ -116,7 +115,7 @@ function controls(){
     </div>
   </article>`:`<article class="sub catalogue browse-rules">
     <div class="research-title"><h1>${rules?'Rules':'Rule sets'}</h1>
-      <a href="${rules?'#sets':hasGuide?'#rules/all':'#rules'}">${rules?'Browse rule sets':'Individual rules'} →</a>
+      ${rules?'':'<a href="'+(hasGuide?'#rules/all':'#rules')+'">Individual rules →</a>'}
     </div>
     ${toolbar}
     ${sidebar}
