@@ -174,7 +174,7 @@ const ruleFamilies=(()=>{
     const rows=sets.map(s=>{
       const n=s.rows.length;
       const title=n?n+(s.kind==='legacy'||wiring[s.id]?' rules':' diagrams'):'Details';
-      const values=['<a href="#papers/'+s.paper+'/'+s.id+'">'+esc(cite(s))+'</a>',esc(label(s)),
+      const values=['<a href="#papers/'+s.paper+'/'+s.id+'">'+esc(cite(s))+'</a>'+(related?'':proofStatus.forEntry(s.id,true)),esc(label(s)),
         esc(sameWiring?wiring[s.id]:ruleScopes[s.id]),'<a class="rf-view" href="'+s.href+'" aria-label="View '+esc(s.name)+' · '+esc(cite(s))+'">'+title+' <span aria-hidden="true">→</span></a>'];
       return '<tr>'+values.map((value,i)=>'<td data-label="'+columns[i]+'">'+value+'</td>').join('')+'</tr>';
     });
@@ -185,7 +185,14 @@ const ruleFamilies=(()=>{
     const claims=g.sets.filter(s=>minimality[s.id]);
     if(!claims.length)return '';
     const comparison=['qubit','real'].includes(g.id)?'<a href="#compare/'+g.id+'">Compare wiring conventions →</a>':'';
-    const items=claims.map(s=>'<li><a href="'+s.href+'">'+esc(cite(s))+'</a><span>'+esc(minimality[s.id])+'</span></li>');
+    const items=claims.map(s=>{
+      const independenceClaim=['qubit','real','qutrit','ct','cs','cnot','exactqc','alternativeqc',
+        'projectiveqc','ccqc','pbscontrol','colouredpbs','cvpassiveminimal'].includes(s.id);
+      const minimum=['makqubit','makreal','dyadic','dyadicx','cnot'].includes(s.id);
+      const id=proofStatus.edition(s.id);
+      return '<li><a href="'+s.href+'">'+esc(cite(s))+'</a><span>'+esc(minimality[s.id])+
+        (independenceClaim?proofStatus.mark(id,'minimal'):'')+(minimum?proofStatus.mark(id,'minimum'):'')+'</span></li>';
+    });
     return `<section class="rf-minimal"><h3>Minimality</h3>
       <ul>${items.join('')}</ul>
       <details><summary>Minimal or minimum?</summary>
@@ -219,6 +226,7 @@ const ruleFamilies=(()=>{
       <div class="wrap rf-body">
         <section class="rf-complete"><h2>Completeness</h2>
           ${info?'<p>'+esc(info)+'</p>':''}
+          ${proofStatus.legend('Completeness checks')}
           ${table(g,main)}
           ${independence(g)}
         </section>

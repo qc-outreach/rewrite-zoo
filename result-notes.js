@@ -284,9 +284,9 @@ function ruleHeading(t,r,i){
 
 // All three source formats use the same table. A bookmarked equation can
 // receive focus without hiding the other equations or changing their order.
-function resultIntro(title,key,sourceLink,claim,definitions){
+function resultIntro(title,key,sourceLink,claim,definitions,id){
   const p=PAPERS[key];
-  return '<h1>'+esc(title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+'</div>'+
+  return '<h1>'+esc(title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
     resultText(claim,definitions);
 }
 function resultText(claim,definitions){

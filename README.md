@@ -108,6 +108,14 @@ For corrections, [open an issue](https://github.com/qc-outreach/rewrite-zoo/issu
 
 ## Formal verification
 
+Select a verification icon on a [completeness result](https://qc-outreach.github.io/rewrite-zoo/#map/papers) to see the exact claim, the proof at its checked revision and any recorded Actions run.
+
+- **Unverified** means the Zoo has no matching machine-checked proof on record. A mathematical proof may exist.
+- **Machine verified** means a proof assistant checked the stated claim. Final human approval and merge have yet to be confirmed together.
+- **Human approved** requires a recorded human approval of that proof revision and the corresponding merge. Peer review of a paper and automated reviews do not count as approval of its formalisation.
+
+Maintain the records in `verification-data.js`. Match the presentation, statement, width and hypotheses to the pinned proof. For a human approval, check the review and merged diff on GitHub, then add the exact revision, approving review URL and merge commit URL under the specific result and claim. These records are curated manually. Changing the proof revision invalidates its approval. Run `node verify_verification.cjs` to check both site entry points, evidence links, scope limits and approval handling.
+
 Where a proof is available, follow the links under **Sources and proof details** for the relevant result. For example, the [reversible circuit presentation](https://qc-outreach.github.io/rewrite-zoo/index.html#set/rev) links to the [formal record for R2](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/verify/rev/R2) and the [EquaCert v1.0.0 proof archive](https://doi.org/10.5281/zenodo.24562505). A rule declaration specifies an equation. The completeness theorem states which circuits the proof covers.
 
 - Run `node verify_equacert.cjs` with Node 18 or later to exercise these views. Pass a ZIP filename as the optional first argument to save a fresh test project. The [reproduction guide](https://qc-outreach.github.io/rewrite-zoo/index.html#equacert/run) separates the exercises, the published checks and the working GitHub release.

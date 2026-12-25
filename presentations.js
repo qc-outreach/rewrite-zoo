@@ -115,7 +115,7 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null){
     return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.kind==='legacy'?s.id:s.name,r)+
       '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
   });
-  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+esc(caption||source(s))+'</span></h3>';
+  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+esc(caption||source(s))+'</span>'+proofStatus.forEntry(s.id,true)+'</h3>';
   if(gallery){
     const toggle=cards.length>3?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
       <span>Show fewer</span><span>Show ${cards.length-3} more</span></button>`:'';
@@ -145,7 +145,7 @@ function presentationPage(s,label){
   const citation=refLink(s.paper,s.page,reference+(s.figure?' · Fig. '+s.figure:'')+' ↗');
   const siblings=catalogueEntries.filter(u=>u.id!==s.id&&(u.paper===s.paper||u.family===s.family)).slice(0,9);
   el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a></div>'+
-    resultIntro(s.name,s.paper,citation,claim,[meaning?'Gates · '+s.gates:'',meaning])+
+    resultIntro(s.name,s.paper,citation,claim,[meaning?'Gates · '+s.gates:'',meaning],s.id)+
     editionTable(s,idx)+
     '<details class="study-more"><summary>Notation and sources</summary><p>'+esc(s.notation||PAPERS[s.paper].note)+'</p>'+
     (s.notation?'<p>'+esc(s.note)+'</p>':'')+

@@ -79,10 +79,14 @@ const zooGuide=(()=>{
       '<div id="zg-hits" aria-live="polite">'+list(state)+'</div>');
   }
 
+  function familyProof(id){
+    return Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id):'';
+  }
   function result(d,state){
     const bread=trail(['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Circuit families')]);
     const [authors,paper,source]=d.src;
-    const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a></p>';
+    const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a>'+
+      (d.presentation?proofStatus.forEntry(d.presentation.id):familyProof(d.id))+'</p>';
     const theory=theoryById(d.id),s=d.presentation;
     // Search results and the catalogue share the same rule tables and links.
     const rules=theory?theoryTable(theory):!d.rules?'':s.kind==='legacy'?discreteTable(s):editionTable(s);

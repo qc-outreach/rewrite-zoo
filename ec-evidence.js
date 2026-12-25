@@ -81,7 +81,7 @@ const EC_EVIDENCE = (() => {
   for (const id of ['makqubit','makreal']) {
     const real = id === 'makreal';
     byId[id] = {
-      kind:'paper',status:'Paper proof',
+      kind:'paper',status:'Minimum size · paper proof',
       relations:(real?'Select R1–R4 and R* from Figure 1, then B0 and BR from Figure 5.':'Select C1–C4 and C14 from Figure 1, then B0 and BC from Figure 5.')+' Wire permutations are structural.',
       semantics:real?'Use H, Z and CZ with exact real matrices and an explicit sign.':'Use H, S and CZ with exact complex matrices and an explicit eighth root of unity.',
       theorem:'Makary proves that seven equations suffice and that every complete list for this signature needs at least seven.',

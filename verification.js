@@ -1,0 +1,142 @@
+'use strict';
+// A published theorem, a checked formalisation and approval of that
+// formalisation are separate facts. Track the latter two per claim.
+const proofStatus=(()=>{
+  const repo='https://github.com/qc-outreach/EquaCert';
+  const {results,sources,approvals}=proofRecords;
+  const labels={none:'Unverified',machine:'Machine verified',human:'Human approved'};
+  const meanings={
+    none:'No matching machine-checked proof is recorded in the Zoo.',
+    machine:'A proof assistant checked this claim. Final human approval and merge are pending confirmation.',
+    human:'A proof assistant checked this claim, a human approved the formalisation and it was merged.'
+  };
+  const glyphs={
+    none:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/>',
+    machine:'<rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="m8 10 2.6 2.6L16 7.3M12 17v4M8 21h8"/>',
+    human:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-5.7M13 18l3 3 6-7"/>'
+  };
+  const icon=state=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[state]+'</svg>';
+  const terms={complete:'Completeness',minimal:'Independence',minimum:'Minimum size'};
+  const edition=id=>({dyadic:'cxr',dyadicx:'dyadic',affcore:'affine0',afflinear:'affine'})[id]||id;
+  // Unlike the family index the matrix groups the three phase degrees.
+  const matrix=id=>({ch:'realch',affine:'affine affquadratic affcubic'})[id]||id;
+  const scopeLabels={controlledonewire:'Thm 3.33',cnotcat:'Prop. C.26',integral:'3 qubits',
+    bscs:'3 qubits',tofhad:'3 qubits',bst:'2 qubits'};
+  const scope=(id,kind)=>kind==='complete'?scopeLabels[id]||terms.complete:terms[kind];
+  const eligible=(id,kind,w)=>{
+    if(!Object.hasOwn(results,id)||!['complete','minimal'].includes(kind))return false;
+    if(!Number.isInteger(w)||w<0)return false;
+    if(kind==='minimal'){
+      const limit={ct:1,cs:2,qutrit:2}[id]||Infinity;
+      return !!results[id].independence&&w<=limit;
+    }
+    const width={bst:2,bscs:3,tofhad:3,integral:3}[id];
+    return !w||(width?w===width:w<=({rev:4,ct:2,cs:3}[id]||Infinity));
+  };
+  // No automatic promotion on merge or on a successful Actions run.
+  function state(id,kind='complete',w=0){
+    const ids=id.split(' ');
+    if(!ids.every(key=>eligible(key,kind,w)))return 'none';
+    return ids.every(key=>{
+      const a=approvals[key]?.[kind];
+      return a?.revision===sources[results[key].source].revision&&
+        a.review?.startsWith(repo+'/pull/')&&/^\d+#pullrequestreview-\d+$/.test(a.review.slice((repo+'/pull/').length))&&
+        a.merge?.startsWith(repo+'/commit/')&&/^[a-f0-9]{40}$/.test(a.merge.slice((repo+'/commit/').length));
+    })?'human':'machine';
+  }
+
+  function legend(caption='Formal verification'){
+    return '<div class="pv-key"><strong>'+esc(caption)+'</strong>'+
+      Object.keys(labels).map(k=>'<span class="pv-'+k+'" title="'+esc(meanings[k])+'">'+icon(k)+labels[k]+(k==='machine'?' · pending approval':'')+'</span>').join('')+'</div>';
+  }
+  function mark(id,kind='complete',w=0,compact=false){
+    const status=state(id,kind,w);
+    const label=w?terms[kind]:scope(id,kind);
+    const what=[results[id]?.title||'',w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
+    const title=[what,label,labels[status],meanings[status]].filter(Boolean).join(' · ');
+    return '<button type="button" class="pv-mark pv-'+status+(compact?' pv-small':'')+'" data-proof-id="'+esc(id)+'" data-proof-kind="'+kind+
+      '" data-proof-width="'+w+'" aria-haspopup="dialog" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
+      icon(status)+(compact?'':'<span>'+esc(label)+' · '+labels[status]+'</span>')+'</button>';
+  }
+  function byWidth(m,w,mode,compact=false){
+    if(mapStatus(m,w,mode)!=='yes')return '';
+    return mark(matrix(m.id),mode,w,compact);
+  }
+  function forEntry(id,compact=false){
+    // Context, obstructions and open problems have no completeness claim.
+    if(id==='lafont')return '';
+    const topic=theoryById(id);
+    return topic&&topic.status!=='complete'?'':mark(edition(id),'complete',0,compact);
+  }
+  function summary(list){
+    // A paper can contain several results in different review states.
+    const counts={};
+    for(const s of list){
+      if(s.id==='lafont'||(s.topic&&s.topic.status!=='complete'))continue;
+      const k=state(edition(s.id));
+      counts[k]=(counts[k]||0)+1;
+    }
+    return Object.entries(counts).map(([k,n])=>'<span class="pv-count pv-'+k+'" role="img" aria-label="'+n+' '+labels[k]+'" title="'+n+' '+labels[k]+'">'+icon(k)+n+'</span>').join('');
+  }
+  const source=(url,text)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+' ↗</a>';
+  function evidence(id,kind,w){
+    const p=results[id],pin=sources[p.source],review=approvals[id]?.[kind];
+    const links=[];
+    for(const lang of ['agda','lean']){
+      const proof=kind==='minimal'&&lang==='lean'?p.independenceLean:p[lang];
+      if(!proof)continue;
+      const paths=[proof].flat();
+      paths.forEach((path,i)=>{
+        if(paths.length>1&&w&&i+1!==w)return;
+        const name=(lang==='lean'?'Lean':'Agda')+(paths.length>1?' · '+(i+1)+' bit'+(i?'s':''):'');
+        links.push(source(repo+'/blob/'+pin.revision+'/'+path,name));
+      });
+    }
+    if(pin.run)links.push(source(repo+'/actions/runs/'+pin.run,'GitHub Actions'));
+    if(state(id,kind,w)==='human')links.push(source(review.review,'Human approval'),source(review.merge,'Merge'));
+    const note=(p.source==='11'||p.source==='13'||id==='cnot')?
+      '<p>The minimum number of rules is a separate claim.</p>':'';
+    return '<section><h3>'+esc(p.title)+'</h3><p>'+esc(kind==='minimal'?p.independence:p.scope)+'</p>'+note+
+      '<div class="pv-links">'+links.join('')+'</div></section>';
+  }
+  // A few rules have larger-width proofs even though the full list does not.
+  function partial(id){
+    const p=results[id],part=p?.partial;
+    if(!part)return '';
+    const base=repo+'/blob/'+sources[p.source].revision+'/';
+    return '<p>Machine verified for '+esc(part.rules)+' only. '+
+      source(base+part.agda,'Agda')+' · '+source(base+part.lean,'Lean')+'</p>';
+  }
+  function details(id,kind,w){
+    const k=state(id,kind,w);
+    const explanation=k==='none'?'<p>The publication may still contain a mathematical proof. Diagram checks and numerical tests do not establish this claim.</p>':
+      id.split(' ').map(key=>evidence(key,kind,w)).join('');
+    return '<div class="pv-body"><form method="dialog"><button aria-label="Close verification details" autofocus>×</button></form>'+
+      '<h2 id="pv-title">'+esc(terms[kind])+' verification</h2>'+
+      '<div class="pv-status pv-'+k+'">'+icon(k)+labels[k]+'</div><p>'+meanings[k]+'</p>'+explanation+
+      '<details><summary>What do the icons mean?</summary>'+
+      Object.keys(labels).map(v=>'<div class="pv-status pv-'+v+'">'+icon(v)+labels[v]+'</div><p>'+meanings[v]+'</p>').join('')+
+      '<p>Human approval concerns the formal proof. It is separate from peer review of the paper.</p></details></div>';
+  }
+  if(typeof document!=='undefined'&&document.addEventListener){
+    document.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-proof-id]');
+      if(!button)return;
+      const {proofId,proofKind,proofWidth}=button.dataset;
+      const view=document.createElement('dialog');
+      view.className='pv-dialog';
+      view.setAttribute('aria-labelledby','pv-title');
+      view.innerHTML=details(proofId,proofKind,Number(proofWidth));
+      view.addEventListener('click',e=>{if(e.target===view)view.close()});
+      const close=()=>view.close();
+      window.addEventListener('hashchange',close);
+      view.addEventListener('close',()=>{
+        window.removeEventListener('hashchange',close);
+        view.remove();
+      },{once:true});
+      document.body.append(view);
+      view.showModal();
+    });
+  }
+  return {legend,mark,forEntry,byWidth,summary,partial,details,state,edition};
+})();

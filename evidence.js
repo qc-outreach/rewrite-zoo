@@ -109,7 +109,7 @@ function evidenceLinks(s) {
 function setEvidence(s){
   const arity=Math.max(...RULES[s.id].map(r=>r[2]));
   const wiring=hasTest(s)?'Wire permutations are structural.':s.id==='li'?'The derived swap carries a sign.':s.id==='prime'?'The exact Lean theorem uses adjacent generators.':'The derivation uses the original bit wires.';
-  const proof=formal[s.paper]||'The source supplies a mathematical proof. No formal check of this presentation is indexed here.';
+  const proof=formal[s.paper]||(isMak(s)?'Agda checks the seven-rule completeness theorem. The minimum-size lower bound is separate.':'The source supplies a mathematical proof. No formal check of this presentation is indexed here.');
   const crossLinks=relatedPapers[s.id].map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short)+' · '+esc(PAPERS[k].year)+'</a>').join('');
   return `<section class="evidence"><h2>What is proved?</h2>
     <div class="refs">${evidenceLinks(s)}</div>

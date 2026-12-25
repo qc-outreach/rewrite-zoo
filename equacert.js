@@ -64,7 +64,7 @@ const equaCert = (() => {
     const i=rows.indexOf(row);
     const order=['li','prime'].includes(id)?'Agda uses operator order here. Read the word from right to left to match the diagram. The scalar ν denotes −ω.':'Read the word from left to right. The symbol • composes gates, ε is the empty circuit and ↑ shifts a gate up one wire.';
     return `<div class="ec-heading"><div>${badge(esc(v.status))}<h1>${esc(s.name)}</h1></div>${selectSet(id)}</div>
-      <p class="ec-lead">${esc(v.theorem)}</p>
+      <p class="ec-lead">${esc(v.theorem)}${proofStatus.forEntry(id)}</p>
       <p class="ec-meaning"><strong>Equality</strong> ${esc(v.semantics)}</p>
       <div class="ec-compare">
         <section class="ec-drawing">${badge('Paper · Figure '+(isMak(s)&&!row[0].startsWith('B')?1:s.figure))}
@@ -77,7 +77,7 @@ const equaCert = (() => {
         <section class="ec-source">${badge(src?'Agda · archived declaration':'Agda · teaching notation')}
           ${src?snippet(src.path,src.rows[row[0]]):code(EC_EVIDENCE.encode(id,row))}
           <p>${src?order+' Wire 0 is at the bottom.':esc(EC_EVIDENCE.caption(id))}</p>
-          <p>${src?'This is a rule declaration. The theorem concerns the full set.':'No EquaCert proof is archived here for this presentation.'}</p>
+          <p>${src?'This is a rule declaration. The theorem concerns the full set.':'See the Agda proof linked above for completeness. The minimum-size lower bound is a separate paper result.'}</p>
         </section></div>
       <div class="actions">${src?btn('run/'+id,'Reproduce locally',true):btn('start/'+id,'Start a project',true)}
         <a href="${ruleHref(s,row)}">Rule details</a><a href="#set/${id}">All ${rows.length} rules</a>

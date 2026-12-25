@@ -65,7 +65,9 @@ function mapInfo(m,w,mode) {
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
   return `<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>
     <h2>${esc(m.name)}</h2><p class="map-decision ${status}">${mapSigns[status]}  ${mapLabels[status]}</p>
+    ${proofStatus.byWidth(m,w,mode)}
     <p>${mapNote(m,w,mode)}</p>
+    ${status==='partial'?proofStatus.partial(m.id):''}
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
     ${s?'<div><span>Gates</span><b>'+esc(s.gates)+'</b></div>':''}</div>
     ${s?'':'<p>'+esc(m.detail)+'</p>'}
@@ -91,7 +93,7 @@ function mapPage(id,width) {
       <div class="research-filters">${filters}<button class="textbtn" data-clear>Clear filters</button></div>
     </details>
     <div class="map-layout"><section id="matrix" aria-label="Circuit families by width"></section><section id="mapInfo" aria-live="polite" tabindex="-1"></section></div>
-    <p class="muted footnote">Reviewed ${ZOO_REVIEW}. “Open” follows the cited source. “Not indexed” makes no claim about the result.</p>
+    <p class="muted footnote">Catalogue updated ${ZOO_REVIEW}. “Open” follows the cited source. “Not indexed” makes no claim about the result.</p>
     <details class="record-more"><summary>Related topics</summary><div class="refs"><a href="#compare">Minimum sizes</a><a href="#families">Circuit family graph</a><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div></details></article>`;
   const fields=[...el.querySelectorAll('select')];
   function draw(move=false){
@@ -116,9 +118,10 @@ function mapPage(id,width) {
     };
     const tables=mapGroups.map(group=>{
       const list=rows.filter(m=>m.group===group);
-      return !list.length?'':`<tbody><tr class="group-band"><th colspan="6" scope="rowgroup">${group}</th></tr>${list.map(m=>'<tr class="'+(m===active?'active-row':'')+'"><th scope="row">'+esc(m.name)+'</th>'+mapChoices.map(i=>cell(m,i)).join('')+'</tr>').join('')}</tbody>`;
+      return !list.length?'':`<tbody><tr class="group-band"><th colspan="6" scope="rowgroup">${group}</th></tr>${list.map(m=>'<tr class="'+(m===active?'active-row':'')+'"><th scope="row"><div class="pv-row">'+esc(m.name)+proofStatus.byWidth(m,w,mode,true)+'</div></th>'+mapChoices.map(i=>cell(m,i)).join('')+'</tr>').join('')}</tbody>`;
     }).join('');
     $('#matrix').innerHTML=!active?'<div class="empty"><h3>No matching languages</h3><p>Try changing a filter.</p><button class="btn" data-clear>Reset filters</button></div>':
+      proofStatus.legend('Formal checks · '+(w===5?'5+':w)+' '+(w===1?'wire':'wires'))+
       `<table class="width-map"><thead><tr><th scope="col">Wires</th>${mapChoices.map(i=>'<th scope="col"><button data-col="'+i+'" aria-pressed="'+(w===i)+'" aria-label="Select width '+(i===5?'5 or more':i)+'">'+(i===5?'5+':i)+'</button></th>').join('')}</tr></thead>${tables}</table>`;
     $('#mapInfo').hidden=!active;
     $('#mapInfo').innerHTML=active?mapInfo(active,w,mode):'';

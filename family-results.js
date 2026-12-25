@@ -157,7 +157,7 @@ function familyEntry(group,key){
   const id=group.id;
   if(key==='orderedQ'||key==='orderedR'){
     const real=key==='orderedR';
-    return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:'Minimum size at all widths for adjacent CZ gates with ordered wires.',theorem:'Theorem 5.3 · Figure 1',href:'#compare/'+id+'?wires=ordered',action:'Compare'};
+    return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:'Complete and of minimum size at all widths for adjacent CZ gates with ordered wires.',theorem:'Proposition 3.2 · Theorem 5.3',href:'#compare/'+id+'?wires=ordered',action:'Compare'};
   }
   const f=familyNodes.get(key),s=SETS.find(s=>s.id===key),t=theoryById(key);
   if(['affine','affquadratic','affcubic'].includes(key)){
@@ -211,7 +211,7 @@ function familyRow(g,key){
   const label=primary==='#papers/'+row.paper?esc(row.label):`<a href="${primary}">${esc(row.label)}</a>`;
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
     `<a class="fr-alt" href="${row.href}">${esc(row.action)} →</a>`:'';
-  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}`;
+  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proofStatus.mark(key,'complete',0,g.items.length>1)}${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}`;
   if(g.items.length===1)return `<section class="fr-single">
     <h2>${label}</h2><p>${esc(row.claim)}</p>
     <div class="fr-source">${source}${extra}</div></section>`;
@@ -265,6 +265,7 @@ function familyLanding(id){
     <div class="fr-top"><a href="${back}">← ${esc(backName)}</a><button type="button" class="textbtn" id="fr-copy">${icon('link',15)} Copy link</button></div>
     <h1>${esc(g.name)}</h1>
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+'</p>':''}
+    ${g.items.length>1?proofStatus.legend('Completeness checks'):''}
     ${g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
       <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}

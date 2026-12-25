@@ -145,7 +145,7 @@ function theoryPage(id,number){
   const [claim,...conditions]=resultNotes[id]||[t.result,t.model,t.semantics,t.limits];
   el.innerHTML=`<article class="sub research theory-detail result-page t-${t.branch}">
     <div class="crumb"><a href="${branchURL(t.branch)}">← ${b.name}</a></div>
-    ${resultIntro(t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions)}
+    ${resultIntro(t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions,t.id)}
     ${theoryTable(t,index)}
     <details class="study-more"><summary>Notation and proof details</summary>
       <p>${esc(t.model)}</p><p>${esc(t.semantics)}</p><p>${esc(t.result)}</p><p>${esc(t.limits)}</p>

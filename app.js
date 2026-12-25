@@ -111,6 +111,7 @@ function controls(){
           ${toolbar}
           <div id="theorySuggestion"></div>
           <div class="heading"><h2>Illustrated rules ${total}</h2>${coverageGuide()}</div>
+          ${proofStatus.legend('Completeness checks')}
           <div id="results"></div>
         </section>
       </div>
@@ -203,7 +204,7 @@ function setPage(s){
   const [page,theorem]=theoremOf(s);
   el.innerHTML=`<article class="sub research theory-detail result-page">
     <div class="crumb"><a href="#sets">← Rule sets</a></div>
-    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,discreteDefinitions(s))}
+    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,discreteDefinitions(s),s.id)}
     ${discreteTable(s)}
     <details class="study-more"><summary>Sources and proof details</summary>
       <p>${esc(s.note)}</p>
