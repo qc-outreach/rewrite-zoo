@@ -91,8 +91,8 @@ const equaCertChecks = {
       "scope": "Proposition C.26. Agreement as partial maps iff derivable, for all input and output widths. CNT.1–9 with named control wires. No claim of fullness.",
       "theorem": "correct",
       "agda": "Agda/Typed/CNOT/Sound.agda#L78",
-      "revision": "9800f2f209aaf0311973e620f47e0a1ec7fbac3e",
-      "run": 51855950220,
+      "revision": "09bf437e9ea2b8085de018b3ad01104f790e25b4",
+      "run": 51856386854,
       "lemmas": [
         {
           "title": "Cockett–Comfort–Srinivasan · Affine graphs",
@@ -128,6 +128,21 @@ const equaCertChecks = {
           "title": "Cockett–Comfort–Srinivasan · Idempotent latches",
           "scope": "Lemma B.10. A latchable source circuit is derivably idempotent, including on inputs where a test fails.",
           "agda": "Agda/Typed/Latch.agda#L75"
+        },
+        {
+          "title": "Cockett–Comfort–Srinivasan · Coassociativity",
+          "scope": "Lemma B.6 (DInv.2). The two ways of copying a register twice agree after explicit regrouping, at all widths, in the named-control calculus.",
+          "agda": "Agda/Typed/Frobenius.agda#L18"
+        },
+        {
+          "title": "Cockett–Comfort–Srinivasan · First semi-Frobenius path",
+          "scope": "Lemma B.7 (DInv.3). Copy the first block, regroup and merge the final two blocks. This equals merging then copying, including failure on unequal blocks.",
+          "agda": "Agda/Typed/Frobenius.agda#L40"
+        },
+        {
+          "title": "Cockett–Comfort–Srinivasan · Second semi-Frobenius path",
+          "scope": "Lemma B.7 (DInv.3). Copy the second block, reverse the regrouping and merge the first two blocks. This equals merging then copying at all widths.",
+          "agda": "Agda/Typed/Frobenius.agda#L52"
         }
       ]
     }
