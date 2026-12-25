@@ -112,7 +112,10 @@ const normalForms=(()=>{
             </select>
             <details class="nf-picker" id="nf-purposes">
               <summary><span id="nf-choice">All purposes</span></summary>
-              <fieldset aria-label="Purpose">${boxes}</fieldset>
+              <fieldset aria-label="Purpose">
+                <label><input type="checkbox" id="nf-all-purposes"><strong>All purposes</strong></label>
+                ${boxes}
+              </fieldset>
             </details>
             <label class="search">${icon('search')}<input id="nf-search" type="search" aria-label="Search normal forms by gate, family or author" placeholder="Gate, form or author"></label>
             <button type="button" id="nf-clear" hidden>Clear filters</button>`}
@@ -122,6 +125,7 @@ const normalForms=(()=>{
       </div></div>`;
     const list=$('#nf-list'),filter=$('#nf-family'),search=$('#nf-search'),zoom=$('.nf-detail');
     const picker=$('#nf-purposes'),clear=$('#nf-clear');
+    const allPurposes=$('#nf-all-purposes');
     function refresh(){
       if(focus){list.innerHTML=draw(new Set([focus]));return}
       const q=search.value, group=filter.value;
@@ -134,6 +138,8 @@ const normalForms=(()=>{
       }));
       list.innerHTML=draw(hits);
       const active=[...selected].map(k=>choices[k]);
+      allPurposes.checked=!selected.size;
+      for(const box of picker.querySelectorAll('input[name="purpose"]'))box.checked=selected.has(box.value);
       $('#nf-choice').textContent=active.length>1?active.length+' purposes':active[0]||'All purposes';
       picker.querySelector('summary').title=active.join(', ')||'All purposes';
       clear.hidden=!(group||q||selected.size);
@@ -151,7 +157,9 @@ const normalForms=(()=>{
       search.oninput=refresh;
       picker.onchange=e=>{
         const {value,checked}=e.target;
-        if(checked)selected.add(value);else selected.delete(value);
+        if(e.target===allPurposes)selected.clear();
+        else if(checked)selected.add(value);
+        else selected.delete(value);
         refresh();
       };
       picker.onkeydown=e=>{
@@ -168,7 +176,6 @@ const normalForms=(()=>{
       };
       clear.onclick=()=>{
         selected.clear();
-        for(const box of picker.querySelectorAll('input'))box.checked=false;
         picker.open=false;
         search.value=filter.value='';
         refresh();filter.focus();

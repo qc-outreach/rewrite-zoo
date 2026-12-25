@@ -81,6 +81,33 @@ for(const [family,rows] of grouped){
 }
 show();
 const purposes=Array.from(el.innerHTML.matchAll(/name="purpose" value="([^"]+)"/g),m=>m[1]);
+const allPurposes=$('#nf-all-purposes'),picker=$('#nf-purposes');
+const boxes=purposes.map(value=>({value,checked:false}));
+picker.querySelectorAll=selector=>selector==='input[name="purpose"]'?boxes:[];
+const checkedPurposes=()=>boxes.filter(box=>box.checked).map(box=>box.value);
+const selectAll=()=>{
+  allPurposes.checked=!allPurposes.checked;
+  picker.onchange({target:allPurposes});
+  assert(allPurposes.checked);
+  assert.deepEqual(checkedPurposes(),[]);
+  assert.equal($('#nf-choice').textContent,'All purposes');
+  assert(!location.hash.includes('purpose='));
+};
+assert(el.innerHTML.indexOf('id="nf-all-purposes"')<el.innerHTML.indexOf('name="purpose"'));
+assert(el.innerHTML.includes('id="nf-all-purposes"')&&allPurposes.checked);
+selectAll();expected(forms);
+show('#normal-forms/others');assert(!allPurposes.checked);
+selectAll();expected(forms);
+show();choose('qubit-clifford');query('Selinger');
+const familySearch=location.hash;
+purpose('sampling');assert.equal(ids().length,0);
+purpose('completeness');show(location.hash);
+assert(!allPurposes.checked);
+assert.deepEqual(checkedPurposes(),['completeness','sampling']);
+selectAll();assert.equal(location.hash,familySearch);assert.deepEqual(ids(),['qubit']);
+purpose('sampling');purpose('sampling',false);
+assert(allPurposes.checked);assert.equal(location.hash,familySearch);
+assert.deepEqual(ids(),['qubit']);
 const covered=new Set();
 for(const key of purposes){
   show();purpose(key);
@@ -99,6 +126,7 @@ const share=location.hash;show(share);assert.deepEqual(ids(),['qubit','sample'])
 query('Selinger');assert.deepEqual(ids(),['qubit']);
 query('');purpose('completeness',false);assert.deepEqual(ids(),['sample']);
 $('#nf-clear').onclick();
+assert(allPurposes.checked);assert.deepEqual(checkedPurposes(),[]);
 assert.equal(location.hash,'#normal-forms');
 assert.equal(list.innerHTML,all);
 choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','t-depth']);
