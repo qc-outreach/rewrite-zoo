@@ -88,6 +88,7 @@ function schemeDrawing(t,r){
   const spec=schemeSpec(r);
   if(!spec)return '';
   const {n,a,b,note}=spec;
-  const svg=equation(t.name,[r[0],r[1]+' = '+r[2],n,a,b]);
+  const directed=t.id==='cvpprs';
+  const svg=equation(t.name,[r[0],r[1]+(directed?' rewrites to ':' = ')+r[2],n,a,b],'full',Infinity,directed);
   return lawDrawing(svg)+(note?'<div class="draw-note">'+esc(note)+'</div>':'');
 }

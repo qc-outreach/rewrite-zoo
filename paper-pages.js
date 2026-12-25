@@ -93,8 +93,8 @@ const paperPages=(()=>{
     }else{
       const [reference,statement,meaning]=editionNotes[id]||['Paper',s.note];
       claim=statement;
-      where=refLink(paper,s.page,reference+(s.figure?' · Fig. '+s.figure:'')+' ↗');
-      definitions=['Gates · '+s.gates,meaning,id==='tofhad'?s.note:''];
+      where=editionCitation(s,reference);
+      definitions=editionDefinitions(s,meaning);
       table=editionTable(s,-1,prefix);
     }
     const proof=s.kind==='legacy'?verificationLink(s):'';
@@ -102,7 +102,7 @@ const paperPages=(()=>{
     return `<section class="paper-result" id="result-${id}" aria-labelledby="papers/${paper}/${id}" tabindex="-1">
       <h2 id="papers/${paper}/${id}">${esc(s.name)}</h2>
       <div class="paper-locator">${esc(type)} · ${where}${proof?' · '+proof:''}${proofStatus.forEntry(id)}</div>
-      ${resultText(claim,definitions)}
+      ${resultText(claim,definitions)}${sourceDisclosure(id)}
       ${table}
       <div class="paper-return"><a href="${s.href}">View this result separately →</a>
         ${multiple?'<a href="'+link(paper)+'">Back to results ↑</a>':''}</div>
@@ -112,8 +112,9 @@ const paperPages=(()=>{
   // Some papers also have results indexed by the family graph.
   function sourceScopes(key){
     if(key==='makary'){
-      return `<div class="paper-scopes"><h2>Ordered wires · Proposition 3.2</h2>
-        <dl>${additional(key).map(({id})=>`<div id="result-${id}" tabindex="-1"><dt>${id==='orderedQ'?'Complex Clifford · 8 rules':'Real Clifford · 10 rules'}</dt><dd>${proofStatus.mark(id)}</dd></div>`).join('')}</dl></div>`;
+      return `<div class="paper-scopes"><h2>Ordered wires</h2>
+        <p>Adjacent gates, exact scalars and no free swaps or ancillas. ${refLink(key,4,'Figure 1 ↗')} · Proposition 3.2 and ${refLink(key,10,'Theorem 5.3 ↗')}</p>
+        <dl>${additional(key).map(({id})=>`<div id="result-${id}" tabindex="-1"><dt>${id==='orderedQ'?'Complex Clifford · 8 rules (C1–C5, C10, C11, C14)':'Real Clifford · 10 rules (R1–R5, R10, R11, R12, R*, R16)'}</dt><dd>${proofStatus.mark(id)}</dd></div>`).join('')}</dl></div>`;
     }
     if(key==='cvheurtel'){
       return '<div class="paper-scopes">'+optical.map(id=>{
@@ -124,7 +125,7 @@ const paperPages=(()=>{
     if(key==='equa'){
       return `<div class="paper-scopes"><h2>Circuit completeness by fragment</h2>
         <p>${refLink(key,12,'Figure 6 ↗')} · Width counts circuit wires. Matrix results are listed separately in the fragment records.</p>
-        <dl>${Object.entries(FRAGMENTS).map(([id,f])=>`<div${id==='integral'?' id="result-integral" tabindex="-1"':''}><dt><a href="#fragment/${id}">${esc(f.name)}</a></dt><dd>${esc(f.circuit)}${id==='integral'?proofStatus.mark(id):''}</dd></div>`).join('')}</dl></div>`;
+        <dl>${Object.entries(FRAGMENTS).map(([id,f])=>`<div${id==='integral'?' id="result-integral" tabindex="-1"':''}><dt><a href="#fragment/${id}">${esc(f.name)}</a></dt><dd>${esc(f.circuit)}${id==='integral'?proofStatus.mark(id)+sourceDisclosure('integral'):''}</dd></div>`).join('')}</dl></div>`;
     }
     return '';
   }
@@ -139,7 +140,7 @@ const paperPages=(()=>{
       ${all.map(s=>`<a href="${link(key)}/${s.id}">${esc(s.name)}</a>`).join('')}
     </div>`:'';
     const back=list.length||key==='cvheurtel'?'<a href="#map/papers">← Completeness</a>':'';
-    const proof=formal[key]?`<details class="record-more"><summary>${corrections[key]?'Corrections and formal verification':'Formal verification'}</summary>${formalDetails(key)}</details>`:'';
+    const proof=formal[key]?`<details class="record-more"><summary>Formal verification</summary>${formalDetails(key)}</details>`:'';
     el.innerHTML=`<article class="sub research theory-detail result-page publication paper-page" id="papers/${key}">
       <div class="crumb">${back}<a href="#papers">${back?'All papers':'← All papers'}</a></div>
       <h1>${esc(p.title)}</h1>
@@ -148,7 +149,7 @@ const paperPages=(()=>{
       ${many||!list.length?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       ${proof}
       ${list.map(s=>section(s,many)).join('')}
-      ${sourceScopes(key)}
+      ${sourceScopes(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
       ${all.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a></div>
     </article>`;

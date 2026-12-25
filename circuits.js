@@ -79,7 +79,7 @@ function gateSymbols({type,label,wires,lo,hi}){
   parts.push(type.endsWith('X')||type==='CXi'?symbol('plus',target,13.5):box(target));
   return parts;
 }
-function equation(id,row,variant='full',emphasizeFrom=Infinity){
+function equation(id,row,variant='full',emphasizeFrom=Infinity,directed=false){
   const [code,name,n,left,right]=row;
   const a=layout(left,id,n), b=layout(right,id,n);
   const gap=variant==='hero'?78:64;
@@ -145,9 +145,12 @@ function equation(id,row,variant='full',emphasizeFrom=Infinity){
     return out;
   }
   const eq=a.width+5+gap/2;
+  const relation=directed
+    ?line(eq-12,mid,eq+12,mid)+line(eq+5,mid-6,eq+12,mid)+line(eq+5,mid+6,eq+12,mid)
+    :line(eq-9,mid-3.6,eq+9,mid-3.6)+line(eq-9,mid+3.6,eq+9,mid+3.6);
   const title=esc(code?(SETS.find(s=>s.id===id)?.name||id)+' · '+code+' · '+name:name);
   const cls=variant==='exercise'?' class="zg-equation"':'';
   return '<svg xmlns="'+XML+'"'+cls+' viewBox="0 0 '+width+' '+h+'" width="'+width+'" height="'+h+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+
     '<g fill="none" stroke="'+INK+'" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" font-family="DM Sans, Helvetica Neue, Arial, sans-serif" font-weight="400" text-anchor="middle">'+
-    draw(a,5)+line(eq-9,mid-3.6,eq+9,mid-3.6)+line(eq-9,mid+3.6,eq+9,mid+3.6)+draw(b,a.width+gap+5)+'</g></svg>';
+    draw(a,5)+relation+draw(b,a.width+gap+5)+'</g></svg>';
 }

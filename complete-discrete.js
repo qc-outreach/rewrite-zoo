@@ -41,7 +41,7 @@
     ['Move the outer CNOT target','CX21','W01 CX20 W01'],
     ['Exchange the outer Toffoli wires','CCX012','W02 CCX120 W02'],
     ['Exchange the lower Toffoli wires','CCX012','W12 CCX021 W12',
-      'Correction to (33). Both swaps act on the lower pair of wires.'],
+      'Both swaps act on the lower pair of wires.'],
     ['Move Z to the middle wire','Z1','W01 Z0 W01'],
     ['Exchange paired Hadamards',J,'W01 '+J+' W01'],
     ['Common target of Toffoli and CNOT','CCX120 CX10','CX10 CCX120'],
@@ -83,7 +83,7 @@
   const adjacent=i=>i===3?'&X[34]@012':T[i];
   const commute=(code,label,a,b,note)=>law(code,label,a+' '+b,b+' '+a,note);
   law(83,'Cancel two signs at |000⟩',m0+' '+m0,'',
-    'M[0] changes the sign of |000⟩. The corrected expansion flips all three bits around CCZ.');
+    'M[0] changes the sign of |000⟩. The expansion flips all three bits around CCZ.');
   law(84,'Cancel two controlled Hadamard pairs',lo+' '+lo,'');
   for(let i=1;i<=6;i++){
     commute(84+i,'Exchange levels '+i+' and '+(i+1)+' past the sign',adjacent(i),m0,
@@ -94,17 +94,17 @@
   commute(95,'Signs at |000⟩ and |100⟩',m0,m4);
   commute(96,'Complementary controlled pairs',lo,hi);
   law(97,'Move the exchange of levels 0 and 1',T[0]+' '+lo,lo+' oCX021 ooZ012 oCZ012',
-    'Correction to (97). The exchange after the Hadamards swaps levels 1 and 3. The signs act at 1 and 3.');
+    'The exchange after the Hadamards swaps levels 1 and 3. The signs act at 1 and 3.');
   law(98,'Move the exchange of levels 1 and 2',T[1]+' '+lo,
     ['&M[0]@012',lo,'&M[0]@012',lo,'&M[0]@012'].join(' '),'M[0] changes the sign of |000⟩.');
   law(99,'Move the exchange of levels 2 and 3',T[2]+' '+lo,lo+' oCX021');
   law(100,'Overlapping four-level Hadamard pairs',lo+' &K[1345]@012','&K[2345]@012 &K[0124]@012',
-    'Correction to (100). Each K acts as H ⊗ H on the four indicated levels, in order, and fixes the others.');
+    'Each K acts as H ⊗ H on the four indicated levels, in order, and fixes the others.');
   law(101,'Signed exchange of levels 0 and 4',
     ['&M[0]@012',m4,'ooX120','&Ω@012','ooX120',m4,'&M[0]@012'].join(' '),'&Ω@012',
     'Ω = K[4567] K[0123] X[34] K[0123] K[4567]. The signs act at levels 0 and 4.');
   law('rK','Split a Hadamard pair',K,'X0 '+lo+' X0 '+lo,
-    'EquaCert §5.1 restores this equation from §5.5 of the paper. The two branches apply H ⊗ H for opposite control values.');
+    'The two branches apply H ⊗ H for opposite control values.');
 
   // Explicit column boundaries keep disjoint commutations visible.
   const last=s.rules.map(row=>{
@@ -119,10 +119,8 @@
   const expected=[...Array.from({length:46},(_,i)=>String(i+1)),
     ...Array.from({length:19},(_,i)=>String(i+83)),'rK',...Array.from({length:7},(_,i)=>String(i+102))];
   s.full=s.rules.length===expected.length&&s.rules.every((r,i)=>r[0]===expected[i]);
-  s.note='Figures 4, 7 and 8 supply the three layers. EquaCert corrects (33), (97) and (100) and restores r_K. The intervening numbers (47)–(82) belong to auxiliary presentations.';
-  s.notation='Read from left to right, transposing both matrix products in the paper. Wires 0, 1, 2 run from top to bottom. Basis levels are numbered 0–7 in binary, with the top bit most significant. X[ab] exchanges levels a and b. M[a] negates level a. K[abcd] applies H ⊗ H on those four levels in order.';
-  editionNotes.tofhad=['Theorem 6.3','On three qubits the corrected presentation has 73 relations. The seven laws of Figure 8 extend the paired-Hadamard theory of Figures 4 and 7, with r_K restored as in EquaCert §5.1.',
-    'Open controls test 0. K is a pair of Hadamards. Bracketed digits identify computational basis states, numbered from 0 to 7.'];
+  s.note='Figures 4, 7 and 8 supply the three layers. The intervening numbers (47)–(82) belong to auxiliary presentations.';
+  s.notation='Read from left to right, transposing both matrix products in the paper. Wires 0, 1, 2 run from top to bottom. Basis levels are numbered 0–7 in binary, with the top bit most significant. X[ab] exchanges levels a and b. M[a] negates level a. K[abcd] applies H ⊗ H on those four levels in order and fixes the others.';
 })();
 
 // Clément, arXiv:2602.06644, Fig. 4 (also LIPIcs.LICS.2026.28, p. 28:9).
@@ -158,7 +156,7 @@
       'oZ02 CH12 CH01 CH12','CH12 CH01 CH12 oZ02'],
     [18,'Change basis from CZ to CH','CZ₁₂ (I ⊗ P ⊗ P)','(I ⊗ P ⊗ P) CH₁₂',3,
       'CZ01 '+pp,pp+' CH01','The three rounds on the lower wires and their final swap implement P ⊗ P as defined in §2.2.'],
-    [19,'Z on the extra wire','Zₙ Λⁿ⁻¹(−I)','Λⁿ⁻¹(−I) Zₙ',5,
+    [19,'Z on the bottom wire','Zₙ Λⁿ⁻¹(−I)','Λⁿ⁻¹(−I) Zₙ',5,
       'Z4 −I@01234','−I@01234 Z4',
       'The controlled −I is the recursive circuit of Definition 2.4. It changes the sign when all n − 1 controls are set, independently of the bottom wire.',
       'Shown for n = 5. The equation applies at each width n ≥ 5.']

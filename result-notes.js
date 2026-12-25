@@ -5,152 +5,162 @@ const resultNotes = {
   exactqc: [
     'The ten QC rules derive every exact equality between unitary qubit circuits at any finite width, including zero wires. Removing any one rule schema makes the system incomplete.',
     'H is Hadamard, CX is CNOT, P(t) = diag(1, eⁱᵗ) and S(t) = eⁱᵗ is a scalar. The angle t is real. Rₓ(t) = S(−t/2) H P(t) H.',
-    'Global phase counts. Wires may be permuted. No ancillas are allowed. Rule I applies at arbitrarily large widths.'
+    'Global phase counts. Wires may be permuted without an axiom. No ancillas are allowed. Rule I is a family at every width n ≥ 3.'
   ],
   alternativeqc: [
     'Replacing the Hadamard decomposition Eᴴ and Euler rule E in QC with phase addition and a two-parameter Euler rule gives another complete, independent set of ten rules.',
     'QC′ uses Hadamard H, CNOT, P(t) = diag(1, eⁱᵗ) and the scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H.',
-    'Equality includes global phase at every width. Rule I still has unbounded width.'
+    'Equality includes global phase at every width. Wire permutations are structural. No ancillas are allowed. Rule I applies at every width n ≥ 3.'
   ],
   projectiveqc: [
     'Eight rules derive every equality up to global phase. Each is necessary in this system. No fixed bound on rule width suffices.',
-    'Two circuits are equal here if U = eⁱᵗ V for some real t. The gates are H, CX and P(t) = diag(1, eⁱᵗ). Here Rₓ(t) = H P(t) H.',
-    'A controlled global phase can become observable. An equation up to phase cannot in general be put under control.'
+    'Two circuits are equal here if U = eⁱᵗ V for some real t. Use H, CX, P(t) = diag(1, eⁱᵗ) and wire permutations, without ancillas. Here Rₓ(t) = H P(t) H.',
+    'Expand controlled gates before erasing global phases. An equation up to phase cannot in general be put under control.'
   ],
   qcwidth: [
-    'For every k ≥ 2, some valid identity on k + 1 wires cannot be derived using rules on at most k wires, even with infinitely many such rules.',
-    'The gates have bounded arity and express all qubit unitaries exactly. Circuits compose in sequence or in parallel, without ancillas or a control constructor.',
-    'The same obstruction holds for ordinary QC up to global phase.'
+    'In ordinary QC, for every k ≥ 2 some valid identity on k + 1 wires cannot be derived even from all sound rules on at most k wires.',
+    'Use sequential and parallel composition and wire permutations, without ancillas or a control constructor. No fixed width bound suffices for any bounded-arity gate set expressing all qubit unitaries exactly.',
+    'Ordinary QC also needs unbounded width up to global phase. With phase steps π/2ⁿ, exact equality requires a rule on n + 2 wires.'
   ],
   qceulerlimit: [
-    'Recovering the full Euler rule E in this system requires a continuum of individual Euler instances. The same holds for E′ in QC′.',
-    'Start from exact QC without E. Allow phase addition, phase inversion and selected sound Euler equations at real angles.',
-    'One rule with real parameters can describe all these instances.'
+    'Recovering the full Euler rule E in this system requires a continuum of individual E* instances. QC′ similarly needs a continuum of E′ instances.',
+    'Keep every exact QC rule except E. Allow all phase additions P₊ and inversions P₋. E* permits any real angles giving identical matrices, including their scalar phase.',
+    'Here Rₓ(t) = exp(−it/2) H P(t) H and P(t) = diag(1, exp(it)). One parameterised rule can describe a continuum of instances.'
   ],
   qcoriginal: [
     'The eighteen QC rules derive every exact equality of finite qubit unitaries. Rules k and l can be derived from the others.',
     'The gates are Hadamard H, CNOT, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H.',
-    'Global phase counts. Rule r has nine output parameters and applies at arbitrarily large widths.'
+    'Global phase counts. Wire permutations are structural. No ancillas are allowed. A and B are defined separately in n, o and r. Rule r has nine output parameters at every width n ≥ 2.'
   ],
   qcsimplified: [
-    'Eleven rules suffice for exact unitary equality at every width. The eight-angle rule K* applies on any number of wires from two upwards.',
-    'The gates are H, CX, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H. No wires may be added or discarded.'
+    'Eleven rules suffice for exact unitary equality at every width. In the eight-angle rule K* at width n ≥ 2, all factors share n−2 extra positive controls.',
+    'The gates are H, CX, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H. Wires may be permuted but never added or discarded.'
   ],
   isometries: [
-    'Adding two rules for preparing |0⟩ to the unitary theory gives completeness for isometries, including state preparation.',
-    'An isometry V satisfies V†V = I. Two circuits must give the same linear map, including its phase.',
-    'Wires may be added but never removed. The obstruction to bounded rule width still applies.'
+    'Adding the two |0⟩ preparation rules L and M to the eleven unitary rules gives completeness for isometries, including state preparation.',
+    'An isometry V satisfies V†V = I. Equality includes phase. Use H, CX, P(t) = diag(1, exp(it)) and the scalar S(t) = exp(it) for real t. Rₓ(t) = S(−t/2) H P(t) H.',
+    'Wires can be added but never removed. Consequently the unitary lower bound on rule width still applies. The one-fresh-wire equation is derived.'
   ],
   ancillak: [
     'With clean ancillas, rules on at most three wires suffice for exact equality of isometries. The two-wire instance K² replaces the unbounded family K*.',
-    'A clean ancilla starts in |0⟩ and must return to |0⟩ for every input before release. The whole circuit must be an isometry.'
+    'A clean ancilla starts in |0⟩ and must return to |0⟩ for every input before release by ⟨0|. The whole circuit must be an isometry, with phase retained.',
+    'Use H, CX, P(t) = diag(1, exp(it)) and the scalar S(t) = exp(it) for real t. Rₓ(t) = S(−t/2) H P(t) H.'
   ],
   ancillabounded: [
-    'QC and QC′ each have a complete extension for clean ancillas with rules on at most three wires. Independence remains open in the paper.',
-    'Temporary qubits start in |0⟩ and must return to |0⟩ before release. Equality of the resulting isometries includes global phase.'
+    'QC and QC′ each have a complete extension for clean ancillas with twelve rules on at most three wires.',
+    'Temporary qubits start in |0⟩ and must return to |0⟩ for every input before release by ⟨0|. Equality of the resulting isometries includes global phase.',
+    'Use H, CX, P(t) = diag(1, exp(it)) and the scalar S(t) = exp(it) for real t. Rₓ(t) = S(−t/2) H P(t) H.'
   ],
   channelk: [
     'The rules for preparation and discard, together with the unitary rules in Figure 6, derive every equality of quantum channels. The two-wire instance K² suffices.',
     'A channel is a completely positive, trace-preserving map. Discard takes the partial trace, with no restriction on the discarded qubit.',
-    'The gates are H, P(t), CX, preparation and discard. The rule J′ omits the scalar.'
+    'The gates are H, P(t) = diag(1, exp(it)), CX, preparation of |0⟩ and discard. For a bare rotation, Rₓ(t) = H P(t) H at channel level. J′ omits the scalar.',
+    'In K² the controlled rotation uses the full unitary exp(−it/2) H P(t) H before passing to channels. The conditional phase is observable.'
   ],
   channelbounded: [
-    'Replacing I by 5CX and adding six rules gives a complete channel theory for each phase-free presentation. All rules act on at most three wires. Minimality remains open in the paper.',
-    'Two channels are equal if they agree on every input density matrix. Fresh qubits start in |0⟩. Discard traces out a qubit in any state.'
+    'Replacing I by 5CX and adding six rules gives completeness for channels. Use 14 rules for QC or 13 for QC′, each on at most three wires.',
+    'Channels are completely positive trace-preserving maps. Compare them on every input density matrix. Fresh qubits start in |0⟩. Discard traces out a qubit in any state.',
+    'Use H, CX and P(t) = diag(1, exp(it)) for real t. Here Rₓ(t) = H P(t) H.'
   ],
   controlledonewire: [
-    'One-qubit completeness extends to gate sequences on one target with the same n controls, for every n ≥ 0. This also yields completeness for ordinary QC.',
-    'λⁿ(S) applies S only when every control is 1. Control abbreviates an ordinary circuit. Equality includes the phase of the full unitary.'
+    'Theorem 3.33 proves completeness for two one-qubit words under the same n positive controls, for any n ≥ 0. Theorem 3.35 gives full QC completeness.',
+    'For a one-qubit word S in G* (Definition 3.9), λⁿ(S) acts on the last wire when all n preceding wires are 1. This abbreviates an ordinary circuit. Compare the full unitaries including phase.',
+    'Use Z(t) = diag(1, exp(it)), X(t) = H Z(t) H and scalar exp(it) for real t. A scalar under control acts on the control register.'
   ],
   signaturewidth: [
     'A complete presentation of this kind needs a rule on exactly k wires for every k from 1 to ℓ + 1. This requires a three-wire rule for Clifford and a four-wire rule for Clifford+T.',
-    'The circuit language must express CNOT and Z(2π/2^ℓ), possibly as composites. It presents its target family exactly, without a structural control operation.',
+    'For a positive integer ℓ, the target sub-PROP of qubit unitaries contains CNOT and Z(2π/2^ℓ), possibly as composites. The presentation is universal, sound and complete for exact equality in that target.',
+    'Use only ordinary circuit composition, tensor product and permutations, without fresh wires or a control constructor. Z(t) = diag(1, exp(it)).',
     'These are necessary widths. Sufficiency requires a separate proof.'
   ],
   thesisextensions: [
-    'The thesis gives complete rules for initialisation (IQC), clean release (AQC) and discard (DQC). Temporary wires give AQC a bounded-width presentation.',
-    'IQC and AQC compare isometries exactly. Clean release requires a return to |0⟩. DQC compares channels and may discard arbitrary outputs.',
-    'The AQC result excludes general postselection.'
+    'The thesis gives three complete presentations. Use 12 rules for initialisation (IQC), 13 for clean release (AQC) or 14 for discard (DQC).',
+    'Fresh wires start in |0⟩. IQC and AQC compare isometries exactly. AQC requires every released wire to return to |0⟩ for every input. DQC compares channels and may trace out any output.',
+    'Use H, CX, Z(t) = diag(1, exp(it)) and X(t) = H Z(t) H for real t. Only IQC and AQC keep scalar phases S(t) = exp(it).'
   ],
   measuredterms: [
-    'Without fresh qubits, the terms present *-homomorphisms. With fresh qubits, they present completely positive unital maps. In both cases the domain is a finite direct sum of matrix algebras and the codomain a single matrix algebra. All matrix sizes are powers of two.',
+    'Without fresh qubits, the terms present unital *-homomorphisms. With fresh qubits, they present completely positive unital maps. In both cases the domain is a finite direct sum of matrix algebras and the codomain a single matrix algebra. All matrix sizes are powers of two.',
     'These linear terms use arbitrary unitaries and computational-basis measurement. M(a,x,y) continues with x for outcome 0 and y for outcome 1.',
-    'The model uses the Heisenberg picture and assumes the unitary and structural laws.'
+    'The model uses the Heisenberg picture and assumes the unitary and structural laws. The unitary continuations shown in A, B, D and E are examples of the term schemata.'
   ],
   channeluniversal: [
-    'Freely adjoining discard to finite-dimensional isometries gives quantum channels. Every symmetric strict monoidal interpretation into a theory with terminal tensor unit extends uniquely to channels.',
-    'The tensor unit is terminal if each system has exactly one map to it. Channels are completely positive, trace-preserving maps.'
+    'Freely adjoining discard to finite-dimensional isometries gives channels. Every symmetric monoidal functor from isometries to a strict symmetric monoidal category with terminal tensor unit extends uniquely to channels.',
+    'The tensor unit is terminal if each system has exactly one map to it. Channels are completely positive, trace-preserving maps.',
+    'For dimensions restricted to powers of two, Proposition 15 takes the functor and its extension to be strict symmetric monoidal. The one-qubit environment in the drawing is an example.'
   ],
   mixedtransfer: [
-    'Adding discard and the equations for discarding isometries transfers completeness to completely positive maps when the pure theory has enough isometries.',
-    'Start with a universal, complete dagger-compact language. Purifications of the same map must be connected by isometric changes of environment.',
-    'This applies to finite Hilbert spaces, qubit maps and stabilizers. The Clifford+T category studied in the paper fails the hypothesis.'
+    'Given a universal and complete dagger-compact language for a dagger-compact category C with enough isometries, adding discard and its isometry laws gives a universal and complete language for CPM(C).',
+    'CPM(C) models completely positive maps. Enough isometries means that any two purifications of the same map are connected by a finite chain of environment changes via isometries.',
+    'This applies to finite-dimensional Hilbert spaces, qubit maps and stabilizers. The Clifford+T category in Proposition 4 fails the hypothesis.'
   ],
   linearzx: [
-    'The Clifford+T ZX rules derive every universally valid identity with linear phases. It suffices to derive the identity in ZX on a product grid of μ + 1 distinct angles modulo 2π per variable.',
+    'The Clifford+T ZX rules derive an identity with linear phases exactly when both diagrams give the same linear map at every real assignment. It suffices to derive the identity in ZX on a product grid of μ + 1 distinct angles modulo 2π per variable.',
     'Phases have integer coefficients and constants in (π/4)ℤ. For each variable, sum the positive coefficients on each side and take the larger sum. Repeat for the absolute values of the negative coefficients. Add the two maxima to obtain μ.',
     'Equality includes scalars. A derivation may use ZX diagrams outside circuit syntax.'
   ],
   allzx: [
     'Adding axiom (A) to the Clifford+T ZX rules in Figure 1 gives completeness for pure qubit diagrams with arbitrary real phases.',
-    'Equality is exact equality of linear maps, including scalars. Axiom (A) requires 2 exp(iθ₃) cos γ = exp(iθ₁) cos α + exp(iθ₂) cos β.'
+    'Equality includes scalars. Use the twelve rules in Figure 1 together with (A) from Figure 2. Each rule also holds upside down and with the spider colours exchanged.'
   ],
   cutoff: [
-    'For rotation angles with integer coefficients, equality on a product grid with more than 2λⱼ values in [0, 4π) for each variable θⱼ implies equality for all real inputs.',
-    'For each circuit, sum the absolute values of the coefficients of θⱼ. The larger sum is λⱼ. Clearing denominators extends the test to rational coefficients.',
-    'The decision procedure assumes cyclotomic entries in both the fixed gates and the Hermitian unitary rotation generators. Allowing an affine global phase also requires injective fixed gates.'
+    'Two circuits with matching input and output arities are equal for all real parameters exactly when their matrices agree on a product grid with more than 2λⱼ distinct values in [0, 4π) for each θⱼ.',
+    'Use fixed gates and rotations exp(−i M f(θ)/2), where M is Hermitian and unitary, f(θ) = a·θ + qπ, a has integer entries and q is rational. Unitary gates may be controlled.',
+    'For each circuit, sum |aⱼ| over all rotations. The larger sum is λⱼ. For rational slopes, first rescale each variable to clear its denominators in both circuits.',
+    'The decision algorithm assumes cyclotomic entries in the fixed gates and in M. The algorithm for global phases with affine angles and rational slopes also assumes injective fixed gates.'
   ],
   cqc: [
     'With control as a constructor, nine local equations on at most three wires suffice for exact equality of qubit unitaries at every width.',
     'C(f) = diag(I,f) applies f when the control is 1. The generators are Hadamard H and scalar phases s(α) = exp(iα). A controlled scalar gives P(α).',
-    'The proof system allows substitution under nested controls and assumes the control laws. The width bound concerns the local equations.'
+    'Assume the usual PROP laws for composing, juxtaposing and permuting wires. For n-wire circuits, C(Iₙ) = Iₙ₊₁ and C(g ∘ f) = C(g) ∘ C(f). Equalities may be used under nested controls. The width bound concerns the nine local equations.'
   ],
   ccqc: [
     'Five independent equation families suffice for exact equality of qubit unitaries when control and conjugation are structural.',
-    'The generators are H and scalar phases s(α). Control gives P(α) = C(s(α)). A derivation of h g = I permits the conjugation rule.'
+    'Use H and scalar phases s(α) with the CQC wiring and control laws. Control gives P(α) = C(s(α)). Independence is relative to these structural laws and conjugation.',
+    'For equal-width g, f and h, first derive h ∘ g = I. Then C(h ∘ f ∘ g) = (I₁ ⊗ h) C(f) (I₁ ⊗ g). The rightmost factor acts first.'
   ],
   aqcclean: [
-    'The controlled circuit equations are complete for clean ancillas. With structural conjugation, eight relations suffice.',
-    'Preparation adds |0⟩. Release requires a certain return to |0⟩. The whole map must be an isometry, and control requires equal input and output widths.',
-    'Without structural conjugation, equation (43) permits arbitrarily many target wires.'
+    'Thirteen circuit axioms suffice for clean ancillas, or eight with structural conjugation.',
+    'Preparation adds |0⟩. Release applies ⟨0|. In the clean fragment, each released wire returns to |0⟩ with certainty and the whole map is an isometry. Only equal-input/output circuits may be controlled.',
+    'Equation (43) permits arbitrarily many targets. In the conjugated theory a computation g may change width if a prior derivation gives h ∘ g = I.'
   ],
   controlledprop: [
     'Nine equations suffice for controlled unitaries, or five with structural conjugation. For isometries with clean ancillas the corresponding counts are thirteen and eight.',
-    'Control applies a circuit on the |1⟩ branch. Clean ancillas start and finish in |0⟩. Conjugation uses a derivable left inverse. Equality includes scalars.',
-    'The unitary rules use at most three wires. Both conjugated systems use at most two. The thirteen-rule system includes the unbounded rule (ca).'
+    'Control applies an equal-input/output circuit on the |1⟩ branch. Clean ancillas start and finish in |0⟩. The whole map must be an isometry. Equality includes scalars.',
+    'Only the extra gate axioms have these width bounds. The nine use at most three wires, the five and eight use at most two, and the thirteen include the unbounded rule (ca).'
   ],
   controlbases: [
     'Nested controls on |1⟩ and |−⟩ turn scalar phases into rotations in two bases. These express every qubit unitary.',
-    'Cᵥ applies the target on the subspace spanned by |v⟩ and acts as the identity on its orthogonal complement.',
+    'Cᵥ applies the target on the subspace spanned by |v⟩ and acts as the identity on its orthogonal complement. Products act from right to left. In the qudit example all level labels are modulo d.',
     'The result establishes expressibility. The completeness theorems use other generators.'
   ],
   polycontrol: [
     'For each fixed dimension d ≥ 2, the local rules derive all three global control laws and give completeness for exact equality of n-qudit unitaries.',
     'Use scalar phases, Hadamards on adjacent levels and value controls. Cₖ(f) applies f when the first qudit has value k and acts as the identity otherwise.',
-    'Each circuit has one local dimension. The syntax permits nested controls.'
+    'The 22 local schemata assume strict PROP wiring laws. Each Cₖ preserves identities, composition, idle targets and permutations of targets. Two nested controls of the same value may be exchanged. Equalities may be used under any Cₖ.',
+    'Hᵢⱼ uses an ordered pair of distinct levels and fixes all others. The convention for equal indices is Hᵢᵢ = I.'
   ],
   hqc: [
     'The hierarchical calculus is complete for exact unitary equality with real powers and generalised controls on compound circuits. Relations E(1) and E(2) are redundant.',
     'U↑a = exp(a Log U) and U ⊙ V = exp((Log U ⊗ Log V)/(iπ)). The logarithm uses eigenangles in (−π,π].',
-    'Control by U preserves all sequential compositions exactly when U is Hermitian. Nested powers require the spectral condition of Theorem 3.5.'
+    'Control by U preserves all sequential compositions exactly when U is Hermitian. For each eigenangle πλ of U in (−π,π], let k = ⌈(aλ − 1)/2⌉. Then (U↑a)↑b = U↑(ab) exactly when bk is an integer for every such λ (Theorem 3.5).'
   ],
   rigcontrol: [
-    'Eight laws present binary control in the free rig completion on objects of size 2ⁿ. Independence of the eight laws is left open.',
-    'Start with a PROP of endomorphisms and a one-wire involution x. Positive control is I ⊕ f and negative control is f ⊕ I, where ⊕ denotes direct sum.',
+    'Eight laws present binary control on objects of size 2ⁿ in the rig completion where x swaps the two unit summands of 1 ⊕ 1. The paper leaves independence of the eight laws open.',
+    'Start with a PROP of endomorphisms and a chosen one-wire involution x. Definition 15 imposes the swap relation. Positive control is I ⊕ f and negative control is f ⊕ I, where ⊕ denotes direct sum.',
     'Equality here is structural. A particular matrix model may satisfy further equations.'
   ],
   rigunitary: [
     'Five additional equations extend the eight binary control laws to a complete theory of qubit unitaries with exact phases.',
-    'Use H, scalar phases s(α), Z(α) = diag(1, exp(iα)) and both control polarities. The controlled scalar must be identified with the corresponding phase gate.'
+    'Use H, s(α) = exp(iα), Z(α) = diag(1, exp(iα)) and both control polarities, with x = H Z(π) H. Require C₁(s(α)) = Z(α).'
   ],
   rigdiscrete: [
     'Four additional relations suffice for Clifford circuits and Gaussian Clifford+T at all widths, and ordinary Clifford+T through two qubits.',
-    'Equality is exact. Derivations may use a larger language with ω = exp(iπ/4), V² = X, S = diag(1,i) and binary controls.',
-    'The result concerns the stated fragments. Completeness for the larger language does not follow.'
+    'Equality is exact. In the larger proof language use binary controls, ω = exp(iπ/4), S = diag(1,i), V = HSH, X = V² and T = C₁(ω).',
+    'Gaussian Clifford+T uses S, K = ω⁻¹H, X, CX and CCX. The completeness claim applies to the specified fragments only.'
   ],
   rigv: [
     'The paper’s square root V of NOT with nested controls is computationally universal. The paper leaves open which additional relations give equational completeness.',
-    'The gate V satisfies V² = X and V⁴ = I. The order equation alone admits interpretations other than the intended matrix.'
+    'Take V = H diag(1,i) H, so V² = X and V⁴ = I. The universality claim concerns computation. Exact synthesis of every unitary is outside its scope.'
   ],
   rigperm: [
     'The eight control laws and X² = I give a complete presentation of permutations of n-bit strings for every n.',
@@ -163,59 +173,64 @@ const resultNotes = {
   mixedtoffoli: [
     'Five transformations give a unique canonical form for each bit permutation once a Hamiltonian path on the Boolean cube is fixed.',
     'G(P,N,t) flips bit t if all bits in P are 1 and all bits in N are 0. The sets are disjoint and exclude t.',
-    'The number of controls and the length of Rule 5 are unbounded.'
+    'Proposition 2 gives uniqueness for the chosen path. The number of controls and the length of Rule 5 are unbounded.'
   ],
   realch: [
     'The gate relations are complete for exact equality of real Clifford circuits with controlled Hadamard at every width. Figure 4 includes an indexed relation for each n ≥ 5.',
-    'The gates are H, Z, CZ and CH, with structural swaps and no ancillas. CH is a two-wire gate.',
-    'EquaCert Table 2 corrects control labels and conditions on distinct indices.'
+    'The gates are H, Z, CZ and CH, with structural swaps and no ancillas. CH is a two-wire gate. An open control tests 0.',
+    'In Figure 4 (19) the bottom wire is part of the n-wire circuit. The other n − 1 wires control the sign.'
   ],
   eqcdcontrol: [
     'The control rules are sound. Opposite control values can make overlapping operations commute even when their targets do not. Completeness remains open in the paper.',
-    'C₀ and C₁ test the two computational basis states. Targets are unitaries of the same size, compared as exact matrices.'
+    'Write U = exp(iπ Hᵤ) with the eigenvalues of Hᵤ in [0,2). The vertical link U ⋈ V means exp(iπ Hᵤ ⊗ Hᵥ). A power a on a link scales the original generator to aHᵤ.',
+    'C₀ and C₁ test |0⟩ and |1⟩. The phase symbols also admit the flip and flop variants in §3. Unitary equations compare exact matrices. Measurement rules specify the observed outputs.'
   ],
   quantumcase: [
     'Every regular circuit reduces to a sequence of flat quantum conditionals. Uniqueness and equational completeness do not follow from this reduction.',
-    'Qq(A,B) selects A on |0⟩ and B on |1⟩ without changing the guard. Regularity requires implementable basis changes in both directions.',
-    'Compare the unitary actions after adding idle wires for absent variables.'
+    'Qq(A,B) selects A on |0⟩ and B on |1⟩. The guard register must be disjoint from every branch variable. For regular circuits, each guard basis change to and from the standard basis uses only basic gates or skip.',
+    'A flat conditional tests the standard basis and each branch contains only basic gates or skip. Compare unitary actions after adding idle wires for absent variables. The construction may introduce a fresh idle guard.'
   ],
   pureqml: [
     'Two pure QML terms with the same type and context are provably equal whenever they denote the same isometry.',
-    'Pure QML permits coherent conditionals and superpositions subject to orthogonality and normalisation. It excludes measurement.',
-    'Decidability assumes equality of scalar expressions is decidable.'
+    'Q(t,u,v) means if° t then u else v. The direct typing rules require orthogonal alternatives for if° and superposition, with |λ|² + |κ|² = 1 for λt + κu. Figure 5 also permits substitution of a provably equal term.',
+    'All equations require matching types and contexts. Formal sums and the zero vector need not denote executable isometries. Measurement is excluded. Decidability assumes decidable scalar equality.'
   ],
   pbscontrol: [
     'Ten independent equation families are complete for coherent routing with feedback. Every permutation of the 2n path–polarisation pairs with a q × q matrix for each pair has a diagram.',
-    'The n paths carry a polarisation and a q-dimensional data register. Data boxes may be arbitrary complex matrices.',
-    'Compare the output path, polarisation and data matrix for each input path and polarisation.'
+    'Use the traced-PROP wiring laws. Each of the n paths carries a polarisation and a q-dimensional data register, q ≥ 1. Data boxes may be arbitrary complex matrices.',
+    'Compare the output path, polarisation and data matrix for each input path and polarisation, including routes with zero data matrix.'
   ],
   colouredpbs: [
-    'The seventeen equation families are complete and independent. Each diagram has a normal form determined by its behaviour.',
-    'Paths carry vertical, horizontal or both polarisations. Gates carry labels from a monoid. For each admissible input, compare output position, polarisation and accumulated label.'
+    'The seventeen equation families are complete over the coloured traced-PROP laws. Each diagram has a normal form determined by its behaviour.',
+    'Paths carry vertical, horizontal or both polarisations. Gates carry labels from a monoid M. For each admissible input, compare output position, polarisation and accumulated label.',
+    'For a nontrivial monoid M, the seventeen families are independent. Independence concerns whole families of equations.'
   ],
   channelcontrol: [
-    'Without splitters, equality of superoperators suffices. Splitters also require the first-level transformation matrix. With polarisation flips as well, the second-level superoperator and transformation matrix must also agree.',
-    'A purified channel specifies a unitary, an environment and its initial state. Equivalence means that every permitted one-hole routing context produces the same channel.'
+    'Each test is necessary and sufficient. Without splitters (C₀), compare S₁. Without polarisation flips (C₁), compare S₁ and T₁. In unrestricted routing (C₂), compare T₁, S₂ and T₂. Equality of S₂ implies equality of S₁.',
+    'Two purified channels are equivalent when substitution gives the same channel in every allowed context with one hole, one external input path and one external output path.',
+    'Start the environment in |ε⟩. At level one apply U once. At level two apply U to the second of two data registers and the environment, swap the data registers, then apply U again to the second register and the same environment without resetting it.',
+    'S₁ and S₂ are the channels obtained by tracing out the environment. T₁ and T₂ are the transformation matrices obtained by contracting the final environment with ⟨ε|.'
   ],
   cvgaussian: [
     'Graphical symplectic algebra with a vacuum (GSA⁺) is complete for positive complex affine Lagrangian relations, including ideal infinite squeezing.',
     'Gaussian unitaries act by affine symplectic maps. Overall nonzero scalar factors are invisible, so this equality does not determine transition amplitudes.',
-    'Ideal quadrature eigenstates are formal objects outside the normalisable Hilbert-space states.'
+    'Use K = ℝ for the inherited symplectic rules. The vacuum satisfies z = ix. Ideal quadrature eigenstates are formal objects outside the normalisable Hilbert-space states.'
   ],
   cvzxgaussian: [
-    'Gaussian ZX is complete on any finite number of modes up to nonzero global scalar in the paper’s nonstandard Hilbert-space model.',
+    'Theorem 4.6 derives equalities of Gaussian ZX diagrams on any finite number of modes up to nonzero global scalar in the paper’s nonstandard Hilbert-space model.',
     'Position and momentum spiders carry real linear and quadratic phases. The Fock generator δ₀ prepares the vacuum. Arbitrary Fock labels lie outside this fragment.'
   ],
   cvonemode: [
     'One-mode Gaussian chains have a unique normal form with displacements at the boundary and at most four quadratic spiders.',
-    'Each directed spider has one input and one output and a real phase polynomial of degree at most two. Gates are compared up to global phase.'
+    'Use finite chains of directed, one-input, one-output spiders with real phase polynomials of degree at most two. Compare unitary gates up to global phase. The claim excludes general diagrams with improper states or unbounded operations.',
+    'After removing displacements, write the real symplectic matrix as [[u,v],[w,t]]. For v ≠ 0 use Z((t−1)/(2v)) X(v/2) Z((u−1)/(2v)). For v = 0 and w ≠ 0 use X((u−1)/(2w)) Z(w/2) X((t−1)/(2w)). For v = w = 0 use Sq(u). Omit zero shears and Sq(1). Products act rightmost first.'
   ],
   cvlagrangian: [
-    'Graphical symplectic algebra is complete for affine Lagrangian relations, including the empty relation. Setting the affine part to zero gives the linear fragment.',
+    'Graphical symplectic algebra is complete for affine Lagrangian relations, including the empty relation. For linear relations use spider labels (0,b) and omit the scalar law for the empty relation.',
     'Each continuous-variable mode has two conjugate coordinates over ℝ. The general theorem works over a field K. A normalisable vacuum requires an extension.'
   ],
   cvdiscard: [
-    'Adjoining discard to graphical symplectic algebra gives a complete theory of affine coisotropic relations. Zero affine labels give the linear case.',
+    'Adjoining discard to graphical symplectic algebra gives a complete theory of affine coisotropic relations over a field K. For linear relations use spider labels (0,b) and omit the scalar law for the empty relation.',
     'The continuous-variable interpretation uses real phase spaces and discards one mode at a time. Equality compares relations on these spaces.'
   ],
   cvclassical: [
@@ -223,12 +238,14 @@ const resultNotes = {
     'The calculus adds a standard Gaussian source to real affine relations and allows uninformative priors. Each wire is one classical coordinate.'
   ],
   cvfockapplications: [
-    'For undisplaced squeezed inputs and lossless passive optics, the calculus expresses sampling amplitudes using a hafnian, with repeated rows and columns determined by photon counts.',
-    'The Fock basis records photon numbers. Amplitudes retain normalisation factors. Photon-counting effects can lie outside the Gaussian completeness theorem.'
+    'For undisplaced squeezed vacua with real squeezing parameters rᵢ, a lossless interferometer U and number-resolving detectors, odd total photon counts have zero amplitude.',
+    'For even total count, repeat row i and column i of U diag(tanh rᵢ) Uᵀ exactly nᵢ times to obtain A. The amplitude in this squeezing convention is haf(A) / √(∏ᵢ nᵢ! cosh rᵢ), with haf(∅) = 1.',
+    'This application retains scalar factors. Photon counting can leave the Gaussian fragment of Theorem 4.6.'
   ],
   cvfinitephoton: [
     'The fifteen rules of Figure 5 are complete for open and closed linear optical circuits with finite-support sources and detectors. The result retains exact scalar factors.',
-    'The gates are passive beam splitters, phase shifters and swaps. Auxiliary states and effects have finite photon-number support. Open modes have no fixed cutoff.',
+    'Use passive beam splitters, phase shifters and swaps. Each source or detector acts on one or more modes and is a finite sum of number kets or bras. Open modes have no fixed cutoff.',
+    'The drawings show small instances. Apply each local law to the indicated modes, leaving all spectator modes unchanged. Sources and effects may be entangled across these modes.',
     'Finite mean photon number alone is insufficient. The independence theorem for passive optics concerns a different rule set.'
   ],
   cvpassiveminimal: [
@@ -238,14 +255,15 @@ const resultNotes = {
   ],
   cvvacuum: [
     'Eighteen rules are complete for single-photon maps with polarisation and vacuum ports. The expressible maps are exactly the contractions U†U ≤ I.',
-    'Each port has two polarisations, so n inputs and m outputs give a map from 2n to 2m dimensions. A vacuum detector selects the no-photon event.'
+    'Each port has two polarisations, so n inputs and m outputs give a map from 2n to 2m dimensions. Parallel wiring (⊗) acts by direct sum. A vacuum detector selects the no-photon event.'
   ],
   cvpprs: [
     'Every rewrite sequence in PPRS terminates. Two circuits have the same mode matrix exactly when they reach the same triangular normal form.',
-    'These passive networks use phase shifters and adjacent beam splitters on ordered paths with fixed polarisation. Swaps are not structural. The parameter restrictions of Figure 5 apply.'
+    'These passive networks use phase shifters and adjacent beam splitters on ordered paths with fixed polarisation. Swaps are not structural. Follow the arrows from left to right with the angle restrictions of Figure 5. The reverse directions need not terminate.'
   ],
   cvqpath: [
     'Closed QPath experiments with the same complex amplitude reduce to a common scalar form. The amplitude is a permanent with occupation normalisation.',
+    'For input occupations n and output occupations m, unequal totals give zero. Otherwise repeat input column i of the mode matrix nᵢ times and output row j mⱼ times to obtain A. The amplitude is per(A) / √((∏ᵢ nᵢ!)(∏ⱼ mⱼ!)).',
     'Photon-number preparations and detections close every port. Equal probabilities alone need not give equal amplitudes. The paper leaves open-circuit completeness unresolved.'
   ],
   cvpaths: [
@@ -254,7 +272,8 @@ const resultNotes = {
   ],
   cvzwlifting: [
     'Two ZW∞ diagrams agree exactly if and only if, for every input bound n, their projected truncations are provably equal in ZXW for all sufficiently large dimensions d.',
-    'Inputs are finite linear combinations of number states. Pₙ keeps total photon number below n. The threshold for d may depend on n, so one cutoff cannot certify the identity.'
+    'Inputs are finite linear combinations of number states. Pₙ keeps total photon number below n. The threshold for d may depend on n, so one cutoff cannot certify the identity.',
+    'The three illustrations are examples. Section 3.2 gives partial ZW∞ axioms whose soundness is proved separately in Theorem 4.5.'
   ]
 };
 
@@ -287,7 +306,7 @@ function ruleHeading(t,r,i){
 function resultIntro(title,key,sourceLink,claim,definitions,id){
   const p=PAPERS[key];
   return '<h1>'+esc(title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
-    resultText(claim,definitions);
+    resultText(claim,definitions)+sourceDisclosure(id);
 }
 function resultText(claim,definitions){
   return '<p class="result-claim">'+esc(claim)+'</p>'+
@@ -315,33 +334,33 @@ function bindResultRules(id){
 // A single, self-contained result per discrete presentation. Keep the scope of
 // an extension distinct from that of the extra equations illustrated here.
 const editionNotes = {
-  tofhad:['Theorem 6.3','On three qubits the seven laws in Figure 8 extend the paired-Hadamard presentation. Completeness requires both layers. EquaCert §5.1 adds the missing relation r_K, splitting K into the two complementary controlled operations.','K on two wires denotes two Hadamards. CCZ changes the sign of |111⟩.'],
-  bst:['Theorem 2.1','Twenty relations, including two structural laws, present exact two-qubit Clifford+T. The one-qubit laws apply to either wire.','ω₈ = exp(iπ/4). X and controlled H abbreviate circuits in these gates.'],
-  bscs:['Theorem 3.1','The seventeen families present three-qubit Clifford+CS with scalar commutation and interchange of disjoint gates. Two-wire relations apply to adjacent pairs.','K = exp(−iπ/4)H. CS applies S when the control is 1. The scalar i is explicit.'],
-  acr:['Propositions 5.5 and 6.4','Thirteen equations suffice for CNOT-dihedral circuits of any width with structural wire permutations.','Connected squares apply T to the parity of the marked wires. A superscript acts on the entire parity gate.'],
+  tofhad:['Theorem 6.3','On three qubits, 66 relations for paired Hadamards (including r_K) and seven single-Hadamard relations give exact completeness.','Open controls test 0. K = H ⊗ H. CCZ negates |111⟩.'],
+  bst:['Theorem 2.1','Twenty relations, including two structural laws, present exact two-qubit Clifford+T. The one-qubit laws apply to either wire.','ω₈ = exp(iπ/4), S = T² and T = diag(1, ω₈). Open controls select 0. X and controlled H abbreviate circuits in these gates.'],
+  bscs:['Theorem 3.1','The seventeen families present three-qubit Clifford+CS with scalar commutation and interchange of disjoint gates. C2–C4 apply on each wire, C5–C11 on adjacent pairs and C12–C17 on all three wires.','K = exp(−iπ/4)H. CS applies S when the control is 1. The scalar i is explicit. X and CX are derived gates.'],
+  acr:['Propositions 5.5 and 6.4','Thirteen equations suffice for CNOT-dihedral circuits of any width with structural wire permutations.','T = diag(1, ω₈), where ω₈ = exp(iπ/4). Connected squares apply T to the parity of the marked wires. A superscript acts on the entire parity gate.'],
   selinger:['Proposition 7.1','The relations present the Clifford groupoid at every width. Gates act on consecutive wires, with the structural laws of a spatial monoidal category.','ω₈ = exp(iπ/4). Joined dots denote CZ.'],
-  stabilizer:['Proposition 5.7','The reduced relations bring real stabilizer circuits to normal form at every width. Two-qubit gates act on adjacent wires.','Joined dots denote CZ. The scalar sign in R1 and R4 matters.'],
+  stabilizer:['Proposition 5.7','The reduced relations bring real stabilizer circuits to normal form at every width. Two-qubit gates act on adjacent wires.','Joined dots denote CZ. The scalar sign in R1 and R4 matters. Gates on disjoint wires commute.'],
   affcore:['Theorem 1','Eight rules are complete for reversible affine maps at every width and every prime dimension d.','Arithmetic is in 𝔽_d. X adds 1, CX adds the control value and M(x) multiplies by a nonzero x. Wire permutations are structural.'],
   afflinear:['Theorem 2','Five additional rules extend the affine presentation to linear phases for every prime d at all widths.','With ω = exp(2πi/d), Z gives phase ωᵘ to |u⟩. Equality includes global phase.'],
   affquadratic:['Theorem 2','Seven additional rules extend the linear presentation to phases of degree at most two for every odd prime d at all widths.','With ω = exp(2πi/d), S gives |u⟩ the phase ω raised to u(u − 1)/2. Equality includes global phase.'],
   affcubic:['Theorem 2','Twelve additional rules extend the quadratic presentation to phases of degree at most three for primes d > 3 at all widths.','With ω = exp(2πi/d), T gives |u⟩ the phase ω raised to u(u − 1)(u − 2)/6. Equality includes global phase.'],
-  cnotcat:['Theorem C.27','Nine laws present partial affine isomorphisms over the two-element field. Two laws each contain a pair of equations.','|1⟩ supplies a bit and ⟨1| consumes a bit only if it is 1. A failed test excludes that input from the domain. Width may change.'],
-  tofcat:['Theorem 10.6','Seventeen laws present partial bijections between finite bit registers. Two laws each contain a pair of equations.','|1⟩ prepares a bit and ⟨1| tests and consumes it. A circuit can change width or fail on some inputs.'],
-  dyadic:['Theorem 1.1','For k ≥ 2 the minimum is k + 4 equations at arbitrary width.','Rₖ has angle 2π/2ᵏ. Permutations are structural and ancillas are excluded.'],
-  dyadicx:['Theorem 1.1','With X and the scalar exp(2πi/2ᵏ) the minimum is k + 8 equations for k ≥ 2 at arbitrary width.','Rₖ has angle 2π/2ᵏ. Permutations are structural and ancillas are excluded.'],
-  iwama:['Paper','The proposed transformations connect any two equivalent circuits in the CNOT-based Boolean model studied in the paper.'],
-  lafont:['Paper','Canonical forms identify the equations needed to relate different sequences of gates in basic wiring and linear Boolean circuits.'],
-  comfort:['Theorem 5.10','The circuit relations present real stabilizers with computational ancillas. The proof translates between these circuits and the angle-free ZX-calculus.']
+  cnotcat:['Theorem C.27','Nine laws present partial affine isomorphisms over the two-element field. Two laws each contain a pair of equations.','|1⟩ supplies a bit and ⟨1| consumes a bit only if it is 1. A failed test excludes that input from the domain, which may be empty. Width may change.'],
+  tofcat:['Theorem 10.6','Seventeen laws present partial bijections between finite bit registers. Two laws each contain a pair of equations.','|1⟩ prepares a bit and ⟨1| tests and consumes it. Setting one control of CCX to 1 gives CX. Setting both gives X, which changes a 1 preparation or test into a 0 preparation or test. A failed test excludes the input from the domain.'],
+  dyadic:['Theorem 1.1','For k ≥ 2 the minimum is k + 4 equations at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
+  dyadicx:['Theorem 1.1','With X and the scalar exp(2πi/2ᵏ) the minimum is k + 8 equations for k ≥ 2 at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
+  iwama:['Paper','The transformations connect equivalent circuits in the authors’ Boolean model.','In the companion DAC paper a gate flips its target when all selected controls are 1. The circuit maps y to y ⊕ f(x), restores x and returns each zero-initialised auxiliary bit to zero.'],
+  lafont:['Theorems 5 and 7','These presentations derive equality of linear maps over the two-element field. Input and output widths may differ.','Theorem 5 uses exchange, copy, deletion, addition and zero. Theorem 7 uses exchange, controlled addition, deletion and zero.'],
+  comfort:['Theorem 5.10','The circuit category with H, CNOT, scalar √2, |1⟩ and ⟨1| is isomorphic as a dagger symmetric monoidal category to the angle-free ZX-calculus for real stabilizers.']
 };
 const discreteResults={
   qubit:'Eight independent rules derive every exact Clifford equality on any number of qubits. A different presentation achieves the minimum of seven.',
   prime:'Sixteen rules derive every exact Clifford equality on any number of qudits in each odd prime dimension p. No rule acts on more than three wires.',
-  ct:'Eleven rules suffice for exact Clifford+T equality on one or two qubits. Independence is proved for the one-qubit restriction. The two-qubit case remains open in the paper.',
-  qutrit:'Ten rules suffice for exact Clifford equality at every width. Independence holds through two qutrits. Rule E uses the corrected scalar ω₁₂ from EquaCert, Table 2.',
+  ct:'Eleven rules suffice for exact Clifford+T equality on one or two qubits. Independence is proved for the one-qubit restriction. Independence of the full two-qubit list remains open in the paper.',
+  qutrit:'Ten rules suffice for exact Clifford equality at every width. Independence holds through two qutrits.',
   real:'Ten independent rules suffice for real Clifford circuits at every width, including the scalar sign. A different presentation achieves the minimum of seven.',
-  rev:'Seven rules derive every equality of bit permutations on one to four wires without ancillas. The paper leaves independence and completeness beyond four wires open.',
+  rev:'Seven rules derive every equality between X, CX and CCX circuits on one to four wires without ancillas. On four wires the generated permutations are exactly the even ones. The paper leaves independence of the seven rules open, as well as completeness beyond four wires.',
   cs:'Fourteen rules suffice for exact Clifford+CS equality through three qubits. The independence theorem covers the restriction to at most two qubits.',
-  cnot:'Eleven independent rules derive every exact CNOT-dihedral equality at any width. Eleven is also the minimum for this signature.',
+  cnot:'Eleven independent rules derive every exact CNOT-dihedral equality at any width. The dyadic result with X and scalar gives the same minimum at k = 3.',
   li:'Eighteen rules derive every exact Clifford equality on any number of qutrits. The derived swap carries a minus sign.',
   makqubit:'Seven rules are necessary and sufficient for exact qubit Clifford equality at every width with these generators.',
   makreal:'Seven rules are necessary and sufficient for exact real Clifford equality at every width with these generators.'

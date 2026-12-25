@@ -73,10 +73,10 @@
       'P₁(β₄) P₂(β₅) P₃(β₆) B₂₃(α₃) P₂(β₃) B₁₂(α₂) P₁(β₂) B₂₃(α₁) P₂(β₁)',3,
       'B(θ₁)@01 P(φ₁)@1 B(θ₂)@12 P(φ₂)@0 B(θ₃)@01',
       'P(β₁)@1 B(α₁)@12 P(β₂)@0 B(α₂)@01 P(β₃)@1 B(α₃)@12 P(β₄)@0 P(β₅)@1 P(β₆)@2',
-      'Either input phase gate may be absent. Lemma 11 fixes the output parameters for arbitrary input angles.','(37)'],
+      'Inputs are arbitrary. Either phase gate may be absent. Match the same unitary with α₁–α₃ and β₁–β₃ in [0,π), β₄–β₆ in [0,2π). Set βᵢ = 0 for αᵢ = 0 or π/2. If α₂ = 0, set α₁ = 0 (Lemma 11).','(37)'],
     ['Reduce two adjacent splitters','B(θ₂) P₁(φ) B(θ₁)','P₁(β₂) P₂(β₃) B(α₁) P₁(β₁)',2,
       'B(θ₁)@01 P(φ)@0 B(θ₂)@01','P(β₁)@0 B(α₁)@01 P(β₂)@0 P(β₃)@1',
-      'The input phase gate may be absent. Lemma 10 fixes the output parameters for arbitrary input angles.','(38)']
+      'Inputs are arbitrary. The phase gate may be absent. Match the same unitary with α₁, β₁ in [0,π) and β₂, β₃ in [0,2π). Set β₁ = 0 for α₁ = 0 or π/2 (Lemma 10).','(38)']
   ]),{source:'Fig. 5, equations (28)–(38)',expected:11,
     summary:'Apply these eleven rules from left to right with the given angle restrictions.'});
 
@@ -98,14 +98,15 @@
       ['Inconsistent scalar','W₀(1,0) ⊗ |W⟩','W₀(1,0) ⊗ |G⟩',1,
         '#W₀(1,0) >W@0','#W₀(1,0) >G@0','Both sides are empty relations because the disconnected zero-leg white spider imposes 0 = 1.','Zero'],
       ['Expand a square box','T(a)','G(0,−a) μW (G(0,−a) ⊗ |G(0,a)⟩)',2,
-        'T(a)@0 _@1','G(0,−a)@0 >G(0,a)@1 <−W@01 G(0,−a)@0','The two through-wire labels are (0,−a). The side input has label (0,a).','Box'],
+        'T(a)@0 _@1','G(0,−a)@0 >G(0,a)@1 <−W@01 G(0,−a)@0',
+        'Use the expansion in Eq. (27). For a ≠ 0, T(a) sends (z,x) to (ax,−z/a). T(0) relates (0,x) to (0,x′) for arbitrary x and x′, with no other pairs.','Box'],
       ['Multiply box labels','T(b) T(1) T(a)','T(−ab)',1,
         'T(a)@0 T(1)@0 T(b)@0','T(−ab)@0','The intervening box is the symplectic Fourier transform.','Times'],
       ['Add box labels','μG (T(a) ⊗ T(b)) δG','T(a+b)',2,
         '>+G@01 T(a)@0 T(b)@1 <−G@01','T(a+b)@0 _@1','','Plus'],
       ['Change spider colour','T(z) G(a,b) T(z)','W(a/z,b/z²)',1,
         'T(z)@0 G(a,b)@0 T(z)@0','W(a/z,b/z²)@0',
-        'Use z ≠ 0 on every external leg. The drawing shows two legs.','Colour'],
+        'Use the same z ≠ 0 on every external leg. The two-leg instance has white labels (a/z,b/z²).','Colour'],
       ...['G(a,b)','W(a,b)','T(a)'].map(t=>['Flexsymmetry of '+t,
         'σ name('+t+')','name('+t+')',2,'>cup@01 '+t+'@1 W01','>cup@01 '+t+'@1',
         'Bend each input into an output. Every permutation of these legs preserves the generator.','Flexsymmetry'])
@@ -120,21 +121,18 @@
     summary:'G denotes a grey spider, W a white spider and T a square box. Unlabelled spiders carry (0,0). Compact structure and dagger conventions follow the equations.'});
 
   extendRules('cvdiscard',group('Cor. 54',25,[
-    ['Discard a weighted edge','discard₂ ∘ edge(a)','discard₂',2,
+    ['Discard a weighted edge (a ≠ 0)','discard₂ ∘ edge(a)','discard₂',2,
       '&edge(a)@01 <discard@0 <discard@1','<discard@0 <discard@1',
       'The edge connects two white spiders through T(a). Each spider also carries a through wire.'],
-    ['Discard a white gate','discard ∘ W(a,b)','discard',1,'W(a,b)@0 <discard@0','<discard@0'],
-    ['Discard a box','discard ∘ T(a)','discard',1,'T(a)@0 <discard@0','<discard@0'],
+    ['Discard a white gate','discard ∘ W(a,b)','discard',1,'W(a,b)@0 <discard@0','<discard@0','Any a,b ∈ K in the affine theory.'],
+    ['Discard a box (a ≠ 0)','discard ∘ T(a)','discard',1,'T(a)@0 <discard@0','<discard@0',
+      'T(a) is invertible for nonzero a.'],
     ['Discard a white point','discard |W⟩','1',1,'>W@0 <discard@0','#1 _@0']
   ]),{source:'Def. 55 and Cor. 54, with the general isometry law',inherit:['cvlagrangian'],expected:26,
     summary:'The first diagram gives the general discard rule. The next four instantiate it on the generators. The remaining diagrams give the underlying symplectic algebra.'});
 
   // The vacuum laws of Definition 37 are the three original entries.
   // The inherited presentation is Theorem 8, including its box definition.
-  localArt.set(theoryById('cvgaussian').rules[0],{
-    n:1,a:'>vac@0 G(0,−t)@0 W(0,s)@0 G(0,−t)@0',b:'>vac@0',
-    note:'Here t = tan(θ/2) and s = sin θ.'
-  });
   extendRules('cvgaussian',[],{
     source:'Thm. 8 and Def. 37',inherit:['cvlagrangian'],expected:24,
     summary:'The first three rules add the vacuum to real symplectic algebra. G denotes a grey spider, W a white spider and T a square box.'
@@ -144,10 +142,10 @@
   // White spiders use the signed-sum convention of Appendix A.1.
   extendRules('cvclassical',[
     ...group('Def. 25',12,[
-      ['Forget a Gaussian sample','⟨G₀|N⟩','1',1,'>N@0 <G@0','#1 _@0',
-        'N is the standard normal source. The grey effect G accepts any real coordinate.'],
+      ['Forget a Gaussian sample','⟨G|N⟩','1',1,'>N@0 <G@0','#1 _@0',
+        'The grey effect G accepts every real coordinate. Shown for n = 1. Discarding all n independent samples gives the same scalar.'],
       ['Condition a Gaussian sample','⟨W(x)|N⟩','1',1,'>N@0 <W(x)@0','#1 _@0',
-        'The white effect fixes a real value x. This scalar is evaluated in Gaussian relations.']
+        'Shown for n = 1. For n independent samples the white effects fix any vector x ∈ ℝⁿ. Here 1 denotes the unit of Gaussian relations, not a probability density.']
     ]),
     ...group('Def. 40',22,[
       ['Grey affine fusion','δG μG','G₂→₂',2,'<−G@01 >+G@01','&G@01',
@@ -185,7 +183,7 @@
         '>cup@01 '+t+'@1 W01','>cup@01 '+t+'@1','The legs of the named spider can be freely permuted.','Flexsymmetry'])
     ])
   ],{source:'Defs. 25 and 40',expected:29,
-    summary:'The first three laws use a standard Gaussian source. In the underlying affine rules, G and W are grey and white spiders and s(a) scales a coordinate by a.'});
+    summary:'N denotes a standard Gaussian source. The first three laws scale to n independent coordinates. G and W are grey and white affine spiders and s(a) scales a coordinate by a.'});
 
   // Shaikh, Yeh & Gogioso, arXiv:2406.02905. The source of the
   // calculus is Fig. 1. Its GSA translation target (Fig. 3) is a
@@ -213,10 +211,11 @@
     ...[['position','Z'],['Fock','F']].map(([name,t])=>
       ['Absorb a scalar into a '+name+' spider','k '+t+'[f]',t+'[kf]',1,
         '#k '+t+'[f]@0',t+'[kf]@0','The scalar multiplies the weight function.','Scalar']),
-    ['Transport a position weight','M(r)ᵀ Z[f] M(r)','Z[f(rx)]',1,
-      'M(r)@0 Z[f]@0 M(r)ᵀ@0','Z[f(rx)]@0','M(r) multiplies the position coordinate. The right multiplier points back into the spider.','Mult'],
-    ['Transport a momentum weight','M(r)ᵀ X[f] M(r)','X[f(p/r)]',1,
-      'M(r)@0 X[f]@0 M(r)ᵀ@0','X[f(p/r)]@0','Use a nonzero real r. The two multipliers face the spider.','Mult'],
+    ['Transport a position weight (r ≠ 0)','M(r)ᵀ Z[f] M(r)','Z[f(rx)]',1,
+      'M(r)@0 Z[f]@0 M(r)ᵀ@0','Z[f(rx)]@0',
+      'The real multiplier M(r) scales the position coordinate. The right multiplier points back into the spider.','Mult'],
+    ['Transport a momentum weight (r ≠ 0)','M(r)ᵀ X[f] M(r)','X[f(p/r)]',1,
+      'M(r)@0 X[f]@0 M(r)ᵀ@0','X[f(p/r)]@0','Both real multipliers face the spider.','Mult'],
     ['Position to momentum','|Z[f]⟩','|X[ℱf]⟩',1,'>Z[f]@0','>X[ℱf]@0','ℱ denotes Fourier transformation.','Fourier'],
     ['Momentum to position','|X[f]⟩','|Z[ℱ⁻¹f]⟩',1,'>X[f]@0','>Z[ℱ⁻¹f]@0','','Fourier'],
     ['Expand in number states','|Z[f]⟩','|F[h]⟩',1,'>Z[f]@0','>F[h]@0',
@@ -247,7 +246,7 @@
       ['Exchange W inputs','μW σ','μW',2,'W01 <−W@01','<−W@01','Permute any of the input legs.','(19)']
     ])
   ],{source:'Fig. 1, (8)–(9), (19) and (74)',expected:32,
-    summary:'Figure 1 gives the ambient ZX rules. Theorem 4.6 restricts the diagrams to Gaussian generators and uses (74). Figure 3 is the separate symplectic presentation used in the proof.'});
+    summary:'Rows 1–4 show the scalar convention and Gaussian examples. Rows 5–32 illustrate the wider calculus. Theorem 4.6 applies only when both diagrams use the generators of §4.2.'});
 
   // Nagayoshi et al., arXiv:2405.07246. The paper draws inputs at
   // the right. Reverse the layout, while preserving the operator order.
@@ -286,7 +285,7 @@
       ['Change to the momentum basis','F Z[f] F†','X₊[f]',1,'F†@0 Z[f]@0 F@0','X₊[f]@0',
         'X₊[f] denotes the momentum weight exp(if) in (A83), hence X[−f] in the signed phase convention of Table II.','(88)'],
       ['Change to the position basis','F† X₊[f] F','Z[f]',1,'F@0 X₊[f]@0 F†@0','Z[f]@0',
-        'X₊[f] carries the same complex weight as Z[f].','(89)']
+        'X₊[f] = X[−f] carries the same complex weight as Z[f].','(89)']
     ]),
     ...group('§III C',8,[
       ['Expand a displacement','D(α)','X[ax] Z[bx]',1,'D(α)@0','Z[bx]@0 X[ax]@0',

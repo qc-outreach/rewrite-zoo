@@ -51,7 +51,7 @@ const FRAGMENTS = {
     name:'Toffoli–Hadamard', gates:'H, Z, CZ, CCZ', kind:'matrix',
     group:'Lₙ', generators:'(−1)[a], (H ⊗ H)[a,b,c,d], Iₙ⁄₂ ⊗ H',
     status:'k ≤ 3', href:'#map/tofhad/3',
-    circuit:'EquaCert checks widths one to three. The three-qubit proof uses the repair in §5.1. Figure 6 lists larger widths as open.',
+    circuit:'EquaCert checks widths one to three. The three-qubit presentation includes r_K. Figure 6 lists larger widths as open.',
     matrix:'EquaCert checks the presentation of Lₙ for even n. Its elements are real orthogonal matrices M / 2^(q/2) with integer M and a common nonnegative integer exponent q.',
     note:'The linked theorem uses X, CX, CCX and H. Conjugating the target by H exchanges the X-type gates with Z, CZ and CCZ.'
   },
@@ -67,9 +67,9 @@ const FRAGMENTS = {
     name:'Integral', gates:'X, CX, CCX, H ⊗ H', kind:'matrix',
     group:'Oₙ(𝔻)', generators:'(−1)[a], X[a,b], (H ⊗ H)[a,b,c,d]',
     status:'k = 3 only', href:'#fragment/integral',
-    circuit:'EquaCert checks the repaired three-qubit presentation. Figure 6 skips widths one and two and lists four or more qubits as open.',
+    circuit:'EquaCert checks the three-qubit presentation with paired Hadamards and r_K. Figure 6 skips widths one and two and lists four or more qubits as open.',
     matrix:'EquaCert checks a presentation of the orthogonal group over the dyadic fractions at every dimension n.',
-    note:'The generator K = H ⊗ H applies Hadamards in pairs. The missing relation in §5.1 splits K into two copies controlled on opposite values of the third wire.'
+    note:'The generator K = H ⊗ H applies Hadamards in pairs. Relation r_K splits K into two copies controlled on opposite values of the third wire.'
   },
   fullreal: {
     name:'Real', gates:'H, Z, CZ, CCZ, CH', kind:'matrix',

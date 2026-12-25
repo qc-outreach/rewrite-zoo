@@ -40,7 +40,7 @@
   ];
   extendRules('aqcclean', functor(7, '§3 · identity', '§3 · composition'),
     {source:'Figs. 3, 5 and 6', expected:21, inherit:['cqc'],
-     summary:'Thirteen circuit axioms, six control laws and two derived branch equations. With structural conjugation, keep (28)–(32) and (40)–(42).'});
+     summary:'Thirteen circuit axioms, five control laws and two derived branch equations. The last row is derived for CQC circuits and structural in CAQC. With structural conjugation, keep (28)–(32) and (40)–(42).'});
 
   // The later CPROP paper uses different numbering. Reuse the gate words
   // while pointing each equation to that paper, including its Euler map.
@@ -58,7 +58,7 @@
     }),
     row('Def. 3.10 (19)', 11, 'Conjugation', 2, 'h∘f∘g@01', 'g@1 f@01 h@1',
       'C(h ∘ f ∘ g)', '(I₁ ⊗ g) → C(f) → (I₁ ⊗ h)',
-      'Require a derivation of h ∘ g = I. Shown at equal widths. This law is structural in CCQC and ACCQC.'),
+      'Take g : m → n, f : n → n and h : n → m. First derive h ∘ g = Iₘ. The drawing has m = n. This law is structural in CCQC and ACCQC.'),
     ...['p','p+','hh','cbg','ce','ch1','ch2','ch3','ch4'].map((key,i) =>
       from('cqc', 4+i, 'Figs. 6, 9 (' + key + ')', 18, key === 'ce' ? {
         note:'The two real inputs determine all four β angles by the Euler map in §5, pp. 15–16. Keep the scalar phase.'
@@ -79,7 +79,7 @@
     q(25, 'Hadamard cancellation', 1, 'H0 H0', '', 'H → H', 'I₁', 'H is self-inverse.'),
     q(26, 'Euler conversion', 1, 'H0 Z(a)@0 H0 Z(b)@0 H0', '#s(β₀) Z(β₁)@0 H0 Z(β₂)@0 H0 Z(β₃)@0',
       'H → Z(a) → H → Z(b) → H', 's(β₀) · [Z(β₁) → H → Z(β₂) → H → Z(β₃)]',
-      'Choose β₀ through β₃ by the two-angle Euler conversion in §5.5. The scalar phase matters under control.')
+      'For real a,b use the two-angle Euler map, including the zero cases, in Delorme and Perdrix §4 (arXiv 2508.21756, p. 11). Keep the scalar phase.')
   ]);
   rig('rigdiscrete', 12, 'Eqs. (28)–(31)', 'In the control laws the involution x is V².');
   rig('rigperm', 10, 'Def. 4, §5.1', 'The control laws use x = X. The shared-control identity is derived.');
@@ -113,15 +113,15 @@
       'Uᵃ → Uᵇ', 'Uᵃ⁺ᵇ', 'Both powers refer to the same exponent generator.'),
     eqcd(3, 'n*', 8, 'Multiply linked powers', 2, '&Uᵃ⋈Vᵇ@01', '&Uᵃᵇ⋈V@01',
       'Uᵃ ⋈ Vᵇ', 'Uᵃᵇ ⋈ V',
-      'Numbers on a vertical link multiply. The product ab can sit at either end of the link.'),
-    eqcd(4, 'pdm', 8, 'Defer a measurement', 2, 'M@0 U@01', 'U@01 M@0',
+      'Use aHᵤ and bHᵥ from the original gates. The exponent is iπab(Hᵤ ⊗ Hᵥ). The product ab can sit at either end of the link.'),
+    eqcd(4, 'pdm', 8, 'Defer a measurement', 2, 'M→c@0 U@01', 'U@01 M→c@0',
       'Measure → classical control of U', 'C₁(U) → measure',
-      'On the left, the top wire after M carries a classical bit. On the right, a qubit controls U. Compare final outcomes and conditional states.'),
+      'M→c measures in the computational basis and outputs a classical bit c. On the left apply U if c = 1. On the right the qubit controls U before measurement. Compare outcomes and conditional target states.'),
     eqcd(4, 'mb', 9, 'Change measurement basis', 1, 'M(U)@0', 'U†@0 M@0',
       'Measure in the columns of U', 'U† → measure',
-      'M denotes measurement in the computational basis. U maps that basis to the measurement basis.')
+      'M measures in the computational basis. U maps that basis to the measurement basis. Compare outcome probabilities only.')
   ], {source:'§§3.1–3.4', expected:16,
-    summary:'The fifteen rule families include two instances of (i) shown separately. The symbol ⋈ links gates by the exponential operation. The final two laws concern measurement outcomes.'});
+    summary:'The fifteen families include two examples of (i). For the phase symbols, flip exchanges the two labels within either basis. Flop exchanges Z₁ with X₋ and Z₀ with X₊ together. Apply the same relabelling throughout a rule.'});
 
   // Clément and Perdrix, Fig. 4. A D adds a second path and an M
   // removes it. W exchanges two paths. Padding is hidden on the side

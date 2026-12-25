@@ -55,7 +55,7 @@ const qcVariant = [
 ];
 const qcInitPhase = ['|0⟩ P(t)', '|0⟩', 'Any real phase fixes a fresh zero. The preparation is on the left.'];
 const qcInitControl = ['(|0⟩ ⊗ I₁) CX₁₂', '|0⟩ ⊗ I₁', 'The fresh wire is the control. A fresh target would give a different map.'];
-const qcRelease = ['|0⟩ ⟨0|', 'I₀', 'In circuit order this prepares and immediately releases the same qubit. Its scalar value is 1.'];
+const qcRelease = ['⟨0|0⟩', '1', 'Prepare |0⟩ and immediately release the same qubit. This scalar has no input or output wires.'];
 const qcDiscard = [
   ['|0⟩ discard', 'I₀', 'A fresh zero has trace one.'],
   ['H discard', 'discard', 'The Hadamard preserves trace.'],
@@ -84,7 +84,7 @@ const CONTINUOUS_THEORIES = [
   {
     id: 'alternativeqc', name: 'QC′ · two-input Euler rule', paper: 'minimal',
     theorem: 'Propositions 5.1 and 5.3, Theorems 5.2 and 5.4', page: 9, status: 'complete',
-    model: qcAlphabet + ' Keep the eight QC rules other than Eᴴ and E. Replace those two with P₊ and E′.',
+    model: qcAlphabet + ' Allow wire permutations without ancillas. Keep the eight QC rules other than Eᴴ and E. Replace those two with P₊ and E′.',
     semantics: 'Exact equality of unitaries, including their scalar phases.',
     result: 'E′ at a = c = 0 recovers the Hadamard decomposition. Together with phase addition, the new rules recover E. The resulting set is complete and independent.',
     limits: 'E′ preserves the Clifford angle restriction on the wire gates in Proposition 5.1. This property alone does not establish completeness of a Clifford-only subsystem. Rule I still needs arbitrary widths.',
@@ -101,8 +101,8 @@ const CONTINUOUS_THEORIES = [
     rules: [
       ...qcMinimal.slice(2, 7).map(([label, lhs, rhs, detail]) => [label, lhs, rhs, detail, 'Fig. 1 · ' + label, 2]),
       ['Eᴴ', 'H', 'P(π/2) Rₓ(π/2) P(π/2)', 'Read Rₓ as H P H throughout this projective presentation.', 'Fig. 1 · Eᴴ', 2],
-      ['Euler', qcEulerInput, 'P(β₁) Rₓ(β₂) P(β₃)', 'Use the three wire angles from Fig. 3 rule E. Drop its scalar β₀ and all scalar factors in the definitions of Rₓ.', 'Fig. 1 · Euler', 2],
-      ['I', 'Λⁿ⁻¹P(2π)', 'Iₙ', 'For each n ≥ 3, with n−1 positive controls. The arity obstruction survives the phase quotient.', 'Fig. 1 · I', 2]
+      ['Euler', qcEulerInput, 'P(β₁) Rₓ(β₂) P(β₃)', 'Use β₁, β₂ and β₃ from QC rule E in Fig. 3. Omit β₀ and the global scalar of each bare Rₓ.', 'Fig. 1 · Euler', 2],
+      ['I', 'Λⁿ⁻¹P(2π)', 'Iₙ', 'For each n ≥ 3, use n−1 positive controls. Expand the abbreviation by Fig. 2 (5) before erasing global phases.', 'Fig. 1 · I', 2]
     ]
   },
   {
@@ -121,7 +121,7 @@ const CONTINUOUS_THEORIES = [
   {
     id: 'qceulerlimit', name: 'How many Euler instances are needed?', paper: 'minimal',
     theorem: 'Lemma 4.1 and Proposition 5.3', page: 7, status: 'obstruction',
-    model: 'Keep QC without E, allow P₊ and P₋ and select individual sound Euler equations. The variant QC′ has the corresponding question for E′.',
+    model: 'Keep QC without E, allow all P₊ and P₋ and select individual sound E* equations. The variant QC′ has the corresponding question for E′.',
     semantics: 'Exact matrix identities with arbitrary real angles.',
     result: 'A sum of phase-gate parameters distinguishes a continuum of changes. Fewer than continuum many selected E* instances cannot recover all of E. The variant likewise requires continuum many instances of E′.',
     limits: 'This is an instance count for these particular systems. One parameterised schema can still describe all the instances.',
@@ -206,7 +206,7 @@ const CONTINUOUS_THEORIES = [
     related: ['minimal', 'thesis'],
     rules: [
       ['N', ...qcRelease, 'Fig. 5 · N', 11],
-      ['K²', qcBlockLeft, qcBlockRight, 'Use K* from Fig. 2 at n = 2 only. A and B are controlled Rₓ targeting 1 and 2, C is controlled P targeting 2. ' + qcShortRanges, 'Fig. 5 · K²', 11],
+      ['K²', qcBlockLeft, qcBlockRight, 'Use K* from Fig. 2 at n = 2 only. A and B are controlled Rₓ targeting 1 and 2 respectively. C controls P on wire 2. For real γ choose δ giving the same unitary matrix. ' + qcShortRanges, 'Fig. 5 · K²', 11],
       ['F', ...qcFive, 'Fig. 5 · F', 11]
     ]
   },
@@ -230,7 +230,7 @@ const CONTINUOUS_THEORIES = [
   {
     id: 'channelk', name: 'Quantum channels · bounded K²', paper: 'extensions',
     theorem: 'Proposition 26 and Theorem 27 · Figure 6', page: 15, status: 'complete',
-    model: 'H, P(t), CX, preparation and unrestricted discard. Figure 6 uses J′ without a scalar and the two-wire instance K².',
+    model: 'H, P(t), CX, preparation and unrestricted discard. Figure 6 uses J′ without a scalar. In K² the controlled rotations retain the conditional phase from Figure 1.',
     semantics: 'Equality of completely positive trace-preserving (CPTP) maps. Discard takes the partial trace over the discarded system.',
     result: 'The discard construction transfers completeness from isometries. Generator equations imply that applying an isometry before throwing away all its outputs has no effect.',
     limits: 'A basis measurement can be encoded as dephasing with a qubit for the classical result. The theorem concerns the encoded channels. It does not give a presentation for arbitrary postselected maps.',
@@ -264,7 +264,7 @@ const CONTINUOUS_THEORIES = [
   {
     id: 'controlledonewire', name: 'Common controls on a single target', paper: 'thesis',
     theorem: 'Corollary 3.32, Theorems 3.33 and 3.35', page: 89, status: 'complete',
-    model: 'Ordinary QC. The abbreviation λⁿ(S) applies one sequence S under n common positive controls. Its letters are scalars, Z(t) = P(t), X(t) = H P(t) H and Rₓ(t) = e^(−it/2) X(t).',
+    model: 'Ordinary QC. The abbreviation λⁿ(S) applies a one-qubit word S in G* under n common positive controls (Definition 3.9). Here Z(t) = diag(1, exp(it)) and X(t) = H Z(t) H.',
     semantics: 'Exact equality of the resulting (n+1)-wire unitaries for any fixed n ≥ 0.',
     result: 'The thesis proves the controlled Euler identity by induction. It then lifts one-qubit completeness to sequences under shared controls. This supplies another proof of full QC completeness. Theorems 3.51 and 3.64 establish minimality of the two unitary presentations.',
     limits: 'Here control expands to a specified circuit. Theorem 3.33 concerns a common control register and one target. The separate controlled PROP language makes control a structural operation.',
@@ -277,13 +277,13 @@ const CONTINUOUS_THEORIES = [
   {
     id: 'signaturewidth', name: 'Width bounds across gate signatures', paper: 'thesis',
     theorem: 'Theorems 3.52–3.53 and Corollaries 3.54–3.56', page: 98, status: 'obstruction',
-    model: 'An ordinary circuit PROP that is universal and complete for a sub-PROP of qubit unitaries containing CNOT and Z(2π/2^ℓ). The named operations may be composite circuits.',
+    model: 'For a positive integer ℓ, an ordinary circuit PROP is universal, sound and complete for a sub-PROP of qubit unitaries containing CNOT and Z(2π/2^ℓ). The named operations may be composite circuits.',
     semantics: 'Exact unitary equality, with no free operation for lifting equations through control.',
     result: 'For every k from 1 through ℓ+1 an axiom on exactly k qubits is necessary. For all unitaries this forces unbounded width. The Clifford and Clifford+T consequences require three- and four-wire equations respectively.',
     limits: 'These are necessary widths. The argument does not prove that four wires suffice for Clifford+T. Remark 3.57 sketches an extension to other dimensions.',
     related: ['minimal', 'blake', 'dyadic', 'poly'],
     rules: [
-      ['Dyadic witness', 'Λᵏ Z(2π)', 'Iₖ₊₁', 'For 2 ≤ k ≤ ℓ, expand the controlled phase using CNOT and phases of angle ±2π/2ᵏ, expressed using the chosen signature. The level-k interpretation separates the two circuits.', 'Eq. 55 and proof of Theorem 3.53', 98]
+      ['Dyadic witness', 'Λʲ Z(2π)', 'Iⱼ₊₁', 'Use j controls on j + 1 wires for 2 ≤ j ≤ ℓ. Expand the controlled phase using CNOT and phases of angle ±2π/2ʲ, expressed in the chosen signature.', 'Eq. 55 and proof of Theorem 3.53', 98]
     ]
   },
   {
@@ -306,7 +306,7 @@ const CONTINUOUS_THEORIES = [
     id: 'measuredterms', name: 'Measurement and classical branching', paper: 'staton',
     theorem: 'Theorems 9 and 11', page: 8, status: 'context',
     model: 'Linear quantum terms with arbitrary unitary operations, computational-basis measurement, continuations and optional allocation. M(a,x,y) branches to x for outcome 0 and y for outcome 1.',
-    semantics: 'Without allocation, use *-homomorphisms from sums of matrix algebras to a qubit matrix algebra. With allocation, use completely positive unital maps in the Heisenberg picture.',
+    semantics: 'Without allocation, use unital *-homomorphisms from finite sums of matrix algebras to a single matrix algebra. With allocation, use completely positive unital maps in the Heisenberg picture. All matrix sizes are powers of two.',
     result: 'Both fragments are fully complete for their respective models. Measurement terms encode multiplicities of representations. The allocation case uses Stinespring dilation.',
     limits: 'The unitary group laws and structural laws are assumed. The result gives measurement and allocation equations in a term language alongside the gate-level circuit results.',
     related: ['extensions', 'affinechannels'],
@@ -320,10 +320,10 @@ const CONTINUOUS_THEORIES = [
   },
   {
     id: 'channeluniversal', name: 'Why isometries and discard give channels', paper: 'affinechannels',
-    theorem: 'Theorem 5, Corollary 7 and Proposition 15', page: 10, status: 'context',
+    theorem: 'Theorem 5, Corollary 7 and Proposition 15', page: 3, status: 'context',
     model: 'Finite-dimensional isometries with a freely adjoined operation to discard each system. Appendix B restricts dimensions to powers of two.',
     semantics: 'CPTP maps, with the trivial system as terminal tensor unit.',
-    result: 'Every symmetric strict monoidal interpretation of isometries in a theory with terminal tensor unit extends uniquely over channels. A dilation represents the channel, and the freedom in choosing its environment disappears under discard.',
+    result: 'Every symmetric monoidal functor from isometries into a strict symmetric monoidal category with terminal tensor unit extends uniquely over channels. The qubit version uses strict symmetric monoidal functors.',
     limits: 'This universal property explains the channel semantics. A gate presentation also needs equations for the underlying isometries.',
     related: ['discardconstruction', 'extensions'],
     rules: [

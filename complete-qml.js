@@ -6,12 +6,12 @@
   function law(name,left,right,lhs,rhs,note,quantum=false){
     const key='qml-'+rows.length;
     rows.push({label:name,left,right,note,n:0,a:termWord(key+'a',lhs),b:termWord(key+'b',rhs),
-      page:quantum?15:8,ref:quantum?'Def. 6.1':'Def. 4.1',caption:'Read from the root to the operands.'});
+      page:quantum?15:rows.length<2?8:9,ref:quantum?'Def. 6.1':'Def. 4.1',caption:'Read from the root to the operands.'});
   }
   const bind=(p,t,b)=>['let '+p,t,b], pair=(a,b)=>['pair',a,b], test=(t,a,b)=>['if°',t,a,b];
   const add=(a,b)=>['+',a,b], scale=(a,b)=>['×',a,b];
   law('Substitute a value','let p = v in u','u[v/p]',bind('p','v','u'),['subst','u','p','v'],
-    'Match the value v against the pattern p. Substitute without capturing a free variable.');
+    'Use a variable, (), true, false or a pair of such values, recursively. Match v to p and substitute without capturing free variables.');
   law('Bind a pair','let (x,y) = (t,u) in e','let x = t in let y = u in e',
     bind('(x,y)',pair('t','u'),'e'),bind('x','t',bind('y','u','e')),
     'The two bindings expose the components of the pair. Choose fresh names.');
@@ -26,7 +26,7 @@
     bind('p',test('t','u','v'),'e'),test('t',bind('p','u','e'),bind('p','v','e')),
     'The same continuation e is applied in each branch. The transformed conditional must still be well typed.');
   law('Exchange summands','t + u','u + t',add('t','u'),add('u','t'),'Both terms have the same type.',true);
-  law('Add the zero vector','t + 0⃗','t',add('t','0⃗'),'t','The zero vector is the additive identity.',true);
+  law('Add the zero vector','t + 0⃗','t',add('t','0⃗'),'t','The formal zero vector is the additive identity. It differs from the basis state |0⟩.',true);
   law('Regroup a sum','t + (u + v)','(t + u) + v',add('t',add('u','v')),add(add('t','u'),'v'),'The order of the three terms stays fixed.',true);
   law('Distribute an amplitude','λ(t + u)','λt + λu',scale('λ',add('t','u')),add(scale('λ','t'),scale('λ','u')),
     'Multiply every summand by the same complex amplitude.',true);

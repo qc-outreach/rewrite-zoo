@@ -18,7 +18,7 @@
     [1, 0, '#k', '#1'],
     [2, 1, 'Z(c,d)@0 Z(a,b)@0', 'Z(a+c,b+d)@0'],
     [3, 1, 'X(c,d)@0 X(a,b)@0', 'X(a+c,b+d)@0'],
-    [4, 1, 'exp(iθn̂)@0', 'Q(t)@0 M(s)@0 Q(t)@0', 'Set t = tan(θ/2) and s = sin θ.']
+    [4, 1, 'exp(iθn̂)@0', 'Q(t)@0 P(s)@0 Q(t)@0', 'Set t = tan(θ/2) and s = sin θ.']
   ]);
   optics('cvonemode', [
     [1, 1, 'X(c)@0 Z(b)@0 X(a)@0', 'Z(ab/k)@0 X(k)@0 Z(bc/k)@0',
@@ -35,8 +35,8 @@
       'Shown for an isometry on one mode. The terminal symbol discards the mode without selecting a measurement outcome.']
   ]);
   optics('cvclassical', [
-    [1, 2, '>G@0 >G@1 &R(θ)@01', '>G@0 >G@1',
-      'Each G supplies an independent classical Gaussian sample. Both wires carry real numbers.']
+    [1, 2, '>N@0 >N@1 &R(θ)@01', '>N@0 >N@1',
+      'The drawing shows two independent standard normal samples.']
   ]);
   optics('cvfockapplications', [
     [1, 2, '>ψₙ@01', '#g(n) >n@0 >n@1',

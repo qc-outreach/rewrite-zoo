@@ -59,10 +59,10 @@ const affineArt = (() => {
       'The target of each controlled S is the bottom wire.']
   ]);
 
-  const base = 'Work over the prime field F_d. X (⊕) adds 1 and CX adds the control value to the target. M(x) multiplies by x. Multiplier parameters x, y and a are nonzero. G[k] means k repetitions, with negative counts read modulo d. A dot raises the target operation to the control value. Wire permutations are structural.';
-  const first = ' With ω = exp(2πi/d), Z gives phase ωᵘ at label u. Equality retains the global scalar.';
-  const second = ' S has phase exponent u(u − 1)/2. A controlled Z on u,v has exponent uv.';
-  const third = ' T has exponent u(u − 1)(u − 2)/6. Controlled S has exponent uv(v − 1)/2, and doubly controlled Z has exponent uvw. These mixed phases abbreviate circuits from Definitions 16–18.';
+  const base = 'Over 𝔽_d, X adds 1, CX adds the control and M(x) multiplies by x. Multipliers x, y, a are nonzero. G[k] means k repetitions, with negative counts read modulo d. A dot raises the gate to the control value. Wire permutations are structural.';
+  const first = ' Z has phase ωᵘ, where ω = exp(2πi/d). Equality includes global phase.';
+  const second = ' S and controlled Z have exponents u(u−1)/2 and uv.';
+  const third = ' T, controlled S and doubly controlled Z have exponents u(u−1)(u−2)/6, uv(v−1)/2 and uvw (Definitions 16–18).';
 
   const layers = [
     ['affcore', 'Affine circuits', 'Prime qudits', 'X, CX, M(x)', 1, core, base,

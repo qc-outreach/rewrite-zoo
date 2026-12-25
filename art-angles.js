@@ -7,7 +7,7 @@
   addArt('qcwidth', 2, 4, 'P(2π)@0123', '',
     'Shown at n = 2, the Clifford+T case. The controlled phase abbreviates its expansion in the allowed gates.');
   addArt('signaturewidth', 1, 3, 'Z(2π)@012', '',
-    'Shown at k = 2, for ℓ ≥ 2. Z(t) is a phase gate. Expand the controlled operation in the chosen signature.');
+    'Shown at j = 2 with three wires, for ℓ ≥ 2. Z(t) is a phase gate. Expand the controlled operation in the chosen signature.');
 
   const scalarLaw = [0, '#S(0) = S(2π)', ''];
   addArt('qcoriginal', 2, ...scalarLaw);

@@ -30,10 +30,13 @@ CONTINUOUS_THEORIES.push({
   semantics:'Exact linear maps of the same type, with scalar factors retained.',
   result:'The original rules fail on some constant-angle equalities. Adding an axiom with a trigonometric side condition restores completeness via a translation through ZW.',
   limits:'The premise of (A) relates the angles on a pair of diagrams. It cannot be dropped. A minimal gate-only proof system is a separate question.',
-  related:['universal','minimal','cvfock'],rules:[]
+  related:['universal','minimal','cvfock'],
+  rules:[['A · Conditional phase relation','Two-branch state with α, β, θ₁, θ₂','State with γ, θ₃',
+    'Apply only if 2 exp(iθ₃) cos γ = exp(iθ₁) cos α + exp(iθ₂) cos β. Each diagram has no inputs and one output at the bottom. Z and X denote the two spider colours. Omitted phases are zero.',
+    'Fig. 2 · A',17]]
 },{
   id:'cutoff',name:'Finite tests for symbolic angles',paper:'cutoff',theorem:'Theorems 5.10, 5.12 and 6.5 · Corollary 6.6',page:13,status:'context',
-  model:'The circuit classes Circℤ(G,H) and Circ(G,H) in the extended paper. The first uses integer coefficients for parameters. Clearing denominators extends the test to rational coefficients.',
+  model:'Circuits have matching input and output arities. Rotations use exp(−i M f(θ)/2) with M Hermitian unitary and f(θ) = a·θ + qπ for rational q. Circℤ uses integer slopes. Rescaling each variable in both circuits extends the test to rational slopes.',
   semantics:'Pointwise matrix equality for all real parameters. Section 6 also handles an affine rational linear global phase under additional assumptions.',
   result:'For the integer class test a product grid with more than 2λⱼ values in [0,4π) for each variable j, using the degree bounds of §5. Exact decidability follows for the specified cyclotomic gates.',
   limits:'Both gate families need cyclotomic entries for the decision procedure. The global phase procedure additionally assumes injective fixed gates. A successful random trial can be a false positive. This is a decision procedure and supplies no independent rewrite basis.',

@@ -12,7 +12,7 @@ const MAP_SETS=SETS.map(s=>{
 });
 const MAP_MORE=[
   ['ch','Real Clifford+CH','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',12,'Theorem 8.9','Add controlled Hadamard to real Clifford gates. The proof uses a matrix presentation and a reduction to circuit equations.'],
-  ['tofhad','Toffoli–Hadamard','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',14,'Theorem 6.3','Figure 6 of Bian et al. covers one to three wires. The three-qubit proof uses a repaired matrix presentation.'],
+  ['tofhad','Toffoli–Hadamard','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',14,'Theorem 6.3','Figure 6 of Bian et al. covers one to three wires. At width three, include r_K in the paired-Hadamard presentation.'],
   ['bscs','Clifford+CS · i','Discrete qubits','Qubits','Exact unitary','None','Fixed gates',4,'Theorem 3.1','Figure 6 of Bian et al. covers the lower widths. The three-wire presentation uses the scalar i, K, S and adjacent CS gates. The ω₈ extension has its own row.'],
   ['affine','Phase-affine','Qutrits and qudits','Prime qudits','Exact unitary','None','Fixed gates',13,'Theorem 2','Separate affine transformations from diagonal phases. Linear phases work for prime d, quadratic for odd primes and cubic for primes above three.'],
   ['feng','Mixed-polarity Toffoli','Reversible','Bits','Permutation','None','Variable controls',12,'Theorem 3','Here an arbitrary number of positive or negative controls is allowed. Five schemata yield a canonical form. This changes the alphabet of the X, CX, CCX problem.'],
@@ -21,7 +21,7 @@ const MAP_MORE=[
   ['ancilla','QC with clean ancillas','Universal languages','Qubits','Isometry','Clean release','Continuous gates',12,'Theorem 23','Input and output widths may differ. Temporary wires must return to their initial state before release. The local equations can have bounded arity.'],
   ['iso','Isometries','Universal languages','Qubits','Isometry','Initialisation','Continuous gates',10,'Theorem 17','Fresh wires can be prepared. Input and output widths may differ.'],
   ['discard','Circuits with discard','Universal languages','Qubits','Channel','Discard','Continuous gates',15,'Theorem 27','Wires may be discarded, so the semantics compare quantum channels.'],
-  ['control','Control as a constructor','Universal languages','Qubits','Exact unitary','None','Control constructor',14,'Theorem 2','A whole subcircuit may be controlled. The local relations use at most three qubits within this language.'],
+  ['control','Control as a constructor','Universal languages','Qubits','Exact unitary','None','Control constructor',14,'Theorem 2','Control acts on circuits with equal input and output widths. It preserves identity and composition. The nine additional axioms use at most three qubits.'],
   ['poly','Value-controlled qudits','Universal languages','All finite d ≥ 2','Exact unitary','None','Control constructor',13,'Theorem 4.17','A control can select a local basis value. A translation through linear optics gives completeness at each finite local dimension.']
 ].map(([id,name,group,dim,sem,aux,syntax,page,theorem,detail])=>({
   id,name,group,dim,sem,aux,syntax,page,theorem,detail,
@@ -45,10 +45,12 @@ function mapNote(m,w,mode) {
   const status=mapStatus(m,w,mode);
   if(mode==='complete'){
     if(status==='open')return 'The cited result covers up to '+m.complete+' wires.';
+    if(['ancilla','iso','discard'].includes(m.id))return 'The theorem covers every input and output width allowed by this model. This column does not bound the number of temporary wires in a derivation.';
     if(m.id==='tofhad'&&w<3)return 'Figure 6 of Bian et al. records completeness for the lower widths. Theorem 6.3 concerns three qubits.';
     if(m.id==='bscs'&&w<3)return 'Figure 6 records completeness up to two qubits separately from the three-qubit formalisation.';
     return m.complete===Infinity?'The rules are complete at every circuit width.':'The rules are complete for circuits of up to '+m.complete+' wires.';
   }
+  if(status==='yes' && ['minimal','projective'].includes(m.id))return 'Independence applies to the full family of equation schemata over all widths. An individual width does not impose a cutoff on the instances allowed in a proof.';
   if(status==='partial')return m.id==='ct'?'CPh, B and CZ are independent at two wires. The proof for the complete list covers one wire.':'Rule I is independent on three wires. The whole-list result covers up to two wires.';
   if(status==='open')return 'Bian et al. leave independence of the seven rules open. The question concerns the full list, including its four-wire rule.';
   if(status==='unknown')return 'The catalogue lists no independence result for the full rule set at this width.';

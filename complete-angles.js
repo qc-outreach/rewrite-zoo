@@ -18,17 +18,20 @@
     ...select('qcsimplified',[3,4,5,6,7,8,9],6,14),
     copyRule('qcsimplified',10,{label:'J′',ref:'Fig. 6 · J′',page:14,
       right:'P(β₁) Rₓ(β₂) P(β₃)',b:'P(β₁)@0 Rₓ(β₂)@0 P(β₃)@0',
-      note:'Use the wire angles of J. The scalar disappears under channel semantics.'}),
-    ...select('ancillak',[2],6,14)
+      note:'First solve J in Fig. 2 with Rₓ(t) = exp(−it/2) H P(t) H. '+qcEarlierEuler+' Then omit the overall phase and keep β₁, β₂ and β₃.'}),
+    copyRule('ancillak',2,{ref:'Fig. 6 · K²',page:14,
+      note:'Use K* from Fig. 2 at n = 2. A and B control exp(−it/2) H P(t) H on wires 1 and 2 respectively (Fig. 1). C controls P on wire 2. For real γ choose δ giving the same unitary matrix. '+qcShortRanges})
   ],{source:'Fig. 6',expected:16,summary:'The 15 axioms use discard in place of clean release. The measurement circuit is an example.'});
 
   // The two rounded boxes in each figure are alternatives. P₀ and S₊
   // already have permanent links because each is derived in the other variant.
   const clean=theoryById('ancillabounded').rules;
   clean[4][0]='P₀ · QC';
-  clean[4][3]='An axiom of QC. Proposition 6.10 derives it in QC′ using a fresh control and phase addition.';
+  clean[4][3]='In QC, a zero phase on one wire is the identity.';
+  clean[4][4]='Fig. 5 · P₀';
   clean[5][0]='S₊ · QC′';
-  clean[5][3]='An axiom of QC′. Proposition 6.11 derives it in QC using a fresh wire and two applications of E.';
+  clean[5][3]='In QC′, scalar angles add for all real a and b.';
+  clean[5][4]='Fig. 5 · S₊';
   const group=(rows,tag)=>rows.map(r=>({...r,label:r.label+' · '+tag}));
   extendRules('ancillabounded',[
     ...select('exactqc',[1,3,5,6,7],5,11),
@@ -41,8 +44,8 @@
     ...group(select('alternativeqc',[8],6,13),'QC′'),
     copyRule('alternativeqc',9,{label:'E′ · QC′',ref:'Fig. 6 · E′',page:13,
       right:'P(β′₁) Rₓ(β′₂) P(β′₃)',b:'P(β′₁)@0 Rₓ(β′₂)@0 P(β′₃)@0',
-      note:'Use the three wire angles from the alternative Euler conversion in §5. No scalar is kept.'})
-  ],{source:'Fig. 6',expected:16,summary:'Use the eleven common rules with either the three QC rules or the two QC′ rules. Here Rₓ(t) = H P(t) H.'});
+      note:'For real a and c take β′₁, β′₂ and β′₃ from QC rule E at (a+π/2, π/2, c+π/2), as in §5. Omit the overall scalar.'})
+  ],{source:'Fig. 6',expected:16,summary:'Use the eleven common rules with the three QC rules (14 in total) or the two QC′ rules (13 in total). Here Rₓ(t) = H P(t) H.'});
 
   // Delorme, Figures 10, 12 and 13. In this notation X(t) = H Z(t) H.
   const ext=(label,left,right,n,a,b,note,fig=10)=>({label,left,right,n,a,b,note,

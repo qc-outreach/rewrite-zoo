@@ -52,7 +52,7 @@ for(const t of theories){
   for(const [i,r] of t.rules.entries()){
     const href=theoryURL(t)+'/'+(i+1);
     assert(html.includes('href="'+href+'"'),href);
-    assert(html.includes(esc(r[1]+' = '+r[2])),href);
+    assert(html.includes(esc(r[1]+(t.id==='cvpprs'?' rewrites to ':' = ')+r[2])),href);
     if(!['exactqc','alternativeqc','projectiveqc'].includes(t.id)||['I','E','Euler','Eᴴ','E′'].includes(r[0]))
       assert(html.replace('<a href="#theory/exactqc/9">QC rule E</a>','QC rule E').includes(esc(r[3])),href);
     deep(href,'eq-'+(i+1));total++;

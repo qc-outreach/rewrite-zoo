@@ -13,7 +13,7 @@
   };
   const fusion=theoryById('linearzx').rules[0];
   localArt.set(fusion,{n:0,a:chain('fusion','Zα','Zβ'),b:chain('fused','Zα+β'),
-    note:'S1 at one input and one output. Connected spiders of the same colour fuse, summing phases and keeping the remaining legs.'});
+    note:'S1 with one input and one output. Two spiders of the same colour joined by at least one edge fuse, summing phases and keeping any number of remaining legs.'});
   law('S2','Identity spider',chain('id','Z'),chain('wire'),'Z₁,₁(0)','I','A two-legged spider at phase zero is an identity.');
   law('S3','Bend a wire',diagram('cup',108,75,[],[],'<path d="M16 66 C16 -8 92 -8 92 66"/>'),
     diagram('cup-z',108,75,[[54,23,'Z']],[],'<path d="M16 66 Q16 31 39 23 M69 23 Q92 31 92 66"/>'),
@@ -55,4 +55,19 @@
       [150,57,'Xπ'],[194,24,q],[194,90,q],[32,111,q]],[[0,1],[1,2],[2,3],[3,4],[4,5],[1,6],[6,7],[6,8],[2,9]]),
     'BW network with six π/4 leaves','BW network with three π/4 leaves','All leaf phases are π/4. The central phase on the left is −π/2.');
   extendRules('linearzx',rows,{expected:12,source:'Fig. 1',summary:'Z and X label the two spider colours. An omitted phase is zero. Each rule also holds upside down and with the colours exchanged. Disconnected components are scalars.'});
+
+  // Jeandel, Perdrix and Vilmart, Fig. 2 (p. 17). A is the additional
+  // conditional equation. Keep the twelve base rules above in source order.
+  const lhs = graphWord('zx-arbitrary-left', 284, 388, [
+    [33,30,'Z−α'], [98,30,'Zα'], [186,30,'Zβ'], [251,30,'Z−β'],
+    [66,84,'X'], [218,84,'X'], [66,137,'Zθ₁'], [218,137,'Zθ₂'],
+    [66,193,'X'], [142,193,'Z'], [218,193,'X'], [142,137,'Xπ/2'],
+    [66,253,'Zπ/4'], [218,253,'Zπ/4'], [142,312,'X'], [142,380]
+  ], [[0,4],[1,4],[2,5],[3,5],[4,6],[5,7],[6,8],[7,10],
+      [8,9],[9,10],[9,11],[8,12],[10,13],[12,14],[13,14],[14,15]]);
+  const rhs = graphWord('zx-arbitrary-right', 284, 226, [
+    [33,30,'Z−γ'], [98,30,'Zγ'], [186,30,'Zπ/4'], [251,30,'Zπ/4'],
+    [66,84,'X'], [218,84,'X'], [142,152,'Zθ₃'], [142,218]
+  ], [[0,4],[1,4],[2,5],[3,5],[4,6],[5,6],[6,7]]);
+  localArt.set(theoryById('allzx').rules[0],{n:0,a:lhs,b:rhs});
 })();

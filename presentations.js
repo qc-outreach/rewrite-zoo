@@ -40,7 +40,7 @@ const catalogueEntries=(()=>{
     channelk:'Channels',channelbounded:'Channels',controlledonewire:'One target',thesisextensions:'Isometries & channels',
     measuredterms:'Measurement',linearzx:'Linear phases',allzx:'Arbitrary angles',aqcclean:'Clean release',
     controlledprop:'Unitaries & isometries',hqc:'Unitary powers',rigcontrol:'Structural laws',rigdiscrete:'Discrete fragments',
-    eqcdcontrol:'Unitary and measurement rules',quantumcase:'Regular circuits',pureqml:'Typed terms',pbscontrol:'Linear maps',
+    eqcdcontrol:'Unitary and measurement rules',quantumcase:'Regular circuits',pureqml:'Typed terms',pbscontrol:'Path maps',
     colouredpbs:'Labelled paths',cvzxgaussian:'Up to scalar',cvonemode:'One mode',cvlagrangian:'Lagrangian relations',
     cvdiscard:'Discard',cvclassical:'Gaussian relations',cvfinitephoton:'Finite support',cvvacuum:'Single photon',
     cvpprs:'Fixed polarisation',cvqpath:'Closed amplitudes',cvpaths:'Mode matrices'
@@ -88,13 +88,19 @@ function catalogueScope(s){
 }
 function catalogueMinimal(s){
   if(s.kind==='legacy')return fmt(s,s.minimal);
+  if(s.id==='colouredpbs')return 'Independent for nontrivial M';
   return independentSets.has(s.id)?'Independent':s.paper==='dyadic'?'Minimum proved':'Not listed';
+}
+function catalogueDrawing(s,r){
+  const directed=s.id==='cvpprs';
+  const word=directed?[r[0],r[1]+' · left to right',...r.slice(2)]:r;
+  return equation(s.kind==='legacy'?s.id:s.name,word,'full',Infinity,directed);
 }
 function catalogueCard(s){
   const examples={tofhad:'105',affcubic:'38',cvpassiveminimal:'3',exactqc:'5',cqc:'9',realch:'2'};
   const r=s.rows.find(row=>row[0]===(s.example||examples[s.id]))||s.rows.find(row=>row[2]===2&&row[3].length>5&&row[3].length+row[4].length<40)
     ||s.rows.find(row=>row[2]>0&&row[3].length<28)||s.rows[0];
-  const art=r?'<div class="drawing">'+equation(s.kind==='legacy'?s.id:s.name,r)+'</div>':
+  const art=r?'<div class="drawing">'+catalogueDrawing(s,r)+'</div>':
     '<div class="drawing reference-preview"><span>'+icon('papers',23)+esc(s.gates)+'</span></div>';
   return '<a class="card catalogue-entry '+s.id+'" href="'+s.href+'">'+art+'<div class="info">'+
     '<h3>'+esc(s.name)+'</h3><div class="byline">'+esc(source(s))+'</div>'+
@@ -112,7 +118,7 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null){
     const sample=samples?samples.includes(r[0]):i<3;
     const index=Number(r[0])-1;
     const [label,name]=s.topic?ruleHeading(s.topic,s.topic.rules[index],index):r;
-    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.kind==='legacy'?s.id:s.name,r)+
+    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+catalogueDrawing(s,r)+
       '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
   });
   const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+esc(caption||source(s))+'</span>'+proofStatus.forEntry(s.id,true)+'</h3>';
@@ -139,12 +145,24 @@ function editionTable(s,idx=-1,prefix=''){
   });
   return rows.length?resultRules(s.full?'Equations':'Selected equations',rows,'',prefix):'';
 }
+// The equation tables and their completeness theorems often live on different pages.
+function editionCitation(s,reference){
+  const pages={tofhad:14,bst:2,bscs:4,acr:10,selinger:10,stabilizer:9,
+    affcore:5,afflinear:13,affquadratic:13,affcubic:13,cnotcat:7,tofcat:12,comfort:9};
+  const source=refLink(s.paper,pages[s.id]||s.page,reference+' ↗');
+  return source+(s.figure?' · '+refLink(s.paper,s.page,'Fig. '+s.figure+' ↗'):'');
+}
+function editionDefinitions(s,meaning){
+  const definitions=['Gates · '+s.gates,s.paper==='affine'?s.notation:meaning];
+  if(s.id==='tofhad')definitions.push(s.notation);
+  return definitions;
+}
 function presentationPage(s,label){
   const idx=s.rows.findIndex(r=>r[0]===label);
   const [reference,claim,meaning]=editionNotes[s.id]||['Paper',s.note];
-  const citation=refLink(s.paper,s.page,reference+(s.figure?' · Fig. '+s.figure:'')+' ↗');
+  const citation=editionCitation(s,reference);
   el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a></div>'+
-    resultIntro(s.name,s.paper,citation,claim,[meaning?'Gates · '+s.gates:'',meaning],s.id)+
+    resultIntro(s.name,s.paper,citation,claim,editionDefinitions(s,meaning),s.id)+
     editionTable(s,idx)+
     '<details class="study-more"><summary>Notation and sources</summary><p>'+esc(s.notation||PAPERS[s.paper].note)+'</p>'+
     (s.notation?'<p>'+esc(s.note)+'</p>':'')+
@@ -177,6 +195,7 @@ function enableArtwork(s,root=el){
     btn.onclick=()=>{
       const copy=svg.cloneNode(true),desc=document.createElementNS(XML,'desc');
       desc.textContent=[s.name,label,name,note,law?.[3],s.notation,
+        s.id==='qutrit'&&label==='E'?'Euler scalar ω₁₂ follows EquaCert, Table 2. '+pageURL('equa',25):'',
         PAPERS[paper].authors,PAPERS[paper].year,s.kind==='legacy'?discreteSource(s,row).url:pageURL(paper,law?.[5]||row?.[6]||s.page),
         s.paper==='blake'?'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'','Redrawn for the Quantum Circuit Rewrite Zoo'].filter(Boolean).join(' · ');
       copy.appendChild(desc);

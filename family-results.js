@@ -21,7 +21,7 @@ groupFamily('cxr','CNOT + Rₖ','qubit','cxr cxt','',
 groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian et al. list completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
-groupFamily('tofhad','Toffoli–Hadamard','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. The width-three result uses the repaired matrix proof.');
+groupFamily('tofhad','Toffoli–Hadamard','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. At three qubits the presentation includes r_K.');
 groupFamily('integral','Integral','qubit');
 groupFamily('fullreal','Real','qubit');
 groupFamily('imaginary','Imaginary','qubit');
@@ -114,7 +114,7 @@ const familyScope={
   ccqc:['CCQC · structural conjugation','Five independent local equation families suffice when conjugation is structural.'],
   aqcclean:['Clean controlled circuits','Complete for the isometric fragment with preparation and clean release. Only endomorphisms may be controlled.'],
   rigunitary:['Binary controls and phases','The eight structural laws with additional gate equations present all qubit unitaries, including phases.'],
-  rigcontrol:['Control of an involution-based theory','Eight laws describe positive and negative controls in the free rig completion on objects of size 2ⁿ.'],
+  rigcontrol:['Control of an involution-based theory','Eight laws describe binary control on objects of size 2ⁿ in the rig completion where x swaps the summands of 1 ⊕ 1.'],
   polycontrol:['Controls on a chosen basis value','Complete at all widths for every fixed finite dimension d ≥ 2.'],
   rigmodal:['X and J over 𝔽₂','Complete for GL(2ⁿ, 𝔽₂). Three single-wire relations and one two-wire relation supplement the eight control laws.'],
   mixedtoffoli:['Mixed-polarity Toffoli','Five transformations give a canonical form for every width with unrestricted positive and negative controls.'],
@@ -123,7 +123,7 @@ const familyScope={
   hqc:['Powers and control products','Complete for exact equality of hierarchical qubit circuits using the paper’s eigenangle convention.'],
   pureqml:['Pure QML','Complete for extensional equality of isometries denoted by measurement-free terms in a common typing context.'],
   pbscontrol:['PBS diagrams','Ten independent equation families are complete for routing with a data matrix on each path.'],
-  colouredpbs:['Oracle-labelled paths','Seventeen independent equation families suffice for equality of output positions, polarisations and accumulated monoid labels.'],
+  colouredpbs:['Oracle-labelled paths','Seventeen equation families suffice for equality of output positions, polarisations and accumulated monoid labels. Family independence requires a nontrivial monoid.'],
   cvgaussian:['Gaussian relations · GSA⁺','Complete for positive complex affine Lagrangian relations, including ideal quadrature states. Nonzero scalar factors are invisible.'],
   cvzxgaussian:['Multimode Gaussian ZX','Complete for any finite number of modes in the Gaussian fragment. Nonzero global scalar factors are identified.'],
   cvonemode:['One-mode ZX chains','Complete up to global phase for one-input, one-output Gaussian chains. The normal form has at most four quadratic spiders.'],
@@ -132,7 +132,7 @@ const familyScope={
   cvvacuum:['Vacuum boundaries · LOᵥ','Eighteen schemata suffice for equality of polarised single-photon maps with vacuum boundaries.'],
   cvfinitephoton:['Finite sources and effects · LO𝒻ᵢ','Complete for exact Fock-space maps with finite-support sources and effects. Open modes have no fixed photon cutoff.'],
   cvlagrangian:['Symplectic algebra','Complete for affine Lagrangian relations, including the empty relation. Real phase spaces model continuous variables.'],
-  cvdiscard:['Symplectic algebra with discard','Complete for affine coisotropic relations, or linear ones when affine labels vanish.'],
+  cvdiscard:['Symplectic algebra with discard','Complete for affine coisotropic relations. In the linear fragment set affine labels to zero and omit the empty-relation scalar.'],
   cvqpath:['Closed experiments','Complete for exact complex amplitudes of closed number-state experiments. Equality of probabilities alone is weaker.']
 };
 const scopedFamilySource={
@@ -174,7 +174,7 @@ function familyEntry(group,key){
       li:'The derived swap carries a minus sign.',
       prime:'Each rule uses at most three wires. Equality includes global phase.',
       rev:'No ancillary wires. The paper leaves larger widths open.',
-      qutrit:'Independent through two qutrits with structural swaps. The corrected Euler scalar is ω₁₂.',
+      qutrit:'Independent through two qutrits with structural swaps. The Euler scalar is ω₁₂.',
       ct:'Structural swaps. Independence is proved at one qubit.',
       cs:'Structural swaps. Independence is proved through two qubits.'
     };
@@ -188,7 +188,7 @@ function familyEntry(group,key){
   }
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'Complete at all widths for reversible affine maps without added phases at every prime dimension.'};
   if(key==='tofhad'||key==='bscs'){
-    const scope=key==='tofhad'?'The seven laws on three qubits supplement the repaired paired-Hadamard equations.':'Seventeen relation families for three qubits with K = exp(−iπ/4)H and adjacent CS.';
+    const scope=key==='tofhad'?'The seven laws on three qubits supplement the paired-Hadamard equations including r_K.':'Seventeen relation families for three qubits with K = exp(−iπ/4)H and adjacent CS.';
     const claim=scope+' Figure 6 of Bian et al. lists the smaller widths separately and leaves larger widths open.';
     return {...base,paper:key,label:familyEdition(key).gates,claim,theorem:key==='tofhad'?'Theorem 6.3':'Theorem 3.1',action:'By width'};
   }

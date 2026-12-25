@@ -44,7 +44,7 @@ const ruleFamilies=(()=>{
     makqubit:'Seven rules are necessary and sufficient with structural swaps, exact scalars and no ancillas.',
     makreal:'Seven rules are necessary and sufficient with structural swaps, exact signs and no ancillas.',
     qutrit:'Independence is proved for one and two qutrits.',
-    ct:'Independence is proved for one qubit. The paper leaves the two-qubit case open.',
+    ct:'Independence is proved for one qubit. The paper leaves independence of the full two-qubit list open.',
     cs:'For the ω₈ gate set, independence is proved for one and two qubits.',
     rev:'The paper leaves independence of the seven rules open.',
     cnot:'All eleven rules are independent. The dyadic bound at k = 3 gives the matching minimum.',
@@ -61,7 +61,7 @@ const ruleFamilies=(()=>{
     hqc:'Relations E(1) and E(2) are redundant.',
     rigcontrol:'The paper leaves independence of the eight control laws open.',
     pbscontrol:'The ten equation families are independent.',
-    colouredpbs:'The seventeen equation families are independent.',
+    colouredpbs:'The seventeen equation families are independent when the label monoid has more than one element.',
     cvpassiveminimal:'The five LOₚₚ rule schemata are independent.',
     cvfinitephoton:'Phase fusion follows from the vacuum pair rule in this extension.'
   };
@@ -97,13 +97,13 @@ const ruleFamilies=(()=>{
     // scalar identity or a derived diagram count as the size of the axiom set.
     const preferred={
       qubit:'CPh',real:'ZC',qutrit:'KC',prime:'C11',ct:'TX',cs:'CSr',rev:'R3',cnot:'XC',tofhad:'105',realch:'2',
-      tofcat:'TOF.1a',projectiveqc:'6',ancillak:'1',rigdiscrete:'3',rigmodal:'2',cvdiscard:'2',cvpassiveminimal:'3'
+      tofcat:'TOF.1a',projectiveqc:'6',ancillak:'1',rigdiscrete:'3',rigmodal:'2',cvdiscard:'3',cvpassiveminimal:'3'
     };
     const s=g.sets.find(x=>x.rows.length&&x.id===g.id)||g.sets.find(x=>x.rows.length);
     const r=s.rows.find(row=>row[0]===preferred[g.id])||
       s.rows.find(row=>row[2]===2&&row[3].length>5&&row[3].length+row[4].length<40)||
       s.rows.find(row=>row[2]>0&&row[3].length<28)||s.rows[0];
-    const svg=equation(s.kind==='legacy'?s.id:s.name,r);
+    const svg=catalogueDrawing(s,r);
     artwork.set(g.id,svg);
     return svg;
   }

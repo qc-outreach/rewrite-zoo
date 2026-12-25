@@ -109,3 +109,14 @@
   .paper-return,.paper-page .record-actions,.paper-page .crumb{display:none}
   .paper-result h2,.paper-locator,.paper-result h3{break-after:avoid}
 }
+
+/* Keep the scientific claim, its assumptions and every equation visible. */
+details.source-notes{margin:9px 0 0;padding:0;max-width:78ch;color:var(--body);font-size:.96rem;line-height:1.55}
+.source-notes>summary{display:list-item;cursor:pointer;width:fit-content;padding:6px 0;color:var(--tone);font-weight:550;line-height:1.45}
+.source-notes>summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.source-notes>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.source-notes>article{margin:8px 0 14px;padding:2px 0 1px 15px;border-left:2px solid var(--edge);overflow-wrap:anywhere}
+.source-notes>article strong{color:var(--deep);font-weight:600}
+.source-notes>article p{margin:4px 0;line-height:inherit;font-size:inherit}
+.source-notes>article .note-citations{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92em;margin-top:8px}
+.note-citations a{color:var(--tone);text-decoration:underline;text-underline-offset:3px}

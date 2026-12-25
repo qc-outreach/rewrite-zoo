@@ -17,14 +17,14 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
 const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 for(const base of ['','preview/']){
-  const {PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
 
   // Theory entries also present in the rule catalogue are a single result.
@@ -106,6 +106,32 @@ for(const base of ['','preview/']){
       total++;
     }
   }
+  // Correction history is opt-in. The usable rule and its premises remain visible.
+  for(const [id,record] of Object.entries(sourceNotes)){
+    const s=entries.find(x=>x.id===id);
+    const key=s?.paper||({integral:'equa',cvheurtel:'cvheurtel'})[id];
+    assert(key,'Unlinked notes for '+id);
+    const routes=['#papers/'+key];
+    if(s)routes.push(s.href||'#theory/'+id);
+    for(const path of routes){
+      const html=navigate(path);
+      const start='<details class="source-notes" data-note-for="'+id+'"><summary>'+esc(record.summary)+'</summary>';
+      const parts=html.split(start);
+      assert.equal(parts.length,2,'Expected one collapsed note for '+id+' on '+path);
+      const block=parts[1].split('</details>')[0],shown=visible(html);
+      assert(record.entries.length>0);
+      for(const {label,issue,basis,links:refs} of record.entries){
+        for(const text of [label,issue,basis])assert(text&&block.includes(esc(text)),path+' '+label);
+        assert(!shown.includes(esc(issue))&&!shown.includes(esc(basis)),'Exposed correction on '+path);
+        assert(refs.length>0);
+        for(const [url] of refs)assert(url.startsWith('https://')&&links(block).has(esc(url)),url);
+      }
+    }
+  }
+  assert(visible(navigate('#papers/cvgsa/cvdiscard')).includes('a ≠ 0'));
+  assert(visible(navigate('#papers/linearzx/allzx')).includes('2 exp(iθ₃) cos γ'));
+  assert(!visible(navigate('#papers/blake/qutrit')).includes('ω₁₂⁷'));
+  assert.equal((visible(navigate('#papers/cvlov/cvpprs')).match(/aria-label="[^"]* rewrites to /g)||[]).length,11);
   assert.equal(total,entries.length);
   for(const [paper,id,other] of [['minimal','alternativeqc','exactqc'],['makary','makreal','makqubit']]){
     const html=navigate('#papers/'+paper+'/'+id);

@@ -52,7 +52,7 @@ const ruleScopes = {
   controlledprop: 'Controlled unitaries and isometries with clean ancillas',
   polycontrol: 'All widths for each fixed local dimension d ≥ 2',
   hqc: 'Exact unitaries with real powers and generalised controls',
-  rigcontrol: 'Structural equality in the free rig completion',
+  rigcontrol: 'Rig completion with x swapping the summands of 1 ⊕ 1',
   rigunitary: 'Exact qubit unitaries at all widths with binary control',
   rigdiscrete: 'All widths for Clifford and Gaussian Clifford+T, up to 2 qubits for Clifford+T',
   rigperm: 'All bit permutations with nested binary controls',

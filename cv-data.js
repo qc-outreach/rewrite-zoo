@@ -49,7 +49,7 @@ Object.assign(PAPERS, {
     authors: 'Nicolas Heurtel', short: 'Heurtel', year: 2025, url: 'https://inspirehep.net/files/32212120a130c9a8b7aab821e5da4933',
     venue: 'PhD thesis · Université Paris-Saclay', topic: 'Continuous variables',
     note: 'Chapter III compares the three optical calculi, including compact forms for polarisation optics. Chapter IV.1 explains how optical completeness helps prove qubit circuit completeness.',
-    scope: 'Theorems III.8–9, III.56 and III.82 revisit LOₚₚ, LOᵥ and LO𝒻ᵢ respectively. Theorem III.65 concerns compact normal forms.'
+    scope: 'Theorems III.8–9, III.56 and III.82 revisit LOₚₚ, LOᵥ and LO𝒻ᵢ respectively. Theorem III.65 gives compact forms using coloured macros without an additional auxiliary mode. The thesis diagrams are in Chapter III, including the 19 LOᵥ laws of Figure III.5 on p. 136. This page summarises the results only.'
   },
   cvpath: {
     title: 'Quantum Linear Optics via String Diagrams',
@@ -67,6 +67,9 @@ Object.assign(PAPERS, {
   }
 });
 
+// Figures 3 and 5 use the same angle choices on the single-photon sector.
+const opticalE2 = 'Match the two single-photon matrices. For canonical β choose β₀, β₁, β₃ ∈ [0,2π), β₂ ∈ [0,π/2] and β₁ = 0 at either endpoint. For canonical α choose α₀, α₂ ∈ [0,2π), α₁ ∈ [0,π/2), α₃ ∈ [0,π) and α₁ = 0 if α₀−α₂ ≡ 0 mod π.';
+const opticalE3 = 'Subscripts mark adjacent modes. Choose real triples satisfying Rz(γ₃) Rx(γ₂) Rz(γ₁) = Rx(δ₃) Rz(δ₂) Rx(δ₁) in the real rotation basis of Appendix B.1.2. At a middle angle of 0 or π the outer angles need not be unique.';
 const CV_THEORIES = [
   {
     id: 'cvgaussian', name: 'Gaussian relations and infinite squeezing', paper: 'cvgauss',
@@ -77,7 +80,7 @@ const CV_THEORIES = [
     limits: 'Infinite squeezing is an algebraic idealisation. The theorem does not assign a normalisable Hilbert vector to a position eigenstate or determine transition amplitudes. Sections 5.5–5.6 treat teleportation and the embedding of LOᵥ.',
     related: ['cvgsa', 'cvfock', 'cvnaga', 'cvlov'],
     rules: [
-      ['Vacuum rotation', 'R(θ) |vac⟩', '|vac⟩', 'Use the three-shear rotation of Definition 37. The outer shear labels are −tan(θ/2), the middle label is sin θ and −π < θ < π.', 'Definition 37 · first diagram', 14],
+      ['Vacuum rotation', 'R(θ) |vac⟩', '|vac⟩', 'R(θ) is a single-mode phase-space rotation with −π < θ < π. It preserves the vacuum.', 'Definition 37 · rotation law', 14],
       ['Two-mode vacuum', 'B(ϑ) (|vac⟩ ⊗ |vac⟩)', '|vac⟩ ⊗ |vac⟩', 'B is the real two-mode rotation ℛ of the paper, with 0 ≤ ϑ < 2π. Both inputs must be vacuum.', 'Definition 37 · second diagram', 14],
       ['Vacuum effect', 'E(a,b) |vac⟩', '1', 'E is the white one-leg effect with real labels a,b in the third diagram. The right side is the empty diagram in relational semantics.', 'Definition 37 · third diagram', 14]
     ]
@@ -94,7 +97,7 @@ const CV_THEORIES = [
       ['Scalar quotient', 'k', '1', 'Here k is a nonzero global scalar. The extra equation is local to the Gaussian completeness argument.', '§4.2 · Eq. (74)', 12],
       ['Position fusion', 'Z(a,b) Z(c,d)', 'Z(a+c,b+d)', 'For a,b,c,d real, the unary position spider Z(a,b) has phase exp(iπ(ax+bx²)). Multiplication adds the exponents.', 'Figure 1 · Fusion and §4.2', 6],
       ['Momentum fusion', 'X(a,b) X(c,d)', 'X(a+c,b+d)', 'For real labels use the unary momentum phase exp(−iπ(ap+bp²)). The same addition law applies.', '§4.2 · generators, Figure 1', 12],
-      ['Rotation as three shears', 'exp(iθ n̂)', 'Q(tan(θ/2)) M(sin θ) Q(tan(θ/2))', 'Q(t) = exp(iπt x̂²), M(t) = exp(iπt p̂²) and n̂ counts photons. Use −π < θ < π and the scalar convention of §4.2.', 'Figure 1 · Euler', 6]
+      ['Rotation as three shears', 'exp(iθ n̂)', 'Q(tan(θ/2)) P(sin θ) Q(tan(θ/2))', 'Q(t) = exp(iπt x̂²), P(t) = exp(iπt p̂²) and n̂ counts photons. Use −π < θ < π and the scalar convention of §4.2.', 'Figure 1 · Euler', 6]
     ]
   },
   {
@@ -133,7 +136,7 @@ const CV_THEORIES = [
     limits: 'This is a relational extension of real symplectic diagrams. A noisy Gaussian channel specified by a covariance matrix requires its own semantics.',
     related: ['cvgauss'],
     rules: [
-      ['Discard an isometry', 'discardₘ ∘ V', 'discardₙ', 'For a generating isometry V from n modes to m modes in Corollary 54, discarding every output removes V. Tensor products and composites inherit the equation.', 'Corollary 54 · generating isometries', 25]
+      ['Discard an isometry', 'discardₘ ∘ V', 'discardₙ', 'For any isometry V from n modes to m modes, V†V = Iₙ. Discarding all m outputs removes V.', 'Definition 52 · isometries', 25]
     ]
   },
   {
@@ -145,7 +148,7 @@ const CV_THEORIES = [
     limits: 'A wire here is a classical coordinate. A quantum mode maps to a pair of these coordinates with further constraints.',
     related: ['cvgsa', 'cvfock'],
     rules: [
-      ['Isotropic Gaussian pair', 'R(θ) (G ⊗ G)', 'G ⊗ G', 'G is the standard one-dimensional Gaussian source. The two samples are independent and R acts by a real planar rotation, 0 ≤ θ < 2π.', 'Definition 25 · rotation', 12]
+      ['Isotropic Gaussian pair', 'R(θ) (N ⊗ N)', 'N ⊗ N', 'A real planar rotation with 0 ≤ θ < 2π preserves the joint law. For n independent samples apply the rotation to any coordinate pair.', 'Definition 25 · rotation', 12]
     ]
   },
   {
@@ -175,8 +178,8 @@ const CV_THEORIES = [
       ['Combine sources', 'source(f) ⊗ source(g)', 'source(f ⊗ g)', 'Combine the two finite-support preparations in the given mode order. The dual rule combines detectors.', 'Figure 5 · ss', 12],
       ['Vacuum filtering', '(I ⊗ ⟨0|) (Σₖ |fₖ⟩ ⊗ |k⟩)', '|f₀⟩', 'The sum has finite support. The last detector eliminates every term with k ≠ 0.', 'Figure 5 · s-0d', 12],
       ['Absorb a phase', 'P(φ) |k⟩', 'exp(ikφ) |k⟩', 'For a number state k ≥ 0 and real φ. Extend by linearity inside a finite-support source. The detector rule acts on a bra.', 'Definition 26 and Figure 5 · s-p', 12],
-      ['Absorb a splitter', 'B(θ) |1,0⟩', 'cos θ |1,0⟩ + i sin θ |0,1⟩', 'Specialise the two-mode source rule to one photon in the first mode. This convention uses an imaginary reflection amplitude. For any occupations, use the number-preserving expansion on p. 11.', 'Definition 26 and Figure 5 · s-b', 12],
-      ['Slide a two-mode map', '⟨ℓ₁,ℓ₂| (h |k₁,k₂⟩)', '(⟨ℓ₁,ℓ₂| h) |k₁,k₂⟩', 'The h2 scheme moves a linear endomorphism of the two-mode pre-Fock space across two direct source-to-detector wires. The resulting labels must be admissible.', 'Proposition 30 and Figure 5 · h2', 12],
+      ['Absorb a splitter', 'B(θ) |1,0⟩', 'cos θ |1,0⟩ + i sin θ |0,1⟩', 'One-photon instance. For any finite-support source |f⟩, replace it by B(θ)|f⟩ on the chosen pair of modes using the number-preserving expansion on p. 11.', 'Definition 26 and Figure 5 · s-b', 12],
+      ['Slide a two-mode map', '⟨ℓ₁,ℓ₂| (h |k₁,k₂⟩)', '(⟨ℓ₁,ℓ₂| h) |k₁,k₂⟩', 'Move a linear endomorphism h of two-mode pre-Fock space across two direct source-to-detector wires. The drawing closes both modes. Other source outputs and detector inputs may remain open. Both resulting labels must have finite support.', 'Proposition 30 and Figure 5 · h2', 12],
       ['Zero scalar', 'I ⊗ ⟨1|0⟩', '(|∅⟩⟨∅|) ⊗ ⟨1|0⟩', 'A vacuum input followed by a one-photon detector gives zero. The adjoining wire can then be cut using the zero effect and zero source. The label ∅ denotes the zero vector, distinct from the vacuum.', 'Figure 5 · zero and Definition 25', 12],
       ['Combine detectors', 'detector(g) ⊗ detector(h)', 'detector(g ⊗ h)', 'Combine two finite-support bras into one effect. The order of the input modes is preserved.', 'Figure 5 · dd', 12],
       ['Vacuum input to a detector', '(Σℓ ⟨gℓ| ⊗ ⟨ℓ|) (I ⊗ |0⟩)', '⟨g₀|', 'A vacuum prepared on the last input selects the ℓ = 0 term of the finite-support detector.', 'Figure 5 · s0-d', 12],
@@ -184,8 +187,8 @@ const CV_THEORIES = [
       ['Splitter before detection', '⟨1,0| B(θ)', 'cos θ ⟨1,0| + i sin θ ⟨0,1|', 'One photon is detected in the first output and none in the second. For general finite-support effects, absorb the splitter by composing the bra with B(θ).', 'Figure 5 · b-d and Remark 27', 12],
       ['Number-state periodicity', 'P(2π)', 'I', 'On each occupation k the phase is exp(2πik) = 1. This holds simultaneously for all k ≥ 0.', 'Figure 5 · p2π', 12],
       ['Exchange two Fock modes', 'SWAP', 'B(π/2) → (P(−π/2) ⊗ P(−π/2))', 'Read arrows from left to right. The splitter exchanges occupations and contributes a factor i per photon. The two output phases cancel it.', 'Figure 5 · swap', 12],
-      ['E2 on Fock space', 'B(α₁) → (P(α₀) ⊗ P(α₂)) → B(α₃)', '(I ⊗ P(β₁)) → B(β₂) → (P(β₀) ⊗ P(β₃))', 'Read left to right. Use matching real angles from the single-photon decomposition in Figure 3 and Appendix B.1.1. The same choice works on every photon-number sector.', 'Figure 5 · E2', 12],
-      ['E3 on Fock space', 'B₁₂(γ₁) → B₂₃(γ₂) → B₁₂(γ₃)', 'B₂₃(δ₁) → B₁₂(δ₂) → B₂₃(δ₃)', 'Read left to right. Choose matching γ and δ triples as in Figure 3 and Appendix B.1.2. The subscripts identify adjacent spatial modes.', 'Figure 5 · E3', 12]
+      ['E2 on Fock space', 'B(α₁) → (P(α₀) ⊗ P(α₂)) → B(α₃)', '(I ⊗ P(β₁)) → B(β₂) → (P(β₀) ⊗ P(β₃))', 'Read left to right. '+opticalE2+' The same choice works on every photon-number sector.', 'Figure 5 · E2', 12],
+      ['E3 on Fock space', 'B₁₂(γ₁) → B₂₃(γ₂) → B₁₂(γ₃)', 'B₂₃(δ₁) → B₁₂(δ₂) → B₂₃(δ₃)', 'Read left to right. '+opticalE3, 'Figure 5 · E3', 12]
     ]
   },
   {
@@ -200,8 +203,8 @@ const CV_THEORIES = [
       ['p2π · period', 'P(2π)', 'I', 'The phase shift contributes exp(i2π) = 1 on this mode.', 'Figure 3 · p2π', 7],
       ['p-p · phase fusion', 'P(φ₁) → P(φ₂)', 'P(φ₁+φ₂)', 'Real phases on the same spatial mode add.', 'Figure 3 · p-p', 7],
       ['swap · exchange', 'SWAP', 'B(π/2) → (P(−π/2) ⊗ P(−π/2))', 'At π/2 the splitter exchanges the modes with amplitude i. Both output phases remove that factor.', 'Figure 3 · swap', 7],
-      ['E2 · two-mode change of parameters', 'B(α₁) → (P(α₀) ⊗ P(α₂)) → B(α₃)', '(I ⊗ P(β₁)) → B(β₂) → (P(β₀) ⊗ P(β₃))', 'For any α angles, use the matching β angles of Appendix B.1.1. The canonical choice has β₀,β₁,β₃ in [0,2π), β₂ in [0,π/2] and β₁ = 0 at either endpoint of the β₂ range.', 'Figure 3 · E2 and Appendix B.1.1', 7],
-      ['E3 · three-mode change of parameters', 'B₁₂(γ₁) → B₂₃(γ₂) → B₁₂(γ₃)', 'B₂₃(δ₁) → B₁₂(δ₂) → B₂₃(δ₃)', 'Subscripts index adjacent modes. For each triple γ choose a matching δ triple using Appendix B.1.2 so the two three-mode rotations coincide. Reusing the same angles generally fails.', 'Figure 3 · E3 and Appendix B.1.2', 7]
+      ['E2 · two-mode change of parameters', 'B(α₁) → (P(α₀) ⊗ P(α₂)) → B(α₃)', '(I ⊗ P(β₁)) → B(β₂) → (P(β₀) ⊗ P(β₃))', opticalE2, 'Figure 3 · E2 and Appendix B.1.1', 7],
+      ['E3 · three-mode change of parameters', 'B₁₂(γ₁) → B₂₃(γ₂) → B₁₂(γ₃)', 'B₂₃(δ₁) → B₁₂(δ₂) → B₂₃(δ₃)', opticalE3, 'Figure 3 · E3 and Appendix B.1.2', 7]
     ]
   },
   {

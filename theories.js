@@ -111,11 +111,11 @@ function theoryTable(t,index=-1,prefix=''){
     // Keep the general identity beside a drawing that illustrates a special case.
     // Literal drawings already carry the full equation in their accessible title.
     const formula=!diagram||schemeSpec(r)?.note?
-      '<div class="math">'+esc(r[1])+' = '+esc(r[2])+'</div>':'';
+      '<div class="math">'+esc(r[1])+(t.id==='cvpprs'?' → ':' = ')+esc(r[2])+'</div>':'';
     const basic=['exactqc','alternativeqc','projectiveqc'].includes(t.id)
       && ['S₂π','S₊','H²','P₀','C','B','CZ','P₊'].includes(label);
     let note=basic?'':esc(r[3]);
-    if(t.id==='alternativeqc'&&label==='E′')
+    if((t.id==='alternativeqc'&&label==='E′')||(t.id==='projectiveqc'&&label==='Euler'))
       note=note.replace('QC rule E','<a href="#theory/exactqc/9">QC rule E</a>');
     return ruleRow(prefix+'eq-'+(i+1),label,name,theoryURL(t)+'/'+(i+1),
       diagram+formula+(note?'<p>'+note+'</p>':''),

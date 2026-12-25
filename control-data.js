@@ -5,7 +5,7 @@ Object.assign(PAPERS, {
     title: 'One Rig to Control Them All',
     authors: 'Chris Heunen, Robin Kaarsgaard and Louis Lemonnier', short: 'Heunen, Kaarsgaard and Lemonnier',
     year: 2026, id: '2510.05032', venue: 'LICS 2026', topic: 'Controlled circuits',
-    note: 'Eight equations describe binary control. The authors identify the resulting circuit category with the part of a free rig construction on objects of size 2ⁿ.',
+    note: 'Eight equations describe binary control. The corresponding rig construction identifies the chosen involution x with the swap of the two unit summands, then restricts to objects of size 2ⁿ.',
     scope: 'Theorems 9, 23, 25 and 27–29 separate structural completeness, reversible and modal circuits, computational universality and several exact quantum theories.'
   },
   eqcd: {
@@ -40,14 +40,14 @@ Object.assign(PAPERS, {
     authors: 'Alexandre Clément and Simon Perdrix', short: 'Clément and Perdrix',
     year: 2022, id: '2202.05260', venue: 'MFCS 2022', topic: 'Controlled circuits',
     note: 'The coloured PBS language admits wires of a specified polarisation, splitters with unused ports and gates labelled by elements of a monoid.',
-    scope: 'Theorems 18–19 concern complete and independent equations. Section 5 separately studies oracle queries and the number of splitters.'
+    scope: 'Theorems 18–19 concern completeness and family independence. The independence claim assumes a nontrivial monoid. Section 5 studies oracle queries and the number of splitters.'
   },
   pbschannels: {
     title: 'Coherent Control and Distinguishability of Quantum Channels via PBS-Diagrams',
     authors: 'Cyril Branciard, Alexandre Clément, Mehdi Mhalla and Simon Perdrix', short: 'Branciard, Clément, Mhalla and Perdrix',
     year: 2021, id: '2103.02073', venue: 'MFCS 2021', topic: 'Controlled circuits',
     note: 'Implementations of the same channel can become distinguishable when a coherent control has access to a purification.',
-    scope: 'Theorems 17, 19 and 21 characterise observational equivalence in three classes of single-hole contexts. These are semantic criteria for replacement.'
+    scope: 'Theorems 17, 19 and 21 characterise observational equivalence in three classes of contexts with one hole, one external input path and one external output path (Definition 13 and Remark 15).'
   }
 });
 
@@ -69,7 +69,7 @@ const CONTROL_THEORIES = [
     theorem: 'Definitions 1–2 and 7–8 · Proposition 2 · Theorem 2', page: 14, status: 'complete',
     model: 'CQC has a scalar s(α) = exp(iα), H and a constructor C on arbitrary equal-input/output circuits. Write P(α) = C(s(α)), CX = C(HP(π)H) and CZ = C(P(π)).',
     semantics: 'Exact unitaries at every qubit width. C(f) = diag(I,f), so a scalar phase becomes a relative phase. Products act from right to left. Arrows specify time order.',
-    result: 'Encoding into ordinary circuits and decoding their proofs establishes fullness and faithfulness. Figure 5 gives nine local equations on at most three wires. The control functor preserves identities and composition, and any proved equality can be placed under control.',
+    result: 'Encoding into ordinary circuits and decoding their proofs establishes fullness and faithfulness. Figure 5 gives nine local equations on at most three wires. Assume ordinary PROP coherence, C(Iₙ) = Iₙ₊₁ and C(g ∘ f) = C(g) ∘ C(f). Any proved equality can be placed under control.',
     limits: 'The three-wire bound applies to the nine local relations of the unitary theory. Control coherence and substitution under nested controls are structural. The clean-ancilla extension has a separate rule of unbounded width.',
     related: ['prop','thesis','minimal','universal','rig','poly','generalized'],
     rules: [
@@ -81,12 +81,12 @@ const CONTROL_THEORIES = [
       ['Control phase conjugation','C(P(−α) H P(α))','(I₁ ⊗ P(−α)) C(H) (I₁ ⊗ P(α))','Only H needs the extra control. Any real α.','Fig. 5 (34)',13],
       ['Control a two-wire target','C(H₁ CZ H₁)','H₂ C(CZ) H₂','The subscript counts wires from one inside each expression. H acts on the first target.','Fig. 5 (35)',13],
       ['Conjugate by CZ','C(CZ H₁ CZ)','CZ₂₃ C(H₁ ⊗ I₁) CZ₂₃','The outer control is wire 1 on the right. CZ acts on the two target wires.','Fig. 5 (36)',13],
-      ['Compute and uncompute','C(h f g)','(I₁ ⊗ h) C(f) (I₁ ⊗ g)','Require h g = I by derivation. This general law follows in CQC from the local equations.','Eq. (16) and Prop. 2',13]
+      ['Compute and uncompute','C(h f g)','(I₁ ⊗ h) C(f) (I₁ ⊗ g)','First derive h ∘ g = I. Apply g first and h last. For CQC circuits this is a consequence of the local equations (Proposition 2, p. 13).','Eq. (16) · Prop. 2 (p. 13)',9]
     ]
   },
   {
     id: 'ccqc', name: 'Five independent relations with conjugation', paper: 'control',
-    theorem: 'Corollary 1 · Appendix C, Proposition 7 (p. 34)', page: 14, status: 'complete',
+    theorem: 'Definition 3 (p. 9) · Corollary 1 · Proposition 7 (p. 34)', page: 14, status: 'complete',
     model: 'CCQC uses H and scalar phases s(α). Set P(α) = C(s(α)) and CX = C(HP(π)H). Conjugation is available structurally whenever h g = I is derivable.',
     semantics: 'All qubit unitaries, with the phase retained. The arrows below specify chronological gate order.',
     result: 'The four special conjugation equations (33)–(36) now follow structurally. Equations (28)–(32) suffice and each family is necessary. Proposition 7 uses scalar occurrence and gate parity arguments.',
@@ -140,12 +140,12 @@ const CONTROL_THEORIES = [
     rules: [
       ['Generate H from two tests','H','exp(−iπ/4) · A B A','A = C₁(i) and B = C₋(i). Here i is a scalar and the minus subscript means the state (|0⟩ − |1⟩)/√2.','Example 8.2',27],
       ['Flip the control value','(X ⊗ I) C₁(f)','C₀(f) (X ⊗ I)','X acts only on the control. Opposite basis values are exchanged.','Eq. (43) · Example 8.8',27],
-      ['Shift a qudit test','(T ⊗ I) Cₖ(f)','C[k+1 mod d](f) (T ⊗ I)','T sends |j⟩ to |j + 1 mod d⟩ on the control qudit. The target register is unchanged by T.','Example 8.8',27]
+      ['Shift a qudit test','(T ⊗ I) Cₖ(f)','C[k+1 mod d](f) (T ⊗ I)','T sends |j⟩ to |j + 1 mod d⟩ on the control qudit only. Test k before T or k + 1 after T.','Example 8.8',27]
     ]
   },
   {
     id: 'polycontrol', name: 'Value controls in every finite dimension', paper: 'poly',
-    theorem: 'Theorems 3.1, 3.9–3.11 and 4.17', page: 13, status: 'complete',
+    theorem: 'Definitions 2.1, 2.6–2.8 · Theorems 3.1, 3.9–3.11 and 4.17', page: 13, status: 'complete',
     model: 'Fix d ≥ 2. Use scalar phases s(θ), adjacent two-level Hadamards Hᵣ,ᵣ₊₁ and a constructor Cₖ for each level k = 0,…,d−1. Set Pₖ(θ) = Cₖ(s(θ)).',
     semantics: 'Exact equality in U(dⁿ). Cₖ(f) applies f on the sector |k⟩ of the first qudit and acts identically on every other sector.',
     result: 'Finite local schemata derive the three global control laws. A reflected Gray ordering turns adjacent optical modes into neighbours differing in one digit. Proofs transfer from single-photon linear optics and decoding recovers the original circuit.',
@@ -156,7 +156,7 @@ const CONTROL_THEORIES = [
       ['Different branches','Cₐ(f) Cᵦ(g)','Cᵦ(g) Cₐ(f)','Require a ≠ b on the same control and equal target arities. The targets may overlap.','Def. 2.2 · Thm. 3.10',9],
       ['Exhaustivity','∏ₖ Cₖ(f)','I₁ ⊗ f','Use each value k = 0,…,d−1 exactly once on the same control. All branches have the same f.','Def. 2.2 · Thm. 3.11',9],
       ['All phase branches','∏ₖ Pₖ(θ)','s(θ) · I₁','Run over all d levels of one wire, with the same real θ.','Fig. 3 (ExP)',7],
-      ['All Hadamard branches','∏ₖ Cₖ(Hᵢⱼ)','I₁ ⊗ Hᵢⱼ','Run over all d control values. Hᵢⱼ acts only on its two selected target levels.','Fig. 3 (ExH)',7],
+      ['All Hadamard branches','∏ₖ Cₖ(Hᵢⱼ)','I₁ ⊗ Hᵢⱼ','Run over all d control values. Use the same ordered pair i ≠ j on the target throughout. The case i = j is the identity by Definition B.3.','Fig. 3 (ExH)',7],
       ['Disjoint Hadamards','Hᵢⱼ Hₖₗ','Hₖₗ Hᵢⱼ','On one wire, all four levels must be distinct.','Fig. 3 (SHH)',7],
       ['Disjoint phase','Hᵢⱼ Pₖ(θ)','Pₖ(θ) Hᵢⱼ','Require i, j and k pairwise distinct, with θ real.','Fig. 3 (SHP)',7]
     ]
@@ -180,7 +180,7 @@ const CONTROL_THEORIES = [
       ['Negated X','−X','Z X Z','The sign is part of the one-wire unitary. Z exchanges the eigenvectors |+⟩ and |−⟩.','Fig. 4 E(4)',8],
       ['Exchange two wires','SWAP','(Z ⊙ X) → (X ⊙ Z) → (Z ⊙ X)','The middle CX has the lower wire as its control. The register order is fixed throughout.','Fig. 4 E(5)',8],
       ['Euler relation','X↑θ₁ → Z↑θ₂ → H','((−1)↑φ₀) · [Z↑φ₁ → X↑φ₂ → Z↑φ₃]','For real θ₁,θ₂ choose (πφ₀,πφ₁,πφ₂,πφ₃) = Euler(πθ₁,πθ₂) using Appendix B, p. 16, including its zero cases. Keep the scalar.','Fig. 4 E(6)',8],
-      ['Scalar period','(−1)↑2','I₀','The isolated dot represents the scalar −1. I₀ is the empty circuit.','Fig. 4 E(7)',8],
+      ['Scalar period','(−1)↑2','I₀','The base −1 is a scalar. I₀ is the empty circuit.','Fig. 4 E(7)',8],
       ['Identity factor','U ⊙ Iₘ','Iₙ₊ₘ','U has n wires. The logarithm of the identity is zero.','Fig. 4 E(8)',8],
       ['Compose under Z control','Z ⊙ (V U)','(Z ⊙ V) (Z ⊙ U)','U and V act on the same target wires. Both tests use the same additional control. This rule uses Z as the first factor.','Fig. 4 E(9)',8],
       ['Exchange factors','U ⊙ V','Sₘₙ (V ⊙ U) Sₙₘ','U has n wires and V has m. Sₙₘ exchanges the two blocks, and Sₘₙ restores the original order.','Fig. 4 E(10)',8],
@@ -201,9 +201,9 @@ const CONTROL_THEORIES = [
   },
   {
     id: 'rigcontrol', name: 'Eight structural laws of binary control', paper: 'rig',
-    theorem: 'Definition 6 · Corollary 18 · Theorem 23', page: 11, status: 'complete',
+    theorem: 'Definitions 6 and 15 · Corollary 18 · Theorem 23', page: 11, status: 'complete',
     model: 'Start with a PROP P containing only endomorphisms and a chosen one-wire involution x. Add positive and negative controls C₁ and C₀. Write ⊗ for parallel composition and Iₙ for n idle wires.',
-    semantics: 'Structural equality in the free rig completion restricted to objects of size 2ⁿ. Positive control is I ⊕ f and negative control is f ⊕ I, where ⊕ means direct sum.',
+    semantics: 'Definition 15 identifies x with the swap of the two unit summands of 1 ⊕ 1 in the rig completion. Restrict to the full subcategory on objects of size 2ⁿ. Positive control is I ⊕ f and negative control is f ⊕ I, where ⊕ means direct sum.',
     result: 'The authors construct inverse maps between this restriction and the freely controlled PROP. All eight laws appear below. Products act from right to left.',
     limits: 'Particular matrix models can impose additional relations. The universal property establishes structural minimality. Whether each of the eight laws is independent is a separate question raised in §6.',
     related: ['control','prop','poly','feng'],
@@ -235,7 +235,7 @@ const CONTROL_THEORIES = [
   {
     id: 'rigdiscrete', name: 'Clifford and discrete extensions under control', paper: 'rig',
     theorem: 'Section 5.5 · Theorem 29', page: 16, status: 'complete',
-    model: 'A larger language uses ω = exp(iπ/4), V with V² = X, S = diag(1,i), and binary controls. Choose V² as the distinguished involution.',
+    model: 'A larger language uses ω = exp(iπ/4), V = HSH, S = diag(1,i), and binary controls. Choose V² = X as the distinguished involution.',
     semantics: 'Exact matrix identities between Clifford circuits, between Gaussian Clifford+T circuits, or between Clifford+T circuits on at most two qubits.',
     result: 'Four extra relations recover known presentations in the rig language. The Gaussian fragment uses S, K = exp(−iπ/4)H, X, CX and CCX. Ordinary H and T also have expressions in the larger theory.',
     limits: 'Derivations can pass through that larger language. The two-qubit qualifier belongs to ordinary Clifford+T. Theorem 29 gives no all-width completeness claim for the full controlled language.',
@@ -243,7 +243,7 @@ const CONTROL_THEORIES = [
     rules: [
       ['Scalar order','ω⁸','I₀','ω is a scalar. I₀ denotes the empty circuit.','Eq. (28)',16],
       ['Fourth root of identity','V⁴','I₁','V² is the chosen one-wire involution.','Eq. (29)',16],
-      ['Braid','S V S','V S V','One wire with the phases fixed as in §5.5.','Eq. (30)',16],
+      ['Braid','S V S','V S V','One wire. Take S = diag(1,i) and V = HSH, including the scalar phase.','Eq. (30)',16],
       ['Quarter-turn phase','S','C₁(ω²)','Controlling the scalar i produces S. Similarly T = C₁(ω).','Eq. (31)',16]
     ]
   },
@@ -290,7 +290,7 @@ const CONTROL_THEORIES = [
   },
   {
     id: 'mixedtoffoli', name: 'Mixed-polarity multi-controlled Toffoli', paper: 'feng',
-    theorem: 'Theorems 1 (p. 4), 2 (p. 11) and 3', page: 12, status: 'complete',
+    theorem: 'Proposition 2 (p. 7) · Theorems 1 (p. 4), 2 (p. 11) and 3', page: 12, status: 'complete',
     model: 'G(P,N,t) flips bit t exactly when every member of P is 1 and every member of N is 0. Positive and negative control sets are disjoint and exclude t. Juxtaposition denotes circuit order.',
     semantics: 'Two n-bit circuits are equal when they implement the same permutation.',
     result: 'Five reversible transformations reduce circuits to a unique canonical form for a fixed Hamiltonian path on the Boolean cube. The last rule moves a polarity change through a sequence of fully specified flips.',
@@ -301,7 +301,7 @@ const CONTROL_THEORIES = [
       ['Join polarities','G(P,N∪{p},t) G(P∪{p},N,t)','G(P,N,t)','p is a fresh control distinct from t and outside P and N.','Rule 2',3],
       ['Incompatible guards','A B','B A','A and B require opposite values on at least one common control.','Rule 3',3],
       ['Exchange targets','S F(q=b,p)','F(p=b,q) S','S = CX(p,q) CX(q,p) CX(p,q). F(q=b,p) flips p conditioned on q=b and the same external P,N. Use b = 0 or 1 and p ≠ q outside P,N.','Rule 4',3],
-      ['Change polarity','A₀ A₁ W₁ A₁ A₀','W₀','Keep common external P,N. For fresh distinct q₀,…,qₘ, Aᵦ flips q₀ if q₁,…,qₘ all equal b. Wᵦ runs B₁,…,Bₘ,Bₘ₋₁,…,B₁. Bᵢ flips qᵢ if q₀=b, q₁,…,qᵢ₋₁ are 0 and qᵢ₊₁,…,qₘ are 1.','Rule 5',3]
+      ['Change polarity','A₀ A₁ W₁ A₁ A₀','W₀','Take m ≥ 1 and distinct q₀,…,qₘ outside P,N. Every A and B uses the same external controls P,N. Aᵦ flips q₀ if q₁,…,qₘ all equal b. Wᵦ runs B₁,…,Bₘ then Bₘ₋₁,…,B₁. Bᵢ flips qᵢ if q₀=b, q₁,…,qᵢ₋₁ are 0 and qᵢ₊₁,…,qₘ are 1.','Rule 5',3]
     ]
   },
   {
@@ -310,7 +310,7 @@ const CONTROL_THEORIES = [
     model: 'H, Z, CZ, CH and structural swaps, without ancillary wires. CH is a two-wire generator. Negative controls are abbreviations.',
     semantics: 'Exact equality of the real unitary matrices represented by these circuits at any width.',
     result: 'The proof transfers an auxiliary matrix-group presentation to circuits, treating the small widths separately. Figure 4 includes an indexed equation for each n ≥ 5.',
-    limits: 'This presentation uses ordinary circuit composition. EquaCert Table 2 records corrections involving control labels and distinct indices. The formal subgroup result and the circuit theorem have different scopes.',
+    limits: 'This presentation uses ordinary circuit composition. The auxiliary matrix-group presentation in Figure 8 and the circuit equations in Figure 4 have different roles.',
     related: ['equa','tofhad','blake','control'],
     rules: [
       ['Controlled involution','CH CH','I₂','Repeat on the same control and target.','Fig. 4 (5)',5],
@@ -321,7 +321,7 @@ const CONTROL_THEORIES = [
   },
   {
     id: 'eqcdcontrol', name: 'Extended quantum circuit diagrams', paper: 'eqcd',
-    theorem: 'Section 3.2, rules (C0), (d)–(g) · Section 4', page: 7, status: 'partial',
+    theorem: 'Sections 2.2–2.3 and 3.1–3.4 · Section 4', page: 7, status: 'partial',
     model: 'Exponential diagrams link gates vertically. In these examples C₀ and C₁ test the two computational basis states. The target operations U and V are arbitrary unitaries of the same size.',
     semantics: 'Exact matrices for unitary diagrams. The paper also distinguishes additional rules for circuits ending in measurements.',
     result: 'The exponential interpretation gives control fusion, expansion and commutation. Opposing control symbols suppress an overlap even if the target operations fail to commute.',
@@ -335,7 +335,7 @@ const CONTROL_THEORIES = [
   },
   {
     id: 'quantumcase', name: 'Quantum if and case statements', paper: 'qif',
-    theorem: 'Propositions 4.1–4.2 (p. 11) · Theorem 4.1', page: 14, status: 'partial',
+    theorem: 'Propositions 4.1–4.3 · Definitions 4.2–4.3 · Theorem 4.1', page: 14, status: 'partial',
     model: 'Write Qq(A,B) for coherent choice of A on |0⟩ and B on |1⟩ of guard q. The branches leave q untouched. General guards can use an orthonormal basis of a register.',
     semantics: 'Equality of unitary actions after adding idle wires for variables absent on either side. The guard stays coherent.',
     result: 'For regular circuits, basis changes and distribution turn nested conditionals into sequences of flat conditionals. Each branch then contains only gates or skips.',
@@ -351,7 +351,7 @@ const CONTROL_THEORIES = [
   },
   {
     id: 'pureqml', name: 'Pure QML and coherent conditionals', paper: 'qml',
-    theorem: 'Lemma 6.2 · Proposition 6.16', page: 20, status: 'complete',
+    theorem: 'Definitions 4.1 and 6.1 · Figure 5 · Lemma 6.2 · Proposition 6.16', page: 20, status: 'complete',
     model: 'Measurement-free QML terms with products, let expressions, superpositions and the coherent conditional if°. Write Q(t,u,v) for “if° t then u else v”.',
     semantics: 'Extensional equality of the isometries denoted by terms in a common typing context with the same result type.',
     result: 'Normalisation by evaluation reifies semantic values as terms. Each term is provably equal to its normal form, so extensionally equal terms have a derivation.',
@@ -367,7 +367,7 @@ const CONTROL_THEORIES = [
     id: 'pbscontrol', name: 'Coherent routing and the quantum switch', paper: 'pbs',
     theorem: 'Proposition 15 · Theorems 23–24 and 25 (p. 11)', page: 10, status: 'complete',
     model: 'Traced PBS diagrams have polarising splitters B, path swaps S, polarisation flips F and boxes [U] for arbitrary complex q × q matrices, q ≥ 1. Here ⊕ puts paths side by side.',
-    semantics: 'For each input path and polarisation, compare the output path, polarisation and data matrix. Theorem 23 is stated for linear maps. When a path matrix is zero the linear map alone does not determine its route.',
+    semantics: 'For each input path and polarisation, compare the output path, polarisation and data matrix. Keep the route even if the accumulated matrix is zero.',
     result: 'Normal forms separate pathwise matrix actions from routing. The ten equation families of Figure 3 are complete and independent. The class SLPₙ consists of permutations of the path–polarisation pairs with a data matrix for each pair. Every such map has a diagram.',
     limits: 'The routing model includes feedback. The minimality theorem concerns equation families, with extra conditions for particular numerical instances on p. 11. Gate count is a separate optimisation problem.',
     related: ['cpbs','pbschannels','qif'],
@@ -387,14 +387,14 @@ const CONTROL_THEORIES = [
   {
     id: 'colouredpbs', name: 'Coloured PBS diagrams with oracle labels', paper: 'cpbs',
     theorem: 'Proposition 14 · Theorems 16, 18 and 19', page: 9, status: 'complete',
-    model: 'Wires may support vertical (v), horizontal (h) or both polarisations. Gates carry labels from a monoid M. Splitters can have three or four ports. Feedback is available.',
+    model: 'Wires may support vertical (v), horizontal (h) or both polarisations. Gates carry labels from a monoid M. Splitters can have three or four ports. The coloured traced-PROP laws govern wiring and feedback.',
     semantics: 'Compare the output position, output polarisation and accumulated monoid label for each admissible input. For a free monoid the labels retain ordered oracle words.',
-    result: 'Every diagram rewrites to a normal form determined by its semantics. The 17 equation families in Figure 4 are complete and independent. Four-port splitters can also be defined using three-port ones.',
+    result: 'Every diagram rewrites to a normal form determined by its semantics. The 17 equation families in Figure 4 are complete, and independent for nontrivial M. Four-port splitters can be defined using three-port ones.',
     limits: 'The query optimisation algorithm uses free oracle labels. The joint query and splitter optimisation problem is NP-hard in general (Theorem 32). This optimisation question is distinct from independence.',
     related: ['pbs','pbschannels'],
     rules: [
       ['Monoid unit','[1]ᵥ','Iᵥ','On a vertical wire, the label 1 is the unit of M.','Fig. 4 (1)',8],
-      ['Monoid multiplication','[U]ᵥ → [V]ᵥ','[VU]ᵥ','U,V belong to M. Arrows specify time order.','Fig. 4 (2)',8],
+      ['Monoid multiplication','[U]ᵥ → [V]ᵥ','[VU]ᵥ','U,V belong to M, including the unit. Arrows specify time order.','Fig. 4 (2)',8],
       ['Split a label','D [U]','([U]ᵥ ⊕ [U]ₕ) D','D separates the vertical and horizontal components of a two-polarisation wire. Use the same label on both outputs.','Fig. 4 (5)',8],
       ['Vertical flip pair','v → h → v','Iᵥ','Each arrow is a polarisation flip, with no intermediate box.','Fig. 4 (7)',8],
       ['Horizontal flip pair','h → v → h','Iₕ','Each arrow is a polarisation flip, with no intermediate box.','Fig. 4 (8)',8],
@@ -404,10 +404,10 @@ const CONTROL_THEORIES = [
   },
   {
     id: 'channelcontrol', name: 'When can one controlled channel replace another?', paper: 'pbschannels',
-    theorem: 'Definition 13 · Theorems 17, 19 and 21', page: 11, status: 'context',
+    theorem: 'Definitions 13, 18 and 20 · Theorems 17, 19 and 21 · Remark 22', page: 11, status: 'context',
     model: 'A purified channel specifies a unitary, an initial environment state and the environment. Compare substitutions into one-hole PBS contexts with a single input and output wire.',
-    semantics: 'Observational equivalence requires the resulting channel to agree in every allowed context. There are three increasingly expressive classes of contexts.',
-    result: 'Without splitters, equality of superoperators suffices. With splitters but no polarisation flips, the first-level transformation matrix must agree as well. With all operations, compare that matrix together with the second-level superoperator and second-level transformation matrix.',
+    semantics: 'The resulting channels must agree in every permitted context. Start the environment in |ε⟩. Use U once at level one. At level two, apply U to the second data register and the environment, swap the two data registers and repeat U on the second register without resetting the environment. Trace out the environment for S₁ or S₂, or contract it with ⟨ε| for T₁ or T₂.',
+    result: 'Without splitters (C₀), compare S₁. Without polarisation flips (C₁), compare S₁ and T₁. In unrestricted routing (C₂), compare T₁, S₂ and T₂. Equality of S₂ implies equality of S₁ (Remark 22).',
     limits: 'These are necessary and sufficient semantic tests. A channel described only by its completely positive trace-preserving map loses information needed by coherent control.',
     related: ['pbs','cpbs','extensions'],
     rules: []

@@ -8,11 +8,11 @@ Object.assign(PAPERS.blake, {
 });
 Object.assign(PAPERS.prime, {
   topic: 'Discrete circuits',
-  scope: 'Figure 1 gives sixteen rules on at most three wires. The theorem covers arbitrary circuit width and exact phases. The linked Agda theorem works modulo global phase.'
+  scope: 'Figure 1 gives sixteen rules on at most three wires. The theorem covers arbitrary circuit width and exact phases.'
 });
 Object.assign(PAPERS.equa, {
   topic: 'Verification',
-  scope: 'Figure 6 distinguishes circuit results from their matrix dependencies. Theorem 6.1 concerns X, CX and CCX on one to four bits. Section 5.1 and Table 2 document repairs.'
+  scope: 'Figure 6 distinguishes circuit results from their matrix dependencies. Theorem 6.1 concerns X, CX and CCX on one to four bits.'
 });
 Object.assign(PAPERS.li, {
   topic: 'Discrete circuits',
@@ -39,7 +39,7 @@ Object.assign(PAPERS, {
     authors: 'Alexandre Clément', short: 'Clément', venue: 'LICS 2026', year: 2026, id: '2602.06644',
     topic: 'Discrete circuits',
     note: 'Adding controlled Hadamard to real Clifford gates gives a discrete universal fragment with a complete set of circuit equations.',
-    scope: 'Theorem 8.9 applies to any number of qubits without ancillas. EquaCert Table 2 records corrections to the control labels and index conditions.'
+    scope: 'Theorem 8.9 applies to any number of qubits without ancillas. Figure 4 gives the circuit equations, including a family at every width n ≥ 5.'
   },
   affine: {
     title: 'Completeness for Prime-Dimensional Phase-Affine Circuits',
@@ -53,7 +53,7 @@ Object.assign(PAPERS, {
     authors: 'Matthew Amy, Neil J. Ross and Scott Wesley', short: 'Amy, Ross and Wesley', venue: 'QPL 2024', year: 2024, id: '2407.11152',
     topic: 'Discrete circuits',
     note: 'The proof starts with symmetries of the E₈ lattice, obtains equations for Toffoli and paired Hadamards, then extends them to single Hadamards.',
-    scope: 'Theorem 6.3 concerns X, CX, CCX and H on three qubits. EquaCert §5.1 repairs a matrix relation needed in Theorem 5.2. Further corrections appear in EquaCert Table 2.'
+    scope: 'Theorem 6.3 concerns X, CX, CCX and H on three qubits.'
   },
   selinger: {
     title: 'Generators and relations for n-qubit Clifford operators',

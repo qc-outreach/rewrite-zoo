@@ -193,7 +193,8 @@ function discreteTable(s,prefix=''){
 }
 function discreteDefinitions(s){
   const scope=hasTest(s)?'Wire permutations are structural. No ancillas are needed.':
-    s.id==='prime'?'The scalar is retained. The Agda proof uses projective equality and the separate Lean proof uses adjacent generators with exact phase.':
+    s.id==='prime'?'The scalar is retained. Z, M, SWAP and CX are derived gates.':
+    s.id==='li'?'Gates on disjoint wires commute.':
     '';
   return ['Gates · '+s.gates,s.notation,scope];
 }
@@ -221,7 +222,7 @@ function aboutPage(){
       <p><strong>Width</strong> counts wires. A result at a given width depends on which gates, phases and auxiliary wires the proof allows.</p>
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
-      <p>Read circuits from left to right. A rewrite works in either direction. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
+      <p>Read circuits from left to right. An equation works in either direction. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
       <p>The <a href="#sets">catalogue</a> counts repeated rules in each presentation. Some diagrams show one instance of a general rule. “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
     <details class="study-more"><summary>Sources, checks and credits</summary>
@@ -240,7 +241,7 @@ function showRule(s,r){
   modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+s.name+' · '+PAPERS[s.paper].year+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
     '<h2 id="modalName">'+esc(r[1])+'</h2><p class="muted">Rule '+esc(r[0])+' · '+(r[2]===0?'Scalar':r[2]+' wire'+(r[2]>1?'s':''))+'</p>'+
     '<div class="detaildraw" tabindex="0">'+svg+'</div><p>'+s.notation+'</p>'+
-    (s.id==='qutrit'&&r[0]==='E'?'<p>EquaCert, Table 2, corrects the scalar from ω₁₂⁷ to ω₁₂.</p>':'')+
+    (s.id==='qutrit'&&r[0]==='E'||s.id==='qubit'&&r[0]==='CZ'?sourceDisclosure(s.id):'')+
     '<details class="study-more"><summary>Independence and sources</summary>'+ruleEvidence(s,r)+refs(s)+'</details>'+
     '<div class="actions"><button class="btn primary" id="download">Download SVG</button></div>'+
     '<div class="step"><a href="'+ruleHref(s,all[(i+all.length-1)%all.length])+'">Previous rule</a><span>'+(i+1)+' of '+all.length+'</span><a href="'+ruleHref(s,all[(i+1)%all.length])+'">Next rule</a></div>';
@@ -251,7 +252,7 @@ function showRule(s,r){
   drawing.style.minWidth=(drawing.width.baseVal.value*.78)+'px';
   $('#download').onclick=()=>{
     const {url:sourceURL,figure}=discreteSource(s,r);
-    const credit='Redrawn from '+PAPERS[s.paper].authors+', '+PAPERS[s.paper].year+', Fig. '+figure+', '+sourceURL+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
+    const credit=(s.id==='qutrit'&&r[0]==='E'?'Euler scalar ω₁₂ follows EquaCert, Table 2. '+pageURL('equa',25)+' · ':'')+'Redrawn from '+PAPERS[s.paper].authors+', '+PAPERS[s.paper].year+', Fig. '+figure+', '+sourceURL+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
     const blob=new Blob([svg.replace('</title>','</title><desc>'+esc(credit)+'</desc>')],{type:'image/svg+xml;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=document.createElement('a');
     a.href=url;a.download=s.id+'-'+r[0]+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
