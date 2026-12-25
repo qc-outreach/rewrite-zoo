@@ -43,6 +43,8 @@ if(!hasGuide){
   }
 }
 const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
+// Only the rule-set catalogue includes entries without diagrams.
+const filterKeys=page=>Object.keys(attrs).filter(k=>page!=='rules'||k!=='coverage');
 const values={
  coverage:coverageLabels,
  family:[...new Set(catalogueEntries.map(s=>s.family))],
@@ -96,7 +98,7 @@ function controls(){
   const rules=current==='rules';
   const gallery=rules&&hasGuide;
   const amount=(k,v)=>catalogueEntries.reduce((n,s)=>n+(match(s,k,v)?(rules?s.rows.length:1):0),0);
-  const options=Object.keys(attrs).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>!amount(k,v)?'':'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+amount(k,v)+'</small></label>').join('')+'</fieldset>').join('');
+  const options=filterKeys(current).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>!amount(k,v)?'':'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+amount(k,v)+'</small></label>').join('')+'</fieldset>').join('');
   const filtered=Object.values(filters).some(v=>v.size);
   const toolbar=`<div class="toolbar">
       <div class="search">${icon('search',21)}<input type="search" aria-label="Search catalogue" placeholder="Search gates, rules or authors…" value="${esc(query)}"><kbd>/</kbd></div>
@@ -333,7 +335,7 @@ function route(){
     const p=hashParams();
     reset();
     query=p.get('q')||'';
-    for(const k of Object.keys(attrs))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)&&!(page==='rules'&&v==='Indexed')));
+    for(const k of filterKeys(page))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)));
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
   }
