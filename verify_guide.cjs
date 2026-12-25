@@ -4,13 +4,13 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/forest','#rules','#normal-forms','#map/papers','#open','#papers']);
+  ['#families/forest','#rules/all','#normal-forms','#map/papers','#open','#papers']);
 assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
 assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
-for(const k of ['sets','rules','theories','families','map','compare','papers','open','about','contribute']){
+for(const k of ['sets','rules/all','rules/families','theories','families','map','compare','papers','open','about','contribute']){
   assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
@@ -80,17 +80,21 @@ noCarousel('#explore/search');
 navigate('#home');assert(!$('#hero').hidden);
 noCarousel('#families/tree');
 // The original gallery uses live counts, filters, and every current diagram.
-const directory=navigate('#rules');
+const landing=navigate('#rules');
+assert(landing.includes('<h1>All diagrams</h1>')&&landing.includes('href="#rules/families"'));
+assert.equal(location.hash,'#rules/all');
+const directory=navigate('#rules/families');
 assert(directory.includes('href="#rules/all"')&&directory.includes('href="#rule/real/CZr"'));
 assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
 $('#rf-topic').value='clifford';$('#rf-topic').onchange();
 assert.equal($('#rf-count').textContent,'4');
 $('#rf-query').value='Makary';$('#rf-query').oninput();
 assert.equal($('#rf-count').textContent,'2');
-assert.equal(location.hash,'#rules?topic=clifford&search=Makary');
+assert.equal(location.hash,'#rules/families?topic=clifford&search=Makary');
 const filtered=$('#rf-index-list').innerHTML;
-navigate('#rules/qubit');
+assert(navigate('#rules/qubit').includes('href="#rules/families?topic=clifford&amp;search=Makary"'));
 navigate('#rules?topic=clifford&search=Makary');
+assert.equal(location.hash,'#rules/families?topic=clifford&search=Makary');
 assert.equal($('#rf-index-list').innerHTML,filtered);
 navigate('#rules?q=CNOT');
 assert.equal(location.hash,'#rules/all?q=CNOT');
@@ -98,7 +102,8 @@ assert($('#results').innerHTML.includes('#rule/real/CZr'));
 const gallery=navigate('#rules/all');
 assert($('#hero').hidden);
 assert(gallery.includes('class="rules-gallery"')&&gallery.includes(branchCards()));
-assert(gallery.includes('href="#rules"')&&gallery.includes(coverageGuide()));
+assert.equal(gallery,landing);
+assert(gallery.includes(coverageGuide()));
 assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
@@ -209,11 +214,10 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
     assert.equal(typeof labPage,'undefined');
     for(const hash of ['#lab','#lab/euler','#lab/test/qubit/E','#lab/phase?demo=1']){
       location.hash=hash;route();
-      assert.equal(location.hash,'#rules');
+      assert.equal(location.hash,hasGuide?'#rules/all':'#rules');
       assert.equal(current,'rules');
-      assert.equal(el.innerHTML.includes('rules-gallery rf-index'),hasGuide);
-      if(hasGuide)assert($('#rf-index-list').innerHTML.includes('#rules/qubit'));
-      else assert($('#results').innerHTML.includes('#rule/'));
+      if(hasGuide)assert(el.innerHTML.includes('<h1>All diagrams</h1>'));
+      assert($('#results').innerHTML.includes('#rule/'));
     }
   `,site);
 }

@@ -78,7 +78,7 @@ function reset(){
 }
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
-    <div><a class="rf-back" href="#rules">← Circuit families</a><h1>All diagrams</h1></div>
+    <div><a class="rf-back" href="#rules/families">← Circuit families</a><h1>All diagrams</h1></div>
     <a class="btn" href="#sets">Rule set index →</a>
   </div></div>`;
 }
@@ -323,9 +323,10 @@ function route(){
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
+  const rulesGallery=page==='rules'&&hasGuide&&ruleFamilies.isGallery(id,hashParams());
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
     const active=hasGuide&&page==='rules'
-      ? a.hash===(id==='all'&&!a.closest('.zg-links')?'#rules/all':'#rules')
+      ? a.hash===(a.closest('.zg-links')||rulesGallery?'#rules/all':'#rules/families')
       : hasGuide&&page==='map'
       ? a.hash===(id==='papers'||a.closest('.zg-links')?'#map/papers':'#map')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
@@ -333,7 +334,7 @@ function route(){
   });
   $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
   window.onresize=null;
-  if(page==='rules'&&hasGuide&&!ruleFamilies.isGallery(id,hashParams())){
+  if(page==='rules'&&hasGuide&&!rulesGallery){
     const view=ruleFamilies.render(id,previousHash);
     titles.rules=view.title;
     atTarget=view.restored;

@@ -110,7 +110,7 @@ for(const [term,href] of [['Toffoli-Hadamard','#presentation/tofhad'],['Real Cli
   location.hash='#sets?q='+encodeURIComponent(term);route();
   assert($('#results').innerHTML.includes(href),term);
 }
-location.hash='#rules';route();
+location.hash='#rules/families';route();
 const directory=$('#rf-index-list').innerHTML;
 valid(directory,'families');
 const grouped=new Set();

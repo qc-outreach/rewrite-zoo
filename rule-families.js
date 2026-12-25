@@ -115,7 +115,7 @@ const ruleFamilies=(()=>{
     return '<a class="rf-card" href="'+link(g)+'">'+art+'<div class="rf-caption"><div><h3>'+esc(g.name)+
       '</h3><span>'+meta+'</span></div><span class="rf-arrow" aria-hidden="true">→</span></div></a>';
   }
-  let directoryHash='#rules',directoryY=0;
+  let directoryHash='#rules/families',directoryY=0;
   function directory(){
     const params=hashParams();
     const topic=sections.some(([key])=>key===params.get('topic'))?params.get('topic'):'';
@@ -145,7 +145,7 @@ const ruleFamilies=(()=>{
       const q=box.value.trim(),terms=norm(q).split(/\s+/),p=new URLSearchParams();
       if(select.value)p.set('topic',select.value);
       if(q)p.set('search',q);
-      saveHash('rules',p);
+      saveHash('rules/families',p);
       directoryHash=lastPage;
       const hits=[...byId.values()].filter(g=>{
         if(select.value&&select.value!==g.key)return false;
@@ -239,15 +239,17 @@ const ruleFamilies=(()=>{
   function render(id,previous){
     const group=byId.get(id);
     if(group){detail(group);return {title:group.name+' | Rules'}}
-    const restore=directoryHash===location.hash&&previous.startsWith('#rules/')&&previous!=='#rules/all';
+    const [section,family]=previous.split(/[/?]/);
+    const restore=directoryHash===location.hash&&section==='#rules'&&byId.has(family);
     directory();
     if(restore&&directoryY)window.scrollTo(0,directoryY);
     return {title:'Rules',restored:restore&&!!directoryY};
   }
-  // Existing query links point to the diagram gallery. Directory searches
-  // have their own parameter so the two views can be bookmarked separately.
   function isGallery(id,params){
-    return id==='all'||(!id&&['q','family','dim','result','coverage'].some(k=>params.has(k)));
+    if(id)return id==='all';
+    // Bare #rules opens the gallery. Preserve older directory search bookmarks.
+    return (!params.has('topic')&&!params.has('search'))||
+      ['q','family','dim','result','coverage'].some(k=>params.has(k));
   }
   return {render,isGallery,byId};
 })();
