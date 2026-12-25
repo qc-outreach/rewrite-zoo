@@ -75,7 +75,7 @@ for(const [hash,topic,focus] of [
   location.hash=hash;
   familyPage(topic,focus);
   const markup=el.innerHTML;
-  assert(markup.includes('fm-board')&&markup.includes('href="#families/tree"'),hash);
+  assert(markup.includes('fm-board')&&markup.includes('href="#families/forest"'),hash);
   assert(!/fc-diagram|One connection at a time|>Connections<|Next connection|[?&]pair=/.test(markup),hash);
   assert.equal(markup.split('class="fg-node fm-node"').length-1,circuitFamilies.size);
   assert.equal(markup.split('data-edge="').length-1,mapOfFamilies.edges.length);

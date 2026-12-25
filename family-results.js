@@ -238,9 +238,11 @@ function familyLanding(id){
   const params=hashParams(),source=params.get('from'),layout=params.get('layout');
   const viewId=Object.hasOwn(allFamilyViews,source)&&Object.hasOwn(allFamilyViews[source].positions,id)?source:'all';
   const view=allFamilyViews[viewId];
-  const backName=source==='tree'?'Family tree':viewId==='all'&&layout!=='list'?'Full graph':view.title;
+  const forestLink=typeof familyForest!=='undefined'&&familyForest.returnLink(id,params);
+  const backName=forestLink?forestLink.title:source==='tree'?'Family tree':viewId==='all'&&layout!=='list'?'Full graph':view.title;
   let back='#families/'+viewId+'/'+id;
-  if(source==='tree')back='#families/tree/'+id;
+  if(forestLink)back=forestLink.url;
+  else if(source==='tree')back='#families/tree/'+id;
   else if(layout==='list')back=graphLink(viewId,'list');
   else if(layout==='full'&&viewId==='all')back+='?view=full';
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';

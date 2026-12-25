@@ -223,30 +223,35 @@ function directory(focus){
 function markup(focus,params=hashParams()){
   const id=familyKey(focus||params.get('branch'));
   const widths=params.get('mode')==='widths';
-  return `<circuit-tree data-focus="${id||''}" data-widths="${widths}"><div class="ct-stage"><div class="gt-view">
+  return shell({id,widths,diagram:renderDiagram,footer:directory(id)});
+}
+// All four maps share one set of drawing controls and keyboard interactions.
+function shell({id,widths,diagram,tree='',title='Clifford + T',mode='Gate sets',key,scope,reading,footer=''}){
+  return `<circuit-tree data-focus="${id||''}" data-widths="${widths}" data-tree="${tree}"><div class="ct-stage"><div class="gt-view">
 <div class="gt-tools" role="group" aria-label="Figure controls">
+<a class="ff-back" href="#families/forest">← Family forest</a>
 <div id="gt-modes" role="group" aria-label="Display">
-<button data-mode="gates" aria-pressed="${!widths}">Gate sets</button>
+<button data-mode="gates" aria-pressed="${!widths}">${esc(mode)}</button>
 <button data-mode="widths" aria-pressed="${widths}">Completeness</button>
 </div>
-<label id="gt-toggle"${widths?' hidden':''}><input id="gt-show" type="checkbox"> Show all generators</label>
-<span id="gt-proof"${widths?'':' hidden'}>Proof reuse</span>
+${key||`<label id="gt-toggle"${widths?' hidden':''}><input id="gt-show" type="checkbox"> Show all generators</label>
+<span id="gt-proof"${widths?'':' hidden'}>Proof reuse</span>`}
 <button id="gt-guide" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><path d="M7.6 7.3a2.42 2.42 0 1 1 3.75 2C10.25 10 10 10.37 10 11.4M10 14v.22"/></svg> Guide</button>
 </div>
-<figure aria-labelledby="gt-heading" class="${widths?'':'gt-compact'}">
+<figure aria-labelledby="gt-heading" class="${tree||widths?'':'gt-compact'}">
 <div class="hd">
-<h1 id="gt-heading">Circuit family tree</h1>
-<p>A selection of circuit families and their gate-set inclusions.</p>
+<h1 id="gt-heading">${esc(title)}</h1>
+<p>${esc(scope||'A selection of circuit families and their gate-set inclusions.')}</p>
 <a class="gt-explore" href="#families/all">Explore all families →</a>
 </div>
 <div class="explain" aria-live="polite">
 <h2><svg viewBox="0 0 16 26" fill="none" stroke="#985a22" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M8 25V2M1.5 9L8 2L14.5 9"/></svg><span id="gt-key">Read upwards</span></h2>
-<p id="gt-caption">Add the gates on a branch to generate the family above at the same width.</p>
+<p id="gt-caption">${esc(reading||'Add the gates on a branch to generate the family above at the same width.')}</p>
 </div>
-<div id="gt-wide">${renderDiagram(false,widths)}</div><div id="gt-small">${renderDiagram(true,widths)}</div>
+<div id="gt-wide">${diagram(false,widths)}</div><div id="gt-small">${diagram(true,widths)}</div>
 </figure>
 <div class="gt-foot"><span id="gt-hint">Select a family for its results or a branch for the gate identities.</span><div><a href="#families/all">Full graph →</a><a href="#families?view=list">List →</a></div></div>
-${directory(id)}
+${footer}
 <dialog id="gt-detail" aria-labelledby="gt-dt">
 <form method="dialog"><button id="gt-back" type="button" hidden>← Back</button><span id="gt-tag"></span><button aria-label="Close" class="close" value="close" autofocus>×</button></form>
 <div id="gt-contents"></div>
@@ -258,7 +263,7 @@ ${directory(id)}
 function bind(host){
  const root=host.querySelector('.gt-view');
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
- const dialog=$('#gt-detail'),stack=[],figure=$('figure'),show=$('#gt-show');
+ const figure=$('figure'),show=$('#gt-show');
  let widthMode=host.dataset.widths==='true';
  function syncGenerators(){
    figure.classList.toggle('gt-compact',!widthMode&&!show.checked);
@@ -318,6 +323,15 @@ function guide(){
  '<h3>Notation</h3><p>C denotes a control on 1. CX is CNOT, CCX is Toffoli and H is Hadamard. Here ω = e<sup>iπ/4</sup>, T = diag(1, ω), S = T², Z = S² and F = (H + iI)/√2. A separate ω means the scalar ωI. The gate ωH includes that phase.</p>'+
  '<div class="gt-sources">'+refs([['Families and generators · Fig. 2','2612.27300',4],['Completeness survey · Fig. 6','2612.27300',12]])+'</div>'];
 }
+ headings();
+ interactions(host,{nodePage,edgePage,guide,setMode(mode){
+   if(mode!==widthMode){widthMode=mode;redraw()}
+ }});
+}
+function interactions(host,{nodePage,edgePage,guide,setMode}){
+ const root=host.querySelector('.gt-view');
+ const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
+ const dialog=$('#gt-detail'),stack=[],figure=$('figure');
 function openDetail(kind,id,record=true){
  if(!dialog.open)stack.length=0;
  if(record)stack.push([kind,id]);
@@ -359,7 +373,7 @@ function light(item){
 root.addEventListener('click',e=>{
  const item=e.target.closest('button,'+target);if(!item)return;
  const d=item.dataset;
- if(d.mode&&widthMode!==(d.mode==='widths')){light(null);widthMode=d.mode==='widths';redraw()}
+ if(d.mode){light(null);setMode(d.mode==='widths')}
  if(d.node||d.family)openDetail('node',d.node||d.family);
  if(d.arrow||d.edge)openDetail('edge',d.arrow||d.edge);
  if(item.id==='gt-guide')openDetail('guide');
@@ -375,7 +389,6 @@ figure.addEventListener('focusin',e=>light(e.target.closest(target)));
 figure.addEventListener('focusout',()=>light(null));
 dialog.addEventListener('close',()=>{light(null);stack.length=0});
 
- headings();
  // Direct links, graph searches and the return link on a family results page.
  const focus=host.dataset.focus;
  if(focus)requestAnimationFrame(()=>{
@@ -390,11 +403,14 @@ dialog.addEventListener('close',()=>{light(null);stack.length=0});
 if(typeof customElements!=='undefined'){
  customElements.define('circuit-tree',class extends HTMLElement{
    connectedCallback(){
-     if(!this.bound){bind(this);this.bound=true}
+     if(this.bound)return;
+     this.bound=true;
+     if(this.dataset.tree)familyForest.bind(this);
+     else bind(this);
    }
  });
 }
-return {markup};
+return {markup,shell,interactions,art:{sky,line,tr,frond}};
 })();
 function familyTree(focus){
  el.innerHTML=gateTree.markup(focus);

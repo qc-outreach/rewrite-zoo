@@ -232,7 +232,9 @@ function bindDiagram(view,focus){
   return false;
 }
 function graphHeader(tabs,compact=false){
-  const tree='<a href="#families/tree">Family tree</a>';
+  const tree=typeof familyForest!=='undefined'
+    ? '<a href="#families/forest">Family forest</a>'
+    : '<a href="#families/tree">Family tree</a>';
   const diagrams='<div class="fg-tabs" role="group" aria-label="Family diagrams">'+(compact?'':tree)+tabs+'</div>';
   return `<div class="fg-top"><h1>Circuit families</h1>
     <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
@@ -240,6 +242,7 @@ function graphHeader(tabs,compact=false){
 }
 function familyPage(topic,focus){
   const dawnHome=typeof layoutChoice!=='undefined'&&layoutChoice==='dawn'&&!topic&&!hashParams().has('view');
+  if(topic==='forest'&&typeof familyForest!=='undefined')return familyForest.page(focus);
   if(topic==='tree'||dawnHome)return familyTree(familyKey(focus));
   if(topic==='results'&&familyKey(focus))return familyLanding(familyKey(focus));
   focus=familyKey(focus);

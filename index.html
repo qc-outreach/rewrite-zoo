@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="guide.css?v=laws-2">
   <link rel="stylesheet" href="observatory.css?v=roadmap-1-nav-graph">
   <link rel="stylesheet" href="gate-tree.css?v=unified-1">
+  <link rel="stylesheet" href="family-forest.css?v=1">
   <link rel="stylesheet" href="typography.css?v=2-ink1">
   <link rel="stylesheet" href="family-connections.css?v=valley-1">
   <link rel="stylesheet" href="explore-examples.css?v=cover-hd2">
@@ -75,10 +76,14 @@
   <script defer src="theory-compare.js?v=results-1"></script>
   <script defer src="fragment-data.js?v=laws-2"></script>
   <script defer src="family-data.js?v=laws-2"></script>
-  <script defer src="family-results.js?v=roadmap-1-proof1"></script>
+  <script defer src="family-results.js?v=roadmap-1-proof1-forest1"></script>
   <script defer src="family-map.js?v=roadmap-1"></script>
-  <script defer src="gate-tree.js?v=unified-1"></script>
-  <script defer src="families.js?v=roadmap-1-proof1"></script>
+  <script defer src="gate-tree.js?v=forest-1"></script>
+  <script defer src="forest-qudits.js?v=forest-1"></script>
+  <script defer src="forest-angles.js?v=forest-1"></script>
+  <script defer src="forest-optics.js?v=forest-1"></script>
+  <script defer src="family-forest.js?v=forest-1"></script>
+  <script defer src="families.js?v=roadmap-1-proof1-forest1"></script>
   <script defer src="ec-source.js?v=1"></script>
   <script defer src="ec-evidence.js?v=1-proof1"></script>
   <script defer src="ec-starter.js?v=1"></script>
@@ -102,7 +107,7 @@
   <script defer src="paper-pages.js?v=1-proof1"></script>
   <script defer src="rule-scopes.js?v=1"></script>
   <script defer src="rule-families.js?v=2-proof1"></script>
-  <script defer src="app.js?v=roadmap-1-nav-graph-2-gallery-4-nf1-paper1-proof1"></script>
+  <script defer src="app.js?v=roadmap-1-nav-graph-2-gallery-4-nf1-paper1-proof1-forest1"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -110,7 +115,7 @@
     <div class="wrap zg-bar">
       <a class="zg-brand" href="#home" aria-label="Quantum Circuit Rewrite Zoo home"><img src="preview/observatory.svg" alt="" width="37" height="37"><span class="zg-longname">Quantum Circuit Rewrite Zoo</span><span class="zg-shortname">QC Rewrite Zoo</span></a>
       <div role="navigation" class="zg-links" aria-label="Main sections">
-        <a href="#families/tree">Family tree</a>
+        <a href="#families/forest">Family forest</a>
         <a href="#rules" title="Browse rules by circuit family">Rules <span id="zg-nav-rules"></span><span class="zg-unit"> diagrams</span></a>
         <a href="#normal-forms">Normal forms</a>
         <a href="#map/papers">Completeness</a>
@@ -129,7 +134,7 @@
       <a class="zg-result-row" href="#explore">Find a circuit family</a>
       <p class="zg-subnote">All tools</p>
       <details name="zg-group"><summary>Explore</summary>
-        <a class="zg-result-row" href="#families/tree">Circuit family tree</a>
+        <a class="zg-result-row" href="#families/forest">Circuit family forest</a>
         <a class="zg-result-row" href="#families">Circuit family graph</a>
         <a class="zg-result-row" href="#sets">Rule sets <span class="zg-count" id="zg-count-sets"></span></a>
         <a class="zg-result-row" href="#rules">Rules by circuit family</a>
@@ -155,7 +160,7 @@
         <div class="wrap intro">
           <h1>Quantum Circuit <span>Rewrite Zoo</span></h1>
           <div class="home-actions">
-            <a class="home-explore" href="#families/tree">Explore circuit families</a>
+            <a class="home-explore" href="#families/forest">Explore circuit families</a>
           </div>
         </div>
         <div class="wrap home-signoff">

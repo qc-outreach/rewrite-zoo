@@ -317,7 +317,9 @@ function route(){
   if(fromList&&['set','presentation','theory','papers'].includes(page))scrollTop=window.scrollY;
   const restore=['set','presentation','theory','papers'].includes(current)&&page===lastList&&location.hash===listHash;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
-  const section=hasGuide && page==='families' && id==='tree' ? 'families/tree'
+  const inForest=typeof familyForest!=='undefined'&&page==='families'&&(id==='forest'||id==='tree');
+  if(inForest)titles.families=id==='tree'?'Clifford + T':familyForest.title(label);
+  const section=inForest ? 'families/forest'
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;

@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/tree','#rules','#normal-forms','#map/papers','#open','#papers']);
+  ['#families/forest','#rules','#normal-forms','#map/papers','#open','#papers']);
 assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
 assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
@@ -18,7 +18,7 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
 assert.doesNotMatch(html,/id="explore-examples"|class="wrap specimen"|feature-equation|featured\.js|plate-(?:prev|next)/);
-assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/tree']);
+assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/forest']);
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
@@ -63,6 +63,8 @@ const noCarousel=hash=>{
   assert.doesNotMatch(markup,/Featured circuit identities|id="explore-examples"|plate-next|feature-equation/);
   return markup;
 };
+assert(noCarousel('#families/forest').includes('Circuit family forest'));
+for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/'+t).includes('<circuit-tree'));
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
 navigate('#normal-forms');assert($('#nf-list').innerHTML.includes('Recursive Clifford form'));
