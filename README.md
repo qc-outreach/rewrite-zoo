@@ -6,11 +6,19 @@ Explore quantum circuit equations, compare the widths covered by completeness an
 
 ## Homepage and search
 
-The header links directly to **Family tree**, **Family graph**, **Rules**, **Completeness**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** also links to rule sets, theories and comparisons.
+The header links directly to **Family tree**, **Rules**, **Normal forms**, **Completeness**, **Open problems** and **Papers**. The counts beside Rules and Papers show the number of circuit diagrams and source records in the catalogue. Use **Search** or press `/` to look up a family, gate or author. **Menu** also links to rule sets, theories and comparisons.
 
 On the homepage, choose **Explore circuit families** to open the family tree. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
 The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` after adding presentations or changing the navigation. The check covers search, exercise choices, the links for every diagram and the separate artwork preview.
+
+## Normal forms
+
+[Normal forms](https://qc-outreach.github.io/rewrite-zoo/#normal-forms) groups circuit diagrams by use in a cited result. [Completeness](https://qc-outreach.github.io/rewrite-zoo/#normal-forms) covers equational proofs, [optimisation](https://qc-outreach.github.io/rewrite-zoo/#normal-forms/optimisation) covers cost reductions and bounds, and [other uses](https://qc-outreach.github.io/rewrite-zoo/#normal-forms/others) include synthesis, classification, verification and simulation. The same circuit pattern can serve several purposes. This is a selection of primary results. It includes canonical forms, explicitly qualified variants and structured decompositions with a specified circuit layout.
+
+Each row names the circuit family and scope, shows the form, states its use and guarantee, and links to the source. Read time from left to right. Blocks can represent entire subcircuits. Wire counts illustrate a template unless the scope fixes a width. Select a diagram for a larger view and a stable link. The Papers index links back to these entries. Dates for newly indexed preprints refer to first submission.
+
+To add a result, edit `normal-data.js`. Reuse an existing citation key when possible. Check matrix product order, phase convention, ancillary wires, cost model and the precise result in the primary source. The SVG renderer in `normal-art.js` supports controls, parallel gates, subregisters and repeated or optional words. Run `node verify_normal_forms.cjs` and `node verify_guide.cjs` after edits.
 
 ## Reading a result
 

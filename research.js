@@ -20,7 +20,7 @@ const problems=[
 function paperCard(key,full=false){
   const p=PAPERS[key];
   const sets=SETS.filter(s=>s.paper===key),mapped=LANDSCAPE.filter(m=>m.paper===key);
-  const links=paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
+  const links=(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
   const source=ext(articleURL(p),p.id?'arXiv'+(full?' '+esc(p.id):'')+' ↗':'Source ↗');
   const citation=esc(p.authors)+(full&&p.venue&&p.venue.includes(String(p.year))?'':' ('+p.year+')')+(full&&p.venue?' · '+esc(p.venue):'');
   if(!full)return `<section class="record">

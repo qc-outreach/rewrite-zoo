@@ -4,8 +4,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/tree','#families/all','#rules','#map','#open','#papers']);
-assert(shortcuts.includes('<a href="#families/all">Family graph</a>'));
+  ['#families/tree','#rules','#normal-forms','#map','#open','#papers']);
+assert(shortcuts.includes('<a href="#normal-forms">Normal forms</a>'));
 assert(html.includes('class="dawn-view"'));
 for(const asset of ['observatory.svg','observatory.webp','observatory-portrait.webp']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
@@ -64,6 +64,10 @@ const noCarousel=hash=>{
   return markup;
 };
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
+assert(el.innerHTML.includes('href="#families/all"'));
+navigate('#normal-forms');assert($('#nf-list').innerHTML.includes('Recursive Clifford form'));
+navigate('#normal-forms/optimisation');assert($('#nf-list').innerHTML.includes('Matsumoto–Amano form'));
+navigate('#normal-forms/others');assert($('#nf-list').innerHTML.includes('Bloch–Messiah decomposition'));
 assert($('#hero').hidden);
 $('#zg-open').onclick();assert($('#zg-menu').open);
 assert(noCarousel('#explore').includes('Reversible circuits'));
