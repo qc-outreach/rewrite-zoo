@@ -7,7 +7,6 @@ const icons={
   table:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 5v15"/>',
   check:'<path d="m5 12 4 4 10-10"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
-  link:'<path d="M10 13.5a4 4 0 0 0 6 0l4-4a4.25 4.25 0 0 0-6-6l-2 2M14 10.5a4 4 0 0 0-6 0l-4 4a4.25 4.25 0 0 0 6 6l2-2"/>',
   papers:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h6"/>',
   rule:'<path d="M2 6h20M2 18h20M13 6v12"/><circle cx="13" cy="6" r="2" fill="currentColor"/><circle cx="13" cy="18" r="4"/>',
   filters:'<path d="M4 7h6m4 0h6M4 17h1m5 0h10"/><circle cx="12" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/>'
@@ -210,17 +209,11 @@ function setPage(s){
       <p>${esc(s.note)}</p>
       <div class="refs study-links">${ext(pdf(s),'Figure '+s.figure)}${isMak(s)?refLink('makary',4,'Figure 1'):''}
       ${verificationLink(s)}${proofLinks(s.paper)}${s.id==='qutrit'||s.id==='li'?refLink('equa',25,'Correction'):''}
-      <button class="textbtn" id="copySet">Copy link</button></div>
+      </div>
       ${setEvidence(s)}
     </details>
   </article>`;
-  $('#copySet').onclick=copyLink;
   enableArtwork(byPresentation.get(s.id));
-}
-async function copyLink(e){
-  const b=e.currentTarget,original=b.innerHTML;
-  try{await navigator.clipboard.writeText(location.href);b.textContent='Copied';setTimeout(()=>{b.innerHTML=original},1600)}
-  catch{window.prompt('Copy this link',location.href)}
 }
 function aboutPage(){
   el.innerHTML='<article class="sub reading"><h1>About the Zoo</h1><p>The Quantum Circuit Rewrite Zoo collects equations between circuits and the theorems that explain what those equations can prove. It takes inspiration from the '+ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')+', curated by '+ext('https://vdwetering.name/','John van de Wetering')+'.</p>'+
@@ -251,12 +244,11 @@ function showRule(s,r){
     '<div class="detaildraw" tabindex="0">'+svg+'</div><p>'+s.notation+'</p>'+
     (s.id==='qutrit'&&r[0]==='E'?'<p>EquaCert, Table 2, corrects the scalar from ω₁₂⁷ to ω₁₂.</p>':'')+
     '<details class="study-more"><summary>Independence and sources</summary>'+ruleEvidence(s,r)+refs(s)+'</details>'+
-    '<div class="actions"><button class="btn primary" id="download">Download SVG</button><button class="btn" id="copy">'+icon('link')+' Copy link</button></div>'+
+    '<div class="actions"><button class="btn primary" id="download">Download SVG</button></div>'+
     '<div class="step"><a href="'+ruleHref(s,all[(i+all.length-1)%all.length])+'">Previous rule</a><span>'+(i+1)+' of '+all.length+'</span><a href="'+ruleHref(s,all[(i+1)%all.length])+'">Next rule</a></div>';
   if(!modal.open)modal.showModal();
   modal.scrollTop=0; modal.querySelector('.close').focus({preventScroll:true});
   modal.querySelector('.close').onclick=closeRule;
-  $('#detail #copy').onclick=copyLink;
   const drawing=modal.querySelector('.detaildraw svg');
   drawing.style.minWidth=(drawing.width.baseVal.value*.78)+'px';
   $('#download').onclick=()=>{

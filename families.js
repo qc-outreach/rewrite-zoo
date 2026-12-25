@@ -261,9 +261,8 @@ function familyPage(topic,focus){
     </div>
     <p class="fg-note">${esc(view.note)}</p>
     ${main?graphDefinitions():''}
-    <div class="refs"><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}<button class="btn" id="fg-copy">${icon('link')} Copy graph link</button></div>
+    <div class="refs"><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}</div>
     </article>`;
-  $('#fg-copy').onclick=copyLink;
   bindGraphSearch(id);
   if(mode!=='list')return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }

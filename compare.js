@@ -99,8 +99,7 @@ function comparePage(id) {
     <p class="lede">A <strong>minimal</strong> list has no redundant rule. A <strong>minimum</strong> list is the shortest possible complete list for the specified gates and conventions.</p>
     <div class="cmp-top">${buttons('Circuit family','topic',topics,topic)}</div>
     <section id="cmp-controls"></section><section id="cmp-detail" aria-live="polite"></section>
-    <div class="refs record-actions"><button class="btn" id="cmp-copy">${icon('link')} Copy selection</button></div></article>`;
-  $('#cmp-copy').onclick=copyLink;
+  </article>`;
   el.querySelector('.comparison').onclick=e=>{
     const b=e.target.closest('.switch button');
     if(!b)return;

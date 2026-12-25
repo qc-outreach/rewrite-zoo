@@ -150,11 +150,9 @@ function theoryPage(id,number){
         <a href="#papers/${t.paper}">Source record</a>
         ${proofLinks(t.paper)}${corrections[t.paper]?refLink('equa',corrections[t.paper],'Correction record'):''}
         <a href="#contribute/correction/${t.paper}">Suggest a correction</a>
-        <button class="textbtn" id="copyTheory">Copy link</button>
       </div>
     </details>
   </article>`;
   enableArtwork({id:t.id,name:t.name,paper:t.paper,page:t.page,topic:t});
-  $('#copyTheory').onclick=copyLink;
   return bindResultRules(selected?'eq-'+(index+1):null);
 }

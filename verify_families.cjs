@@ -6,7 +6,7 @@ const html=fs.readFileSync('index.html','utf8');
 const button={querySelectorAll:()=>[]};
 const sandbox=vm.createContext({assert,console,URLSearchParams,
   ext:(url,label)=>'<a href="'+url+'">'+label+'</a>',
-  location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,copyLink(){},icon:()=>''});
+  location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,icon:()=>''});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 }

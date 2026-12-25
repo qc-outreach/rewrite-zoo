@@ -79,7 +79,7 @@ function mapInfo(m,w,mode) {
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
       ${detailSource?'<div class="refs">'+detailSource+'</div>':''}
       ${evidence}</details>`:''}
-    <div class="refs"><button class="textbtn" id="copyMap">Copy link</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
+    <div class="refs"><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
 }
 function mapPage(id,width) {
   const params=hashParams();
@@ -128,7 +128,6 @@ function mapPage(id,width) {
     $('#mapInfo').hidden=!active;
     $('#mapInfo').innerHTML=active?mapInfo(active,w,mode):'';
     if(active){
-      $('#copyMap').onclick=copyLink;
       const button=$('#matrix button.tile[aria-pressed=true]');
       $('#backToMap').onclick=()=>button.focus();
       if(move){

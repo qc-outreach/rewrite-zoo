@@ -150,9 +150,8 @@ const paperPages=(()=>{
       ${list.map(s=>section(s,many)).join('')}
       ${sourceScopes(key)}
       ${all.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
-      <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a><button class="btn" id="copyRecord">${icon('link')} Copy link</button></div>
+      <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a></div>
     </article>`;
-    $('#copyRecord').onclick=copyLink;
     for(const s of list)enableArtwork(s,$('#result-'+s.id));
     if(active){
       const current=$('#result-'+active.id);

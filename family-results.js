@@ -244,7 +244,7 @@ function familyLanding(id){
   const rows=g.items.map(key=>familyRow(g,key)).join('');
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a><button type="button" class="textbtn" id="fr-copy">${icon('link',15)} Copy link</button></div>
+    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
     <h1>${esc(g.name)}</h1>
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
     ${g.items.length>1?proofStatus.legend('Completeness checks'):''}
@@ -253,7 +253,6 @@ function familyLanding(id){
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
     ${g.compare&&g.items.length>1?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
   </article>`;
-  $('#fr-copy').onclick=copyLink;
 }
 
 function familySubtitle(id){

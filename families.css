@@ -251,11 +251,10 @@
 /* Each family keeps its hypotheses and sources beside the claim. */
 .fr-page{max-width:970px;margin:auto;padding-top:21px}
 .fr-page:not(:has(.fr-table)){max-width:760px}
-.fr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+.fr-top{margin-bottom:18px}
 .fr-page a{text-decoration:none}
 .fr-page a:hover,.fg-detail .fr-back:hover{text-decoration:underline}
-.fr-top a,.fr-top .textbtn{font-size:.91rem;font-weight:550}
-.fr-top .textbtn{display:flex;align-items:center;gap:6px;min-height:36px}
+.fr-top a{font-size:.91rem;font-weight:550}
 .fr-page h1{font-size:clamp(2rem,4vw,2.7rem);overflow-wrap:anywhere}
 .fr-page h2{color:var(--deep);font-size:1.24rem;margin:24px 0 10px;letter-spacing:-.015em}
 .fr-lede{color:var(--body);max-width:78ch;font-size:1rem}

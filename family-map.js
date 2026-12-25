@@ -202,9 +202,8 @@ function renderFamilyMap(view,mode,tabs,focus){
       ${mapDrawing(view,'full')}
     </section>`}
     <p class="fg-note">${esc(view.note)}</p>
-    <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a><button class="btn" id="fg-copy">${icon('link')} Copy graph link</button></div>
+    <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a></div>
   </article>`;
-  $('#fg-copy').onclick=copyLink;
   bindGraphSearch('all',list?'list':'full');
   if(!list)return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }

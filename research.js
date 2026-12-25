@@ -38,7 +38,7 @@ function problemCard(item,full=false) {
     <h1>${title}</h1><p>${detail}</p>
     <div class="refs">${refLink('equa',row==='rev'?13:12,row==='rev'?'Bian et al. · §6':'Bian et al. · Figure 6')}
     <a href="${path}">Width map</a>${m.set?'<a href="#set/'+row+'">Equations</a>':'<a href="#papers/'+m.paper+'">Source paper</a>'}</div>
-    <div class="refs record-actions"><a href="#contribute/update/${id}">Report progress</a><button class="btn" id="copyRecord">Copy link</button></div>
+    <div class="refs record-actions"><a href="#contribute/update/${id}">Report progress</a></div>
     </section>`;
 }
 function libraryPage(page,id) {
@@ -48,7 +48,6 @@ function libraryPage(page,id) {
   if(record){
     el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#${page}">← All ${heading.toLowerCase()}</a></div>
       ${problemCard(record,true)+flag}</article>`;
-    $('#copyRecord').onclick=copyLink;
     return;
   }
   const params=hashParams();

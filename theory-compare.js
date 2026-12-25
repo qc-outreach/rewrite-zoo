@@ -41,9 +41,7 @@ function compareTheories(left,right){
     ${preset?'<p class="lede">'+esc(preset[3])+'</p>':''}
     <div class="pair-choose">${chooser('First',a)}${chooser('Second',b)}</div>
     <div class="pair-data">${column(a)}${column(b)}</div>
-    <div class="refs record-actions"><button class="btn" id="copyPair">${icon('link')} Copy comparison</button></div>
   </article>`;
-  $('#copyPair').onclick=copyLink;
   const change=()=>{
     const [x,y]=[$('#choose-First').value,$('#choose-Second').value];
     location.hash=x===y?url([b.id,a.id]):url([x,y]);

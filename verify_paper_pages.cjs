@@ -64,6 +64,8 @@ for(const base of ['','preview/']){
     assert.doesNotMatch(html,/paper-extras|Related presentation/,path);
     assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
     assert(shown.includes(esc(paper.title)),path);
+    assert(shown.includes('href="#contribute/correction/'+key+'">Suggest a correction</a>'),path);
+    assert.doesNotMatch(html,/Copy link<\/button>/i,path);
     const ids=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
     assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs in '+path);
     for(const [,id] of html.matchAll(/<table [^>]*aria-labelledby="([^"]+)"/g)){

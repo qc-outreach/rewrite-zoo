@@ -153,9 +153,7 @@ function presentationPage(s,label){
     (s.id==='stabilizer'?'<a href="#equacert/cases/real">Proof review</a>':'')+
     (s.paper==='dyadic'?refLink('dyadic',6,'Minimum rule sets · Fig. 3 ↗'):'')+
     (!s.rows.length?'<a href="#contribute/diagrams/'+s.paper+'">Contribute diagrams</a>':'')+
-    '<button class="textbtn" id="copySet">Copy link</button></div></details>'+
-    '</article>';
-  $('#copySet').onclick=copyLink;
+    '</div></details></article>';
   enableArtwork(s);
   return bindResultRules(idx>=0?'law-'+idx:null);
 }
