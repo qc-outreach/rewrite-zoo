@@ -103,7 +103,6 @@ function controls(){
   el.innerHTML=gallery?`<article class="rules-gallery">
     ${rulesBanner()}
     <div class="wrap">
-      ${branchCards()}
       <div class="catalogue">
         ${sidebar}
         <section class="library">

@@ -2,14 +2,11 @@
 // A single paper can have several results with different equality conventions.
 const branches = {
   angles: {name:'Continuous angles', hint:'Qubit phases, ancillas and channels',
-    intro:'A real angle changes a gate on a finite register. Compare exact matrix equality, equality up to global phase and the effects of adding or discarding wires.',
-    symbol:'<circle cx="18" cy="18" r="13"/><path d="M18 5v26M5 18h26" opacity=".3"/><path d="M18 18 27 9"/><circle cx="27" cy="9" r="3" fill="currentColor"/>'},
+    intro:'A real angle changes a gate on a finite register. Compare exact matrix equality, equality up to global phase and the effects of adding or discarding wires.'},
   control: {name:'Controlled circuits', hint:'From fixed gates to control of a circuit',
-    intro:'An alphabet containing CX, a constructor that controls an entire circuit and a rule for every number of controls give different proof systems. Check which operations can enclose an equation.',
-    symbol:'<path d="M1 9h34M1 26h34M18 9v17"/><circle cx="18" cy="9" r="3" fill="currentColor"/><circle cx="18" cy="26" r="7"/>'},
+    intro:'An alphabet containing CX, a constructor that controls an entire circuit and a rule for every number of controls give different proof systems. Check which operations can enclose an equation.'},
   cv: {name:'Continuous variables', hint:'Bosonic modes, Gaussian maps and optics',
-    intro:'One optical mode can carry arbitrarily many photons. Follow the hypotheses on photon number, Gaussianity and measurement. Some optical models restrict the state space to a single particle.',
-    symbol:'<path d="M1 18h34" opacity=".3"/><path d="M1 18C7 18 9 5 18 5s11 13 17 13M1 18C7 18 9 31 18 31s11-13 17-13"/><path d="M1 18Q9 -1 18 18T35 18"/>'}
+    intro:'One optical mode can carry arbitrarily many photons. Follow the hypotheses on photon number, Gaussianity and measurement. Some optical models restrict the state space to a single particle.'}
 };
 const independentSets=new Set(['exactqc','alternativeqc','projectiveqc','ccqc','pbscontrol','colouredpbs','cvpassiveminimal']);
 const theoryStatus={complete:'Completeness',obstruction:'Impossibility',partial:'Partial result',context:'Related result'};
@@ -29,11 +26,6 @@ const figurePages={
 };
 const theoryLabel=t=>PAPERS[t.paper].short+' · '+PAPERS[t.paper].year;
 const schemeCount=list=>list.reduce((n,t)=>n+t.rules.length,0);
-function branchCards(){
-  return '<div class="branches">'+Object.entries(branches).map(([id,b])=>`<a class="branch t-${id}" href="${branchURL(id)}">
-    <svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${b.symbol}</svg>
-    <div><b>${b.name}</b><span>${b.hint}</span></div><i aria-hidden="true">→</i></a>`).join('')+'</div>';
-}
 function theoryLinks(key){
   return theories.filter(t=>t.paper===key).map(t=>`<a href="${theoryURL(t)}">${esc(t.name)} →</a>`).join('');
 }
