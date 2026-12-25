@@ -149,11 +149,14 @@ assert.equal($('#total').textContent,(matches.split('class="card small ').length
 const bookmarked=location.hash;
 const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
-const keepers=about.split('</h1>')[1].split('</p>')[0];
-assert.equal(keepers.replace(/<[^>]+>/g,''),'The zookeepers are Sarah, John, and Bian.');
-assert.deepEqual([...keepers.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
-  'https://sarahmengli.com/','https://vdwetering.name/','https://www.mathstat.dal.ca/~xbian/'
-]);
+const overview=about.split('<section>')[0];
+for(const link of ['#families/forest','#map','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
+  assert(overview.includes('href="'+link+'"'), link);
+}
+const keepers=overview.split('<p>').find(p=>p.startsWith('The zookeepers are '));
+assert(keepers.replace(/<[^>]+>/g,'').startsWith('The zookeepers are Sarah Meng Li, John van de Wetering, and Xiaoning Bian.'));
+assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].slice(0,3).map(([,url,name])=>[name,url]),
+  ${JSON.stringify(curators)});
 assert(about.includes('diagram count')&&about.includes('examples and derived equations'));
 const setsPage=navigate('#sets');
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);

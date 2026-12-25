@@ -289,10 +289,11 @@ function setPage(s){
   enableArtwork(byPresentation.get(s.id));
 }
 function aboutPage(){
-  el.innerHTML='<article class="sub reading"><h1>About the Zoo</h1>'+
-    '<p>The zookeepers are <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" title="Sarah Meng Li" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah</a>, <a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" title="John van de Wetering" aria-label="John van de Wetering (personal website, opens in a new tab)">John</a>, and <a href="https://www.mathstat.dal.ca/~xbian/" target="_blank" rel="noopener noreferrer" title="Xiaoning Bian" aria-label="Xiaoning Bian (personal website, opens in a new tab)">Bian</a>.</p>'+
-    '<p>The Quantum Circuit Rewrite Zoo collects equations between circuits and the theorems that explain what those equations can prove. It takes inspiration from the '+ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')+', curated by '+ext('https://vdwetering.name/','John van de Wetering')+'.</p>'+
-    `<section><h2>Reading a result</h2>
+  el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
+    <p>Which rewrite rules are enough to prove every valid equality between circuits built from a given gate set? The Quantum Circuit Rewrite Zoo maps out what’s known and highlights <a href="#open">open problems</a>.</p>
+    <p>Explore how <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a> are related and compare <a href="#map">completeness and minimality results</a> by circuit width. Browse illustrated rewrite rules and see how normal forms help prove completeness or optimise circuits. Follow the links to the original papers and, where available, machine-checked proofs.</p>
+    <p>The zookeepers are <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" title="Sarah Meng Li" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah Meng Li</a>, <a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" title="John van de Wetering" aria-label="John van de Wetering (personal website, opens in a new tab)">John van de Wetering</a>, and <a href="https://www.mathstat.dal.ca/~xbian/" target="_blank" rel="noopener noreferrer" title="Xiaoning Bian" aria-label="Xiaoning Bian (personal website, opens in a new tab)">Xiaoning Bian</a>. John also curates the ${ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')}, which inspired this project.</p>
+    <section><h2>Reading a result</h2>
       <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
       <p><strong>Minimality</strong> means no rule follows from the others. <strong>Minimum size</strong> is the smallest number of rules in any complete presentation with the same gates and conventions.</p>
       <p><strong>Width</strong> counts wires. A result at a given width depends on which gates, phases and auxiliary wires the proof allows.</p>
