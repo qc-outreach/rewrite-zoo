@@ -152,10 +152,11 @@ for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6]
   }
   for(const item of [...Object.values(t.nodes),...t.edges]){
     assert(item.refs.length);
-    for(const id of item.refs)assert(PAPERS[id]?.id&&PAPERS[id].title,id);
+    for(const id of item.refs)assert((PAPERS[id]?.id||PAPERS[id]?.url)&&PAPERS[id].title,id);
   }
   for(const id of ids){
-    assert(circuitFamilies.has(t.nodes[id].family));
+    const result=t.nodes[id].family;
+    assert(circuitFamilies.get(familyKey(result))?.items.includes(result),result);
     if(rank(id)!==t.rows.length-1)assert(t.edges.some(e=>e.to===id),id);
   }
   for(const results of [false,true]){
@@ -195,6 +196,32 @@ for(const [k,t,N,E] of [['classical',classicalTree,5,5],['qudits',quditTree,6,6]
   }
   console.log(t.title,N+' nodes, '+E+' upward branches. Both layouts, modes, sources and return links passed.');
 }
+// Follow each scoped entry through the real router. Older shared URLs still work.
+for(const [tree,node,record,first,also] of [
+  ['classical','linear','lafont','Theorem 6 · Figure 15','Boolean oracles'],
+  ['optics','path','cvpaths','Proposition 2.4','Theorem 4.1'],
+  ['optics','qpath','cvqpath','Theorem 4.1','Proposition 2.4'],
+  ['qudits','quadratic','affquadratic','Quadratic ·','Cubic ·'],
+  ['qudits','cubic','affcubic','Cubic ·','Linear ·']
+]){
+  const panel=familyForest.details(tree,'node',node,false)[1];
+  if(record==='lafont')assert(panel.includes(PAPERS.lafont.url));
+  const tail='?from=forest&tree='+tree+'&node='+node;
+  for(const key of new Set([record,familyKey(record)])){
+    const html=showFamily('#families/results/'+key+tail);
+    assert(html.includes('href="#families/forest/'+tree+'?node='+node+'"'));
+    const row=html.split('<tbody>')[1].split('</tr>')[0];
+    assert(row.includes(first)&&html.includes(also),key+' '+node);
+    assert(row.includes('data-proof-id="'+record+'"'),record);
+  }
+}
+assert(quditTree.nodes.cubic.sub.includes('p ≥ 5'));
+assert(quditTree.nodes.universal.sub.includes('d ≥ 2'));
+assert(quditTree.nodes.clifford.name.includes('Odd-prime'));
+const optical=familyForest.details('optics','edge','vacuum-gaussian',false)[1];
+assert(optical.includes('<details class="source-notes" data-note-for="vacuum-gaussian"><summary>Correction notes</summary>'));
+assert(optical.includes('2π')&&optical.includes('2403.10479#page=16')&&optical.includes('2204.11787#page=5'));
+assert(!familyForest.details('optics','edge','passive-path',false)[1].includes('Correction notes'));
 location.hash='#families/forest/constructor';
 familyPage('forest','constructor');
 assert.equal(el.innerHTML,landing);

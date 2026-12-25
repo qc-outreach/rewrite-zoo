@@ -13,7 +13,7 @@ for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
 vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
-for(const id of ['rev','integral','fullreal','imaginary','gaussian','superg']){
+for(const id of ['rev','fullreal','imaginary','gaussian','superg']){
   assert.equal(familySubtitle(id),'Bian, Li et al.',id);
 }
 for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamilies)]){
@@ -24,6 +24,17 @@ for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamil
 }
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
 
+// The repaired three-qubit proof uses CCZ and a negatively controlled K.
+assert.equal(familySubtitle('integral'),'Amy · Bian, Li et al.');
+familyLanding('integral');
+const integralRows=el.innerHTML.split('<tbody>')[1].split('</tbody>')[0].split('<tr>').slice(1);
+assert.equal(integralRows.length,2);
+assert(integralRows[0].includes('W(E₈)'));
+assert(integralRows[0].includes('Theorem 4.1')&&integralRows[0].includes('2407.11152#page=7'));
+assert(!integralRows[0].includes('data-proof-id="integral"')&&!integralRows[0].includes('r_K'));
+assert(integralRows[1].includes('CCZ, NK')&&integralRows[1].includes('O₈(ℤ[1/2])'));
+assert(integralRows[1].includes('r_K')&&integralRows[1].includes('data-proof-id="integral"'));
+assert.equal(el.innerHTML.split('data-proof-id="integral"').length,2);
 const crown=gateTree.markup('qubit');
 const leaves=[...circuitFamilies.keys()];
 assert.equal(crown.split('data-key="').length-1,leaves.length);
@@ -174,7 +185,7 @@ for(const [id,g] of circuitFamilies){
 for(const k of familyNodes.keys())assert(covered.has(k),k);
 // Contextual entries remain in the catalogue, outside the family completeness tables.
 const outside=catalogueEntries.filter(s=>!coveredCatalogue.has(s.id)).map(s=>s.id).sort();
-assert.deepEqual(outside,['cvclassical','cvpaths','eqcdcontrol','lafont','measuredterms','quantumcase','rigdiscrete']);
+assert.deepEqual(outside,['cvclassical','eqcdcontrol','measuredterms','quantumcase','rigdiscrete']);
 console.log(coveredCatalogue.size,'presentations linked from family results');
 for(const id of ['qubit','qutrit','real','ct','cnot','cqc','exactqc','cvgaussian','cvpassiveminimal','ancillak','channelk'])
   assert(circuitFamilies.get(id).items.length>1,id);

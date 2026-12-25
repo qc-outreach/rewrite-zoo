@@ -101,7 +101,7 @@ const familyForest=(()=>{
   function sources(refs){
     return '<div class="gt-sources"><h3>References</h3>'+refs.map(id=>{
       const p=PAPERS[id];
-      return '<a href="https://arxiv.org/abs/'+esc(p.id)+'" target="_blank" rel="noopener noreferrer">'+esc(p.short+' ('+p.year+'). '+p.title)+' ↗</a>';
+      return '<a href="'+esc(articleURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.short+' ('+p.year+'). '+p.title)+' ↗</a>';
     }).join('')+'</div>';
   }
 
@@ -110,9 +110,9 @@ const familyForest=(()=>{
     if(params.get('from')!=='forest')return;
     if(params.has('index'))return forestMap.indexBack(family,params);
     const k=params.get('tree'), t=get(k), id=params.get('node');
-    if(!t||!Object.hasOwn(t.nodes,id)||t.nodes[id].family!==family)return;
+    if(!t||!Object.hasOwn(t.nodes,id)||familyKey(t.nodes[id].family)!==family)return;
     const url='#'+base+'/'+k+'?node='+id+(params.get('mode')==='results'?'&mode=results':'');
-    return {title:t.title,url};
+    return {title:t.title,url,result:t.nodes[id].family};
   }
 
   function details(k,kind,id,status){
@@ -136,7 +136,9 @@ const familyForest=(()=>{
     const links=[e.from,e.to].map(key=>'<button class="row" data-family="'+key+'"><span>'+
       esc(t.nodes[key].name)+'</span><span>'+esc(t.nodes[key].status)+' →</span></button>').join('');
     return [types[e.type][0],heading(t.nodes[e.from].name+' → '+t.nodes[e.to].name)+
-      '<p class="eq">'+esc(e.label)+'</p>'+para(e.why)+'<h3>Completeness</h3>'+links+sources(e.refs)];
+      '<p class="eq">'+esc(e.label)+'</p>'+para(e.why)+
+      (e.correction?sourceDisclosure(edgeID(e),{summary:'Correction notes',entries:[e.correction]}):'')+
+      '<h3>Completeness</h3>'+links+sources(e.refs)];
   }
 
   function page(k){

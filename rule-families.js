@@ -16,7 +16,7 @@ const ruleFamilies=(()=>{
   const names={
     prime:'Qudit Clifford',cs:'Clifford+CS',rev:'Reversible circuits',rigdiscrete:'Discrete gates under control',
     exactqc:'Unitary circuits',projectiveqc:'Unitaries up to phase',allzx:'Qubit ZX calculus',
-    cvqpath:'QPath amplitudes',comfort:'Real stabilizers with ancillas'
+    cvqpath:'Path & QPath',iwama:'Boolean oracles',comfort:'Real stabilizers with ancillas'
   };
   const labels={
     exactqc:'QC',alternativeqc:'QC′',qcoriginal:'Original unitary axioms',qcsimplified:'Simplified unitary axioms',
@@ -34,7 +34,7 @@ const ruleFamilies=(()=>{
     cs:'The two signatures use different scalars. Each completeness result applies to its own gate set.',
     rigdiscrete:'Derivations may pass through a larger language with binary controls.',
     allzx:'Intermediate diagrams may use the full ZX calculus.',
-    cvqpath:'The completeness theorem covers closed experiments. The open case is left unresolved in the paper.'
+    cvqpath:'Path covers complex mode matrices. QPath covers closed experiments with number states.'
   };
   // Explicit claims stay tied to the presentation, including its width limit.
   // Absence of a claim is different from a published open problem.

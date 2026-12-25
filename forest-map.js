@@ -26,13 +26,13 @@ const forestMap=(()=>{
   // encode one register in the single-photon subspace.
   const bridges=[
     ['classical','qubits','Reversible embedding','|x⟩ ↦ |f(x)⟩',
-      'A reversible bit circuit permutes bit strings. Apply that permutation to the computational basis and extend it linearly. For example, a classical controlled bit flip becomes the qubit CNOT. A many-to-one function needs extra information to be reversible.'],
+      'A reversible bit circuit permutes bit strings. Apply that permutation to the computational basis and extend it linearly. For example, a classical controlled bit flip becomes the qubit CNOT. This construction requires a total permutation. A test that can fail gives a partial map.'],
     ['qubits','qudits','From 2 to d levels','|0⟩, |1⟩, …, |d − 1⟩',
       'A qubit is a qudit with d = 2. The shift X adds 1 modulo d, giving the bit flip at d = 2. The dimension can change which rules hold. Results stated for odd primes exclude d = 2.'],
     ['qudits','optics','Single-photon encoding','|j⟩ ↦ one photon in mode j',
       'Use d modes for one d-level system. A phase shifter on mode j changes the phase of exactly that basis state. Encoding an entire register of n qudits this way takes one photon in dⁿ modes.'],
     ['qubits','optics','Dual-rail encoding','|0⟩ ↦ |10⟩     |1⟩ ↦ |01⟩',
-      'A single photon occupies one of two modes. A phase shifter on the second mode implements the qubit gate P(θ). This is the two-mode case of the single-photon encoding.']
+      'A single photon occupies one of two modes. A phase shifter on the second mode implements the qubit gate P(θ). For one qubit this is the two-mode case of single-photon encoding. Encoding n qubits separately uses n photons in 2n modes. Encoding the whole register in one photon takes 2ⁿ modes.']
   ];
   const href=key=>'#families/'+models[key].path;
   function tree(key){
@@ -72,7 +72,7 @@ const forestMap=(()=>{
           <img src="forest-morning-2048.webp" srcset="forest-morning-1280.webp 1280w, forest-morning-2048.webp 2048w" sizes="100vw" alt="" width="2048" height="1152" fetchpriority="high">
         </picture>
         <div class="ff-intro"><h1 id="ff-title">Circuit family forest</h1>
-          <p>Explore how circuit families are related and where completeness has been proved.</p>
+          <p>The four views overlap. Explore how the models connect and where completeness has been proved.</p>
           <a href="#families/all">Explore all families →</a>
         </div>
         <svg class="ff-pins" viewBox="0 0 1600 900" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">${pins}</svg>

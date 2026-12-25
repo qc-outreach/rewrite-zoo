@@ -85,7 +85,7 @@ const noCarousel=hash=>{
 };
 const forest=noCarousel('#families/forest');
 assert(forest.includes('Circuit family forest'));
-assert(forest.includes('Explore how circuit families are related and where completeness has been proved.'));
+assert(forest.includes('The four views overlap. Explore how the models connect and where completeness has been proved.'));
 for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/'+t).includes('<circuit-tree'));
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));

@@ -22,7 +22,7 @@ groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary 
 groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
 groupFamily('tofhad','Toffoli–Hadamard','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. At three qubits the presentation includes r_K.');
-groupFamily('integral','Integral','qubit');
+groupFamily('integral','Integral','qubit','integralBase integral','','Both results concern three qubits. K applies H ⊗ H to a pair of wires.');
 groupFamily('fullreal','Real','qubit');
 groupFamily('imaginary','Imaginary','qubit');
 groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete','Gaussian here refers to matrix entries over the dyadic Gaussian ring. The Gaussian optical calculus concerns bosonic modes.');
@@ -32,7 +32,7 @@ groupFamily('comfort','Real stabilizer maps','qubit');
 groupFamily('rev','X, CX, CCX','bits','rev','','Each gate has at most two controls.');
 groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli rigperm','',
   'A positive control tests for 1 and a negative control tests for 0.');
-groupFamily('iwama','Linear Boolean circuits','bits','iwama','lafont');
+groupFamily('iwama','Boolean circuits','bits','lafont iwama');
 groupFamily('cnotcat','CNOT with ancillas','bits');
 groupFamily('tofcat','Toffoli with ancillas','bits');
 
@@ -72,13 +72,14 @@ groupFamily('cvgaussian','Gaussian optics','cv','cvgaussian cvzxgaussian cvonemo
   'Allowing any nonzero global scalar also identifies diagrams that differ in magnitude.','#contrast/cvgaussian/cvzxgaussian');
 groupFamily('cvlagrangian','Symplectic diagrams','cv');
 groupFamily('cvdiscard','Symplectic discard','cv');
-groupFamily('cvqpath','QPath','cv','cvqpath','cvpaths');
+groupFamily('cvqpath','Path & QPath','cv','cvpaths cvqpath');
 groupFamily('cvzwlifting','Fock-space diagrams','cv','','cvzwlifting cvfockapplications',
   'These results do not establish unrestricted completeness for Fock-space diagrams.');
 
 const familyKey=key=>familyForRecord.get(key);
 const familyName=key=>circuitFamilies.get(familyKey(key))?.name;
-const familyResultsURL=(key,from='all',mode='')=>'#families/results/'+familyKey(key)+
+// A forest node can identify a particular presentation inside a shared family.
+const familyResultsURL=(key,from='all',mode='')=>'#families/results/'+(from==='forest'?key:familyKey(key))+
   (from==='all'&&!mode?'':'?from='+from+(mode?'&layout='+mode:''));
 function familyCount(id){
   const n=circuitFamilies.get(familyKey(id)).items.length;
@@ -90,7 +91,8 @@ function familyCount(id){
 const familyScope={
   cnotcat:['Partial affine isomorphisms','Nine laws present partial affine isomorphisms over 𝔽₂. Preparing and testing bits allows the input and output widths to differ.','Theorem C.27'],
   tofcat:['Partial bijections','Seventeen laws present partial bijections between bit registers. An ancilla test can fail on some inputs.','Theorem 10.6'],
-  iwama:['CNOT transformations','The rules transform any two equivalent circuits into one another in this CNOT-based model.'],
+  lafont:['Linear circuits · CX, SWAP','Six relations present GL(n, 𝔽₂) at every width. Lafont uses swap and crossed addition, equivalent to SWAP and CX.','Theorem 6 · Figure 15'],
+  iwama:['Boolean oracles · multiple controls','Complete transformations for the authors’ Boolean model. The companion DAC paper permits nonlinear operations such as z ↦ z ⊕ xy and requires clean workspace.'],
   comfort:['CNOT, H, √2 and computational ancillas','Translations in both directions relate real stabilizer circuits to the angle-free ZX-calculus.','Theorem 5.10'],
   selinger:['Adjacent CZ · 15 relations','Complete at all widths, including scalar equations.','Propositions 6.3 and 7.1'],
   stabilizer:['Adjacent CZ · 16 relations','Complete at all widths. Appendix A gives an alternative list.','Proposition 5.7'],
@@ -133,7 +135,8 @@ const familyScope={
   cvfinitephoton:['Finite sources and effects · LO𝒻ᵢ','Complete for exact Fock-space maps with finite-support sources and effects. Open modes have no fixed photon cutoff.'],
   cvlagrangian:['Symplectic algebra','Complete for affine Lagrangian relations, including the empty relation. Real phase spaces model continuous variables.'],
   cvdiscard:['Symplectic algebra with discard','Complete for affine coisotropic relations. In the linear fragment set affine labels to zero and omit the empty-relation scalar.'],
-  cvqpath:['Closed experiments','Complete for exact complex amplitudes of closed number-state experiments. Equality of probabilities alone is weaker.']
+  cvpaths:['Path · Mode matrices','Complete for equality of arbitrary complex matrices. Parallel composition is direct sum.','Proposition 2.4'],
+  cvqpath:['QPath · Closed experiments','Complete for exact complex amplitudes of closed number-state experiments. Equality of probabilities alone is weaker.']
 };
 const scopedFamilySource={
   isometries:['IQC','The isometry presentation uses initialisation and a block decomposition proof.','Theorem 4.13 · Figure 10'],
@@ -154,6 +157,13 @@ function familyEdition(key){
 }
 function familyEntry(group,key){
   const id=group.id;
+  // Only the extended signature matches the archived proof keyed by integral.
+  if(key==='integralBase')return {paper:'tofhad',href:'#fragment/integral',
+    label:'X, CX, CCX, K',claim:'These gates generate the finite Weyl group W(E₈). The relations in Figure 4 are complete.',
+    theorem:'Theorem 4.1 · Corollary 4.3',page:7};
+  if(key==='integral')return {paper:'equa',href:'#fragment/integral',
+    label:'X, CX, CCX, K, CCZ, NK',claim:'NK applies K when the third wire is 0. With r_K added, the equations present O₈(ℤ[1/2]).',
+    theorem:'§5.1 · Repair of Theorem 5.2',page:13};
   if(key==='orderedQ'||key==='orderedR'){
     const real=key==='orderedR';
     return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:'Complete and of minimum size at all widths for adjacent CZ gates with ordered wires.',theorem:'Proposition 3.2 · Theorem 5.3',href:'#compare/'+id+'?wires=ordered',action:'Compare'};
@@ -211,7 +221,8 @@ function familyRow(g,key){
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
     `<a class="fr-alt" href="${row.href}">${esc(row.action)} →</a>`:'';
   const widthSource=key==='tofhad'||key==='bscs'?'<small>'+refLink('equa',12,PAPERS.equa.short+' · Figure 6 ↗')+'</small>':'';
-  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proofStatus.mark(key,'complete',0,g.items.length>1)}${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}${widthSource}`;
+  const where=row.page?refLink(row.paper,row.page,row.theorem+' ↗'):esc(row.theorem||'');
+  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proofStatus.mark(key,'complete',0,g.items.length>1)}${where?'<small>'+where+'</small>':''}${widthSource}`;
   if(g.items.length===1)return `<section class="fr-single">
     <h2>${label}</h2><p>${esc(row.claim)}</p>
     <div class="fr-source">${source}${extra}</div></section>`;
@@ -241,7 +252,10 @@ function familyLanding(id){
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
   const introSource=id==='exactqc'?refLink('minimal',8,'Theorem 4.5 ↗'):
     id==='ct'||id==='cs'?refLink('equa',12,'Figure 6 ↗'):'';
-  const rows=g.items.map(key=>familyRow(g,key)).join('');
+  // Put the clicked result first without changing the order for other visitors.
+  const selected=forestLink?.result;
+  const items=g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
+  const rows=items.map(key=>familyRow(g,key)).join('');
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
     <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
@@ -251,6 +265,7 @@ function familyLanding(id){
     ${g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
       <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
+    ${id==='integral'?sourceDisclosure(id):''}
     ${g.compare&&g.items.length>1?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
   </article>`;
 }

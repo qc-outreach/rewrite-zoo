@@ -8,10 +8,10 @@ const classicalTree = {
   guide: 'A permutation acts on every input and preserves width. A test can fail, so two partial maps must agree on which inputs succeed as well as on their outputs. The two routes to Toffoli with ancillas give the same map on every CNOT circuit.',
   nodes: {
     linear: {
-      name: 'Linear circuits', sub: 'CX, SWAP', status: 'All widths', family: 'iwama',
+      name: 'Linear circuits', sub: 'CX, SWAP', status: 'All widths', family: 'lafont',
       info: 'CX sends (a, b) to (a, a ⊕ b). Together with wire swaps it generates every invertible linear map x ↦ Ax over the binary field. Each map fixes the all-zero string.',
-      result: 'Lafont’s linear rules reduce circuits with the same invertible matrix to a common normal form. Blake uses this result in Appendix C.2. Here the field has two elements and the translation is zero.',
-      refs: ['affine']
+      result: 'Lafont, Theorem 6. Swap and crossed addition generate the same circuits as SWAP and CX. Six relations give a complete presentation of GL(n, 𝔽₂). Blake uses this normal form in Appendix C.2.',
+      refs: ['lafont', 'affine']
     },
     rev: {
       name: 'Reversible gates', sub: 'X, CX, CCX', status: '1–4 bits', family: 'rev',
@@ -32,7 +32,7 @@ const classicalTree = {
       refs: ['cnotcat']
     },
     tof: {
-      name: 'Toffoli + ancillas', sub: 'Partial bijections', status: 'All bit registers', family: 'tofcat',
+      name: 'Toffoli + ancillas', sub: 'CCX, prep, test', status: 'All bit registers', family: 'tofcat',
       info: 'CCX, wire swaps, preparation of 1 and testing for 1 can express any bijection between subsets of two bit registers. The subsets need not be affine.',
       result: 'Cockett and Comfort, Theorem 10.6. The seventeen laws of Figure 2 are complete for equality of these partial bijections, including their domains of definition.',
       refs: ['tofcat']

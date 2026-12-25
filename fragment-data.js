@@ -67,9 +67,9 @@ const FRAGMENTS = {
     name:'Integral', gates:'X, CX, CCX, H ⊗ H', kind:'matrix',
     group:'Oₙ(𝔻)', generators:'(−1)[a], X[a,b], (H ⊗ H)[a,b,c,d]',
     status:'k = 3 only', href:'#fragment/integral',
-    circuit:'EquaCert checks the three-qubit presentation with paired Hadamards and r_K. Figure 6 skips widths one and two and lists four or more qubits as open.',
+    circuit:'On three qubits X, CX, CCX and K = H ⊗ H generate the finite group W(E₈). Adding CCZ and a negatively controlled K gives O₈(ℤ[1/2]). EquaCert checks this extended presentation with r_K.',
     matrix:'EquaCert checks a presentation of the orthogonal group over the dyadic fractions at every dimension n.',
-    note:'The generator K = H ⊗ H applies Hadamards in pairs. Relation r_K splits K into two copies controlled on opposite values of the third wire.'
+    note:'In the extended language, r_K splits K into two copies controlled on opposite values of the third wire. Figure 6 leaves widths one and two untreated and lists four or more as open.'
   },
   fullreal: {
     name:'Real', gates:'H, Z, CZ, CCZ, CH', kind:'matrix',

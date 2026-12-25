@@ -32,9 +32,9 @@ const opticsTree={
       refs:['cvlofi']
     },
     path:{
-      name:'Path',sub:'Weighted paths',status:'All mode matrices',family:'cvqpath',
+      name:'Path',sub:'Weighted paths',status:'All mode matrices',family:'cvpaths',
       info:'Splits, merges and complex weights describe mode matrices. Each entry is the sum over paths from one input to one output of the product of their weights. The matrix need not be unitary.',
-      result:'De Felice and Coecke, Proposition 2.4. The Path axioms are complete for equality of complex matrices with direct sum as parallel composition. The linked family also covers QPath.',
+      result:'De Felice and Coecke, Proposition 2.4. The Path axioms are complete for equality of complex matrices with direct sum as parallel composition.',
       refs:['cvpath']
     },
     qpath:{
@@ -49,8 +49,8 @@ const opticsTree={
       why:'LOᵥ adds polarisation gates, vacuum preparation and vacuum detection. The original polarisation-preserving network acts by the same U on each polarisation, giving U ⊕ U in a basis grouped by polarisation. A structural swap can be implemented with a beam splitter and phases. See Clément et al., §§2 and 4, and Heurtel, Figure 3.',
       refs:['cvlov','cvlofi']},
     {from:'vacuum',to:'gaussian',label:'2 modes/port',type:'encoding',
-      why:'Booth, Carette and Comfort, §5.6, encode the two polarisations at each port as two modes. A vacuum boundary becomes a pair of vacuum boundaries. This embeds LOᵥ in GSA⁺. General Gaussian relations ignore overall nonzero scalars.',
-      refs:['cvgauss','cvlov']},
+      why:'Represent the two polarisations at each port by two modes. A vacuum boundary becomes two vacuum boundaries. An optical phase shift rotates the phase plane of each mode. Gaussian relations ignore overall nonzero scalars.',
+      correction:opticalPhaseNote, refs:['cvgauss','cvlov']},
     {from:'passive',to:'finite',label:'Fock lift',type:'encoding',
       why:'Keep the interferometer and let it act on every photon-number sector. On k photons the action is the k-th symmetric power of U, recovering U at k = 1. LOfi also allows finite-support sources and effects. See Heurtel, Definitions 22 and 26.',
       refs:['cvlofi']},

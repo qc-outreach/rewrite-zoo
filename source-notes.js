@@ -1,6 +1,12 @@
 'use strict';
 // A theorem's preconditions and corrected equations belong in the result itself.
 // Only provenance, counterexamples and explanations belong in these disclosures.
+const opticalPhaseNote = {
+  label: "§5.6 · Optical phase shift",
+  issue: "The phase shifter in §5.6 is drawn as a white spider labelled (0, φI₂). Under the paper’s symplectic convention this acts as a shear, which remains nontrivial at φ = 2π.",
+  basis: "In LOᵥ the phase factor is exp(iφ), so a full turn must act as the identity. Use a phase-space rotation on each polarisation mode. The two-mode encoding of each port is unchanged.",
+  links: [["https://arxiv.org/pdf/2403.10479#page=16", "Booth et al. · §5.6"], ["https://arxiv.org/pdf/2403.10479#page=7", "Symplectic phases"], ["https://arxiv.org/pdf/2204.11787#page=5", "Clément et al. · Table 1"]],
+};
 const sourceNotes = {
   qubit: {summary:"Correction notes", entries:[
     {
@@ -62,7 +68,7 @@ const sourceNotes = {
     {
       label: "r_K · Splitting a Hadamard pair",
       issue: "Theorem 5.2 of Amy, Ross and Wesley uses Figures 4 and 7. Their equation r_K in §5.5 was omitted from that list.",
-      basis: "The two complementary controlled operations apply H ⊗ H on disjoint halves of the basis. Together they act on every basis vector. EquaCert exhibits a model of the other relations in which r_K fails, so the paired-Hadamard presentation includes it explicitly.",
+      basis: "The two controlled gates apply K = H ⊗ H on complementary halves of the basis. EquaCert shows that the other relations do not imply r_K. The repair concerns the extended generators of O₈(ℤ[1/2]), which include CCZ and a negatively controlled K. The earlier W(E₈) presentation in §4 is unaffected.",
       links: [["https://arxiv.org/pdf/2407.11152#page=12", "Amy, Ross and Wesley · §5.5–5.6"], ["https://arxiv.org/pdf/2612.27300#page=13", "EquaCert · §5.1"], ["https://arxiv.org/pdf/2612.27300#page=24", "Separating model"]],
     },
   ]},
@@ -483,6 +489,7 @@ const sourceNotes = {
     },
   ]},
   cvgaussian: {summary:"Correction notes", entries:[
+    opticalPhaseNote,
     {
       label: "Row 1 · Vacuum rotation",
       issue: "Definition 37 shows three spiders. With the signs in Theorem 8, their composite at θ = π/2 sends (i,1) to (3−2i,i−2), outside z = ix. Lemma 47 draws an additional white spider.",

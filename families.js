@@ -21,6 +21,7 @@ function familyDetail(id){
     <div class="fr-source"><a href="#papers/equa">${esc(PAPERS.equa.short)} (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
     <p><strong>Gates</strong> ${esc(f.gates)}</p>
     <h2>Circuit completeness</h2><p>${esc(f.circuit)}${Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id):''}</p><p>${esc(f.note)}</p>
+    ${id==='integral'?sourceDisclosure(id):''}
     ${result?'<div class="refs">'+result+'</div>':''}
     ${f.group?`<h2>Matrix presentation</h2>
       <p><strong>${esc(f.group)}</strong> ${esc(f.matrix)}</p>

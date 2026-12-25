@@ -349,7 +349,7 @@ const editionNotes = {
   dyadic:['Theorem 1.1','For k ≥ 2 the minimum is k + 4 equations at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
   dyadicx:['Theorem 1.1','With X and the scalar exp(2πi/2ᵏ) the minimum is k + 8 equations for k ≥ 2 at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
   iwama:['Paper','The transformations connect equivalent circuits in the authors’ Boolean model.','In the companion DAC paper a gate flips its target when all selected controls are 1. The circuit maps y to y ⊕ f(x), restores x and returns each zero-initialised auxiliary bit to zero.'],
-  lafont:['Theorems 5 and 7','These presentations derive equality of linear maps over the two-element field. Input and output widths may differ.','Theorem 5 uses exchange, copy, deletion, addition and zero. Theorem 7 uses exchange, controlled addition, deletion and zero.'],
+  lafont:['Theorem 6 · Figure 15','Six relations present invertible linear maps over 𝔽₂ at every width. Swap and crossed addition generate the same maps as SWAP and CX.','Theorems 5 and 7 also cover linear maps between different widths. Theorem 5 uses exchange, copy, deletion, addition and zero. Theorem 7 uses exchange, crossed addition, deletion and zero.'],
   comfort:['Theorem 5.10','The circuit category with H, CNOT, scalar √2, |1⟩ and ⟨1| is isomorphic as a dagger symmetric monoidal category to the angle-free ZX-calculus for real stabilizers.']
 };
 const discreteResults={

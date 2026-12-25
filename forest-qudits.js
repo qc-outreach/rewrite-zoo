@@ -3,42 +3,42 @@
 // Reference keys are from PAPERS. The arrows compare expressiveness, not axiom sets.
 const quditTree = {
   title: 'Qudit circuits',
-  scope: 'Fix a prime p ≥ 5. For p = 3, omit the cubic branch.',
+  scope: 'Follow the arrows at d = p, an odd prime. For p = 3, skip the cubic branch.',
   reading: 'Keep width and dimension fixed. Compare unitaries exactly, including global phase.',
   guide: 'Each phase family keeps the affine gates and all lower degrees. On a basis label j, the phase is a power of ω = exp(2πi/p). The two branches add different capabilities. A Fourier gate creates superpositions. A cubic phase keeps basis states separate but can leave the Clifford group. At the top, both languages have exact implementations using value controls. No extra wires are needed. Completeness refers to each cited rule set separately.',
   nodes: {
     affine: {
-      name: 'Affine', sub: 'X, CX, M(a)', status: 'All widths · prime p', family: 'affine0',
+      name: 'Affine', sub: 'X, CX, M(a) · prime p', status: 'All widths · prime p', family: 'affine0',
       info: 'Over the prime field, X adds 1, CX adds the control to the target, and M(a) multiplies a label by a nonzero a. Together they generate exactly the invertible affine maps x ↦ Ax + b.',
       result: 'Blake, Theorem 1. Eight equation schemes suffice for affine circuits at every width in each prime dimension, including p = 2. Wire permutations are structural.',
       refs: ['affine']
     },
     linear: {
-      name: 'Linear phases', sub: 'Affine + ω, Z', status: 'All widths · prime p', family: 'affine',
+      name: 'Linear phases', sub: 'Affine + ω, Z · prime p', status: 'All widths · prime p', family: 'affine',
       info: 'A basis input x acquires a phase ω raised to a linear function of x plus a constant. The output label is still an invertible affine function of x.',
       result: 'Blake, Theorem 2. Five additional schemes extend the affine rules to linear phases for every prime p. A scalar phase is retained even on a circuit with no wires.',
       refs: ['affine']
     },
     quadratic: {
-      name: 'Quadratic phases', sub: 'Linear phases + S', status: 'All widths · odd p', family: 'affine',
+      name: 'Quadratic phases', sub: 'Linear phases + S · odd p', status: 'All widths · odd p', family: 'affquadratic',
       info: 'S has exponent j(j − 1)/2. Evaluating it on a sum of two labels and cancelling their separate phases gives the product exponent xy. This implements CZ using affine gates and S.',
       result: 'Blake, Theorem 2. Seven further schemes give completeness through degree two for every odd prime. The factor 2 must be invertible in the field.',
       refs: ['affine']
     },
     cubic: {
-      name: 'Cubic phases', sub: 'Quadratic phases + T', status: 'All widths · p ≥ 5', family: 'affine',
+      name: 'Cubic phases', sub: 'Quadratic phases + T · p ≥ 5', status: 'All widths · p ≥ 5', family: 'affcubic',
       info: 'T has exponent j(j − 1)(j − 2)/6. Here T conjugates X to XS, which is not a Pauli. Conversely, these circuits send each basis input to a single basis output up to phase, so they cannot realise a Fourier gate.',
       result: 'Blake, Theorem 2. Twelve further schemes cover degree at most three at every width for primes p > 3. This T is undefined at p = 3 because 6 has no inverse in that field.',
       refs: ['affine']
     },
     clifford: {
-      name: 'Qudit Clifford', sub: '−ω, H, S, CZ', status: 'All widths · odd p', family: 'prime',
+      name: 'Odd-prime Clifford', sub: '−ω, H, S, CZ', status: 'All widths', family: 'prime',
       info: 'H is the positive Fourier transform scaled by exp(−iπ(p − 1)/4). S has the same exponent as on the quadratic branch. CZ contributes the phase ω raised to the product of its two inputs.',
       result: 'Bian et al., Theorem 4.10. Sixteen equations on at most three wires suffice at all widths for every odd prime, including 3. The scalar −ω in Figure 1 has order 2p. Other qutrit presentations may choose a different scalar group.',
       refs: ['prime']
     },
     universal: {
-      name: 'Value controls', sub: 'All unitaries', status: 'All widths · d ≥ 2', family: 'polycontrol',
+      name: 'Value controls', sub: 'All unitaries · d ≥ 2', status: 'All widths · d ≥ 2', family: 'polycontrol',
       info: 'Cₖ(f) runs f when the control has value k. θ denotes an arbitrary scalar phase angle. Hᵣ is a Hadamard on levels r and r + 1. Its n-wire circuits realise every unitary on n qudits.',
       result: 'Blake, Proposition 2.10 and Theorem 4.17. The language is universal and its equations are complete for exact unitary equality in every fixed dimension d ≥ 2. Both incoming arrows take d = p.',
       refs: ['poly']
