@@ -107,7 +107,7 @@ function catalogueTable(sets){
       s.paper==='dyadic'?(s.id==='dyadic'?'k + 4':'k + 8'):'Not listed')+'</td><td>'+
       ext(s.kind==='legacy'?pdf(s):pageURL(s.paper,s.page||s.topic?.page),esc(source(s)))+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function catalogueRules(s,rows,gallery=false){
+function catalogueRules(s,rows,gallery=false,caption=''){
   const cards=rows.map(r=>{
     if(s.kind==='legacy')return ruleCard(s,r);
     const index=Number(r[0])-1;
@@ -115,9 +115,9 @@ function catalogueRules(s,rows,gallery=false){
     return '<a class="card small '+s.id+'" href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.name,r)+
       '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
   });
-  const heading='<h3><a href="'+s.href+'">'+esc(s.name)+'</a> <span>'+esc(source(s))+'</span></h3>';
+  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+esc(caption||source(s))+'</span></h3>';
   if(gallery){
-    const toggle=cards.length>3?`<button class="textbtn rules-toggle" aria-expanded="true" aria-controls="rules-${s.id}">
+    const toggle=cards.length>3?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
       <span>Show fewer</span><span>Show ${cards.length-3} more</span></button>`:'';
     return `<section class="group"><div class="rules-group-title">${heading}${toggle}</div>
       <div class="grid" id="rules-${s.id}">${cards.join('')}</div></section>`;

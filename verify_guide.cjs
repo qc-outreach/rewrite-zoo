@@ -78,14 +78,29 @@ noCarousel('#explore/search');
 navigate('#home');assert(!$('#hero').hidden);
 noCarousel('#families/tree');
 // The original gallery uses live counts, filters, and every current diagram.
-const gallery=navigate('#rules');
+const directory=navigate('#rules');
+assert(directory.includes('href="#rules/all"')&&directory.includes('href="#rule/real/CZr"'));
+assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
+$('#rf-topic').value='clifford';$('#rf-topic').onchange();
+assert.equal($('#rf-count').textContent,'4');
+$('#rf-query').value='Makary';$('#rf-query').oninput();
+assert.equal($('#rf-count').textContent,'2');
+assert.equal(location.hash,'#rules?topic=clifford&search=Makary');
+const filtered=$('#rf-index-list').innerHTML;
+navigate('#rules/qubit');
+navigate('#rules?topic=clifford&search=Makary');
+assert.equal($('#rf-index-list').innerHTML,filtered);
+navigate('#rules?q=CNOT');
+assert.equal(location.hash,'#rules/all?q=CNOT');
+assert($('#results').innerHTML.includes('#rule/real/CZr'));
+const gallery=navigate('#rules/all');
 assert($('#hero').hidden);
 assert(gallery.includes('class="rules-gallery"')&&gallery.includes(branchCards()));
-assert(gallery.includes('href="#rule/real/CZr"')&&gallery.includes(coverageGuide()));
+assert(gallery.includes('href="#rules"')&&gallery.includes(coverageGuide()));
 assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
-assert(gallery.includes(catalogueStats())&&gallery.includes('Illustrated rules'));
+assert(gallery.includes('All diagrams')&&gallery.includes('Illustrated rules'));
 const cards=$('#results').innerHTML;
 assert.equal(cards.split('class="card small ').length-1,catalogueRowCount);
 assert.equal(cards.split('class="grid"').length-1,catalogueEntries.filter(s=>s.rows.length).length);
@@ -106,7 +121,7 @@ navigate(bookmarked+'&coverage=Partially+illustrated');
 assert.equal(location.hash,bookmarked);
 assert.equal($('#mobile span').textContent,'Filters (1)');
 assert.equal($('#results').innerHTML,matches);
-navigate('#rules');
+navigate('#rules/all');
 assert.equal($('#results').innerHTML,cards);
 // Each former example still opens from its original Rules catalogue card.
 for(const path of ['real/CZr','rev/R3','prime/C11','ct/CSH','qutrit/KC','qubit/CPh']){
@@ -118,7 +133,7 @@ for(const path of ['real/CZr','rev/R3','prime/C11','ct/CSH','qutrit/KC','qubit/C
   assert(modal.open&&modal.innerHTML.includes(esc(row[1])),href);
   assert(modal.innerHTML.includes(equation(id,row)),href);
   closeRule();
-  assert.equal(location.hash,'#rules');
+  assert.equal(location.hash,'#rules/all');
 }
 const data=createGuideData(), seen=new Set(), presentations=new Set(), diagrams=new Set();
 for(const topic of new Set(Object.values(data).map(d=>d.topic))){
@@ -194,8 +209,9 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       location.hash=hash;route();
       assert.equal(location.hash,'#rules');
       assert.equal(current,'rules');
-      assert.equal(el.innerHTML.includes('class="rules-gallery"'),hasGuide);
-      assert($('#results').innerHTML.includes('#rule/'));
+      assert.equal(el.innerHTML.includes('rules-gallery rf-index'),hasGuide);
+      if(hasGuide)assert($('#rf-index-list').innerHTML.includes('#rules/qubit'));
+      else assert($('#results').innerHTML.includes('#rule/'));
     }
   `,site);
 }

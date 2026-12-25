@@ -111,6 +111,51 @@ for(const [term,href] of [['Toffoli-Hadamard','#presentation/tofhad'],['Real Cli
   assert($('#results').innerHTML.includes(href),term);
 }
 location.hash='#rules';route();
+const directory=$('#rf-index-list').innerHTML;
+valid(directory,'families');
+const grouped=new Set();
+let diagramTotal=0;
+assert.equal(directory.split('class="rf-card"').length-1,ruleFamilies.byId.size);
+assert.deepEqual([...ruleFamilies.byId.values()].filter(g=>g.key==='clifford').map(g=>g.id),['qubit','real','qutrit','prime']);
+for(const g of ruleFamilies.byId.values()){
+  assert(g.name&&g.sets.length,g.id);
+  location.hash='#rules/'+g.id;
+  assert.equal(directory.split('href="'+location.hash+'"').length,2,g.id);
+  route();
+  const page=el.innerHTML, primary=page.split('class="rf-complete"')[1].split('</table>')[0];
+  valid(page,g.id);
+  assert(page.includes('<h1>'+esc(g.name)+'</h1>')&&page.includes('href="#rules/all"'),g.id);
+  assert(primary.includes('<h2>Completeness</h2>')&&primary.includes('class="rf-view"'),g.id);
+  assert(!primary.includes('Minimality'),g.id);
+  if(page.includes('<h3>Minimality</h3>'))assert(page.indexOf('<h3>Minimality</h3>')>page.indexOf('</table>'),g.id);
+  for(const s of g.sets){
+    assert(!grouped.has(s.id)&&ruleScopes[s.id],s.id);
+    grouped.add(s.id);
+    const target='href="'+s.href+'"';
+    assert(page.includes(target),s.id);
+    assert(page.includes('href="#papers/'+s.paper+'/'+s.id+'"'),s.id);
+    if(s.rows.length>3)assert(page.includes('aria-expanded="false" aria-controls="rules-'+s.id+'"'),s.id);
+    if(['partial','context'].includes(s.topic?.status)){
+      assert(!primary.includes(target)&&page.split('class="rf-related"')[1].includes(target),s.id);
+    }
+    for(const row of s.rows)assert(page.includes('href="'+catalogueLink(s,row)+'"'),s.id+' '+row[0]);
+  }
+  assert.equal(page.split('class="card small ').length-1,g.diagrams,g.id);
+  diagramTotal+=g.diagrams;
+}
+assert.equal(grouped.size,catalogueEntries.length);
+assert.equal(diagramTotal,catalogueRowCount);
+for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit',real:'stabilizer real makreal',
+  qutrit:'li qutrit',prime:'prime',cxr:'dyadic',cnot:'acr cnot dyadicx'})){
+  assert.deepEqual(ruleFamilies.byId.get(id).sets.map(s=>s.id),ids.split(' '));
+}
+location.hash='#rules/qutrit';route();
+assert(el.innerHTML.includes('any number of qutrits')&&el.innerHTML.includes('one and two qutrits'));
+location.hash='#rules/qubit';route();
+assert(el.innerHTML.includes('eight rules are independent')&&el.innerHTML.includes('Seven rules are necessary'));
+assert(el.innerHTML.includes('Adjacent CZ')&&el.innerHTML.includes('Structural swaps'));
+console.log(ruleFamilies.byId.size,'families, one home per presentation, scoped results and',diagramTotal,'diagrams passed.');
+location.hash='#rules/all';route();
 const gallery=$('#results').innerHTML;
 valid(gallery,'gallery');
 for(const href of links)assert(gallery.includes('href="'+href+'"'),href);

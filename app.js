@@ -80,19 +80,14 @@ function reset(){
   filters=emptyFilters(); query='';
 }
 function rulesBanner(){
-  const cnot=getRule(getSet('real'),'CZr');
-  return `<div class="rules-banner"><div class="wrap rules-intro">
-    <div>
-      <h1>Quantum Circuit Rewrite Zoo</h1>
-      <p>Explore circuit equations, compare completeness and minimality results, and find the source of each rule.</p>
-      <div class="rules-stats">${catalogueStats()}</div>
-      <div class="rules-actions">
-        <a class="btn primary" href="#map">Explore the landscape <span aria-hidden="true">→</span></a>
-        <a class="btn" href="#sets">Browse rule sets</a>
-      </div>
-    </div>
-    <a class="rules-example" href="#rule/real/CZr" aria-label="Explore the CNOT reversal rule">${equation('real',cnot,'hero')}</a>
+  return `<div class="rules-banner"><div class="wrap rf-title">
+    <div><a class="rf-back" href="#rules">← Circuit families</a><h1>All diagrams</h1></div>
+    <a class="btn" href="#sets">Rule set index →</a>
   </div></div>`;
+}
+function toggleRules(e){
+  const toggle=e.target.closest('.rules-toggle');
+  if(toggle)toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
 }
 function controls(){
   const rules=current==='rules';
@@ -125,7 +120,7 @@ function controls(){
     </div>
   </article>`:`<article class="sub catalogue browse-rules">
     <div class="research-title"><h1>${rules?'Rules':'Rule sets'}</h1>
-      <a href="${rules?'#sets':'#rules'}">${rules?'Browse rule sets':'Individual rules'} →</a>
+      <a href="${rules?'#sets':hasGuide?'#rules/all':'#rules'}">${rules?'Browse rule sets':'Individual rules'} →</a>
     </div>
     ${toolbar}
     ${sidebar}
@@ -133,10 +128,7 @@ function controls(){
     <div class="catalogue-meta">${total}${coverageGuide()}</div>
     <div id="results"></div>
   </article>`;
-  if(gallery)$('#results').onclick=e=>{
-    const toggle=e.target.closest('.rules-toggle');
-    if(toggle)toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
-  };
+  if(gallery)$('#results').onclick=toggleRules;
   const search = $('input[type=search]');
   const hint = () => {
     search.placeholder = search.clientWidth < 300 ? 'Search the Zoo…' : 'Search by circuit, gate, rule or author…';
@@ -160,7 +152,10 @@ function results(){
   if(query)opts.set('q',query);
   if(mode==='table'&&current==='sets')opts.set('view','table');
   for(const key of Object.keys(attrs))for(const value of filters[key])opts.append(key,value);
-  if(current==='sets'||current==='rules'){saveHash(current,opts);listHash=lastPage}
+  if(current==='sets'||current==='rules'){
+    saveHash(current==='rules'&&hasGuide?'rules/all':current,opts);
+    listHash=lastPage;
+  }
   const hits=[], words=norm(query.trim()).split(/\s+/);
   const isRules=current==='rules';
   for(const s of catalogueEntries){
@@ -321,22 +316,31 @@ function route(){
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
   const fromList=['sets','rules'].includes(current);
-  if(fromList&&['set','presentation','theory'].includes(page))scrollTop=window.scrollY;
-  const restore=['set','presentation','theory'].includes(current)&&page===lastList&&location.hash===listHash;
+  if(fromList&&['set','presentation','theory','papers'].includes(page))scrollTop=window.scrollY;
+  const restore=['set','presentation','theory','papers'].includes(current)&&page===lastList&&location.hash===listHash;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
   const section=hasGuide && page==='families' && id==='tree' ? 'families/tree'
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
-    const active=hasGuide&&page==='map'
+    const active=hasGuide&&page==='rules'
+      ? a.hash===(id==='all'&&!a.closest('.zg-links')?'#rules/all':'#rules')
+      : hasGuide&&page==='map'
       ? a.hash===(id==='papers'||a.closest('.zg-links')?'#map/papers':'#map')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
   window.onresize=null;
-  if(page==='sets'||page==='rules'){
+  if(page==='rules'&&hasGuide&&!ruleFamilies.isGallery(id,hashParams())){
+    const view=ruleFamilies.render(id,previousHash);
+    titles.rules=view.title;
+    atTarget=view.restored;
+    lastList=page;listHash=lastPage;
+  }
+  else if(page==='sets'||page==='rules'){
+    if(page==='rules')titles.rules='All diagrams | Rules';
     const p=hashParams();
     reset();
     query=p.get('q')||'';
