@@ -7,6 +7,7 @@ const parts=new Map(), get=key=>{
   return parts.get(key);
 };
 const ctx=vm.createContext({assert,console,URLSearchParams,lastPage:'',location:{hash:''},el:get('#page'),$:get,
+  ext:(url,label)=>'<a href="'+url+'">'+label+'</a>',
   norm:s=>s.toLowerCase(),icon:()=>'',history:{replaceState(a,b,value){ctx.location.hash=value}}});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
@@ -14,6 +15,31 @@ for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
 vm.runInContext(`
 const {forms,classes,topics}=normalData;
 const sources=new Set();
+const formById=id=>forms.find(f=>f.id===id);
+const depth=formById('t-depth');
+const paperById=id=>PAPERS[depth.refs.find(r=>PAPERS[r.key].id===id).key];
+assert.match(paperById('1308.4134').scope,/T-count/);
+assert.doesNotMatch(paperById('1308.4134').scope,/T-depth/);
+assert.match(paperById('1903.12456').scope,/clean ancillas/);
+assert.match(formById('dyadic').guarantee,/min[(]n, k[)]/);
+assert.equal(formById('dyadic').word,'D₁ D₂ [k≥3 D₃ ] A Xᵃ@1|Xᵇ@2|Xᶜ@3 #ζᵐ');
+assert(formById('genpzx').word.endsWith(' #ω₈ᵏ'));
+assert.equal(formById('cs-two').word,'C R₁ R₂ … Rₖ');
+function checkCorrection(f,html){
+  const count=({photon:3,matchgate:1})[f.id]||0;
+  const start='<details class="source-notes" data-note-for="nf-'+f.id+'"><summary>Correction notes</summary>';
+  assert.equal(html.split(start).length,count?2:1,f.id);
+  if(!count)return;
+  const block=html.split(start)[1].split('</details>')[0];
+  const notes=normalData.corrections[f.id].entries;
+  assert.equal(notes.length,count);
+  for(const entry of notes){
+    assert(entry.links.length>=2);
+    for(const text of [entry.label,entry.issue,entry.basis])assert(block.includes(esc(text)));
+    for(const [url] of entry.links)assert(block.includes(url)&&url.startsWith('https://'));
+  }
+}
+
 assert.equal(new Set(forms.map(f=>f.id)).size,forms.length);
 const list=$('#nf-list');
 const ids=()=>Array.from(list.innerHTML.matchAll(/data-form="([^"]+)"/g),m=>m[1]);
@@ -131,6 +157,8 @@ for(const f of forms){
   assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(url));
   assert($('.nf-detail').innerHTML.includes(esc(f.legend))&&$('.nf-detail').innerHTML.includes(esc(f.purpose)));
   assert($('.nf-detail').innerHTML.includes(normalCircuit(f,true)));
+  checkCorrection(f,list.innerHTML);
+  checkCorrection(f,$('.nf-detail').innerHTML);
   $('button').onclick();assert(!$('.nf-detail').open);
 }
 location.hash='#normal-forms/optimisation?q=Matsumoto';

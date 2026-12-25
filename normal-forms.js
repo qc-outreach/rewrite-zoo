@@ -46,6 +46,8 @@ const normalForms=(()=>{
       `<a href="${permanent(f)}">Normal form · ${esc(f.name)}</a>`).join('');
   }
   const heading=`<div class="nf-head nf-grid" aria-hidden="true"><div>Normal form</div><div>Purpose</div><div>Guarantees</div><div>Reference</div></div>`;
+  const correction=f=>normalData.corrections[f.id]
+    ?sourceDisclosure('nf-'+f.id,normalData.corrections[f.id]):'';
   const rowCache=new Map(),index=new Map();
   function matches(f,terms){
     if(!terms.length)return true;
@@ -70,6 +72,7 @@ const normalForms=(()=>{
       <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span></p>
       <p class="nf-guarantee"><b>Guarantees</b>${esc(f.guarantee)}</p>
       <div class="nf-refs">${f.refs.map(cite).join('')}</div>
+      ${correction(f)}
     </article>`;
     rowCache.set(f,markup);
     return markup;
@@ -180,6 +183,7 @@ const normalForms=(()=>{
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
         <figure>${normalCircuit(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>Guarantees</b>${esc(f.guarantee)}</p>
+        ${correction(f)}
         <div class="nf-modal-foot">${f.refs.map(cite).join('')}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
       zoom.querySelector('button').onclick=()=>zoom.close();
       zoom.querySelector('.nf-perma').onclick=()=>zoom.close();

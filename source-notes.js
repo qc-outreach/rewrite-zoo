@@ -604,8 +604,7 @@ const sourceNotes = {
   ]},
 };
 
-function sourceDisclosure(id){
-  const record=sourceNotes[id];
+function sourceDisclosure(id,record=sourceNotes[id]){
   if(!record)return '';
   const body=record.entries.map(({label,issue,basis,links})=>
     '<article><strong>'+esc(label)+'</strong><p>'+esc(issue)+'</p><p>'+esc(basis)+'</p>'+
