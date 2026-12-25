@@ -19,6 +19,17 @@ for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
 vm.runInContext(String.raw`
 const valid=(html,id)=>assert(!/undefined|NaN|\[object Object\]/.test(html),id);
 assert.equal(catalogueEntries.length,byPresentation.size);
+// The inventory includes inherited axioms and, where stated, derived examples.
+assert.equal(ruleInventories.size,29);
+for(const [id,entry] of ruleInventories){
+  const set=byPresentation.get(id);
+  assert(entry.source&&Number.isInteger(entry.expected),id);
+  assert.equal(set.rows.length,entry.expected,id);
+  assert.equal(set.coverage,'Fully illustrated',id);
+}
+const repaired=byPresentation.get('tofhad');
+assert.equal(repaired.rows.length,73);
+assert.equal(repaired.coverage,'Fully illustrated');
 const links=new Set();
 for(const s of catalogueEntries){
   assert(paperKey(s.paper),s.id);
@@ -47,15 +58,34 @@ for(const s of catalogueEntries){
       assert(paint==='none'||paint==='#163f40',href);
     }
     // Wire segments must not cross a hollow gate, even with no background.
-    const lines=Array.from(svg.matchAll(/<path d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)"/g),m=>m.slice(1).map(Number));
-    for(const rect of svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*>/g)){
-      assert(rect[0].includes('fill="none"'),href);
-      const [x,y,w,h]=rect.slice(1).map(Number);
-      for(const [a,b,c,d] of lines){
-        if(a===c&&a>x&&a<x+w)assert(Math.max(b,d)<=y||Math.min(b,d)>=y+h,href);
-        if(b===d&&b>y&&b<y+h)assert(Math.max(a,c)<=x||Math.min(a,c)>=x+w,href);
+    // Term trees have an independent local coordinate system on each side.
+    const panels=[...svg.matchAll(/<g transform="translate\([^"]+\)">(.*?)<\/g>/g)];
+    for(const panel of panels.length?panels.map(m=>m[1]):[svg]){
+      const lines=Array.from(panel.matchAll(/<path d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)"/g),m=>m.slice(1).map(Number));
+      for(const rect of panel.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*>/g)){
+        assert(rect[0].includes('fill="none"'),href);
+        const [x,y,w,h]=rect.slice(1).map(Number);
+        for(const [a,b,c,d] of lines){
+          if(a===c&&a>x&&a<x+w)assert(Math.max(b,d)<=y||Math.min(b,d)>=y+h,href);
+          if(b===d&&b>y&&b<y+h)assert(Math.max(a,c)<=x||Math.min(a,c)>=x+w,href);
+        }
       }
     }
+    // The first and last operation on a lane determine whether that lane
+    // meets the external boundary. A merge can precede a split on one lane.
+    function ports(word){
+      const shape=layout(word,s.id,r[2]);
+      let inputs=0,outputs=0;
+      for(let lane=0;lane<r[2];lane++){
+        if(shape.hidden.has(lane)||shape.loops.has(lane))continue;
+        const ops=shape.cols.flatMap(col=>col.items.filter(g=>g.wires.includes(lane)));
+        const first=ops[0],last=ops.at(-1);
+        if(first?.type!=='state'&&!(first?.type==='divide'&&first.wires[0]!==lane))inputs++;
+        if(last?.type!=='effect'&&!(last?.type==='merge'&&last.wires[0]!==lane))outputs++;
+      }
+      return [inputs,outputs];
+    }
+    if(ruleInventories.has(s.id))assert.deepEqual(ports(r[3]),ports(r[4]),href);
     for(const word of [r[3],r[4]]){
       const shape=layout(word,s.id,r[2]);
       for(const i of [...shape.hidden,...shape.loops])assert(i>=0&&i<r[2],href);
@@ -93,7 +123,7 @@ console.log(catalogueEntries.length,'catalogue entries,',links.size,'diagram lin
 for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverage===c).length);
 `,sandbox);
 if(process.argv.includes('--finite')){
-  const data=vm.runInContext('JSON.stringify(moreSets)',sandbox);
+  const data=vm.runInContext(`JSON.stringify([...moreSets,{id:'realch',rules:byPresentation.get('realch').rows,expansions:{'−I@01234':'CCCZ0123'}}])`,sandbox);
   // Cross-check qubit instances against the existing independent simulator.
   const source=`
 import sys,json,re,verify_rules
@@ -101,6 +131,7 @@ checked=0
 for s in json.load(sys.stdin):
     for code,name,n,lhs,rhs,*notes in s['rules']:
         def expand(word):
+            word = ' '.join(s.get('expansions', {}).get(t,t) for t in word.split())
             return re.sub(r'K([01])',r'w7 H\\1',word.replace('#i³','w6').replace('#i⁴','w8'))
         instances=[(expand(lhs),expand(rhs))]
         if s['id']=='bst' and code=='C1':

@@ -40,7 +40,7 @@ const catalogueEntries=(()=>{
     channelk:'Channels',channelbounded:'Channels',controlledonewire:'One target',thesisextensions:'Isometries & channels',
     measuredterms:'Measurement',linearzx:'Linear phases',allzx:'Arbitrary angles',aqcclean:'Clean release',
     controlledprop:'Unitaries & isometries',hqc:'Unitary powers',rigcontrol:'Structural laws',rigdiscrete:'Discrete fragments',
-    eqcdcontrol:'Selected laws',quantumcase:'Regular circuits',pureqml:'Typed terms',pbscontrol:'Linear maps',
+    eqcdcontrol:'Unitary and measurement rules',quantumcase:'Regular circuits',pureqml:'Typed terms',pbscontrol:'Linear maps',
     colouredpbs:'Labelled paths',cvzxgaussian:'Up to scalar',cvonemode:'One mode',cvlagrangian:'Lagrangian relations',
     cvdiscard:'Discard',cvclassical:'Gaussian relations',cvfinitephoton:'Finite support',cvvacuum:'Single photon',
     cvpprs:'Fixed polarisation',cvqpath:'Closed amplitudes',cvpaths:'Mode matrices'
@@ -48,14 +48,15 @@ const catalogueEntries=(()=>{
   const featured=new Set(['exactqc','cqc','cvpassiveminimal','mixedtoffoli','realch','cvgaussian','polycontrol']);
   const topics=theories.filter(t=>t.status==='complete'||extensions.has(t.id)).map(t=>{
     const dim=languages[t.id]||(t.branch==='cv'?'Optical modes':'Qubits');
-    const full=fullSources[t.id]===t.rules.length&&t.rules.every(r=>schemeSpec(r));
+    const inventory=typeof ruleInventories==='undefined'?null:ruleInventories.get(t.id);
+    const full=(inventory?.expected??fullSources[t.id])===t.rules.length&&t.rules.every(r=>schemeSpec(r));
     const scope=allWidths.has(t.id)?'All widths':scopes[t.id]||'See theorem';
     const rows=t.rules.flatMap((r,i)=>{
       const spec=schemeSpec(r);
       return spec?[[String(i+1),r[0],spec.n,spec.a,spec.b,spec.note,r[5]]]:[];
     });
     return {id:t.id,name:t.name,paper:t.paper,kind:'topic',href:theoryURL(t),family:branches[t.branch].name,
-      dim,gates:t.model,full,rows,scope,topic:t,explanation:supplemental[t.id],
+      dim,gates:t.model,full,rows,scope,topic:t,explanation:inventory?.summary||supplemental[t.id],
       complete:allWidths.has(t.id)?Infinity:undefined,
       minimal:independentSets.has(t.id)&&allWidths.has(t.id)?Infinity:undefined};
   });
@@ -128,7 +129,7 @@ function catalogueRules(s,rows,gallery=false){
 function coverageGuide(){
   return '<details class="catalogue-guide"><summary>How are diagrams counted?</summary>'+
     '<p>Each appearance counts once, including examples and derived equations. A drawing may show one instance of a general rule.</p>'+
-    '<p>Fully illustrated sets show every listed rule. Partial sets show a selection. Indexed sets link to the source. These labels describe the drawings only.</p></details>';
+    '<p>Fully illustrated means every rule in the cited presentation has a diagram. Indexed entries link to the source. Diagram coverage is separate from mathematical completeness and formal verification.</p></details>';
 }
 function editionTable(s,idx=-1){
   const rows=s.rows.map((r,i)=>{
@@ -170,6 +171,7 @@ function enableArtwork(s){
     const label=law?String(i+1):row[0];
     const name=law?ruleHeading(s.topic,law,i)[1]:row[1];
     const note=law?schemeSpec(law)?.note:row[5];
+    const paper=sourceForLaw(s,law);
     const btn=document.createElement('button');
     btn.className='textbtn';
     btn.type='button';
@@ -179,7 +181,7 @@ function enableArtwork(s){
     btn.onclick=()=>{
       const copy=svg.cloneNode(true),desc=document.createElementNS(XML,'desc');
       desc.textContent=[s.name,label,name,note,law?.[3],s.notation,
-        PAPERS[s.paper].authors,PAPERS[s.paper].year,s.kind==='legacy'?discreteSource(s,row).url:pageURL(s.paper,law?.[5]||row?.[6]||s.page),
+        PAPERS[paper].authors,PAPERS[paper].year,s.kind==='legacy'?discreteSource(s,row).url:pageURL(paper,law?.[5]||row?.[6]||s.page),
         s.paper==='blake'?'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'','Redrawn for the Quantum Circuit Rewrite Zoo'].filter(Boolean).join(' · ');
       copy.appendChild(desc);
       const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));

@@ -105,11 +105,17 @@ function theoriesPage(topic){
   $('[data-clear]').onclick=()=>{search.value='';filter.value='';draw();search.focus()};
   draw();
 }
+// Older cached pages may load this script without the new illustration data.
+function sourceForLaw(t,rule){
+  return (typeof ruleSources!=='undefined'&&ruleSources.get(rule))||t.paper;
+}
 function theoryTable(t,index=-1){
   const record=byPresentation.get(t.id);
   const rows=t.rules.map((r,i)=>{
     const [label,name]=ruleHeading(t,r,i);
     const diagram=schemeDrawing(t,r);
+    const paper=sourceForLaw(t,r);
+    const citation=(paper===t.paper?'':PAPERS[paper].short+' · ')+r[4];
     // Keep the general identity beside a drawing that illustrates a special case.
     // Literal drawings already carry the full equation in their accessible title.
     const formula=!diagram||schemeSpec(r)?.note?
@@ -121,10 +127,10 @@ function theoryTable(t,index=-1){
       note=note.replace('QC rule E','<a href="#theory/exactqc/9">QC rule E</a>');
     return ruleRow('eq-'+(i+1),label,name,theoryURL(t)+'/'+(i+1),
       diagram+formula+(note?'<p>'+note+'</p>':''),
-      refLink(t.paper,r[5]||t.page,r[4]+' ↗'),index===i);
+      refLink(paper,r[5]||t.page,citation+' ↗'),index===i);
   });
   const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
-  const heading=t.id==='cvfinitephoton'?'Illustrated rule families':t.id==='controlledprop'?'Derived equations':record?.full?'Equations':record?'Selected equations':'Examples';
+  const heading=t.id==='cvfinitephoton'?'Illustrated rule families':record?.full?'Equations':record?'Selected equations':'Examples';
   return rows.length?resultRules(heading,rows,illustration):'';
 }
 function theoryPage(id,number){

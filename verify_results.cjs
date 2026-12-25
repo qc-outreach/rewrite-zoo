@@ -91,7 +91,7 @@ for(const id of ['makqubit','makreal']){
   }
 }
 // Grey spiders have the plain unary fusion and identity equations.
-for(const row of theoryById('cvlagrangian').rules){
+for(const row of theoryById('cvlagrangian').rules.slice(0,2)){
   assert(row[1].startsWith('G('));
   assert(schemeSpec(row).a.startsWith('G('));
 }

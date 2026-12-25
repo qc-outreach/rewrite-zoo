@@ -22,7 +22,9 @@ vm.runInContext(`
     assert.match(pageURL(t.paper,t.page),/^https:\\/\\//);
     for(const [i,r] of t.rules.entries()){
       assert.equal(r.length,6,t.id+' #'+(i+1));
-      assert(r.slice(0,5).every(s=>typeof s==='string'&&s.trim()));
+      assert([r[0],r[1],r[2],r[4]].every(s=>typeof s==='string'&&s.trim()));
+      assert(typeof r[3]==='string'&&(r[3].trim()||ruleSources.has(r)),t.id+' note');
+      assert(paperKey(ruleSources.get(r)||t.paper),t.id+' source');
       assert(Number.isInteger(r[5])&&r[5]>0);
       assert(schemeSummary(t,r,i).includes(theoryURL(t)+'/'+(i+1)+'"'));
       const art=schemeDrawing(t,r);

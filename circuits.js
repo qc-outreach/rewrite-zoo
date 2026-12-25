@@ -17,6 +17,11 @@ function scalar(token,id){
   return ({w:omega,m:token.length>1?'(−1)':'−1',n:'(−ω)'})[token[0]]+power(token.slice(1));
 }
 function layout(word,id,n){
+  if(word.startsWith('#graph/')){
+    const graph=ruleGraphs.get(word);
+    if(!graph)throw Error('Missing rule graph '+word);
+    return {cols:[],hidden:new Set(),loops:new Set(),graph,width:graph.width};
+  }
   const cols=[], factors=[], hidden=new Set(), loops=new Set();
   const tokens=word?word.split(' '):[];
   for(let i=0;i<tokens.length;i++){
@@ -28,7 +33,7 @@ function layout(word,id,n){
     // marks an open control. A beam splitter spans both optical modes.
     const literal=token.includes('@')?token.split('@'):null;
     // & spans a register, > and < create and terminate ports, _ hides padding.
-    const kind=token==='>D@01'?'divide':token==='<M@01'?'merge':literal&&({':':'openGate','&':'block','>':'state','<':'effect','_':'skip'}[literal[0][0]]||
+    const kind=/^>(?:D[ₕᵥ]*|\+.+)@\d{2,}$/.test(token)?'divide':/^<(?:M[ₕᵥ]*|−.+)@\d{2,}$/.test(token)?'merge':literal&&({':':'openGate','&':'block','>':'state','<':'effect','_':'skip'}[literal[0][0]]||
       (literal[0].startsWith('B(')?'splitter':'gate'));
     const [,type,digits]=literal?[null,kind,literal[1]]:token.match(/^([A-Za-z]+)(\d+)$/);
     const wires=[...digits].map(Number), lo=Math.min(...wires), hi=Math.max(...wires);
@@ -39,6 +44,9 @@ function layout(word,id,n){
       while(tokens[i+1]===token){times++;i++}
     }
     let label=literal?literal[0].replace(/^[:&<>]/,''):gateLabel(type.replace(/^[Co]+/,''))+(times>1?power(times):'');
+    if(type==='divide'||type==='merge')label=label.replace(/^[+−]/,'');
+    // Some fonts lack subscript h. Typeset the port order explicitly.
+    if(/[ₕᵥ]/.test(label))label=label.replaceAll('ₕ','h').replaceAll('ᵥ','v');
     if(type==='effect'&&!['Tr','drop','discard'].includes(label))label='⟨'+label+'|';
     if(type==='state')label='|'+label+'⟩';
     const w=Math.max(54,34+label.length*10);
@@ -76,12 +84,13 @@ function equation(id,row,variant='full',emphasizeFrom=Infinity){
   const a=layout(left,id,n), b=layout(right,id,n);
   const gap=variant==='hero'?78:64;
   const width=a.width+b.width+gap+10;
-  const h=Math.max(1,n)*54+18+(a.loops.size||b.loops.size?26:0), mid=h/2;
+  const h=Math.max(Math.max(1,n)*54+18+(a.loops.size||b.loops.size?26:0),a.graph?.height||0,b.graph?.height||0), mid=h/2;
   const Y=i=>36+54*i;
   const line=(x,y,r,s)=>'<path d="M'+x+' '+y+' L'+r+' '+s+'"/>';
   const text=(x,y,str,size)=>'<text x="'+x+'" y="'+(y+size*.355)+'" fill="'+INK+'" stroke="none" font-size="'+size+'">'+esc(str)+'</text>';
   const circle=(x,y,r,fill='none')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"'+(fill===INK?' stroke="none"':'')+'/>';
   function draw(side,start){
+    if(side.graph)return '<g transform="translate('+start+' '+(mid-side.graph.height/2)+')">'+side.graph.body+'</g>';
     let out=side.factor?text(start+side.pad/2,mid,side.factor,18):'';
     const end=start+side.width;
     start+=side.pad;
@@ -95,10 +104,11 @@ function equation(id,row,variant='full',emphasizeFrom=Infinity){
         for(const part of gateSymbols(g).sort((a,b)=>a.lo-b.lo)){
           const {kind,dx,dy}=part, top=Y(part.lo),bottom=Y(part.hi);
           for(let i=part.lo;i<=part.hi;i++){
+            if(side.hidden.has(i))continue;
             // Swaps cross only the two named wires, not intermediate ports.
             if(kind==='swap'&&i!==lo&&i!==hi)continue;
-            const starts=type==='state'||(type==='divide'&&i===hi);
-            const ends=type==='effect'||(type==='merge'&&i===hi);
+            const starts=type==='state'||(type==='divide'&&i!==g.wires[0]);
+            const ends=type==='effect'||(type==='merge'&&i!==g.wires[0]);
             if(!starts&&from[i]!==null)out+=line(from[i],Y(i),x-dx,Y(i));
             from[i]=ends?null:x+dx;
           }
