@@ -71,9 +71,6 @@ function minimum(s){
   const n=lowerBounds[s.id];
   return n?'<span class="status">'+(n===RULES[s.id].length?icon('check',15)+'Attained · ':'')+n+' rules</span>':'<span class="status unknown">Not listed</span>';
 }
-function ruleCard(s,r){
-  return '<a class="card small '+s.id+'" href="'+ruleHref(s,r)+'"><div class="drawing">'+equation(s.id,r)+'</div><div class="info"><span class="label">'+esc(r[0])+'</span><h3>'+esc(r[1])+'</h3></div></a>';
-}
 const emptyFilters=()=>Object.fromEntries(Object.keys(attrs).map(k=>[k,new Set()]));
 let current='', filters=emptyFilters(),query='', mode='grid',previousFocus,backHash='',scrollTop=0;
 function reset(){

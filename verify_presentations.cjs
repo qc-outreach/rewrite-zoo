@@ -128,6 +128,13 @@ for(const g of ruleFamilies.byId.values()){
   assert(primary.includes('<h2>Completeness</h2>')&&primary.includes('class="rf-view"'),g.id);
   assert(!primary.includes('Minimality'),g.id);
   if(page.includes('<h3>Minimality</h3>'))assert(page.indexOf('<h3>Minimality</h3>')>page.indexOf('</table>'),g.id);
+  const previews=new Set();
+  for(const match of page.matchAll(/<a class="card small [^"]+" data-sample [^>]+><div class="drawing">(.*?)<\/div>/gs)){
+    const drawing=match[1].split('</title>').at(-1);
+    assert(!previews.has(drawing),g.id+' duplicate example');
+    previews.add(drawing);
+  }
+  assert.equal(previews.size,g.sets.reduce((n,s)=>n+Math.min(s.rows.length,3),0),g.id);
   for(const s of g.sets){
     assert(!grouped.has(s.id)&&ruleScopes[s.id],s.id);
     grouped.add(s.id);

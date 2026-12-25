@@ -193,12 +193,24 @@ const ruleFamilies=(()=>{
         ${comparison}
       </details></section>`;
   }
+  // The opening scalar and cancellation laws recur in several papers.
+  // Choose representative equations by source label, retaining source order.
+  const examples={
+    selinger:['C2','C5','C6'],qubit:['E','CPh','B'],makqubit:['C4','B0','BC'],
+    stabilizer:['R1','R5','R6'],real:['CX²','B','ZC'],makreal:['R4','B0','BR'],
+    li:['C4','C6','C9'],qutrit:['SS′','KC','B'],
+    bst:['C2','C5','C7'],ct:['T⁸','TX','CPh'],cs:['E','CPh','CSr'],bscs:['C2','C4','C5'],
+    cnot:['TX','CPh','C²T'],rigperm:['2','3','7'],
+    qcoriginal:['1','5','6'],qcsimplified:['4','5','6'],exactqc:['5','7','9'],alternativeqc:['2','8','9'],
+    controlledonewire:['1','2','7'],thesisextensions:['3','4','5'],ancillabounded:['2','3','5'],
+    channelbounded:['2','6','7']
+  };
   function detail(g){
     const main=g.sets.filter(mainResult),related=g.sets.filter(s=>!mainResult(s));
     const rendered=g.sets.filter(s=>s.rows.length);
     const info=introductions[g.id];
     const relatedTable=related.length?'<section class="rf-related"><h2>Related results</h2>'+table(g,related,true)+'</section>':'';
-    const groups=rendered.map(s=>catalogueRules(s,s.rows,true,label(s))).join('');
+    const groups=rendered.map(s=>catalogueRules(s,s.rows,true,label(s),examples[s.id])).join('');
     el.innerHTML=`<article class="rules-gallery rf-detail">
       <div class="rules-banner"><div class="wrap rf-title">
         <div><a class="rf-back" href="${esc(directoryHash)}">← Circuit families</a><h1>${esc(g.name)}</h1></div>

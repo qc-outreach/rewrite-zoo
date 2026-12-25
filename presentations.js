@@ -107,12 +107,12 @@ function catalogueTable(sets){
       s.paper==='dyadic'?(s.id==='dyadic'?'k + 4':'k + 8'):'Not listed')+'</td><td>'+
       ext(s.kind==='legacy'?pdf(s):pageURL(s.paper,s.page||s.topic?.page),esc(source(s)))+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function catalogueRules(s,rows,gallery=false,caption=''){
-  const cards=rows.map(r=>{
-    if(s.kind==='legacy')return ruleCard(s,r);
+function catalogueRules(s,rows,gallery=false,caption='',samples=null){
+  const cards=rows.map((r,i)=>{
+    const sample=samples?samples.includes(r[0]):i<3;
     const index=Number(r[0])-1;
     const [label,name]=s.topic?ruleHeading(s.topic,s.topic.rules[index],index):r;
-    return '<a class="card small '+s.id+'" href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.name,r)+
+    return '<a class="card small '+s.id+'"'+(sample?' data-sample':'')+' href="'+catalogueLink(s,r)+'"><div class="drawing">'+equation(s.kind==='legacy'?s.id:s.name,r)+
       '</div><div class="info"><span class="label">'+esc(label)+'</span><h3>'+esc(name)+'</h3></div></a>';
   });
   const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+esc(caption||source(s))+'</span></h3>';

@@ -64,7 +64,7 @@ body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155d
 .rules-toggle {flex:none}
 .rules-toggle[aria-expanded=true] span:last-child,
 .rules-toggle[aria-expanded=false] span:first-child,
-.rules-group-title:has([aria-expanded=false]) + .grid .card:nth-child(n+4) {display:none}
+.rules-group-title:has([aria-expanded=false]) + .grid .card:not([data-sample]) {display:none}
 .rules-gallery .card {border-radius:12px}
 .rules-gallery .drawing,
 body:has(#page > .rules-gallery) #detail .detaildraw {background:#fff}
