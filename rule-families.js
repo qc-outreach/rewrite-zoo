@@ -1,6 +1,5 @@
 'use strict';
-// The graph also includes connections between models. Give each catalogue
-// entry just one home here, even when it is relevant to several graph nodes.
+// Keep each presentation and its diagrams together in one family.
 const ruleFamilies=(()=>{
   const sections=[
     ['clifford','Clifford','qubit real qutrit prime'],
@@ -72,13 +71,14 @@ const ruleFamilies=(()=>{
       byId.set(id,{id,key,section,name:names[id]||familyName(id),sets:[],diagrams:0});
     }
   }
+  const mainResult=s=>s.id!=='lafont'&&(!s.topic||s.topic.status==='complete');
   for(const s of catalogueEntries){
+    if(!mainResult(s)&&!s.rows.length)continue;
     const group=byId.get(owner[s.id]||familyKey(s.id));
     if(!group)continue;
     group.sets.push(s);
     group.diagrams+=s.rows.length;
   }
-  const mainResult=s=>s.id!=='lafont'&&(!s.topic||s.topic.status==='complete');
   for(const g of byId.values()){
     g.sets.sort((a,b)=>Number(mainResult(b))-Number(mainResult(a))||PAPERS[a.paper].year-PAPERS[b.paper].year);
   }
@@ -167,18 +167,18 @@ const ruleFamilies=(()=>{
     box.oninput=select.onchange=refresh;
     refresh();
   }
-  function table(g,sets,related=false){
-    const sameWiring=!related&&sets.every(s=>wiring[s.id]);
+  function table(g,sets){
+    const sameWiring=sets.every(s=>wiring[s.id]);
     const generators=sets.every(s=>!s.topic);
     const columns=['Source',generators?'Generators':'Presentation',sameWiring?'Wiring':'Scope','Rules'];
     const rows=sets.map(s=>{
       const n=s.rows.length;
       const title=n?n+(s.kind==='legacy'||wiring[s.id]?' rules':' diagrams'):'Details';
-      const values=['<a href="#papers/'+s.paper+'/'+s.id+'">'+esc(cite(s))+'</a>'+(related?'':proofStatus.forEntry(s.id,true)),esc(label(s)),
+      const values=['<a href="#papers/'+s.paper+'/'+s.id+'">'+esc(cite(s))+'</a>'+proofStatus.forEntry(s.id,true),esc(label(s)),
         esc(sameWiring?wiring[s.id]:ruleScopes[s.id]),'<a class="rf-view" href="'+s.href+'" aria-label="View '+esc(s.name)+' · '+esc(cite(s))+'">'+title+' <span aria-hidden="true">→</span></a>'];
       return '<tr>'+values.map((value,i)=>'<td data-label="'+columns[i]+'">'+value+'</td>').join('')+'</tr>';
     });
-    return '<table class="rf-table" aria-label="'+esc(g.name)+(related?' related results':' completeness')+'"><thead><tr>'+
+    return '<table class="rf-table" aria-label="'+esc(g.name)+' completeness"><thead><tr>'+
       columns.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
   }
   function independence(g){
@@ -213,11 +213,13 @@ const ruleFamilies=(()=>{
     channelbounded:['2','6','7']
   };
   function detail(g){
-    const main=g.sets.filter(mainResult),related=g.sets.filter(s=>!mainResult(s));
+    const main=g.sets.filter(mainResult);
     const rendered=g.sets.filter(s=>s.rows.length);
     const info=introductions[g.id];
-    const relatedTable=related.length?'<section class="rf-related"><h2>Related results</h2>'+table(g,related,true)+'</section>':'';
-    const groups=rendered.map(s=>catalogueRules(s,s.rows,true,label(s),examples[s.id])).join('');
+    const groups=rendered.map(s=>{
+      const caption=mainResult(s)?label(s):ruleScopes[s.id];
+      return catalogueRules(s,s.rows,true,caption,examples[s.id]);
+    }).join('');
     el.innerHTML=`<article class="rules-gallery rf-detail">
       <div class="rules-banner"><div class="wrap rf-title">
         <div><a class="rf-back" href="${esc(directoryHash)}">← Circuit families</a><h1>${esc(g.name)}</h1></div>
@@ -230,7 +232,6 @@ const ruleFamilies=(()=>{
           ${table(g,main)}
           ${independence(g)}
         </section>
-        ${relatedTable}
         ${groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2>'+coverageGuide()+'</div><div id="rf-diagrams">'+groups+'</div></section>':''}
       </div></article>`;
     if(groups)$('#rf-diagrams').onclick=toggleRules;

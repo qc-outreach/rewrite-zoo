@@ -13,11 +13,6 @@ function familyDetail(id){
   if(Object.hasOwn(mapOfFamilies.subfamilies,id))return subfamilyDetail(id);
   if(!Object.hasOwn(FRAGMENTS,id))return familyPage('fragments');
   const f=FRAGMENTS[id],result=f.href.startsWith('#fragment/')?'':'<a href="'+f.href+'">Open circuit result →</a>';
-  const linked=figEdges.filter(e=>e.a===id||e.b===id);
-  const related=linked.map(e=>{
-    const dest=e.a===id?e.b:e.a;
-    return '<a href="'+familyNodes.get(dest).href+'">'+esc(graphLabel(e))+'</a>';
-  }).join('');
   const omega=[f.gates,f.note,f.group,f.generators].some(text=>text?.includes('ω'));
   const notation=[f.group?'n = 2ᵏ for k qubits':'',f.group?.includes('𝔻')?'𝔻 = ℤ[1/2]':'',omega?'ω = exp(iπ/4)':''].filter(Boolean);
   el.innerHTML=`<article class="sub research fg-detail">
@@ -33,8 +28,6 @@ function familyDetail(id){
     ${notation.length?'<p class="fr-notation">'+esc(notation.join(' · '))+'</p>':''}
     ${f.group?`<details class="fr-related"><summary>Matrix generators</summary>
       <p>${esc(f.generators)}</p><p>Brackets give the basis indices on which each gate acts. ${refLink('equa',22,'Appendix A ↗')}</p></details>`:''}
-    <details class="fr-related"><summary>Direct inclusions</summary><div class="refs">${related}</div></details>
-    ${id==='gaussian'?'<p><a href="#theories/cv">Gaussian optics →</a></p>':''}
   </article>`;
 }
 // Intersect the centre line of a connection with the rectangle boundary.
@@ -124,7 +117,7 @@ function familySearchMatches(q,viewId){
   const words=norm(q.trim()).split(/\s+/);
   const results=[];
   for(const [key,g] of circuitFamilies){
-    const hits=[...g.items,...g.notes].some(k=>{
+    const hits=(g.items.length?g.items:g.notes).some(k=>{
       const f=familyNodes.get(k),t=theoryById(k);
       const row=g.items.includes(k)?familyEntry(g,k):null;
       const p=PAPERS[row?.paper||t?.paper||k];

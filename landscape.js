@@ -58,9 +58,11 @@ function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
   const label=mode==='complete'?'Completeness':'Minimality';
   const scope=s?.paper==='blake' && mode==='minimal'?refLink('blake',16,'Theorem 37 & Figure 8'):refLink(m.paper,m.page,m.theorem);
-  const related=m.id==='rev'?refLink('equa',13,'Bian et al. · §6'):m.open?refLink('equa',12,'Bian et al. · Figure 6'):'';
-  const lower=(m.id==='tofhad'||m.id==='bscs')&&w<3;
-  const source=(status==='open'||lower)&&related?related:scope;
+  const splitWidths=m.id==='tofhad'||m.id==='bscs';
+  const widthSource=m.id==='rev'?refLink('equa',13,'Bian et al. · §6'):refLink('equa',12,'Bian et al. · Figure 6');
+  const useWidthSource=status==='open'||(splitWidths&&w<3&&mode==='complete');
+  const source=useWidthSource?widthSource:scope;
+  const detailSource=useWidthSource?scope:splitWidths?widthSource:'';
   const evidence=formal[m.paper]&&!(m.id==='bscs'&&w<3)?
     '<div class="map-proof"><b>Formal evidence for the source</b><p>'+esc(formal[m.paper])+'</p><div class="refs">'+proofLinks(m.paper)+'</div></div>':'';
   return `<div class="map-cap">${label} · ${w===5?'5+':w} ${w===1?'wire':'wires'}</div>
@@ -73,10 +75,10 @@ function mapInfo(m,w,mode) {
     ${s?'':'<p>'+esc(m.detail)+'</p>'}
     <a class="map-paper" href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} (${PAPERS[m.paper].year}) · Results and rules →</a>
     <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
-    <details class="record-more"><summary>Sources and proof details</summary>
+    ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
-      <div class="refs">${source===scope?related:scope}${paperPresentations(m.paper)}${theoryLinks(m.paper)}</div>
-      ${evidence}</details>
+      ${detailSource?'<div class="refs">'+detailSource+'</div>':''}
+      ${evidence}</details>`:''}
     <div class="refs"><button class="textbtn" id="copyMap">Copy link</button><button class="textbtn map-return" id="backToMap">Back to map ↑</button></div>`;
 }
 function mapPage(id,width) {
@@ -94,7 +96,7 @@ function mapPage(id,width) {
     </details>
     <div class="map-layout"><section id="matrix" aria-label="Circuit families by width"></section><section id="mapInfo" aria-live="polite" tabindex="-1"></section></div>
     <p class="muted footnote">Catalogue updated ${ZOO_REVIEW}. “Open” follows the cited source. “Not indexed” makes no claim about the result.</p>
-    <details class="record-more"><summary>Related topics</summary><div class="refs"><a href="#compare">Minimum sizes</a><a href="#families">Circuit family graph</a><a href="#theories/angles">Continuous angles</a><a href="#theories/control">Control languages</a><a href="#theories/cv">Optical modes & Gaussian maps</a></div></details></article>`;
+  </article>`;
   const fields=[...el.querySelectorAll('select')];
   function draw(move=false){
     $('#mapHeading').textContent=(mode==='complete'?'Completeness':'Minimality')+' by circuit width';

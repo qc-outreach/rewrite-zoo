@@ -18,7 +18,7 @@ vm.runInContext(String.raw`
 const checkResult=(hash,n,claim)=>{
   location.hash=hash;route();
   const html=el.innerHTML;
-  assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,hash);
+  assert.doesNotMatch(html,/undefined|NaN|\[object Object\]|Related results|Related presentations|Related work/,hash);
   assert(html.includes('class="result-source"'),hash);
   assert(html.includes('<p class="result-claim">'+esc(claim)+'</p>'),hash);
   assert(html.indexOf('result-claim')<html.indexOf('<details'),hash);
@@ -68,6 +68,7 @@ for(const s of catalogueEntries.filter(s=>s.kind==='edition')){
 }
 for(const s of SETS){
   const html=checkResult('#set/'+s.id,RULES[s.id].length,discreteResults[s.id]);
+  assert.doesNotMatch(setEvidence(s),/Related work|Compare minima|Width map/,s.id);
   const archived=Object.hasOwn(EC_CODE,s.id);
   const target='#equacert/verify/'+s.id;
   assert.equal(html.includes('href="'+target+'"'),archived,s.id);
@@ -77,6 +78,16 @@ for(const s of SETS){
     const ruleTarget=target+'/'+encodeURIComponent(row[0]);
     assert.equal(ruleEvidence(s,row).includes('href="'+ruleTarget+'"'),archived,ruleTarget);
   }
+}
+location.hash='#contrast/exactqc/alternativeqc';route();
+assert(el.innerHTML.includes('choose-First')&&el.innerHTML.includes('choose-Second'));
+assert.doesNotMatch(el.innerHTML,/Other comparisons/);
+for(const k of [2,3,4]){
+  location.hash='#compare/cnot?k='+k;route();
+  const detail=$('#cmp-detail').innerHTML;
+  assert.doesNotMatch(detail,/Related presentations/);
+  assert(detail.includes('Makary · Theorem 1.1'));
+  assert.equal(detail.includes('Rule correspondence'),k===3);
 }
 location.hash='#papers/makary';route();
 assert.doesNotMatch(el.innerHTML,/#equacert|<summary>Proof details/);

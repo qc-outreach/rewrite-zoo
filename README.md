@@ -51,7 +51,7 @@ The [family forest](https://qc-outreach.github.io/rewrite-zoo/#families/forest) 
 
 Choose **Explore all families** to open the full graph. The searchable directory below the figure lists every family. The data and both screen layouts live in gate-tree.js. Run `node verify_families.cjs` to check the diagrams, directory and return links. The separate artwork preview keeps its illustrated tree.
 
-The [full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/all) shows each family once. Hover over a line or tap it to see how two families are related. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. The expandable section on the result page retains the connections between individual results.
+The [full graph](https://qc-outreach.github.io/rewrite-zoo/index.html#families/all) shows each family once. Hover over a line or tap it to see how two families are related. Select a node to compare the sources, gates and completeness statements for that family. A number on a node counts table entries. These can include an alternative gate signature, a special case or a second treatment of the same proof. Bounds, normal forms and partial results are identified separately. Use the graph or its list view to explore connections between families.
 
 For example, the [Qubit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qubit) distinguishes structural swaps and ordered wires. The [Qutrit Clifford page](https://qc-outreach.github.io/rewrite-zoo/index.html#families/results/qutrit) includes the specialisation to p = 3.
 
@@ -91,7 +91,7 @@ Run `node verify_theories.cjs` to check the theory records, references, equation
 
 - To suggest one paper or theorem, use the contribution page. Review the draft before posting on GitHub. Include width, phase convention, gates, ancilla policy, a source link and any proof or correction.
 - Add bibliography records in references.js. The landscape in landscape.js includes selected theorems even when the rules have yet to be drawn. Cite a source that explicitly leaves a question open before assigning that status or adding an entry in research.js.
-- For illustrated entries, edit catalogue.js and record proof links, scope, lower bounds and related papers in evidence.js. Use a separate record for each presentation of a family.
+- For illustrated entries, edit catalogue.js and record proof links, scope and lower bounds in evidence.js. Cite a supporting result next to the claim that relies on it. Use a separate record for each presentation of a family.
 - Edit rules.js. Each row contains the original label, a short name, wire count, left circuit and right circuit. Separate operations with spaces and write them in temporal order. Wire 0 is the top wire in this encoding. For example, CX01 is controlled by the top wire and targets the next wire. An empty string denotes the identity.
 - When adding notation, update both the SVG renderer and the numerical tests. Check the grid, comparison table, rule detail links and downloaded diagrams.
 - GitHub Pages serves the root of main. All site assets use relative paths.

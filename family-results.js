@@ -82,7 +82,7 @@ const familyResultsURL=(key,from='all',mode='')=>'#families/results/'+familyKey(
   (from==='all'&&!mode?'':'?from='+from+(mode?'&layout='+mode:''));
 function familyCount(id){
   const n=circuitFamilies.get(familyKey(id)).items.length;
-  return n===0?'Related results':n===1?'1 entry':n+' entries';
+  return n===0?'Partial results':n===1?'1 entry':n+' entries';
 }
 
 // Short claims for the comparison table. Sources shared by several families
@@ -145,7 +145,6 @@ const scopedFamilySource={
   cvvacuum:['Vacuum normal forms','Normal forms for the vacuum calculus with polarisation.','Theorem III.56'],
   cvfinitephoton:['Finite photon normal forms','Complete with finite-support sources and detectors.','Theorem III.82']
 };
-const widthLinks={realch:'ch',mixedtoffoli:'feng',exactqc:'minimal',projectiveqc:'projective',ancillak:'ancilla',isometries:'iso',channelk:'discard',cqc:'control',polycontrol:'poly'};
 // The illustrated catalogue names the two phase signatures separately.
 // Preserve the older links to the width map, source or fragment as well.
 function familyEdition(key){
@@ -211,25 +210,19 @@ function familyRow(g,key){
   const label=primary==='#papers/'+row.paper?esc(row.label):`<a href="${primary}">${esc(row.label)}</a>`;
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
     `<a class="fr-alt" href="${row.href}">${esc(row.action)} →</a>`:'';
-  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proofStatus.mark(key,'complete',0,g.items.length>1)}${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}`;
+  const widthSource=key==='tofhad'||key==='bscs'?'<small>'+refLink('equa',12,'Bian et al. · Figure 6 ↗')+'</small>':'';
+  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proofStatus.mark(key,'complete',0,g.items.length>1)}${row.theorem?'<small>'+esc(row.theorem)+'</small>':''}${widthSource}`;
   if(g.items.length===1)return `<section class="fr-single">
     <h2>${label}</h2><p>${esc(row.claim)}</p>
     <div class="fr-source">${source}${extra}</div></section>`;
   return `<tr><th scope="row">${label}${extra}</th>
     <td>${esc(row.claim)}</td><td class="fr-source">${source}</td></tr>`;
 }
-const noteKinds={
-  rigdiscrete:'Proof in a larger language',signaturewidth:'Axiom width',qcwidth:'Axiom width',qceulerlimit:'Lower bound',
-  channeluniversal:'Semantics',mixedtransfer:'Transfer theorem',measuredterms:'Term language',channelcontrol:'Substitution criterion',
-  cutoff:'Equivalence test',normal:'Normal form',lafont:'Normal form',controlbases:'Control basis',cvclassical:'Classical model',
-  cvpaths:'Transfer matrices',rigv:'Partial result',eqcdcontrol:'Partial result',quantumcase:'Partial result',
-  cvzwlifting:'Lifting theorem',cvfockapplications:'Applications'
-};
+const noteKinds={rigv:'Partial result',cvzwlifting:'Lifting theorem',cvfockapplications:'Applications'};
 function familyNote(k){
   const f=familyNodes.get(k),t=theoryById(k),p=PAPERS[t?.paper||k];
   const ed=familyEdition(k);
-  const text=k==='rigdiscrete'?'Theorem 29 allows intermediate steps outside the fixed gate set. Its ordinary Clifford+T result covers at most two qubits.':
-    resultNotes[k]?.[0]||t?.result||p.scope;
+  const text=resultNotes[k]?.[0]||t?.result||p.scope;
   return `<li><div><strong>${esc(noteKinds[k])}</strong> · ${esc(p.short)} ${p.year}</div>
     <a href="${f.href}">${esc(f.name)} →</a><p>${esc(text)}</p>${ed?'<a href="'+ed.href+'">Presentation →</a>':''}</li>`;
 }
@@ -246,36 +239,19 @@ function familyLanding(id){
   else if(layout==='list')back=graphLink(viewId,'list');
   else if(layout==='full'&&viewId==='all')back+='?view=full';
   else if(layout==='groups'&&viewId==='fragments')back+='?view=groups';
-  const widths=LANDSCAPE.filter(m=>[...g.items,id].some(k=>(widthLinks[k]||k)===m.id));
-  const links=widths.filter(m=>!g.items.some(k=>familyNodes.get(k)?.href?.startsWith('#map/'+m.id+'/'))).map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} by width →</a>`);
-
-  const fragment=Object.keys(FRAGMENTS).find(k=>familyKey(k)===id);
-  if(fragment&&!g.items.some(k=>familyNodes.get(k)?.href==='#fragment/'+fragment))links.push('<a href="#fragment/'+fragment+'">Gates and scope →</a>');
-  const connected=mapOfFamilies.edges.filter(e=>e.a===id||e.b===id);
-  const more=connected.map(e=>{
-    const other=e.a===id?e.b:e.a;
-    return '<a href="'+familyResultsURL(other,source==='tree'?'tree':'all')+'" title="'+esc(e.why)+'">'+esc(familyName(other))+' →</a>';
-  });
-  const keys=new Set([...g.items,...g.notes]);
-  const details=mapOfFamilies.records.filter(e=>keys.has(e.a)||keys.has(e.b)).map(e=>{
-    const a=familyNodes.get(e.a),b=familyNodes.get(e.b);
-    return '<li><a href="'+a.href+'">'+esc(graphName(e.a))+'</a> '+graphSymbol[e.type]+' <a href="'+b.href+'">'+esc(graphName(e.b))+'</a> · '+esc(e.why)+'</li>';
-  });
+  const introSource=id==='exactqc'?refLink('minimal',8,'Theorem 4.5 ↗'):
+    id==='ct'||id==='cs'?refLink('equa',12,'Figure 6 ↗'):'';
   const rows=g.items.map(key=>familyRow(g,key)).join('');
-  const notes=g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
+  const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
     <div class="fr-top"><a href="${back}">← ${esc(backName)}</a><button type="button" class="textbtn" id="fr-copy">${icon('link',15)} Copy link</button></div>
     <h1>${esc(g.name)}</h1>
-    ${g.intro?'<p class="fr-lede">'+esc(g.intro)+'</p>':''}
+    ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
     ${g.items.length>1?proofStatus.legend('Completeness checks'):''}
     ${g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
       <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
-    ${g.compare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
-    ${notes&&rows?'<details class="fr-related"><summary>Related results and limits</summary>'+notes+'</details>':''}
-    ${links.length||more.length||details.length?`<details class="fr-related"><summary>Connections</summary>
-      <div class="refs">${[...links,...more].join('')}</div>
-      ${details.length?'<ul>'+details.join('')+'</ul>':''}</details>`:''}
+    ${g.compare&&g.items.length>1?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
   </article>`;
   $('#fr-copy').onclick=copyLink;
 }

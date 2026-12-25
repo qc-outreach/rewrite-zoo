@@ -4,13 +4,21 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const button={querySelectorAll:()=>[]};
-const sandbox=vm.createContext({assert,console,URLSearchParams,location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,copyLink(){},icon:()=>''});
+const sandbox=vm.createContext({assert,console,URLSearchParams,
+  ext:(url,label)=>'<a href="'+url+'">'+label+'</a>',
+  location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,copyLink(){},icon:()=>''});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 }
 vm.runInContext(`
 assert.equal(Object.keys(FRAGMENTS).length,13);
 assert.equal(figEdges.length,18);
+for(const id of [...Object.keys(FRAGMENTS),...Object.keys(mapOfFamilies.subfamilies)]){
+  familyDetail(id);
+  assert.doesNotMatch(el.innerHTML,/Direct inclusions|<h2>Connections|Compare the two minima|Phase-affine result/,id);
+  if(id==='cxt')assert(el.innerHTML.includes('Makary · Theorem 1.1'));
+  if(FRAGMENTS[id]?.group)assert(el.innerHTML.includes('Matrix generators'),id);
+}
 assert.deepEqual(Object.keys(figPositions).sort(),Object.keys(FRAGMENTS).sort());
 
 const crown=gateTree.markup('qubit');
@@ -148,19 +156,23 @@ const covered=new Set(),coveredCatalogue=new Set();
 for(const [id,g] of circuitFamilies){
   familyLanding(id);
   for(const s of catalogueEntries)if(el.innerHTML.includes('href="'+s.href+'"'))coveredCatalogue.add(s.id);
-  assert(!/NaN|undefined|<script/.test(el.innerHTML),id);
+  assert.doesNotMatch(el.innerHTML,/NaN|undefined|<script|Related results|<summary>Connections/,id);
+  if(!g.items.length)assert(el.innerHTML.includes('<h2>Partial results</h2>'),id);
+  if(id==='exactqc')assert(el.innerHTML.includes('Theorem 4.5 ↗'));
   for(const key of [...g.items,...g.notes]){
     const f=familyNodes.get(key);
     const href=f?.href||familyEntry(g,key).href;
-    assert(el.innerHTML.includes('href="'+href+'"'),id+' missing '+key+' '+href);
+    if(!g.items.length||g.items.includes(key))assert(el.innerHTML.includes('href="'+href+'"'),id+' missing '+key+' '+href);
     covered.add(key);
     if(f)routes.add(href);
   }
   assert.equal(new Set(g.items).size,g.items.length);
 }
 for(const k of familyNodes.keys())assert(covered.has(k),k);
-for(const s of catalogueEntries)assert(coveredCatalogue.has(s.id),'Missing presentation '+s.id);
-console.log(coveredCatalogue.size,'catalogue presentations have family pages');
+// Contextual entries remain in the catalogue, outside the family completeness tables.
+const outside=catalogueEntries.filter(s=>!coveredCatalogue.has(s.id)).map(s=>s.id).sort();
+assert.deepEqual(outside,['cvclassical','cvpaths','eqcdcontrol','lafont','measuredterms','quantumcase','rigdiscrete']);
+console.log(coveredCatalogue.size,'presentations linked from family results');
 for(const id of ['qubit','qutrit','real','ct','cnot','cqc','exactqc','cvgaussian','cvpassiveminimal','ancillak','channelk'])
   assert(circuitFamilies.get(id).items.length>1,id);
 assert.notEqual(familyKey('cs'),familyKey('bscs'));

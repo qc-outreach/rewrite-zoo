@@ -124,6 +124,7 @@ for(const g of ruleFamilies.byId.values()){
   route();
   const page=el.innerHTML, primary=page.split('class="rf-complete"')[1].split('</table>')[0];
   valid(page,g.id);
+  assert.doesNotMatch(page,/rf-related|Related results/,g.id);
   assert(page.includes('<h1>'+esc(g.name)+'</h1>')&&page.includes('href="#rules/all"'),g.id);
   assert(primary.includes('<h2>Completeness</h2>')&&primary.includes('class="rf-view"'),g.id);
   assert(!primary.includes('Minimality'),g.id);
@@ -140,17 +141,19 @@ for(const g of ruleFamilies.byId.values()){
     grouped.add(s.id);
     const target='href="'+s.href+'"';
     assert(page.includes(target),s.id);
-    assert(page.includes('href="#papers/'+s.paper+'/'+s.id+'"'),s.id);
     if(s.rows.length>3)assert(page.includes('aria-expanded="false" aria-controls="rules-'+s.id+'"'),s.id);
     if(['partial','context'].includes(s.topic?.status)){
-      assert(!primary.includes(target)&&page.split('class="rf-related"')[1].includes(target),s.id);
+      assert(!primary.includes(target)&&page.includes(esc(ruleScopes[s.id])),s.id);
+    }else{
+      assert(primary.includes(target)&&primary.includes('href="#papers/'+s.paper+'/'+s.id+'"'),s.id);
     }
     for(const row of s.rows)assert(page.includes('href="'+catalogueLink(s,row)+'"'),s.id+' '+row[0]);
   }
   assert.equal(page.split('class="card small ').length-1,g.diagrams,g.id);
   diagramTotal+=g.diagrams;
 }
-assert.equal(grouped.size,catalogueEntries.length);
+// Lafont's normal form has no illustrated rules or completeness claim in this directory.
+assert.deepEqual(catalogueEntries.filter(s=>!grouped.has(s.id)).map(s=>s.id),['lafont']);
 assert.equal(diagramTotal,catalogueRowCount);
 for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit',real:'stabilizer real makreal',
   qutrit:'li qutrit',prime:'prime',cxr:'dyadic',cnot:'acr cnot dyadicx'})){

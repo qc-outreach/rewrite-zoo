@@ -41,7 +41,9 @@ for(const base of ['','preview/']){
   assert(links($('.paper-list').innerHTML).has('#papers/minimal'));
   for(const path of ['#map','#map/ct/2']){
     $('#matrix').innerHTML='';
-    assert(links(visible(navigate(path))).has('#map/papers'),'Missing link back to By paper');
+    const page=navigate(path);
+    assert(links(visible(page)).has('#map/papers'),'Missing link back to By paper');
+    assert.doesNotMatch(page,/Related topics/);
     const matrix=$('#matrix').innerHTML;
     assert.match(matrix,/class="width-map"/);
     for(const m of LANDSCAPE)assert(matrix.includes('data-row="'+m.id+'"'),m.id);
@@ -50,12 +52,16 @@ for(const base of ['','preview/']){
 
   for(const m of LANDSCAPE){
     navigate('#map/'+m.id+'/2');
-    assert(links(visible($('#mapInfo').innerHTML)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
+    const info=$('#mapInfo').innerHTML;
+    assert(links(visible(info)).has('#papers/'+m.paper),'Missing direct paper link for '+m.id);
+    assert.doesNotMatch(info,/href="#(?:theory|presentation)\//,m.id);
+    if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian et al. · Figure 6'),m.id);
   }
 
   let total=0,drawings=0;
   for(const [key,paper] of Object.entries(PAPERS)){
     const path='#papers/'+key,html=navigate(path),shown=visible(html);
+    assert.doesNotMatch(html,/paper-extras|Related presentation/,path);
     assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
     assert(shown.includes(esc(paper.title)),path);
     const ids=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);

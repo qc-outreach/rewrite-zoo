@@ -59,8 +59,7 @@ function createGuideData(){
       src:[paper.short+' · '+paper.year,paper.title,'#papers/'+paperKey],
       href:node?.href||presentation.href,status:node?.status||presentation?.scope||'',
       gates:theory?'':presentation?.gates||'',rules:presentation?.rows.length||0,
-      ec:!!ev,near:family?.items.filter(k=>k!==id&&ids.has(k))||[],
-      group:family?familyResultsURL(family.id):'',presentation
+      ec:!!ev,presentation
     };
   }
   return entries;

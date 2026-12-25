@@ -109,9 +109,8 @@ const paperPages=(()=>{
     </section>`;
   }
 
-  // These summaries come from the family index. Keep later presentations and
-  // the source's own illustrated rules distinct.
-  function relatedScope(key){
+  // Some papers also have results indexed by the family graph.
+  function sourceScopes(key){
     if(key==='makary'){
       return `<div class="paper-scopes"><h2>Ordered wires · Proposition 3.2</h2>
         <dl>${additional(key).map(({id})=>`<div id="result-${id}" tabindex="-1"><dt>${id==='orderedQ'?'Complex Clifford · 8 rules':'Real Clifford · 10 rules'}</dt><dd>${proofStatus.mark(id)}</dd></div>`).join('')}</dl></div>`;
@@ -119,8 +118,7 @@ const paperPages=(()=>{
     if(key==='cvheurtel'){
       return '<div class="paper-scopes">'+optical.map(id=>{
         const [title,claim,ref]=scopedFamilySource[id];
-        return `<h2>${esc(title)}</h2>${proofStatus.mark('cvheurtel-'+id)}<p>${esc(ref)} · ${esc(claim)}</p>
-          <a href="${theoryURL(theoryById(id))}">Related presentation · ${esc(theoryLabel(theoryById(id)))} →</a>`;
+        return `<h2>${esc(title)}</h2>${proofStatus.mark('cvheurtel-'+id)}<p>${esc(ref)} · ${esc(claim)}</p>`;
       }).join('')+'</div>';
     }
     if(key==='equa'){
@@ -140,11 +138,6 @@ const paperPages=(()=>{
       <strong>${all.length} results</strong>
       ${all.map(s=>`<a href="${link(key)}/${s.id}">${esc(s.name)}</a>`).join('')}
     </div>`:'';
-    const forms=typeof normalForms==='undefined'?'':normalForms.forPaper(key);
-    const widths=LANDSCAPE.filter(m=>m.paper===key).map(m=>
-      `<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} · by width</a>`).join('');
-    const comparisons=key==='dyadic'?'<a href="#compare/cnot">Compare minima</a>':
-      key==='makary'?'<a href="#compare/qubit">Compare qubit Clifford</a><a href="#compare/real">Compare real Clifford</a>':'';
     const back=list.length||key==='cvheurtel'?'<a href="#map/papers">← Completeness</a>':'';
     const proof=formal[key]?`<details class="record-more"><summary>${corrections[key]?'Corrections and formal verification':'Formal verification'}</summary>${formalDetails(key)}</details>`:'';
     el.innerHTML=`<article class="sub research theory-detail result-page publication paper-page" id="papers/${key}">
@@ -155,10 +148,8 @@ const paperPages=(()=>{
       ${many||!list.length?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       ${proof}
       ${list.map(s=>section(s,many)).join('')}
-      ${relatedScope(key)}
+      ${sourceScopes(key)}
       ${all.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
-      ${forms?'<div class="refs paper-extras">'+forms+'</div>':''}
-      ${widths||comparisons?'<div class="refs paper-extras">'+widths+comparisons+'</div>':''}
       <div class="refs record-actions"><a href="#contribute/correction/${key}">Suggest a correction</a><button class="btn" id="copyRecord">${icon('link')} Copy link</button></div>
     </article>`;
     $('#copyRecord').onclick=copyLink;

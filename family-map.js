@@ -155,15 +155,11 @@ function groupedDiagrams(){
 
 function subfamilyDetail(id){
   const f=mapOfFamilies.subfamilies[id];
-  const related=mapOfFamilies.records.filter(e=>e.a===id||e.b===id).map(e=>{
-    const other=e.a===id?e.b:e.a;
-    return '<li><a href="'+familyNodes.get(other).href+'">'+esc(graphLabel(e))+'</a><p>'+esc(e.why)+'</p></li>';
-  });
   el.innerHTML='<article class="sub research fg-detail"><div class="overline">'+esc(f.gates)+'</div><h1>'+esc(f.name)+'</h1>'+
     '<div class="fg-result"><div><h2>Circuit completeness</h2><p>'+esc(f.result)+'</p><div class="refs">'+
     '<a href="#papers/'+f.paper+'">'+esc(PAPERS[f.paper].short+' · '+f.theorem)+' ↗</a>'+
-    (id==='affine0'?'<a href="#map/affine/3">Phase-affine result →</a>':'<a href="#compare/cnot">Compare the two minima →</a>')+
-    '</div></div></div><h2>Connections</h2><ul>'+related.join('')+'</ul><div class="refs"><a href="#families/all/'+id+'?view=full">← Locate on the full map</a></div></article>';
+    (id==='cxt'?refLink('dyadic',1,'Makary · Theorem 1.1'):'')+
+    '</div></div></div><div class="refs"><a href="#families/all/'+id+'?view=full">← Locate on the full map</a></div></article>';
 }
 function mapDrawing(view,layout=''){
   const nodes=Object.entries(view.positions).map(([id,[x,y]])=>{

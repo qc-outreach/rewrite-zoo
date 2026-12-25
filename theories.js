@@ -138,10 +138,6 @@ function theoryPage(id,number){
   if(!t){theoriesPage();return}
   const b=branches[t.branch],index=Number(number)-1;
   const selected=Number.isInteger(index)&&index>=0&&index<t.rules.length;
-  const more=theories.filter(other=>t!==other&&(t.paper===other.paper||t.related.includes(other.paper)||other.related.includes(t.paper)));
-  const also=t.related.filter(key=>!more.some(u=>u.paper===key));
-  const map=LANDSCAPE.filter(m=>m.paper===t.paper);
-  const relatedFirst={exactqc:'projectiveqc',projectiveqc:'exactqc',qcwidth:'cqc',cqc:'qcwidth',ccqc:'cqc',controlledprop:'cqc',cvgaussian:'cvzxgaussian',cvzxgaussian:'cvgaussian',polycontrol:'hqc',hqc:'polycontrol',cvvacuum:'cvfinitephoton',cvfinitephoton:'cvvacuum'};
   const [claim,...conditions]=resultNotes[id]||[t.result,t.model,t.semantics,t.limits];
   el.innerHTML=`<article class="sub research theory-detail result-page t-${t.branch}">
     <div class="crumb"><a href="${branchURL(t.branch)}">← ${b.name}</a></div>
@@ -155,14 +151,6 @@ function theoryPage(id,number){
         ${proofLinks(t.paper)}${corrections[t.paper]?refLink('equa',corrections[t.paper],'Correction record'):''}
         <a href="#contribute/correction/${t.paper}">Suggest a correction</a>
         <button class="textbtn" id="copyTheory">Copy link</button>
-      </div>
-    </details>
-    <details class="study-more"><summary>Related results</summary>
-      <div class="refs">
-        <a href="#contrast/${t.id}/${relatedFirst[t.id]||(more[0]||theories.find(x=>x!==t)).id}">Compare theories</a>
-        ${more.map(u=>`<a href="${theoryURL(u)}">${esc(u.name)}</a>`).join('')}
-        ${also.map(k=>`<a href="#papers/${k}">${esc(PAPERS[k].short+' · '+PAPERS[k].year)}</a>`).join('')}
-        ${map.map(m=>`<a href="#map/${m.id}/${Math.min(3,m.complete)}">${esc(m.name)} · map</a>`).join('')}
       </div>
     </details>
   </article>`;

@@ -4,6 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const sandbox=vm.createContext({
   assert,console,URLSearchParams,location:{hash:''},el:{},norm:s=>s.toLowerCase(),
+  ext:(url,label)=>'<a href="'+url+'">'+label+'</a>',
   $:()=>({querySelectorAll:()=>[]}),copyLink(){},icon:()=>''
 });
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){

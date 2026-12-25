@@ -61,11 +61,6 @@ function formalDetails(key){
   return '<div class="formal-note"><h3>Formal evidence</h3><p>'+esc(formal[key])+'</p>'+archive+
     '<div class="refs">'+proofLinks(key)+(corrections[key]?refLink('equa',corrections[key],'Correction record'):'')+'</div></div>';
 }
-const relatedPapers = {
-  qubit:['selinger','makary'], real:['stabilizer','makary'], qutrit:['li','prime'], prime:['li','blake'],
-  ct:['bst','equa'], cs:['bscs','equa'], cnot:['acr','dyadic'], rev:['feng','tofcat'],
-  li:['blake','prime'], makqubit:['blake','selinger'], makreal:['blake','stabilizer']
-};
 function theoremOf(s) {
   if(isMak(s))return [12,'Theorem 6.3'];
   if(s.paper==='blake')return [12,'Theorem 22'];
@@ -101,16 +96,12 @@ function independentNote(s,r){
 }
 function evidenceLinks(s) {
   const [num,name]=theoremOf(s);
-  return refLink(s.paper,num,name)+(s.paper==='blake'?refLink('blake',16,'Independence · Figure 8'):'')+
-    (lowerBounds[s.id]?'<a href="#compare/'+s.id+'">Compare minima</a>':'')+
-    (['prime','qutrit','li'].includes(s.id)?'<a href="#compare/qutrit">Compare at d = 3</a>':'')+
-    '<a href="#map/'+s.id+'/'+Math.min(3,s.complete)+'">Width map</a>';
+  return refLink(s.paper,num,name)+(s.paper==='blake'?refLink('blake',16,'Independence · Figure 8'):'');
 }
 function setEvidence(s){
   const arity=Math.max(...RULES[s.id].map(r=>r[2]));
   const wiring=hasTest(s)?'Wire permutations are structural.':s.id==='li'?'The derived swap carries a sign.':s.id==='prime'?'The exact Lean theorem uses adjacent generators.':'The derivation uses the original bit wires.';
   const proof=formal[s.paper]||(isMak(s)?'Agda checks the seven-rule completeness theorem. The minimum-size lower bound is separate.':'The source supplies a mathematical proof. No formal check of this presentation is indexed here.');
-  const crossLinks=relatedPapers[s.id].map(k=>'<a href="#papers/'+k+'">'+esc(PAPERS[k].short)+' · '+esc(PAPERS[k].year)+'</a>').join('');
   return `<section class="evidence"><h2>What is proved?</h2>
     <div class="refs">${evidenceLinks(s)}</div>
     <div class="factgrid">
@@ -118,7 +109,7 @@ function setEvidence(s){
     <div><h3>Proof method</h3><p>${proofMethod(s)}</p></div>
     <div><h3>Minimum size</h3><p>${boundSentence(s)}</p></div>
     <div><h3>Formal evidence</h3><p>${esc(proof)} <a href="#papers/${s.paper}">View source record</a></p></div></div>
-    <div class="refs"><strong>Related work</strong>${crossLinks}</div></section>`;
+  </section>`;
 }
 function ruleEvidence(s,r){
   const proof= s.paper==='blake'?refLink('blake',16,'Figure 8'): isMak(s)?boundSource(s):'';

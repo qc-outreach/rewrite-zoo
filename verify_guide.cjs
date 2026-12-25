@@ -152,7 +152,7 @@ for(const [id,d] of Object.entries(data)){
   assert(markup.includes(esc(d.short))&&markup.includes('href="'+d.href+'"'),id);
   assert(markup.includes('href="'+d.src[2]+'"'),id);
   assert.equal(markup.includes('#equacert/verify/'),Object.hasOwn(EC_CODE,id),id);
-  if(d.group)assert(markup.includes('href="'+d.group+'"'),id);
+  assert.doesNotMatch(markup,/All family results|Try a rewrite/,id);
   if(!d.presentation)continue;
   const s=d.presentation;
   assert(!presentations.has(s.id));presentations.add(s.id);

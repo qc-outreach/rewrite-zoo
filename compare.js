@@ -56,9 +56,7 @@ function comparePage(id) {
       <p>The bounds hold for every integer k ≥ 2 with free wire permutations, exact phases and no ancillas.</p>
       ${counts([['CNOT, Rₖ',[0,1,3,2,k-2]],['CNOT, Rₖ, X, ζ',[1,3,4,2,k-2]]])}
       <p>${k===2?'No rule needs four or more wires.':k===3?'Both lists require one four-wire rule. Blake’s eleven rules attain the second minimum.':'Each list requires one equation at every arity from 4 through '+(k+1)+'.'}</p>
-      <div class="refs">${refLink('dyadic',1,'Makary · Theorem 1.1')}</div>
-      <details class="record-more"><summary>Related presentations at k = 3</summary><div class="refs">
-      ${refLink('dyadic',18,'Rule correspondence')}${link('cnot','Blake’s eleven rules')}<a href="#papers/acr">Amy, Chen and Ross</a></div></details>`;
+      <div class="refs">${refLink('dyadic',1,'Makary · Theorem 1.1')}${k===3?refLink('dyadic',18,'Rule correspondence'):''}</div>`;
   }
   function qutrit() {
     const data={
@@ -101,7 +99,7 @@ function comparePage(id) {
     <p class="lede">A <strong>minimal</strong> list has no redundant rule. A <strong>minimum</strong> list is the shortest possible complete list for the specified gates and conventions.</p>
     <div class="cmp-top">${buttons('Circuit family','topic',topics,topic)}</div>
     <section id="cmp-controls"></section><section id="cmp-detail" aria-live="polite"></section>
-    <div class="refs record-actions"><a href="#contrast/qcwidth/cqc">Compare theories</a><button class="btn" id="cmp-copy">${icon('link')} Copy selection</button></div></article>`;
+    <div class="refs record-actions"><button class="btn" id="cmp-copy">${icon('link')} Copy selection</button></div></article>`;
   $('#cmp-copy').onclick=copyLink;
   el.querySelector('.comparison').onclick=e=>{
     const b=e.target.closest('.switch button');

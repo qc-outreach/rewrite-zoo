@@ -143,7 +143,6 @@ function presentationPage(s,label){
   const idx=s.rows.findIndex(r=>r[0]===label);
   const [reference,claim,meaning]=editionNotes[s.id]||['Paper',s.note];
   const citation=refLink(s.paper,s.page,reference+(s.figure?' · Fig. '+s.figure:'')+' ↗');
-  const siblings=catalogueEntries.filter(u=>u.id!==s.id&&(u.paper===s.paper||u.family===s.family)).slice(0,9);
   el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a></div>'+
     resultIntro(s.name,s.paper,citation,claim,[meaning?'Gates · '+s.gates:'',meaning],s.id)+
     editionTable(s,idx)+
@@ -152,11 +151,10 @@ function presentationPage(s,label){
     '<div class="refs study-links"><a href="#papers/'+s.paper+'">Source record</a>'+proofLinks(s.paper)+
     (s.id==='tofhad'?'<a href="#equacert/cases/tofhad">Proof repair</a>':'')+
     (s.id==='stabilizer'?'<a href="#equacert/cases/real">Proof review</a>':'')+
-    (s.paper==='dyadic'?'<a href="#compare/cnot">Compare minima</a>':'')+
     (s.paper==='dyadic'?refLink('dyadic',6,'Minimum rule sets · Fig. 3 ↗'):'')+
     (!s.rows.length?'<a href="#contribute/diagrams/'+s.paper+'">Contribute diagrams</a>':'')+
     '<button class="textbtn" id="copySet">Copy link</button></div></details>'+
-    (siblings.length?'<details class="study-more"><summary>Related presentations</summary><div class="refs">'+siblings.map(u=>'<a href="'+u.href+'">'+esc(u.name)+'</a>').join('')+'</div></details>':'')+'</article>';
+    '</article>';
   $('#copySet').onclick=copyLink;
   enableArtwork(s);
   return bindResultRules(idx>=0?'law-'+idx:null);
