@@ -4,9 +4,9 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/forest','#map/papers','#rules/all','#normal-forms','#open','#papers']);
+  ['#families/forest','#map/papers','#rules/all','#normal-forms','#open','#papers','#about']);
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>([^<]+)/g)].map(m=>m[1].trim()),
-  ['Circuit families','Completeness','Rules','Normal forms','Open problems','Papers']);
+  ['Circuit families','Completeness','Rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
 const exploreMenu=html.split('<summary>Explore</summary>')[1].split('</details>')[0];
 assert(exploreMenu.includes('href="#sets">Rule sets'));
@@ -150,6 +150,7 @@ assert(matches.includes('class="card small ')&&matches.length<cards.length);
 assert.equal($('#total').textContent,(matches.split('class="card small ').length-1)+' of '+catalogueRowCount+' diagrams');
 const bookmarked=location.hash;
 const about=navigate('#about');
+assert(about.includes('<h1>About the Zoo</h1>'));
 assert(about.includes('diagram count')&&about.includes('examples and derived equations'));
 const setsPage=navigate('#sets');
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
