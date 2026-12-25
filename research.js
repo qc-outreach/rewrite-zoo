@@ -127,23 +127,37 @@ function contributePage(kind,key){
           <strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11 11 20a6 6 0 0 1-8.5-8.5L12 2a4 4 0 0 1 5.7 5.7L8.3 17.1a2 2 0 0 1-2.8-2.8l8.4-8.4"/></svg>Figures and notes</strong>
           <button type="button" class="textbtn" id="add-file-link">+ Add a link</button>
         </div>
+        <input hidden type="file" id="local-files" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,.tex">
+        <button type="button" class="file-drop" id="file-drop" aria-describedby="file-help">
+          <span>Drop files here or <u>choose files</u></span>
+          <small>PDF, PNG, JPEG, GIF, WebP, TXT, MD or TeX · 5 files · 5 MB each · 10 MB total</small>
+        </button>
+        <div id="attached-files" aria-live="polite"></div>
         <div id="file-links"></div>
-        <p class="muted" id="file-help">In the GitHub draft, drag in an image, PDF or text file, or use the paperclip. Uploads are public immediately.</p>
+        <p class="muted" id="file-help">${zooContributions.help}</p>
+        <p id="file-notice" role="status"></p>
       </div>
       <input type="hidden" name="title"><input type="hidden" name="body">
       <div id="manual-draft" hidden>
-        <label class="choice">This draft is too long for a link. Copy the text below and paste it into the GitHub issue.<textarea readonly rows="4"></textarea></label>
-        ${ext(REPO+'/issues/new','Open GitHub draft ↗')}
+        <label class="choice"><span id="copy-instructions"></span><textarea readonly rows="4"></textarea></label>
+        ${ext(REPO+'/issues/new','Open GitHub draft')}
       </div>
-      <div class="refs"><button class="btn primary" type="submit" aria-describedby="file-help issue-help">Review &amp; attach files on GitHub ↗</button>${ext(REPO+'/issues','Existing discussions')}${ext(REPO+'#contributing','Code contributions')}</div>
-      <p class="muted" id="issue-help">You’ll need a GitHub account to post your suggestion as a public issue.</p>
+      <div class="refs suggest-actions">
+        <button class="btn primary" type="button" id="upload-files" aria-describedby="file-help" hidden>Upload files for GitHub</button>
+        <button id="github-draft" class="btn primary" type="submit" aria-describedby="file-help issue-help">Review on GitHub</button>
+        <button id="email-draft" class="btn" type="button" aria-describedby="file-help issue-help">Draft email</button>
+      </div>
+      <p class="muted" id="issue-help">GitHub issues are public and require an account. Prefer email? Contact <a href="mailto:${zooContributions.email}">${zooContributions.email}</a> directly.</p>
+      <div class="suggest-more">${ext(REPO+'/issues','Existing discussions')}${ext(REPO+'#contributing','Code contributions')}</div>
     </form></article>`;
   const form=$('.suggest');
   const type=$('#kind'), change=$('#change'), links=$('#file-links'), add=$('#add-file-link'), manual=$('#manual-draft');
   const showHint=()=>{change.placeholder=hints[type.value]||'Describe what you’d like to add or change.'};
   type.onchange=showHint;
   showHint();
-  form.oninput=()=>{manual.hidden=true};
+  const resetDraft=()=>{manual.hidden=true};
+  form.oninput=resetDraft;
+  const attachments=zooContributions.attach(form,resetDraft);
   add.onclick=()=>{
     manual.hidden=true;
     const row=document.createElement('div');
@@ -156,36 +170,62 @@ function contributePage(kind,key){
     links.append(row);
     input.focus();
   };
-  form.onsubmit=event=>{
+  const emailButton=$('#email-draft');
+  emailButton.onclick=()=>{if(form.reportValidity())makeDraft(true)};
+  form.onsubmit=event=>{if(!makeDraft(false))event.preventDefault()};
+  function makeDraft(asEmail){
+    if(attachments.busy)return;
     const files=new Set();
     for(const input of links.querySelectorAll('input')){
       if(!input.value.trim())continue;
       let file;
       try{file=new URL(input.value)}catch{}
       if(!file||!['https:','http:'].includes(file.protocol)||file.username||file.password){
-        event.preventDefault();
         input.setCustomValidity('Enter a public http or https link without a username or password.');
         input.reportValidity();
         return;
       }
-      files.add('- <'+file.href+'>');
+      files.add(file.href);
     }
     const title='['+kinds[type.value]+'] '+$('#subject').value.trim();
     const reference=$('#citation').value.trim();
+    if(!asEmail&&attachments.needsUpload){
+      $('#file-notice').textContent='Upload your files first, or choose the email draft.';
+      return;
+    }
+    if(!asEmail)for(const link of attachments.urls)files.add(link);
+    const lines=[...files].map(url=>asEmail?url:'- <'+url+'>');
     const body=[change.value.trim(),reference&&'Reference\n'+reference,context&&'Related entry\n'+context,
-      files.size&&'Figures and notes\n'+[...files].join('\n')].filter(Boolean).join('\n\n');
-    // The GitHub issue editor accepts text through the URL. Files are uploaded there.
-    if(form.action.length+new URLSearchParams({title,body:body.replace(/\n/g,'\r\n')}).toString().length>6000){
-      event.preventDefault();
+      lines.length&&'Figures and notes\n'+lines.join('\n')].filter(Boolean).join('\n\n');
+    function showText(message,link,label,select){
       manual.hidden=false;
-      manual.querySelector('a').href=form.action+'?'+new URLSearchParams({title});
+      $('#copy-instructions').textContent=message;
+      const action=manual.querySelector('a');
+      action.href=link;
+      action.textContent=label;
       const copy=manual.querySelector('textarea');
       copy.value=body;
-      copy.focus();
-      copy.select();
+      if(select){copy.focus();copy.select()}
+    }
+    if(asEmail){
+      if(attachments.count){
+        attachments.saveMail(title,body);
+        return;
+      }
+      const email=zooContributions.mailURL(title,body);
+      const long=email.length>1900;
+      showText(long?'Copy this text into your email draft.':'If your email app didn’t open, copy this text into your email.',
+        long?zooContributions.mailURL(title,''):email,'Email '+zooContributions.email,long);
+      if(!long)window.location.href=email;
+      return;
+    }
+    if(form.action.length+new URLSearchParams({title,body:body.replace(/\n/g,'\r\n')}).toString().length>6000){
+      showText('This draft is too long for a link. Copy the text below and paste it into the GitHub issue.',
+        form.action+'?'+new URLSearchParams({title}),'Open GitHub draft',true);
       return;
     }
     form.elements.namedItem('title').value=title;
     form.elements.namedItem('body').value=body;
-  };
+    return true;
+  }
 }
