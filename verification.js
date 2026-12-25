@@ -3,12 +3,12 @@
 // formalisation are separate facts. Track the latter two per claim.
 const proofStatus=(()=>{
   const repo='https://github.com/qc-outreach/EquaCert';
-  const {results,sources,approvals}=proofRecords;
-  const labels={none:'Unverified',machine:'Machine verified',human:'Human approved'};
+  const {results,sources,approvals,releaseReview}=proofRecords;
+  const labels={none:'Unverified',machine:'Machine verified',human:'Human reviewed'};
   const meanings={
     none:'No matching machine-checked proof is recorded in the Zoo.',
-    machine:'A proof assistant checked this claim. Final human approval and merge are pending confirmation.',
-    human:'A proof assistant checked this claim, a human approved the formalisation and it was merged.'
+    machine:'A proof assistant checked this claim. The Zoo has no record of final human review and publication for this version.',
+    human:'A proof assistant checked this claim. The published formalisation has a documented human review.'
   };
   const glyphs={
     none:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/>',
@@ -33,11 +33,19 @@ const proofStatus=(()=>{
     const width={bst:2,bscs:3,tofhad:3,integral:3}[id];
     return !w||(width?w===width:w<=({rev:4,ct:2,cs:3}[id]||Infinity));
   };
+  // Author review of a published result and approval of a merged PR
+  // are separate forms of evidence. Both are pinned to a proof revision.
+  function releaseEntry(id,kind){
+    if(!releaseReview||results[id].source!=='archive'||
+       releaseReview.revision!==sources.archive.revision)return;
+    return releaseReview[kind]?.[id];
+  }
   // No automatic promotion on merge or on a successful Actions run.
   function state(id,kind='complete',w=0){
     const ids=id.split(' ');
     if(!ids.every(key=>eligible(key,kind,w)))return 'none';
     return ids.every(key=>{
+      if(releaseEntry(key,kind))return true;
       const a=approvals[key]?.[kind];
       return a?.revision===sources[results[key].source].revision&&
         a.review?.startsWith(repo+'/pull/')&&/^\d+#pullrequestreview-\d+$/.test(a.review.slice((repo+'/pull/').length))&&
@@ -93,10 +101,21 @@ const proofStatus=(()=>{
       });
     }
     if(pin.run)links.push(source(repo+'/actions/runs/'+pin.run,'GitHub Actions'));
-    if(state(id,kind,w)==='human')links.push(source(review.review,'Human approval'),source(review.merge,'Merge'));
+    const entry=releaseEntry(id,kind);
+    let account='';
+    if(entry){
+      const reversible=entry==='§6';
+      account=reversible?
+        '<p>The EquaCert authors worked through the reversible-circuit proof after Agda checked it (§6).</p>':
+        '<p>The EquaCert authors checked the Agda definitions and theorem statement against the source paper (Table 1, row '+entry+').</p>';
+      links.push(source('https://arxiv.org/pdf/2612.27300v1#page='+(reversible?18:10),'Author review'),
+        source('https://doi.org/10.5281/zenodo.24562505','Archive v1.0.0'));
+    }else if(state(id,kind,w)==='human'){
+      links.push(source(review.review,'Human approval'),source(review.merge,'Merge'));
+    }
     const note=(p.source==='11'||p.source==='13'||id==='cnot')?
       '<p>The minimum number of rules is a separate claim.</p>':'';
-    return '<section><h3>'+esc(p.title)+'</h3><p>'+esc(kind==='minimal'?p.independence:p.scope)+'</p>'+note+
+    return '<section><h3>'+esc(p.title)+'</h3><p>'+esc(kind==='minimal'?p.independence:p.scope)+'</p>'+note+account+
       '<div class="pv-links">'+links.join('')+'</div></section>';
   }
   // A few rules have larger-width proofs even though the full list does not.
@@ -116,7 +135,7 @@ const proofStatus=(()=>{
       '<div class="pv-status pv-'+k+'">'+icon(k)+labels[k]+'</div><p>'+meanings[k]+'</p>'+explanation+
       '<details><summary>What do the icons mean?</summary>'+
       Object.keys(labels).map(v=>'<div class="pv-status pv-'+v+'">'+icon(v)+labels[v]+'</div><p>'+meanings[v]+'</p>').join('')+
-      '<p>Human approval concerns the formal proof. It is separate from peer review of the paper.</p></details></div>';
+      '<p>Human review concerns the formalisation. Peer review of the paper alone does not qualify.</p></details></div>';
   }
   if(typeof document!=='undefined'&&document.addEventListener){
     document.addEventListener('click',event=>{

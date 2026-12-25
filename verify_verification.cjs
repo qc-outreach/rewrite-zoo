@@ -14,6 +14,17 @@ const known={
 const independence={qubit:224,real:227,qutrit:230,ct:234,cs:237,cnot:240};
 const aliases={dyadic:'cxr',dyadicx:'dyadic',affcore:'affine0',afflinear:'affine'};
 const phases='affine affquadratic affcubic';
+// Public EquaCert v1.0.0. Record provenance separately from the later PRs.
+// Table 1 groups several Zoo entries under a single source result.
+const release='3e47983c4cf53e3f85b8d48f6071206b7d050ea1';
+const releaseRows={
+  selinger:6,prime:7,stabilizer:8,acr:9,affine0:10,affine:10,affquadratic:10,affcubic:10,
+  bst:11,bscs:12,realch:13,tofhad:14,integral:14,li:15,
+  qubit:16,real:16,qutrit:16,cs:16,ct:16,cnot:16,rev:'§6'
+};
+const archiveURL='https://doi.org/10.5281/zenodo.24562505';
+const reviewURL=id=>'https://arxiv.org/pdf/2612.27300v1#page='+(id==='rev'?18:10);
+
 
 function load(base){
   const nodes=new Map(),location={hash:'#map/papers'};
@@ -56,8 +67,14 @@ function checkRegistry({proofRecords:records,proofStatus:pv,esc}){
         continue;
       }
       const claim=id+' '+kind,a=approvals[id]?.[kind];
-      const approved=a?.revision===pin.revision&&a.review?.startsWith(repo+'/pull/')&&a.merge?.startsWith(repo+'/');
-      assert.equal(pv.state(id,kind),approved?'human':'machine',claim);
+      const archived=Object.hasOwn(releaseRows,id);
+      const approved=a?.revision===pin.revision&&a.review?.startsWith(repo+'/pull/')&&a.merge?.startsWith(repo+'/commit/');
+      assert.equal(pv.state(id,kind),archived||approved?'human':'machine',claim);
+      if(archived){
+        assert.match(pv.mark(id,kind),/Human reviewed/,claim);
+        const locator=id==='rev'?'§6':'Table 1, row '+releaseRows[id];
+        assert(evidence.includes(locator),claim+' review source');
+      }
       assert(evidence.includes(esc(kind==='minimal'?p.independence:p.scope)),claim);
       const urls=[];
       for(const path of [p.agda,p.lean].flat().filter(Boolean)){
@@ -67,7 +84,8 @@ function checkRegistry({proofRecords:records,proofStatus:pv,esc}){
         urls.push(repo+'/blob/'+pin.revision+'/'+file);
       }
       if(pin.run)urls.push(repo+'/actions/runs/'+pin.run);
-      if(approved)urls.push(a.review,a.merge);
+      if(archived)urls.push(reviewURL(id),archiveURL);
+      else if(approved)urls.push(a.review,a.merge);
       assert.deepEqual(links(evidence),urls.map(esc).sort(),claim);
     }
   }
@@ -82,12 +100,74 @@ function checkRegistry({proofRecords:records,proofStatus:pv,esc}){
   }
 }
 
+function isolated(copy,esc){
+  return vm.runInNewContext(read('verification.js')+'\nproofStatus',{proofRecords:copy,esc,URL});
+}
+
+function checkRelease({proofRecords:records,esc}){
+  const review=records.releaseReview;
+  assert.equal(records.sources.archive.revision,release);
+  assert.equal(review.revision,release);
+  assert.deepEqual({...review.complete},releaseRows);
+  assert.deepEqual({...review.minimal},Object.fromEntries(Object.keys(independence).map(id=>[id,16])));
+  // Strip any PR decisions to test historical evidence on its own.
+  const baseline=JSON.parse(JSON.stringify(records));
+  baseline.approvals={};
+  const pv=isolated(baseline,esc);
+  assert.match(pv.legend(),/Human reviewed/);
+  const old=known.archive.split(' ');
+  const newer=Object.keys(records.results).filter(id=>!old.includes(id));
+  assert.equal(old.length,21);
+  assert.equal(newer.length,9);
+  for(const id of old)assert.equal(pv.state(id),'human',id);
+  for(const id of Object.keys(independence))assert.equal(pv.state(id,'minimal'),'human',id);
+  for(const id of newer){
+    assert.equal(pv.state(id),'machine',id);
+    assert.equal(pv.state(id,'minimal'),'none',id);
+    assert.doesNotMatch(pv.details(id,'complete',0),/zenodo\.24562505|2612\.27300v1/,id);
+  }
+  // An entry in one list cannot promote the other claim. Run the tests on
+  // a fresh copy so both live lookups and precomputed status maps are covered.
+  function trial(change){
+    const copy=JSON.parse(JSON.stringify(baseline));
+    change(copy);
+    return isolated(copy,esc);
+  }
+  function unreviewed(test,id,kind){
+    assert.equal(test.state(id,kind),'machine',id+' '+kind);
+    const urls=links(test.details(id,kind,0));
+    assert(!urls.includes(archiveURL)&&!urls.includes(reviewURL(id)),id);
+  }
+  const wrongSource=trial(c=>{c.releaseReview.complete.makqubit=16});
+  unreviewed(wrongSource,'makqubit','complete');
+  const noIndependence=trial(c=>delete c.results.qubit.independence);
+  assert.equal(noIndependence.state('qubit','minimal'),'none');
+  assert.deepEqual(links(noIndependence.details('qubit','minimal',0)),[]);
+  const noMinimal=trial(c=>delete c.releaseReview.minimal.qubit);
+  unreviewed(noMinimal,'qubit','minimal');
+  assert.equal(noMinimal.state('qubit'),'human');
+  assert.equal(noMinimal.state('qutrit','minimal'),'human');
+  const oneMissing=trial(c=>delete c.releaseReview.complete.affcubic);
+  assert.equal(oneMissing.state(phases),'machine');
+  const noComplete=trial(c=>delete c.releaseReview.complete.qubit);
+  unreviewed(noComplete,'qubit','complete');
+  assert.equal(noComplete.state('qubit','minimal'),'human');
+  for(const test of [
+    trial(c=>{c.releaseReview.revision='a'.repeat(40)}),
+    trial(c=>{c.sources.archive.revision='b'.repeat(40)})
+  ]){
+    for(const kind of ['complete','minimal'])unreviewed(test,'qubit',kind);
+    unreviewed(test,'rev','complete');
+  }
+}
+
 function checkReviews({proofRecords:records,esc}){
   // Test simulated approvals in a fresh sandbox. Real approvals in the
   // published registry must neither influence these cases nor be modified.
   const copy=JSON.parse(JSON.stringify(records));
+  delete copy.releaseReview;
   const approvals=copy.approvals={};
-  const pv=vm.runInNewContext(read('verification.js')+'\nproofStatus',{proofRecords:copy,esc,URL});
+  const pv=isolated(copy,esc);
   const revision=copy.sources.archive.revision;
   const review=repo+'/pull/123#pullrequestreview-456',merge=repo+'/commit/'+'b'.repeat(40);
   const approved={revision,review,merge};
@@ -211,8 +291,12 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   assert.deepEqual([...new Set(checked)].sort(),Object.keys(proofRecords.results).sort());
   navigate('#map/papers');
   const summary=$('.paper-list').innerHTML;
-  const counts=Array.from(summary.matchAll(/class="pv-count pv-(machine|human)"[^>]+aria-label="(\d+) /g),m=>Number(m[2]));
-  assert.equal(counts.reduce((sum,n)=>sum+n,0),30);
+  const counts={human:0,machine:0};
+  for(const [,state,n] of summary.matchAll(/class="pv-count pv-(machine|human)"[^>]+aria-label="(\d+) /g)){
+    counts[state]+=Number(n);
+  }
+  const human=Object.keys(proofRecords.results).filter(id=>pv.state(id)==='human').length;
+  assert.deepEqual(counts,{human,machine:30-human});
   for(const [path,line] of [['ct/2',244],['cs/3',250]]){
     navigate('#map/'+path+'?claim=minimal');
     const info=$('#mapInfo').innerHTML;
@@ -229,10 +313,11 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
 
 for(const base of ['','preview/']){
   const site=load(base);
+  checkRelease(site);
   checkReviews(site);
   checkWidths(site);
   checkCatalogue(site);
   checkRegistry(site);
   checkRoutes(site,base);
-  console.log(base+'index.html: 30 distinct results, 6 independence claims, review pins, catalogue and width checks passed.');
+  console.log(base+'index.html: 30 distinct results, 6 independence claims, release and PR review pins, catalogue and width checks passed.');
 }

@@ -7,12 +7,25 @@
 // Link the approving GitHub review and the merge commit, respectively.
 const proofRecords = {
   sources: {
-    "archive": {"revision": "8636c25b2385105b7d54b54c5a6dae5416beee7f"},
+    "archive": {"revision": "3e47983c4cf53e3f85b8d48f6071206b7d050ea1"},
     "09": {"revision": "38b05e4ece69616d8932510450b7ebbb93874b9c", "run": 51845452675},
     "10": {"revision": "2fddda7208a97fa3dfdcec1f3d662a8b4f523540", "run": 51844800634},
     "11": {"revision": "f1cb583651db8157cfbaa2f0d399670e288e56d8", "run": 51845961103},
     "12": {"revision": "1278d0a60f9a89d54b8a73d91035a6c97a82ecdf", "run": 51845981471},
     "13": {"revision": "f2e23db6533c2fd08e8d287fd5f4639bf093ec09", "run": 51845936482},
+  },
+  // The original EquaCert results were published directly on main. The
+  // authors describe their checks on pp. 10 and 18 of arXiv:2612.27300v1.
+  // Numbers follow docs/PROOFS.md. An archive entry alone conveys no review.
+  releaseReview: {
+    revision: '3e47983c4cf53e3f85b8d48f6071206b7d050ea1',
+    complete: {
+      selinger:6, prime:7, stabilizer:8, acr:9,
+      affine0:10, affine:10, affquadratic:10, affcubic:10,
+      bst:11, bscs:12, realch:13, integral:14, tofhad:14, li:15,
+      qubit:16, real:16, qutrit:16, ct:16, cs:16, cnot:16, rev:'§6'
+    },
+    minimal: {qubit:16, real:16, qutrit:16, ct:16, cs:16, cnot:16}
   },
   approvals: {},
   results: {
