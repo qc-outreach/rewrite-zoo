@@ -1,0 +1,3 @@
+[functions.zoo-files]
+# Anonymous Zoo readers can contribute. Only this function can write to the bucket.
+verify_jwt = false
