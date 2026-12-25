@@ -1,64 +1,129 @@
-/* Keep the links mapped to the four trunks in each painting, without cropping. */
+/* One uncropped panorama, with the four landmarks in a 1600 × 900 frame.
+   The connectors share the link positions and grow around their captions. */
 #page:has(> .ff-forest){width:100%;max-width:none;margin:0;padding:0}
 .ff-forest{
-  position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;
-  background:#fae3cf;color:#153a27;font-family:"DM Sans",var(--sans);
+  --ff-gold:#ffe0a2;--ff-pine:#0c302f;
+  isolation:isolate;position:relative;container-type:inline-size;background:var(--ff-pine);
+  color:#fffaf0;font:500 1rem/1.35 var(--sans)
 }
-.ff-forest picture,.ff-forest img{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.ff-forest picture{background:linear-gradient(#f7dfda,#fff1d2 30%,#698673 55%,#a28e4f)}
-.ff-forest img{display:block}
-.ff-forest .ff-intro{position:absolute;top:6.2%;width:100%;text-align:center}
-.ff-forest .ff-intro h1{
-  color:#13391f;font:720 4.65vw/1.1 "DM Sans",var(--sans);
-  margin:0;letter-spacing:-.048em;text-wrap:balance
+.ff-scene{position:relative;aspect-ratio:1600/840;overflow:hidden}
+.ff-scene picture,.ff-pins,.ff-scene img{display:block;width:100%;height:auto}
+.ff-pins,.ff-scene::before,.ff-paths{position:absolute;inset:0}
+.ff-pins{color:var(--ff-gold);filter:drop-shadow(0 1px 3px #14281e)}
+.ff-pins circle:first-of-type,.ff-pins path+circle{fill:var(--ff-pine)}
+.ff-pins,.ff-scene::before{pointer-events:none}
+.ff-scene::before{
+  content:"";
+  background:linear-gradient(180deg,#061e24a6,transparent 25%,transparent 55%,#072c2cb8 71%,var(--ff-pine) 89%)
 }
-.ff-forest .ff-intro p{font-size:clamp(15px,1.66vw,38px);line-height:1.28;margin:.55vw 0 .36vw;letter-spacing:-.016em}
-.ff-forest a{text-decoration:none;touch-action:manipulation}
-.ff-forest .ff-intro a{
-  color:#643614;display:inline-flex;align-items:center;font-size:clamp(15px,1.48vw,34px);line-height:1.35;
-  padding:.42vw .9vw;font-weight:690;text-underline-offset:.18em
+.ff-intro{position:absolute;inset:5.7% 4.5% auto;display:flex;justify-content:space-between;align-items:center}
+.ff-intro h1{
+  color:inherit;font:500 4cqw/1.15 "Avenir Next","DM Sans",sans-serif;letter-spacing:-.03em;
+  text-shadow:0 2px 12px #11282294
 }
-.ff-forest .ff-intro a:hover{text-decoration:underline}
-.ff-trees a{
-  position:absolute;display:flex;justify-content:center;align-items:flex-end;left:var(--x);top:33%;
-  transform:translateX(-50%);height:45%;width:22.3%;color:#12381f
+.ff-intro a,.ff-tree a{color:inherit;text-decoration:none}
+.ff-intro a{font-size:max(15px,1.48cqw);font-weight:570;text-shadow:0 1px 6px #001c1a,0 1px 15px #001c1a;padding:.49em 0}
+.ff-intro a:hover,.ff-tree a:hover{color:var(--ff-gold);text-decoration:underline}
+.ff-intro a:focus-visible,.ff-paths :focus-visible{outline:2px solid white;outline-offset:3px}
+.ff-forest a,.ff-forest button{touch-action:manipulation}
+.ff-paths{pointer-events:none}
+.ff-paths a,.ff-paths button{pointer-events:auto}
+.ff-classical{--x:12.5%}
+.ff-qubits{--x:37.5%}
+.ff-qudits{--x:62.5%}
+.ff-optics{--x:87.5%}
+.ff-tree{
+  position:absolute;left:var(--x);transform:translateX(-50%);width:24.6%;top:69.45%;
+  display:grid;justify-items:center;gap:.45cqw;text-align:center;text-shadow:0 1px 6px #09241f
 }
-.ff-trees a:nth-child(1){--x:15.9%}
-.ff-trees a:nth-child(2){--x:39.6%}
-.ff-trees a:nth-child(3){--x:62.6%}
-.ff-trees a:nth-child(4){--x:85.7%}
-.ff-trees a>span{
-  display:block;text-align:center;line-height:1.23;background:#fff9e9;
-  border:1px solid #fffdf099;box-shadow:0 2px 6px #19311d2e,0 6px 21px #30290b21;
-  border-radius:99px;font-size:clamp(13px,1.3vw,31px);padding:.41em 1.08em;
-  font-weight:680;letter-spacing:-.018em;transition:transform .19s,background .19s,color .19s
+.ff-title{font-size:1.88cqw;letter-spacing:-.019em;font-weight:600;line-height:1.34}
+.ff-title span{color:var(--ff-gold);margin-left:.1em}
+.ff-title::before{content:"";position:absolute;inset:-14cqw 0 0}
+.ff-hint{font-weight:450;font-size:max(14px,1.29cqw);color:#f3f5ea;pointer-events:none}
+.ff-hint a{position:relative;text-decoration:underline;text-decoration-color:#cddacf96}
+.ff-bridge{
+  display:flex;align-items:flex-end;justify-content:center;position:absolute;
+  width:20%;height:3.5cqw;top:78.6%;color:var(--ff-gold);font:500 1.36cqw/1.3 var(--sans)
 }
-.ff-forest .ff-trees a:is(:hover,:focus-visible)>span{background:#143e32;color:#fff9e9;transform:translateY(-3px)}
-.ff-trees a:focus-visible{outline:none}
-.ff-trees a:focus-visible>span,.ff-intro a:focus-visible{outline:3px solid #fffdf1;box-shadow:0 0 0 6px #164137;border-radius:32px}
-@media(min-width:761px) and (max-width:1000px){
-  .ff-trees a>span{padding:.52em .67em}
-  .ff-forest .ff-intro{top:4.7%}
+.ff-bridge::before,.ff-bridge::after{
+  content:"";height:100%;flex:1;opacity:.81;border:solid currentColor;
+  border-width:0 0 1.6px 1.6px;border-radius:0 0 0 .92cqw
 }
-@media(max-width:760px){
-  .ff-forest{aspect-ratio:9/16}
-  .ff-forest .ff-intro{top:4%}
-  .ff-forest .ff-intro h1{font-size:8.7vw}
-  .ff-forest .ff-intro p{margin:1.6vw auto .4vw;font-size:3.98vw;max-width:98%}
-  .ff-forest .ff-intro a{font-size:3.98vw;min-height:44px}
-  .ff-trees a{top:30%;height:26.8%;width:47.5%;left:26%}
-  .ff-trees a:nth-child(even){left:74%}
-  .ff-trees a:nth-child(n+3){top:59.5%;height:28%}
-  .ff-trees a>span{
-    padding:.6em .84em;font-size:clamp(13px,3.54vw,24px);text-wrap:balance;
-    box-sizing:border-box;max-width:98%
+.ff-bridge::after{border-width:0 1.6px 1.6px 0;border-radius:0 0 .92cqw 0}
+.ff-bridge i{width:.56em;height:.56em;position:absolute;top:1px;right:1px;transform:translateX(50%) rotate(45deg);border:solid currentColor;border-width:2px 0 0 2px}
+.ff-bridge span{transform:translateY(50%);padding:.53em .48em;white-space:nowrap;text-underline-offset:.2em}
+.ff-bridge:is(:hover,:focus-visible) span{text-decoration:underline;color:white}
+.ff-b0{left:15%}
+.ff-b1{left:40%}
+.ff-b2{left:65%}
+.ff-b3{left:37.5%;width:52.5%;height:8.25cqw}
+/* Keep the longer connector's invisible centre from covering the shorter ones. */
+.ff-paths .ff-b3{pointer-events:none}
+.ff-b3 span{pointer-events:auto}
+.ff-info{
+  margin:auto;position:fixed;inset:0;max-height:88svh;width:min(92vw,510px);border:0;
+  background:#fffdf6;color:#184441;border-radius:16px;padding:28px;box-shadow:0 12px 64px #05262760;
+  font:400 1.05rem/1.52 var(--sans)
+}
+.ff-info::backdrop{background:#04232366}
+.ff-info h2{color:inherit;font-size:1.5rem;letter-spacing:-.018em}
+.ff-info button{position:absolute;right:8px;top:8px;font-size:1.6rem;width:44px;height:44px}
+.ff-info .ff-pair{font-size:.92rem;margin:0 24px 12px 0}
+.ff-info .ff-math{font:1.24rem/1.4 Georgia,serif;color:#804614;margin:14px 0;white-space:pre-wrap}
+/* A narrow viewport keeps the full landscape above a vertical graph. */
+@media(max-width:960px){
+  .ff-scene{aspect-ratio:16/9}
+  .ff-pins{display:none}
+  .ff-scene::before{background:linear-gradient(#051d22ae,transparent 43%,transparent 67%,var(--ff-pine))}
+  .ff-intro h1{font-size:5.6cqw}
+  .ff-intro a{font-size:max(15px,2.1cqw)}
+  .ff-paths{
+    position:relative;margin:-6cqw auto 0;width:min(100%,520px);padding:0 66px 24px 6px;
+    display:grid;grid-template-rows:repeat(3,76px 62px) 76px
   }
+  .ff-tree,.ff-bridge{position:relative;inset:auto;transform:none;width:100%;height:100%}
+  .ff-tree{gap:4px;align-content:center}
+  .ff-title{font-size:clamp(20px,4cqw,25px)}
+  .ff-title::before{inset:0}
+  .ff-hint{font-size:clamp(13px,3cqw,16px)}
+  .ff-bridge{flex-direction:column;align-items:center;font-size:15px}
+  .ff-bridge::before,.ff-bridge::after{height:auto;opacity:.8;border-width:0 0 0 1.6px;border-radius:0}
+  .ff-bridge span{transform:none;padding:.37em .65em}
+  .ff-bridge i{top:auto;bottom:1px;right:50%;transform:translateX(50%) rotate(225deg)}
+  .ff-b3{
+    position:absolute;inset:176px 27px auto auto;width:14%;height:276px;align-items:flex-end
+  }
+  .ff-b3 span{writing-mode:vertical-rl;transform:translateX(50%);padding:.36em .6em}
+  .ff-b3::before,.ff-b3::after{width:100%;flex:1;height:auto;border-width:1.6px 1.6px 0 0;border-radius:0 14px 0 0}
+  .ff-b3::after{border-width:0 1.6px 1.6px 0;border-radius:0 0 14px 0}
+  .ff-b3 i{left:0;bottom:1px;transform:translateY(50%) rotate(-45deg)}
 }
-@media(max-width:355px){
-  .ff-trees a>span{font-size:12px;padding:.64em .74em}
-  .ff-forest .ff-intro{top:3%}
+@media(max-width:580px){
+  .ff-intro{flex-direction:column;align-items:flex-start;top:8%}
+  .ff-intro h1{font-size:7.8cqw}
+  .ff-intro a{font-size:16px}
+  .ff-scene::before{background:linear-gradient(#041e22c2,transparent 52%,transparent 68%,var(--ff-pine))}
+  .ff-paths{padding-right:49px}
+  .ff-b3{right:22px;width:9%}
 }
-@media(prefers-reduced-motion:reduce){.ff-trees a>span{transition:none}}
+.gt-view .ff-section{position:relative;padding:0 3.52%;border-bottom:1px solid var(--rule);background:#fffef8}
+.gt-view .ff-section details{padding:3px 0}
+.gt-view .ff-section summary{min-height:44px;line-height:1.3;padding:11px 0}
+.gt-view .ff-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:18px;padding:12px 0 22px}
+.gt-view .ff-index h3{margin:0 0 5px;font-size:1rem}
+.gt-view .ff-index a{display:block;padding:5px 0;font-size:.95rem;text-decoration:none}
+.gt-view .ff-index a:is(:hover,[aria-current]){text-decoration:underline}
+.gt-view .ff-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px}
+.gt-view .ff-tabs a{line-height:1.25;padding:13px 0 10px;text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+.gt-view .ff-tabs [aria-current]{color:var(--gold);border-color:currentColor}
+@media(min-width:901px){
+  .gt-view .ff-tabs{position:absolute;top:1px;left:3.52%}
+  .gt-view .ff-tabs+details summary{margin-left:auto}
+}
+@media(max-width:900px){
+  .gt-view .ff-tabs{padding-top:12px;gap:0 12px;font-size:.93rem}
+  .gt-view .ff-tabs strong{width:100%}
+}
 /* Same controls and focus states on the old and new trees. */
 .gt-view .ff-back{display:flex;align-items:center;min-height:39px;font-size:.95rem;text-decoration:none;font-weight:600;white-space:nowrap}
 .gt-view .ff-back:hover{text-decoration:underline}
@@ -70,7 +135,7 @@
 .gt-view .ff-node text{letter-spacing:-.015em}
 .gt-view .ff-node:is(:focus-visible,.active) text{fill:#7d4015}
 @media(min-width:901px){
-  circuit-tree[data-tree="angles"] .hd,circuit-tree[data-tree="optics"] .hd{width:37.5%}
+  circuit-tree[data-tree="classical"] .hd,circuit-tree[data-tree="angles"] .hd,circuit-tree[data-tree="optics"] .hd{width:37.5%}
   circuit-tree[data-tree="angles"] .explain,circuit-tree[data-tree="optics"] .explain{width:30%;left:66.5%}
 }
 @media(min-width:901px) and (max-width:1050px){

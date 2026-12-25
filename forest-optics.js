@@ -2,7 +2,7 @@
 // Reference keys point to PAPERS in cv-data.js. Path and QPath have separate
 // theorems under the same catalogue family. Only QPath adds number states.
 const opticsTree={
-  title:'Optical circuits',
+  title:'Optical & CV circuits',
   scope:'From passive interferometers to Gaussian relations and many-photon amplitudes.',
   reading:'Follow a branch to add an operation or change how the circuit is represented.',
   guide:'Begin with a passive circuit on n modes and its single-photon unitary U. The left branch adds polarisation and vacuum ports. The centre lifts U to all photon numbers. The right encodes U as weighted paths. Check the equality at each node. A completeness theorem for mode matrices alone does not settle equality of experiments with sources and detectors.',

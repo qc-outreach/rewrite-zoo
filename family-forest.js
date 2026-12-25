@@ -2,7 +2,7 @@
 // A forest is a collection of views, not a partition of the catalogue.
 // A node may specialise an existing family, or share its results with another node.
 const familyForest=(()=>{
-  const trees={qudits:quditTree, angles:anglesTree, optics:opticsTree};
+  const trees={classical:classicalTree, qudits:quditTree, angles:anglesTree, optics:opticsTree};
   const get=id=>Object.hasOwn(trees,id)?trees[id]:null;
   const title=id=>get(id)?.title||'Circuit family forest';
   const base='families/forest';
@@ -14,28 +14,9 @@ const familyForest=(()=>{
   const labels=t=>[...new Set(t.edges.map(e=>e.type))];
   const key=t=>'<div class="ff-key">'+labels(t).map(k=>
     '<span class="ff-'+k+'">'+types[k][0]+'</span>').join('')+'</div>';
-  const mode=k=>k==='qudits'?'Gate sets':'Models';
+  const mode=k=>k==='qudits'||k==='classical'?'Gate sets':'Models';
   const edgeID=e=>e.from+'-'+e.to;
   const {sky,line,tr,frond}=gateTree.art;
-
-  function landing(){
-    const links=[['tree','Clifford + T'],...Object.keys(trees).map(k=>['forest/'+k,title(k)])];
-    return `<section class="ff-forest" aria-labelledby="ff-title">
-      <picture aria-hidden="true">
-        <source media="(max-width:760px)" type="image/avif" srcset="forest-tall-hd.avif">
-        <source media="(max-width:760px)" srcset="forest-tall.webp">
-        <source media="(min-width:1600px), (min-resolution:1.25dppx)" type="image/avif" srcset="forest-wide-hd.avif">
-        <img src="forest-wide.webp" alt="" width="1672" height="941" fetchpriority="high">
-      </picture>
-      <div class="ff-intro">
-        <h1 id="ff-title">Circuit family forest</h1>
-        <p>Choose a tree to explore its circuit families.</p>
-        <a href="#families/all">Explore all families →</a>
-      </div>
-      <div class="ff-trees">${links.map(([path,text])=>
-        '<a href="#families/'+path+'"><span>'+text+' <span aria-hidden="true">→</span></span></a>').join('')}</div>
-    </section>`;
-  }
 
   // Set aside two top corners for the title and reading guide on wide screens.
   // On phones both are outside the SVG and all tiers can use the full width.
@@ -114,7 +95,7 @@ const familyForest=(()=>{
     const nodes=t.rows.slice().reverse().flat().map(id=>node(id,t.nodes[id],positions[id],small,status)).join('');
     const prefix=small?'ff-phone-':'ff-wide-';
     const background=sky(w,h,small).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
-    return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${caption}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="DM Sans, Avenir Next, Arial, sans-serif" text-anchor="middle" class="plate"><title>${caption}</title>${background}${edges}${nodes}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${esc(caption)}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="DM Sans, Avenir Next, Arial, sans-serif" text-anchor="middle" class="plate"><title>${esc(caption)}</title>${background}${edges}${nodes}</svg>`;
   }
 
   function sources(refs){
@@ -127,6 +108,7 @@ const familyForest=(()=>{
   // Check the originating node against the family it actually links to.
   function returnLink(family,params){
     if(params.get('from')!=='forest')return;
+    if(params.has('index'))return forestMap.indexBack(family,params);
     const k=params.get('tree'), t=get(k), id=params.get('node');
     if(!t||!Object.hasOwn(t.nodes,id)||t.nodes[id].family!==family)return;
     const url='#'+base+'/'+k+'?node='+id+(params.get('mode')==='results'?'&mode=results':'');
@@ -159,7 +141,7 @@ const familyForest=(()=>{
 
   function page(k){
     const t=get(k);
-    if(!t){el.innerHTML=landing();return false}
+    if(!t){el.innerHTML=forestMap.landing();return false}
     const p=hashParams(),focus=p.get('node'),valid=Object.hasOwn(t.nodes,focus);
     el.innerHTML=gateTree.shell({id:valid?focus:'',tree:k,title:t.title,scope:t.scope,
       reading:t.reading,key:key(t),mode:mode(k),widths:p.get('mode')==='results',

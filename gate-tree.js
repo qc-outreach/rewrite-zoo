@@ -225,9 +225,10 @@ function markup(focus,params=hashParams()){
   const widths=params.get('mode')==='widths';
   return shell({id,widths,diagram:renderDiagram,footer:directory(id)});
 }
-// All four maps share one set of drawing controls and keyboard interactions.
+// The forest maps share one set of drawing controls and keyboard interactions.
 function shell({id,widths,diagram,tree='',title='Clifford + T',mode='Gate sets',key,scope,reading,footer=''}){
   return `<circuit-tree data-focus="${id||''}" data-widths="${widths}" data-tree="${tree}"><div class="ct-stage"><div class="gt-view">
+${typeof forestMap==='undefined'?'':forestMap.navigation(tree)}
 <div class="gt-tools" role="group" aria-label="Figure controls">
 <a class="ff-back" href="#families/forest">← Family forest</a>
 <div id="gt-modes" role="group" aria-label="Display">
