@@ -91,8 +91,8 @@ const equaCertChecks = {
       "scope": "Proposition C.26. Agreement as partial maps iff derivable, for all input and output widths. CNT.1–9 with named control wires. No claim of fullness.",
       "theorem": "correct",
       "agda": "Agda/Typed/CNOT/Sound.agda#L78",
-      "revision": "09bf437e9ea2b8085de018b3ad01104f790e25b4",
-      "run": 51856386854,
+      "revision": "cd87eca315e7dc38b55c2ebb98fc8041cdee7349",
+      "run": 51856927203,
       "lemmas": [
         {
           "title": "Cockett–Comfort–Srinivasan · Affine graphs",
@@ -143,6 +143,16 @@ const equaCertChecks = {
           "title": "Cockett–Comfort–Srinivasan · Second semi-Frobenius path",
           "scope": "Lemma B.7 (DInv.3). Copy the second block, reverse the regrouping and merge the first two blocks. This equals merging then copying at all widths.",
           "agda": "Agda/Typed/Frobenius.agda#L52"
+        },
+        {
+          "title": "Cockett–Comfort–Srinivasan · Cocommutative copying",
+          "scope": "Lemma B.4 (DInv.1). Swapping the two output registers of the source copy circuit preserves it at all widths, with a derivation in the named-control calculus.",
+          "agda": "Agda/Typed/UniformCopy.agda#L17"
+        },
+        {
+          "title": "Cockett–Comfort–Srinivasan · Uniform copying",
+          "scope": "Lemma B.8 (DInv.4). Copying two blocks separately and exchanging their middle outputs agrees with copying the combined register, for all pairs of widths including zero.",
+          "agda": "Agda/Typed/UniformCopy.agda#L28"
         }
       ]
     }
