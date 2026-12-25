@@ -26,7 +26,7 @@ const archiveURL='https://doi.org/10.5281/zenodo.24562505';
 const reviewURL=id=>'https://arxiv.org/pdf/2612.27300v1#page='+(id==='rev'?18:10);
 
 
-function load(base){
+function load(base,includeSync=true){
   const nodes=new Map(),location={hash:'#map/papers'};
   function get(key){
     if(!nodes.has(key))nodes.set(key,{querySelector:get,querySelectorAll:()=>[],
@@ -38,6 +38,7 @@ function load(base){
     history:{replaceState(a,b,hash){location.hash=hash}},window:{addEventListener(){},scrollTo(){}}});
   const shell=read(base+'index.html');
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
+    if(!includeSync&&file.endsWith('verification-sync.js'))continue;
     vm.runInContext(read(base+file),ctx,{filename:file});
   }
   return vm.runInContext('({proofStatus,proofRecords,LANDSCAPE,mapStatus,catalogueEntries,theories,esc,$,circuitFamilies,familyResultsURL,'+
@@ -212,7 +213,7 @@ function checkWidths({proofStatus:pv,proofRecords:{results},LANDSCAPE,mapStatus}
   const fixed={bst:2,bscs:3,tofhad:3,integral:3};
   const through={ct:2,cs:3,rev:4};
   for(const id of Object.keys(results))for(const w of [1,2,3,4,5,8]){
-    const complete=fixed[id]?w===fixed[id]:w<=(through[id]||Infinity);
+    const complete=!results[id].indexedOnly&&(fixed[id]?w===fixed[id]:w<=(through[id]||Infinity));
     const minimal=!!independence[id]&&w<=({ct:1,cs:2,qutrit:2}[id]||Infinity);
     for(const [kind,ok] of Object.entries({complete,minimal})){
       const message=[id,kind,w].join('/');
@@ -282,7 +283,9 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
     makary:'makqubit makreal orderedQ orderedR',dyadic:'cxr dyadic',equa:'rev integral',rig:'rigperm'
   })){
     const tags=marks(navigate('#papers/'+paper)).filter(tag=>!/pv-none/.test(tag));
-    assert.deepEqual(tags.map(tag=>tag.match(/data-proof-id="([^"]+)"/)[1]).sort(),ids.split(' ').sort(),paper);
+    const original=tags.map(tag=>tag.match(/data-proof-id="([^"]+)"/)[1])
+      .filter(id=>!proofRecords.results[id].indexedOnly);
+    assert.deepEqual(original.sort(),ids.split(' ').sort(),paper);
     for(const tag of tags)assert.match(tag,/data-proof-kind="complete"/);
   }
   // The same odd-prime result is also visible at p = 3. Count it once.
@@ -295,8 +298,17 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   for(const [,state,n] of summary.matchAll(/class="pv-count pv-(machine|human)"[^>]+aria-label="(\d+) /g)){
     counts[state]+=Number(n);
   }
-  const human=Object.keys(proofRecords.results).filter(id=>pv.state(id)==='human').length;
-  assert.deepEqual(counts,{human,machine:30-human});
+  // Some results are listed only by family. Compare the summary to the
+  // actual badges on the associated paper pages, including future results.
+  const expected={human:0,machine:0};
+  for(const [,url] of summary.matchAll(/class="paper-item" href="([^"]+)"/g)){
+    for(const tag of marks(navigate(url))){
+      const state=tag.match(/pv-(human|machine)\b/)?.[1];
+      if(state)expected[state]++;
+    }
+  }
+  assert.deepEqual(counts,expected);
+  assert(counts.human+counts.machine>=30);
   for(const [path,line] of [['ct/2',244],['cs/3',250]]){
     navigate('#map/'+path+'?claim=minimal');
     const info=$('#mapInfo').innerHTML;
@@ -311,13 +323,53 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   }
 }
 
+function checkSync({proofRecords:live,proofStatus:pv,circuitFamilies},baseline){
+  const feed=require('./scripts/sync-equacert.cjs').current();
+  const original=baseline.proofRecords;
+  assert.deepEqual(JSON.parse(JSON.stringify(live.releaseReview)),JSON.parse(JSON.stringify(original.releaseReview)));
+  for(const id of Object.keys(original.results)){
+    for(const kind of ['complete','minimal']){
+      if(baseline.proofStatus.state(id,kind)==='human'){
+        assert.equal(pv.state(id,kind),'human',id);
+        assert.deepEqual(links(pv.details(id,kind,0)),links(baseline.proofStatus.details(id,kind,0)),id);
+      }
+    }
+  }
+  for(const kind of ['complete','minimal'])for(const [id,p] of Object.entries(feed[kind])){
+    assert(circuitFamilies.get(p.family).items.includes(id),id);
+    assert.match(p.revision,/^[a-f0-9]{40}$/);
+    assert(Number.isSafeInteger(p.run)&&p.run>0);
+    if(live.approvals[id]?.[kind]&&live.approvals[id][kind].revision!==p.revision)continue;
+    const record=kind==='complete'?live.results[id]:live.indexedMinimal[id];
+    assert.equal(live.sources[record.source].revision,p.revision,id);
+    assert.equal(live.sources[record.source].run,p.run,id);
+    const evidence=pv.details(id,kind,0),urls=links(evidence);
+    assert(urls.includes(repo+'/actions/runs/'+p.run),id);
+    for(const file of [p.agda,p.lean,...(p.lemmas||[]).map(l=>l.agda)].filter(Boolean)){
+      assert(urls.includes(repo+'/blob/'+p.revision+'/'+file),file);
+    }
+    if(p.lemmas)assert.match(evidence,/<details><summary>Other machine-checked statements/);
+    if(!live.approvals[id]?.[kind])assert.equal(pv.state(id,kind),'machine',id);
+    if(record.indexedOnly)assert.equal(pv.state(id,kind,1),'none',id);
+  }
+  for(const group of Object.values(known)){
+    for(const id of group.split(' '))if(original.results[id].source!=='archive'&&!live.approvals[id]?.complete)
+      assert(feed.complete[id],id+' missing from EquaCert');
+  }
+}
 for(const base of ['','preview/']){
-  const site=load(base);
-  checkRelease(site);
-  checkReviews(site);
-  checkWidths(site);
-  checkCatalogue(site);
-  checkRegistry(site);
-  checkRoutes(site,base);
-  console.log(base+'index.html: 30 distinct results, 6 independence claims, release and PR review pins, catalogue and width checks passed.');
+  // Test all historical claims separately, including when the feed fails to load.
+  const baseline=load(base,false);
+  checkRelease(baseline);
+  checkReviews(baseline);
+  checkWidths(baseline);
+  checkCatalogue(baseline);
+  checkRegistry(baseline);
+  checkRoutes(baseline,base);
+  const live=load(base);
+  checkSync(live,baseline);
+  checkReviews(live);
+  checkWidths(live);
+  checkRoutes(live,base);
+  console.log(base+'index.html: review pins, fallback, live evidence, catalogue and width checks passed.');
 }

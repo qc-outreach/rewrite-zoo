@@ -265,3 +265,27 @@ const proofRecords = {
     },
   }
 };
+
+// Keep the archive and each reviewed revision pinned. The curated records
+// above also work offline if the generated file is temporarily unavailable.
+proofRecords.indexedMinimal={};
+if(typeof equaCertChecks!=='undefined'){
+  for(const kind of ['complete','minimal']){
+    for(const [id,p] of Object.entries(equaCertChecks[kind])){
+      const base=proofRecords.results[id],review=proofRecords.approvals[id]?.[kind];
+      if(base?.source==='archive'||(review&&review.revision!==p.revision))continue;
+      const source='ci-'+kind+'-'+id;
+      proofRecords.sources[source]={revision:p.revision,run:p.run};
+      if(kind==='minimal'){
+        if(!base?.independence)proofRecords.indexedMinimal[id]={
+          source,title:p.title,agda:p.agda,independence:p.scope,indexedOnly:true
+        };
+      }else{
+        proofRecords.results[id]={
+          ...base,source,title:base?.title||p.title,scope:base?.scope||p.scope,
+          agda:p.agda,lean:p.lean,lemmas:p.lemmas,indexedOnly:!base
+        };
+      }
+    }
+  }
+}

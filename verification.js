@@ -23,12 +23,21 @@ const proofStatus=(()=>{
   const scopeLabels={controlledonewire:'Thm 3.33',cnotcat:'Prop. C.26',integral:'3 qubits',
     bscs:'3 qubits',tofhad:'3 qubits',bst:'2 qubits'};
   const scope=(id,kind)=>kind==='complete'?scopeLabels[id]||terms.complete:terms[kind];
+  function record(id,kind){
+    return kind==='minimal'&&Object.hasOwn(proofRecords.indexedMinimal||{},id)?
+      proofRecords.indexedMinimal[id]:results[id];
+  }
   const eligible=(id,kind,w)=>{
-    if(!Object.hasOwn(results,id)||!['complete','minimal'].includes(kind))return false;
+    if(!['complete','minimal'].includes(kind))return false;
+    const entry=record(id,kind);
+    if(!Object.hasOwn(results,id)&&!(kind==='minimal'&&entry?.indexedOnly))return false;
     if(!Number.isInteger(w)||w<0)return false;
+    // A new index entry is evidence only for its stated scope. Never infer
+    // individual width cells by extracting numbers from prose.
+    if(entry.indexedOnly&&w)return false;
     if(kind==='minimal'){
       const limit={ct:1,cs:2,qutrit:2}[id]||Infinity;
-      return !!results[id].independence&&w<=limit;
+      return !!entry.independence&&w<=limit;
     }
     const width={bst:2,bscs:3,tofhad:3,integral:3}[id];
     return !w||(width?w===width:w<=({rev:4,ct:2,cs:3}[id]||Infinity));
@@ -36,7 +45,7 @@ const proofStatus=(()=>{
   // Author review of a published result and approval of a merged PR
   // are separate forms of evidence. Both are pinned to a proof revision.
   function releaseEntry(id,kind){
-    if(!releaseReview||results[id].source!=='archive'||
+    if(!releaseReview||record(id,kind).source!=='archive'||
        releaseReview.revision!==sources.archive.revision)return;
     return releaseReview[kind]?.[id];
   }
@@ -47,7 +56,7 @@ const proofStatus=(()=>{
     return ids.every(key=>{
       if(releaseEntry(key,kind))return true;
       const a=approvals[key]?.[kind];
-      return a?.revision===sources[results[key].source].revision&&
+      return a?.revision===sources[record(key,kind).source].revision&&
         a.review?.startsWith(repo+'/pull/')&&/^\d+#pullrequestreview-\d+$/.test(a.review.slice((repo+'/pull/').length))&&
         a.merge?.startsWith(repo+'/commit/')&&/^[a-f0-9]{40}$/.test(a.merge.slice((repo+'/commit/').length));
     })?'human':'machine';
@@ -60,7 +69,7 @@ const proofStatus=(()=>{
   function mark(id,kind='complete',w=0,compact=false){
     const status=state(id,kind,w);
     const label=w?terms[kind]:scope(id,kind);
-    const what=[results[id]?.title||'',w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
+    const what=[record(id,kind)?.title||'',w?(w===5?'5+':w)+' '+(w===1?'wire':'wires'):''].filter(Boolean).join(' · ');
     const title=[what,label,labels[status],meanings[status]].filter(Boolean).join(' · ');
     return '<button type="button" class="pv-mark pv-'+status+(compact?' pv-small':'')+'" data-proof-id="'+esc(id)+'" data-proof-kind="'+kind+
       '" data-proof-width="'+w+'" aria-haspopup="dialog" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
@@ -88,7 +97,7 @@ const proofStatus=(()=>{
   }
   const source=(url,text)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+' ↗</a>';
   function evidence(id,kind,w){
-    const p=results[id],pin=sources[p.source],review=approvals[id]?.[kind];
+    const p=record(id,kind),pin=sources[p.source],review=approvals[id]?.[kind];
     const links=[];
     for(const lang of ['agda','lean']){
       const proof=kind==='minimal'&&lang==='lean'?p.independenceLean:p[lang];
@@ -113,10 +122,15 @@ const proofStatus=(()=>{
     }else if(state(id,kind,w)==='human'){
       links.push(source(review.review,'Human approval'),source(review.merge,'Merge'));
     }
-    const note=(p.source==='11'||p.source==='13'||id==='cnot')?
+    const note=['cxr','dyadic','makqubit','makreal','orderedQ','orderedR','cnot'].includes(id)?
       '<p>The minimum number of rules is a separate claim.</p>':'';
+    const extra=kind==='complete'&&p.lemmas?.length?
+      '<details><summary>Other machine-checked statements in this family ('+p.lemmas.length+')</summary>'+
+      p.lemmas.map(item=>'<section><h3>'+esc(item.title)+'</h3><p>'+esc(item.scope)+'</p>'+
+        '<div class="pv-links">'+source(repo+'/blob/'+pin.revision+'/'+item.agda,'Agda')+'</div></section>').join('')+
+      '</details>':'';
     return '<section><h3>'+esc(p.title)+'</h3><p>'+esc(kind==='minimal'?p.independence:p.scope)+'</p>'+note+account+
-      '<div class="pv-links">'+links.join('')+'</div></section>';
+      '<div class="pv-links">'+links.join('')+'</div>'+extra+'</section>';
   }
   // A few rules have larger-width proofs even though the full list does not.
   function partial(id){
