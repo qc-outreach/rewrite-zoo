@@ -61,7 +61,7 @@ function loadSite(source,base='',hash=''){
     });
     return elements.get(key);
   };
-  const ctx=vm.createContext({assert,console,URLSearchParams,location,document:get('document'),layoutChoice:'dawn',
+  const ctx=vm.createContext({assert,console,URL,URLSearchParams,location,document:get('document'),layoutChoice:'dawn',
     history:{replaceState(a,b,hash){location.hash=hash}},window:{addEventListener(){},scrollTo(){}}});
   for(const [,file] of source.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
@@ -243,6 +243,24 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
   }
   const site=loadSite(shell,base,'#lab');
   vm.runInContext(`
+    location.hash='#contribute/correction/equa';route();
+    assert(el.innerHTML.includes('<h1>Contribute to the Zoo</h1>'));
+    assert(el.innerHTML.includes('value="'+esc(PAPERS.equa.title)+'"'));
+    assert(el.innerHTML.includes('action="'+REPO+'/issues/new"'));
+    const form=$('.suggest'), draft={title:{},body:{}};
+    form.action=REPO+'/issues/new';
+    form.elements={namedItem:name=>draft[name]};
+    $('#kind').value='correction';
+    $('#subject').value='Example';
+    $('#citation').value='';
+    $('#change').value='Check Figure 1';
+    const files=['https://example.org/a.png?x=1&y=2','https://example.org/b.pdf#page=2'];
+    $('#file-links').querySelectorAll=()=>[...files,files[0],''].map(value=>({value}));
+    form.onsubmit({preventDefault:()=>assert.fail('Expected a GitHub draft')});
+    assert.equal(draft.title.value,'[Correction] Example');
+    assert(draft.body.value.includes(PAPERS.equa.title));
+    assert(!draft.body.value.includes('Reference'));
+    assert(draft.body.value.endsWith(['Figures and notes',...files.map(url=>'- <'+url+'>')].join('\\n')));
     assert.equal(typeof labPage,'undefined');
     for(const hash of ['#lab','#lab/euler','#lab/test/qubit/E','#lab/phase?demo=1']){
       location.hash=hash;route();

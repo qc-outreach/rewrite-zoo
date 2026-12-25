@@ -100,23 +100,91 @@ function libraryPage(page,id) {
 }
 function contributePage(kind,key){
   const kinds={diagrams:'Circuit diagrams',paper:'New paper',correction:'Correction',problem:'Open problem',update:'Research update',proof:'Proof or derivation'};
+  const hints={
+    diagrams:'Which rule does the diagram illustrate? Include the figure or equation number if available.',
+    paper:'Which result should we include, and which circuit families does it cover?',
+    correction:'What should change? Please include the corrected statement and a source if available.',
+    problem:'What is the question? Where is it stated as open?',
+    update:'What progress has been made, and what remains open?',
+    proof:'Which result does the proof establish? Mention any assumptions about gates, width, phases or ancillas.'
+  };
   const paper=['correction','diagrams'].includes(kind)&&paperKey(key)?PAPERS[key]:null;
   const issue=kind==='update'&&problems.find(p=>p[0]===key);
   const context=paper?paper.title:issue?issue[3]:'';
   const url=paper?articleURL(paper):issue?'https://qc-outreach.github.io/rewrite-zoo/#open/'+issue[0]:'';
   el.innerHTML=`<article class="sub research single-record"><h1>Contribute to the Zoo</h1>
+    <p class="lede">You can suggest a paper, correct an entry, or share a circuit diagram or proof. You can also propose an open problem or report progress on one.</p>
     <form class="suggest" action="${REPO}/issues/new" method="get" target="_blank" rel="noopener noreferrer">
-      <label class="choice">Contribution<select id="kind">${Object.entries(kinds).map(([id,label])=>'<option value="'+id+'" '+(kind===id?'selected':'')+'>'+label+'</option>').join('')}</select></label>
-      <label class="choice">Subject<input id="subject" required maxlength="160" placeholder="Circuit family or paper title" value="${esc(context)}"></label>
-      <label class="choice">Reference<input id="citation" maxlength="280" placeholder="arXiv, DOI, theorem number or rule link" value="${esc(url)}"></label>
-      <label class="choice">Proposed change<textarea id="change" required maxlength="1100" rows="5" placeholder="State the result and its scope. Include the gates, width, scalar convention and allowed ancillas where relevant."></textarea></label>
+      <div class="suggest-fields">
+        <label class="choice">Contribution type<select id="kind" required><option value="">Choose a type…</option>${Object.entries(kinds).map(([id,label])=>'<option value="'+id+'" '+(kind===id?'selected':'')+'>'+label+'</option>').join('')}</select></label>
+        <label class="choice">Subject<input id="subject" required maxlength="160" placeholder="Circuit family or paper title" value="${esc(context)}"></label>
+      </div>
+      <label class="choice">Reference (optional)<input id="citation" maxlength="280" placeholder="arXiv, DOI, theorem number or rule link" value="${esc(url)}"></label>
+      <label class="choice">Proposed change<textarea id="change" required maxlength="1100" rows="4"></textarea></label>
+      <div class="suggest-attachments">
+        <div class="suggest-heading">
+          <strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11 11 20a6 6 0 0 1-8.5-8.5L12 2a4 4 0 0 1 5.7 5.7L8.3 17.1a2 2 0 0 1-2.8-2.8l8.4-8.4"/></svg>Figures and notes</strong>
+          <button type="button" class="textbtn" id="add-file-link">+ Add a link</button>
+        </div>
+        <div id="file-links"></div>
+        <p class="muted" id="file-help">In the GitHub draft, drag in an image, PDF or text file, or use the paperclip. Uploads are public immediately.</p>
+      </div>
       <input type="hidden" name="title"><input type="hidden" name="body">
-      <p class="muted">Review your draft on GitHub. Posting a public issue requires a GitHub account.</p>
-      <div class="refs"><button class="btn primary" type="submit">Review on GitHub ↗</button>${ext(REPO+'/issues','Existing discussions')}${ext(REPO+'#contributing','Code contributions')}</div>
+      <div id="manual-draft" hidden>
+        <label class="choice">This draft is too long for a link. Copy the text below and paste it into the GitHub issue.<textarea readonly rows="4"></textarea></label>
+        ${ext(REPO+'/issues/new','Open GitHub draft ↗')}
+      </div>
+      <div class="refs"><button class="btn primary" type="submit" aria-describedby="file-help issue-help">Review &amp; attach files on GitHub ↗</button>${ext(REPO+'/issues','Existing discussions')}${ext(REPO+'#contributing','Code contributions')}</div>
+      <p class="muted" id="issue-help">You’ll need a GitHub account to post your suggestion as a public issue.</p>
     </form></article>`;
   const form=$('.suggest');
-  form.onsubmit=()=>{
-    form.elements.namedItem('title').value='['+kinds[$('#kind').value]+'] '+$('#subject').value.trim();
-    form.elements.namedItem('body').value=$('#change').value.trim()+'\n\nReference\n'+$('#citation').value.trim()+(context?'\n\nRelated entry\n'+context:'');
+  const type=$('#kind'), change=$('#change'), links=$('#file-links'), add=$('#add-file-link'), manual=$('#manual-draft');
+  const showHint=()=>{change.placeholder=hints[type.value]||'Describe what you’d like to add or change.'};
+  type.onchange=showHint;
+  showHint();
+  form.oninput=()=>{manual.hidden=true};
+  add.onclick=()=>{
+    manual.hidden=true;
+    const row=document.createElement('div');
+    row.className='choice suggest-link';
+    row.innerHTML=`<input type="url" aria-label="Public file link" placeholder="Public link (https://…)" autocomplete="off">
+      <button type="button" class="textbtn" aria-label="Remove file link">Remove</button>`;
+    const input=row.querySelector('input');
+    input.oninput=()=>input.setCustomValidity('');
+    row.querySelector('button').onclick=()=>{row.remove();manual.hidden=true;add.focus()};
+    links.append(row);
+    input.focus();
+  };
+  form.onsubmit=event=>{
+    const files=new Set();
+    for(const input of links.querySelectorAll('input')){
+      if(!input.value.trim())continue;
+      let file;
+      try{file=new URL(input.value)}catch{}
+      if(!file||!['https:','http:'].includes(file.protocol)||file.username||file.password){
+        event.preventDefault();
+        input.setCustomValidity('Enter a public http or https link without a username or password.');
+        input.reportValidity();
+        return;
+      }
+      files.add('- <'+file.href+'>');
+    }
+    const title='['+kinds[type.value]+'] '+$('#subject').value.trim();
+    const reference=$('#citation').value.trim();
+    const body=[change.value.trim(),reference&&'Reference\n'+reference,context&&'Related entry\n'+context,
+      files.size&&'Figures and notes\n'+[...files].join('\n')].filter(Boolean).join('\n\n');
+    // The GitHub issue editor accepts text through the URL. Files are uploaded there.
+    if(form.action.length+new URLSearchParams({title,body:body.replace(/\n/g,'\r\n')}).toString().length>6000){
+      event.preventDefault();
+      manual.hidden=false;
+      manual.querySelector('a').href=form.action+'?'+new URLSearchParams({title});
+      const copy=manual.querySelector('textarea');
+      copy.value=body;
+      copy.focus();
+      copy.select();
+      return;
+    }
+    form.elements.namedItem('title').value=title;
+    form.elements.namedItem('body').value=body;
   };
 }

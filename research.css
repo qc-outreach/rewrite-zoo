@@ -46,6 +46,23 @@ a.btn{text-decoration:none;display:inline-flex}
 .formal-note,.rule-evidence{border-left:3px solid var(--highlight);padding:17px 20px;background:var(--paper);border-radius:0 10px 10px 0;margin-top:20px}
 .rule-evidence{font-size:.95rem}.rule-evidence b{display:block;margin-bottom:6px}.refs:empty{display:none}
 .suggest{margin-top:27px;background:var(--paper)}.suggest label{margin-bottom:15px;font-size:.92rem}
+.suggest-fields{display:grid;grid-template-columns:1fr 2fr;column-gap:16px}
+.suggest-attachments{border-block:1px solid var(--line);padding:7px 0 14px}
+.suggest-heading,.suggest-heading strong{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.92rem}
+.suggest-heading{justify-content:space-between}
+.suggest .textbtn{min-height:40px}
+.suggest .textbtn:hover{text-decoration:underline}
+.suggest-link{grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:4px 0 10px}
+.suggest p.muted{font-size:.89rem;line-height:1.5;margin:9px 0 0}
+.suggest-attachments p.muted{margin-top:0}
+.suggest #manual-draft{margin-top:15px}
+.suggest .btn{min-height:44px}
+@media(max-width:650px){
+  .suggest-fields{grid-template-columns:1fr}
+  .suggest .refs{justify-content:center}
+  .suggest .btn{width:100%}
+  .suggest .refs a{background:none;padding:6px 3px}
+}
 .evidence{margin:24px 0 32px}.factgrid{margin-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .factgrid>div{border:1px solid var(--line);border-radius:10px;padding:18px 20px}.factgrid h3{font-size:1rem}
 .factgrid p,.formal-note p{font-size:.94rem;margin-top:6px}.factgrid p{color:var(--body)}
