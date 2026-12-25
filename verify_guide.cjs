@@ -150,7 +150,9 @@ const bookmarked=location.hash;
 const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
 const overview=about.split('<section>')[0];
-for(const link of ['#families/forest','#map','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
+assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
+assert(about.includes('href="#map">Width</a>'));
+for(const link of ['#rules/all','#normal-forms','#map/papers','#families/forest','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
   assert(overview.includes('href="'+link+'"'), link);
 }
 const keepers=overview.split('<p>').find(p=>p.startsWith('The zookeepers are '));
