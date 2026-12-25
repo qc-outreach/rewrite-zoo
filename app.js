@@ -24,9 +24,12 @@ const catalogueCounts=[
   ['papers','papers',Object.keys(PAPERS).length,'papers']
 ];
 const hasGuide=typeof zooGuide!=='undefined';
-if(!hasGuide){
-  $('#stats').innerHTML=catalogueCounts.map(([key,i,n,s])=>
+function catalogueStats(){
+  return catalogueCounts.map(([key,i,n,s])=>
     '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
+}
+if(!hasGuide){
+  $('#stats').innerHTML=catalogueStats();
 }else{
   for(const [key,,n,unit] of catalogueCounts){
     // Older cached menus have no count labels.
@@ -74,27 +77,64 @@ let current='', filters=emptyFilters(),query='', mode='grid',previousFocus,backH
 function reset(){
   filters=emptyFilters(); query='';
 }
+function rulesBanner(){
+  const cnot=getRule(getSet('real'),'CZr');
+  return `<div class="rules-banner"><div class="wrap rules-intro">
+    <div>
+      <h1>Quantum Circuit Rewrite Zoo</h1>
+      <p>Explore circuit equations, compare completeness and minimality results, and find the source of each rule.</p>
+      <div class="rules-stats">${catalogueStats()}</div>
+      <div class="rules-actions">
+        <a class="btn primary" href="#map">Explore the landscape <span aria-hidden="true">→</span></a>
+        <a class="btn" href="#sets">Browse rule sets</a>
+      </div>
+    </div>
+    <a class="rules-example" href="#rule/real/CZr" aria-label="Explore the CNOT reversal rule">${equation('real',cnot,'hero')}</a>
+  </div></div>`;
+}
 function controls(){
   const rules=current==='rules';
+  const gallery=rules&&hasGuide;
   const amount=(k,v)=>catalogueEntries.reduce((n,s)=>n+(match(s,k,v)?(rules?s.rows.length:1):0),0);
   const options=Object.keys(attrs).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>!amount(k,v)?'':'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+amount(k,v)+'</small></label>').join('')+'</fieldset>').join('');
   const filtered=Object.values(filters).some(v=>v.size);
-  el.innerHTML=`<article class="sub catalogue browse-rules">
-    <div class="research-title"><h1>${rules?'Rules':'Rule sets'}</h1>
-      <a href="${rules?'#sets':'#rules'}">${rules?'Browse rule sets':'Individual rules'} →</a>
-    </div>
-    <div class="toolbar">
+  const toolbar=`<div class="toolbar">
       <div class="search">${icon('search',21)}<input type="search" aria-label="Search catalogue" placeholder="Search gates, rules or authors…" value="${esc(query)}"><kbd>/</kbd></div>
       <button id="mobile" class="btn" aria-expanded="${filtered}" aria-controls="catalogue-filters">${icon('filters')} <span>Filters</span></button>
       ${rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>'}
+    </div>`;
+  const sidebar=`<aside id="catalogue-filters" ${filtered?'class="open"':''}>
+      <div class="filtertop"><b>${gallery?icon('filters')+' Filters':'Filter by'}</b><button class="textbtn" data-reset>Reset</button></div>${options}
+    </aside>`;
+  const total='<span id="total" aria-live="polite"></span>';
+  el.innerHTML=gallery?`<article class="rules-gallery">
+    ${rulesBanner()}
+    <div class="wrap">
+      ${branchCards()}
+      <div class="catalogue">
+        ${sidebar}
+        <section class="library">
+          ${toolbar}
+          <div id="theorySuggestion"></div>
+          <div class="heading"><h2>Illustrated rules ${total}</h2>${coverageGuide()}</div>
+          <div id="results"></div>
+        </section>
+      </div>
     </div>
-    <aside id="catalogue-filters" ${filtered?'class="open"':''}>
-      <div class="filtertop"><b>Filter by</b><button class="textbtn" data-reset>Reset</button></div>${options}
-    </aside>
+  </article>`:`<article class="sub catalogue browse-rules">
+    <div class="research-title"><h1>${rules?'Rules':'Rule sets'}</h1>
+      <a href="${rules?'#sets':'#rules'}">${rules?'Browse rule sets':'Individual rules'} →</a>
+    </div>
+    ${toolbar}
+    ${sidebar}
     <div id="theorySuggestion"></div>
-    <div class="catalogue-meta"><span id="total" aria-live="polite"></span>${coverageGuide()}</div>
+    <div class="catalogue-meta">${total}${coverageGuide()}</div>
     <div id="results"></div>
   </article>`;
+  if(gallery)$('#results').onclick=e=>{
+    const toggle=e.target.closest('.rules-toggle');
+    if(toggle)toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
+  };
   const search = $('input[type=search]');
   const hint = () => {
     search.placeholder = search.clientWidth < 300 ? 'Search the Zoo…' : 'Search by circuit, gate, rule or author…';
@@ -144,7 +184,7 @@ function results(){
   if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
   $('#theorySuggestion').innerHTML=theorySuggestion(query);
   $('#results').innerHTML=n===0?'<div class="empty"><h3>No matching '+(isRules?'rules':'rule sets')+'</h3><p>Try a different search or remove a filter.</p><button class="btn" data-reset>Clear search and filters</button></div>':
-    isRules?hits.map(([s,rs])=>catalogueRules(s,rs)).join(''):
+    isRules?hits.map(([s,rs])=>catalogueRules(s,rs,hasGuide)).join(''):
     mode==='grid'?'<div class="grid">'+sets.map(catalogueCard).join('')+'</div>':catalogueTable(sets);
 }
 function refs(s){

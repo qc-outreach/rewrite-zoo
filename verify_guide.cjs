@@ -73,9 +73,33 @@ noCarousel('#explore/rev');
 noCarousel('#explore/search');
 navigate('#home');assert(!$('#hero').hidden);
 noCarousel('#families/tree');
-// Each former example still opens from its original Rules catalogue card.
-navigate('#rules');
+// The original gallery uses live counts, filters, and every current diagram.
+const gallery=navigate('#rules');
+assert($('#hero').hidden);
+assert(gallery.includes('class="rules-gallery"')&&gallery.includes(branchCards()));
+assert(gallery.includes('href="#rule/real/CZr"')&&gallery.includes(coverageGuide()));
+assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
+assert(gallery.includes(catalogueStats())&&gallery.includes('Illustrated rules'));
 const cards=$('#results').innerHTML;
+assert.equal(cards.split('class="card small ').length-1,catalogueRowCount);
+assert.equal(cards.split('class="grid"').length-1,catalogueEntries.filter(s=>s.rows.length).length);
+assert(!cards.includes('class="more-rules"'));
+assert.equal(cards.split('class="textbtn rules-toggle" aria-expanded="true"').length-1,
+  catalogueEntries.filter(s=>s.rows.length>3).length);
+$('input[type=search]').oninput({target:{value:'CNOT'}});
+assert(location.hash.includes('q=CNOT')&&$('#results').innerHTML.includes('#rule/real/CZr'));
+$('aside').onchange({target:{value:'0',dataset:{key:'coverage'},checked:true}});
+assert.equal($('#mobile span').textContent,'Filters (1)');
+const matches=$('#results').innerHTML;
+assert(matches.includes('class="card small ')&&matches.length<cards.length);
+const bookmarked=location.hash;
+assert(!navigate('#sets').includes('rules-gallery'));
+assert.equal(navigate('#home'),'');
+navigate(bookmarked);
+assert.equal($('#results').innerHTML,matches);
+navigate('#rules');
+assert.equal($('#results').innerHTML,cards);
+// Each former example still opens from its original Rules catalogue card.
 for(const path of ['real/CZr','rev/R3','prime/C11','ct/CSH','qutrit/KC','qubit/CPh']){
   const href='#rule/'+path;
   assert(cards.includes('href="'+href+'"'),href);
@@ -161,6 +185,7 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       location.hash=hash;route();
       assert.equal(location.hash,'#rules');
       assert.equal(current,'rules');
+      assert.equal(el.innerHTML.includes('class="rules-gallery"'),hasGuide);
       assert($('#results').innerHTML.includes('#rule/'));
     }
   `,site);

@@ -1,0 +1,106 @@
+/* Only the individual Rules catalogue uses the original green layout. */
+#page:has(> .rules-gallery) {width:100%;margin:0;max-width:none}
+body:has(#page > .rules-gallery) header.zg {
+  --deep:#fff;--muted:#c0e0da;--accent:#a2eddc;--line:#497072;
+  background:#0f3335;color:white;box-shadow:none;
+}
+body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155deg)}
+.rules-gallery {
+  --ink:#172e32;--muted:#52666b;--accent:#00695b;--accent-hover:#00574c;
+  --line:#dce6e4;--edge:#c8d6d4;--wash:#edf8f5;--deep:#0f3335;
+  --selected:#c7e9dd;--highlight:#6eafa4;--paper:#f7faf9;
+  color:var(--ink);
+}
+.rules-banner {background:#e2f6ef;overflow:hidden;border-bottom:1px solid #d5ece6}
+.rules-intro {
+  display:grid;grid-template-columns:1.7fr 1fr;gap:4%;align-items:center;
+  padding:clamp(28px,3vw,48px) 0 clamp(26px,2.7vw,44px);
+}
+.rules-intro h1 {font-weight:680;letter-spacing:-.043em;line-height:1.2}
+.rules-intro p {font-size:1.12rem;line-height:1.55;margin-top:12px;max-width:590px;color:#385856}
+.rules-stats,.rules-stats a,.rules-actions {display:flex;align-items:center;flex-wrap:wrap}
+.rules-stats {margin-top:20px;gap:12px 20px}
+.rules-stats a {gap:5px;font-size:.95rem;color:#315653;line-height:1.1;text-decoration:none}
+.rules-stats a+a {border-left:1px solid #b2d8cf;padding-left:20px}
+.rules-stats a:hover {text-decoration:underline}
+.rules-stats b {font-weight:700;color:var(--deep)}
+.rules-stats svg {margin-right:3px;color:var(--accent)}
+.rules-actions {gap:12px;margin-top:22px}
+.rules-actions .btn {padding:10px 16px}
+.rules-actions .btn:not(.primary) {border-color:#a5cfc4}
+.rules-actions .btn:not(.primary):hover {background:white}
+.rules-example {display:flex;position:relative;justify-content:center;isolation:isolate}
+.rules-example::before {
+  content:"";position:absolute;inset:-130px -35%;pointer-events:none;z-index:-1;
+  background:radial-gradient(#9bcec3 1px,transparent 1.4px) 0 0/17px 17px;
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 71%);
+}
+.rules-example svg {width:91%;height:auto;max-width:436px}
+.rules-example:hover svg {transform:scale(1.035)}
+
+.rules-gallery .branches {gap:15px;margin-top:24px;padding:0;border:none}
+.rules-gallery .branch {
+  gap:12px;border:1px solid var(--line);border-radius:11px;padding:15px;
+}
+.rules-gallery .t-angles {--tone:#00695b;--pale:#eaf8f3}
+.rules-gallery .t-control {--tone:#4d458e;--pale:#f1effe}
+.rules-gallery .t-cv {--tone:#215f88;--pale:#eaf5fc}
+#page .rules-gallery .branch:hover {background:var(--pale);border-color:var(--tone)}
+.rules-gallery .branch svg {background:var(--pale);color:var(--tone);padding:6px;width:44px;height:44px}
+.rules-gallery .branch i {color:var(--tone)}
+.rules-gallery .catalogue {padding-top:28px}
+.rules-gallery .search {height:48px;border-radius:9px}
+.rules-gallery .heading {flex-wrap:wrap;gap:8px 16px}
+.rules-gallery .heading h2 {flex-wrap:wrap;font-weight:680;letter-spacing:-.032em}
+.rules-gallery .heading #total {
+  background:var(--wash);color:var(--accent);border-radius:18px;padding:4px 9px;
+  align-self:center;margin:0;font-weight:600;
+}
+.rules-gallery .catalogue-guide {margin:0}
+.rules-gallery .catalogue-guide[open] {flex-basis:100%}
+.rules-gallery #mobile {flex-shrink:0;white-space:nowrap}
+.rules-group-title {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rules-gallery .rules-group-title h3 {margin:0;gap:4px 10px}
+.rules-toggle {flex:none}
+.rules-toggle[aria-expanded=true] span:last-child,
+.rules-toggle[aria-expanded=false] span:first-child,
+.rules-group-title:has([aria-expanded=false]) + .grid .card:nth-child(n+4) {display:none}
+.rules-gallery .card {border-radius:12px}
+.rules-gallery .drawing {background:#edf7f6}
+.rules-gallery :is(.prime,.cs) .drawing {background:#f2effb}
+.rules-gallery :is(.ct,.cnot) .drawing {background:#fff5e9}
+.rules-gallery :is(.real,.li) .drawing {background:#eff5fc}
+.rules-gallery .rev .drawing {background:#fceff1}
+
+@media(max-width:1100px) {
+  .rules-stats {column-gap:12px}
+  .rules-stats a+a {padding-left:12px}
+  .rules-gallery .branches {gap:10px}
+  .rules-gallery .branch {gap:10px;padding:12px}
+  .rules-gallery .branch svg {width:38px;height:38px}
+}
+@media(max-width:880px) {
+  .rules-intro {display:block}
+  .rules-example {display:none}
+  .rules-gallery .branches {margin-top:16px;gap:8px}
+  .rules-gallery .branch {padding:8px 12px}
+  .rules-gallery .branch span {margin:0}
+  .rules-gallery .catalogue {padding-top:20px}
+}
+@media(max-width:650px) {
+  .rules-intro {padding:20px 0}
+  .rules-intro p {font-size:1rem;margin-top:8px}
+  .rules-stats {display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:10px}
+  .rules-stats a+a {padding:0;border:none}
+  .rules-actions {gap:8px;margin-top:16px}
+  .rules-actions .btn {font-size:.85rem;padding:9px 10px}
+  .rules-gallery .branch span {display:none}
+  .rules-gallery .branch svg {width:30px;height:30px;padding:4px}
+  .rules-gallery .catalogue aside.open fieldset {margin-top:16px}
+  .rules-gallery .heading {margin-top:10px}
+  .rules-gallery .rules-group-title h3 {font-size:1.06rem}
+}
+@media(max-width:380px) {
+  .rules-actions .btn {font-size:.8rem;padding:8px}
+  .rules-actions span {display:none}
+}
