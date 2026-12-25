@@ -27,7 +27,19 @@ for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
 }
 const intro=html.split('<section id="hero" hidden>')[1].split('</section>')[0];
 assert.doesNotMatch(html,/id="explore-examples"|class="wrap specimen"|feature-equation|featured\.js|plate-(?:prev|next)/);
-assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),['#families/forest']);
+const curators=[
+  ['Sarah Meng Li','https://sarahmengli.com/'],
+  ['John van de Wetering','https://vdwetering.name/'],
+  ['Xiaoning Bian','https://www.mathstat.dal.ca/~xbian/']
+];
+assert.deepEqual([...intro.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m=>m[1]),
+  ['#families/forest',...curators.map(([,url])=>url)]);
+for(const area of [intro,html.split('<footer>')[1].split('</footer>')[0]]){
+  const credit=area.match(/class="curator-credit">((?:\s*<span>[^]*?<\/span>)+)/)[1];
+  const links=[...credit.matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([,url,,name])=>[name,url]),curators);
+  for(const [,,attrs] of links)assert.match(attrs,/target="_blank" rel="noopener noreferrer"/);
+}
 assert(intro.includes('>Explore circuit families</a>'));
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));

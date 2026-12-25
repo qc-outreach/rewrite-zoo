@@ -29,6 +29,10 @@ body:has(#hero:not([hidden])) > footer {display:none}
   background:linear-gradient(to top,rgba(7,23,22,.62) 2.625rem,transparent);
 }
 .curator-credit > span {display:inline-block}
+.curator-credit a {text-decoration:underline;text-underline-offset:.18em}
+.curator-credit a:is(:hover,:focus-visible) {text-decoration-thickness:2px}
+#hero .curator-credit a {color:inherit}
+#hero .curator-credit a:focus-visible {outline-color:#ffe1a3}
 #hero .curator-credit {
   color:#fff7e8;
   font-size:.875rem;
