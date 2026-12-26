@@ -24,7 +24,7 @@ body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155d
 .rules-gallery .search {height:48px;border-radius:9px}
 .rules-gallery .heading {flex-wrap:wrap;gap:8px 16px}
 .rules-gallery .heading h2 {flex-wrap:wrap;font-weight:680;letter-spacing:-.032em}
-.rules-gallery .heading #total {color:var(--muted);font-size:.95rem}
+.rules-gallery .library > #total:not([hidden]) {display:block;margin-top:12px;color:var(--muted);font-size:.95rem}
 .rules-gallery #mobile {flex-shrink:0;white-space:nowrap}
 .rules-group-title {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
 .rules-gallery .rules-group-title h3 {margin:0;gap:4px 10px}

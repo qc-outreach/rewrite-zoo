@@ -113,9 +113,9 @@ noCarousel('#explore/rev');
 noCarousel('#explore/search');
 navigate('#home');assert(!$('#hero').hidden);
 noCarousel('#families/tree');
-// The gallery keeps every diagram and reports matches only for narrower searches.
+// The gallery keeps every diagram and reports matches only while searching or filtering.
 const landing=navigate('#rules');
-assert(landing.includes('<h1>All diagrams</h1>')&&landing.includes('href="#rules/families"'));
+assert(landing.includes('<h1>Illustrated rules</h1>')&&landing.includes('href="#rules/families"'));
 assert.equal(location.hash,'#rules/all');
 const directory=navigate('#rules/families');
 for(const page of [landing,directory])assert.doesNotMatch(page,/href="#sets"|Rule set index/);
@@ -146,7 +146,9 @@ assert(gallery.includes('class="rules-gallery"')&&gallery.includes('aria-label="
 assert(!gallery.includes('class="branches"')&&!gallery.includes('href="#theories/'));
 assert.equal(gallery,landing);
 assert.doesNotMatch(gallery,/catalogue-guide|How are diagrams counted|Fully illustrated/);
-assert(gallery.includes('<h2>Illustrated rules</h2>'));
+assert.equal(document.title,'Illustrated rules | Quantum Circuit Rewrite Zoo');
+assert.equal(gallery.split('Illustrated rules').length-1,1);
+assert(!gallery.includes('All diagrams'));
 assert($('#total').hidden);
 assert.equal($('#total').textContent,'');
 assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
@@ -160,21 +162,33 @@ function checkFilterLabels(page){
 checkFilterLabels(gallery);
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
-assert(gallery.includes('All diagrams')&&gallery.includes('Illustrated rules'));
 const cards=$('#results').innerHTML;
 assert.equal(cards.split('class="card small ').length-1,catalogueRowCount);
 assert.equal(cards.split('class="grid"').length-1,catalogueEntries.filter(s=>s.rows.length).length);
 assert(!cards.includes('class="more-rules"'));
 assert.equal(cards.split('class="textbtn rules-toggle" aria-expanded="true"').length-1,
   catalogueEntries.filter(s=>s.rows.length>3).length);
-$('input[type=search]').oninput({target:{value:'CNOT'}});
+const searchFor=value=>$('input[type=search]').oninput({target:{value}});
+const selectFamily=checked=>$('aside').onchange({target:{value:String(values.family.indexOf(getSet('real').family)),dataset:{key:'family'},checked}});
+function checkMatchCount(){
+  const n=$('#results').innerHTML.split('class="card small ').length-1;
+  assert(!$('#total').hidden);
+  assert.equal($('#total').textContent,n+(n===1?' match':' matches'));
+}
+selectFamily(true);
+checkMatchCount();
+selectFamily(false);
+assert($('#total').hidden);
+searchFor('no-such-rule-xyz');
+assert.equal($('#total').textContent,'0 matches');
+searchFor('CNOT');
 assert(location.hash.includes('q=CNOT')&&$('#results').innerHTML.includes('#rule/real/CZr'));
-$('aside').onchange({target:{value:String(values.family.indexOf(getSet('real').family)),dataset:{key:'family'},checked:true}});
+checkMatchCount();
+selectFamily(true);
 assert.equal($('#mobile span').textContent,'Filters (1)');
 const matches=$('#results').innerHTML;
 assert(matches.includes('class="card small ')&&matches.length<cards.length);
-assert(!$('#total').hidden);
-assert.equal($('#total').textContent,(matches.split('class="card small ').length-1)+' matches');
+checkMatchCount();
 const bookmarked=location.hash;
 const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
@@ -371,7 +385,7 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       assert.doesNotMatch(el.innerHTML,/catalogue-guide|How are diagrams counted|Fully illustrated/);
       assert($('#total').hidden);
       if(!hasGuide)assert(!$('#stats').innerHTML.includes('<b>'+catalogueRowCount+'</b>'));
-      if(hasGuide)assert(el.innerHTML.includes('<h1>All diagrams</h1>'));
+      assert(el.innerHTML.includes('<h1>Illustrated rules</h1>'));
       assert($('#results').innerHTML.includes('#rule/'));
     }
   `,site);

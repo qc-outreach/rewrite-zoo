@@ -15,11 +15,12 @@ function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
 const hasGuide=typeof zooGuide!=='undefined';
+const rulesTitle='Illustrated rules';
 if(!hasGuide){
   // The alternate preview shows catalogue totals on its homepage.
   const catalogueCounts=[
     ['sets','grid',catalogueEntries.length,'rule sets'],
-    ['rules','rule',null,'All diagrams'],
+    ['rules','rule',null,rulesTitle],
     ['theories','table',theories.length,'results'],
     ['papers','papers',Object.keys(PAPERS).length,'papers']
   ];
@@ -62,7 +63,7 @@ function reset(){
 }
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
-    <div><a class="rf-back" href="#rules/families">← Circuit families</a><h1>All diagrams</h1></div>
+    <div><a class="rf-back" href="#rules/families">← Circuit families</a><h1>${rulesTitle}</h1></div>
   </div></div>`;
 }
 function toggleRules(e){
@@ -97,14 +98,14 @@ function controls(){
         <section class="library">
           ${toolbar}
           <div id="theorySuggestion"></div>
-          <div class="heading"><h2>Illustrated rules</h2>${total}</div>
+          ${total}
           ${proofStatus.legend('Completeness checks')}
           <div id="results"></div>
         </section>
       </div>
     </div>
   </article>`:`<article class="sub catalogue browse-rules">
-    <div class="research-title"><h1>${rules?'Rules':'Rule sets'}</h1>
+    <div class="research-title"><h1>${rules?rulesTitle:'Rule sets'}</h1>
       ${rules?'':'<a href="'+(hasGuide?'#rules/all':'#rules')+'">Individual rules →</a>'}
     </div>
     ${toolbar}
@@ -239,7 +240,7 @@ function results(){
   $('#mobile span').textContent=size?'Filters ('+size+')':'Filters';
   const total=$('#total');
   total.textContent=isRules
-    ? (n===catalogueRowCount?'':n+(n===1?' match':' matches'))
+    ? (size||term?n+(n===1?' match':' matches'):'')
     : (active?n+' of ':'')+catalogueEntries.length+' rule sets';
   total.hidden=!total.textContent;
   $('[data-reset]').disabled=!active;
@@ -422,7 +423,7 @@ function route(){
     lastList=page;listHash=lastPage;
   }
   else if(page==='sets'||page==='rules'){
-    if(page==='rules')titles.rules='All diagrams | Rules';
+    if(page==='rules')titles.rules=rulesTitle;
     const p=hashParams();
     reset();
     query=p.get('q')||'';
