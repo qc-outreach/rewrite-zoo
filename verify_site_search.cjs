@@ -77,7 +77,7 @@ assert.equal(rows(search(problems[0].title))[0],'#open/'+problems[0].id);
 assert(rows(search('Clifford + T completeness','result')).some(x=>x.startsWith('#explore/ct?')));
 const all=search('Clifford+T');
 assert.equal(rows(all)[0],'#families/results/ct');
-assert.deepEqual(sections(all).sort(),['family','form','paper','problem','result','rule','set']);
+assert.deepEqual(sections(all).sort(),['family','form','paper','problem','result','rule','set','synthesis']);
 assert(all.includes('q=Clifford%2BT&amp;category=rule'));
 const second=navigate('#explore?q=Clifford%2BT&category=rule&page=2');
 assert.equal(rows(second).length,24);
@@ -103,6 +103,9 @@ function allLinks(term,category){
 }
 assert.deepEqual(allLinks('Rewrite rules','rule'),circuitRuleEntries.flatMap(s=>s.rows.map(r=>catalogueLink(s,r))).sort());
 assert.deepEqual(allLinks('Rule sets','set'),circuitRuleEntries.map(s=>s.href).sort());
+assert.deepEqual(allLinks('Synthesis','synthesis').map(x=>x.replaceAll('&amp;','&')).sort(),
+  [...synthesisData.searchIndex.keys()].sort());
+assert(rows(search('Kliuchnikov isometry','synthesis')).some(x=>x.includes('target=isometry')));
 assert.deepEqual(allLinks('Papers','paper'),Object.keys(PAPERS).map(k=>'#papers/'+k).sort());
 assert.deepEqual(allLinks('Normal forms','form'),normalData.forms.map(normalForms.permanent).sort());
 assert.deepEqual(allLinks('Open problems','problem'),problems.map(p=>'#open/'+p.id).sort());
