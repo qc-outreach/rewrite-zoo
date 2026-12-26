@@ -66,7 +66,8 @@ for(const t of theories){
 const phaseLayers=[['Cubic',31,42],['Quadratic',24,30],['Linear',19,23],['Affine',1,8]];
 const phasePages=['affcubic','affquadratic','afflinear'];
 function checkPhaseGroups(html,id,tag){
-  const groups=[...html.matchAll(/<tbody><tr class="law-group"><th scope="rowgroup" colspan="2"><(h[34])>([^<]+)<[/]h[34]><[/]th><[/]tr>(.*?)<[/]tbody>/gs)];
+  const rows=html.replace(/<a href="#presentation[/]aff[a-z]+">([A-Za-z]+)<[/]a>/g,'$1');
+  const groups=[...rows.matchAll(/<tbody><tr class="law-group"><th scope="rowgroup" colspan="2"><(h[34])>([^<]+)<[/]h[34]><[/]th><[/]tr>(.*?)<[/]tbody>/gs)];
   const expected=phaseLayers.slice(phasePages.indexOf(id));
   assert.deepEqual(groups.map(m=>m[2]),expected.map(([title])=>title),id);
   for(const [i,group] of groups.entries()){
