@@ -14,6 +14,8 @@ const site=vm.createContext({console,assert,URLSearchParams,location,document:ge
 for(const [,file] of fs.readFileSync('index.html','utf8').matchAll(/<script defer src="(.+?)\?/g)){
   vm.runInContext(fs.readFileSync(file,'utf8'),site,{filename:file});
 }
+// Exercise the archived comparisons separately from the site's public routes.
+vm.runInContext(fs.readFileSync('compare.js','utf8'),site,{filename:'compare.js'});
 vm.runInContext(String.raw`
 const checkResult=(hash,n,claim)=>{
   location.hash=hash;route();
@@ -131,7 +133,7 @@ for(const [id,sources] of Object.entries(claimSources)){
 for(const [id,original,n,minimum] of [['qubit','selinger',15,8],['real','stabilizer',16,10]]){
   location.hash='#families/results/'+id;route();
   assert(el.innerHTML.split('<tbody>')[1].split('</tr>')[0].includes('#presentation/'+original),id);
-  location.hash='#compare/'+id+'?wires=ordered';route();
+  location.hash='#compare/'+id+'?wires=ordered';comparePage(id);
   const rows=$('#cmp-detail').innerHTML.split('<tbody>')[1].split('</tr>');
   assert(rows[0].includes('#presentation/'+original)&&rows[0].includes('<strong>'+n+'</strong>'),id);
   assert(rows[1].includes('Makary')&&rows[1].includes('<strong>'+minimum+'</strong>'),id);
@@ -140,7 +142,7 @@ location.hash='#contrast/exactqc/alternativeqc';route();
 assert(el.innerHTML.includes('choose-First')&&el.innerHTML.includes('choose-Second'));
 assert.doesNotMatch(el.innerHTML,/Other comparisons/);
 for(const k of [2,3,4]){
-  location.hash='#compare/cnot?k='+k;route();
+  location.hash='#compare/cnot?k='+k;comparePage('cnot');
   const detail=$('#cmp-detail').innerHTML;
   assert.doesNotMatch(detail,/Related presentations/);
   assert(detail.includes('Makary · Theorem 1.1'));
