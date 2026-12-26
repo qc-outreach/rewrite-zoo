@@ -221,7 +221,7 @@ function renderFamilyMap(view,mode,focus){
     </section>`}
     <p class="fg-note">${esc(view.note)}</p>
     ${graphNotes(view)}
-    <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a></div>
+    <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a></div>
   </article>`;
   bindGraphHeader('all',list?'list':'full');
   if(!list)return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);

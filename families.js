@@ -296,7 +296,7 @@ function familyPage(topic,focus){
     <p class="fg-note">${esc(view.note)}</p>
     ${graphNotes(view)}
     ${main?graphDefinitions():''}
-    <div class="refs"><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}</div>
+    <div class="refs"><a href="#map">Completeness by width →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}</div>
     </article>`;
   bindGraphHeader(id);
   if(mode!=='list')return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);

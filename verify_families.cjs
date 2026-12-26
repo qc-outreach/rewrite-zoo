@@ -109,6 +109,7 @@ assert.deepEqual([...diagrams,'across'].sort(),Object.keys(allFamilyViews).sort(
 function checkDiagramLinks(id){
   const markup=el.innerHTML;
   assert(!markup.includes('More diagrams')&&!markup.includes('fc-chapters'),location.hash);
+  assert(!markup.includes('href="#theories"')&&markup.includes('href="#map"'),location.hash);
   const row=markup.split('aria-label="Family diagrams">')[1].split('</div>')[0];
   const links=[...row.matchAll(new RegExp('<a href="#families/([a-z]+)"([^>]*)>','g'))];
   assert.deepEqual(links.map(m=>m[1]),['forest',...diagrams],location.hash);

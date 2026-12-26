@@ -21,7 +21,6 @@ if(!hasGuide){
   const catalogueCounts=[
     ['sets','grid',catalogueEntries.length,'rule sets'],
     ['rules','rule',null,rulesTitle],
-    ['theories','table',theories.length,'results'],
     ['papers','papers',Object.keys(PAPERS).length,'papers']
   ];
   $('#stats').innerHTML=catalogueCounts.map(([key,i,n,s])=>

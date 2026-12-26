@@ -14,7 +14,7 @@ assert(menu.includes('<h2 id="zg-heading">More</h2>'));
 assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
 assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
   ['#families','Circuit family graph'],['#sets','Rule sets'],['#rules/families','Rules by circuit family'],
-  ['#theories','Theories'],['#map','Completeness by width'],['#compare','Compare presentations'],
+  ['#map','Completeness by width'],['#compare','Compare presentations'],
   ['#contribute','Contribute a result or correction']
 ]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
@@ -22,6 +22,7 @@ for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-
 }
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   const header=shell.split('<header')[1].split('</header>')[0];
+  assert(!header.includes('href="#theories"'));
   const repositories=header.split('class="repo-links"')[1].split('</div>')[0];
   assert.deepEqual([...repositories.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
     ['https://github.com/qc-outreach/rewrite-zoo','https://github.com/qc-outreach/EquaCert']);
@@ -412,6 +413,7 @@ console.log('Public navigation and legacy bookmarks passed on both versions.');
 if(preview.includes('collection.js')&&!preview.includes('guide.js')){
   vm.runInContext(`
     assert(!hasGuide);assert(!$('#hero').hidden);assert($('#stats').innerHTML.includes('#sets'));
+    assert(!$('#stats').innerHTML.includes('href="#theories"'));
     const featured=new Set();
     for(let i=1;i<=6;i++){
       const target=$('.feature').href;
