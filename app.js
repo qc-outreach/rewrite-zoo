@@ -72,8 +72,13 @@ function toggleRules(e){
 function controls(){
   const rules=current==='rules';
   const gallery=rules&&hasGuide;
-  const amount=(k,v)=>catalogueEntries.reduce((n,s)=>n+(match(s,k,v)?(rules?s.rows.length:1):0),0);
-  const options=filterKeys(current).map(k=>'<fieldset><legend>'+attrs[k]+'</legend>'+values[k].map((v,i)=>!amount(k,v)?'':'<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span><small>'+amount(k,v)+'</small></label>').join('')+'</fieldset>').join('');
+  const hasEntries=(k,v)=>catalogueEntries.some(s=>(!rules||s.rows.length)&&match(s,k,v));
+  const options=filterKeys(current).map(k=>{
+    const labels=values[k].map((v,i)=>!hasEntries(k,v)?'':
+      '<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span></label>'
+    ).join('');
+    return '<fieldset><legend>'+attrs[k]+'</legend>'+labels+'</fieldset>';
+  }).join('');
   const filtered=Object.values(filters).some(v=>v.size);
   const toolbar=`<div class="toolbar">
       <div class="search">${icon('search',21)}<input type="search" aria-label="Search catalogue" placeholder="Search gates, rules or authors…" value="${esc(query)}"><kbd>/</kbd></div>

@@ -150,6 +150,14 @@ assert(gallery.includes('<h2>Illustrated rules</h2>'));
 assert($('#total').hidden);
 assert.equal($('#total').textContent,'');
 assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
+function checkFilterLabels(page){
+  const sidebar=page.split('<aside id="catalogue-filters"')[1].split('</aside>')[0];
+  assert.doesNotMatch(sidebar,/<small>/);
+  const labels=[...sidebar.matchAll(/<label><input type="checkbox" data-key="([^"]+)" value="([0-9]+)"[^>]*>(.*?)<[/]label>/g)];
+  assert(labels.length>0);
+  for(const [,key,index,text] of labels)assert.equal(text,'<span>'+values[key][index]+'</span>');
+}
+checkFilterLabels(gallery);
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
 assert(gallery.includes('All diagrams')&&gallery.includes('Illustrated rules'));
@@ -190,12 +198,14 @@ assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
 assert(about.includes('Reading a circuit diagram')&&about.includes('Read circuits from left to right.'));
 const setsPage=navigate('#sets');
+checkFilterLabels(setsPage);
 assert.equal($('#total').textContent,catalogueEntries.length+' rule sets');
 assert(!$('#total').hidden);
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
 assert(!setsPage.includes('rules-gallery')&&setsPage.includes('data-key="coverage"'));
 assert.equal(navigate('#home'),'');
 navigate(bookmarked+'&coverage=Partially+illustrated');
+checkFilterLabels(el.innerHTML);
 assert.equal(location.hash,bookmarked);
 assert.equal($('#mobile span').textContent,'Filters (1)');
 assert.equal($('#results').innerHTML,matches);
