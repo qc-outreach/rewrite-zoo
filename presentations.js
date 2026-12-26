@@ -72,7 +72,7 @@ const catalogueEntries=(()=>{
   const sequence=[...legacy,...extra,...topics];
   // Lead with examples from different kinds of circuits. Keep the remaining
   // presentations in source order, with bibliographic entries at the end.
-  const top=['qubit','prime','ct','tofhad','exactqc','cvpassiveminimal','realch','cqc','affcubic'];
+  const top=['qubit','prime','ct','tofhad','exactqc','cvpassiveminimal','realch','cqc'];
   return sequence.map(s=>({...s,coverage:!s.rows.length?'Indexed':s.full?'Fully illustrated':'Partially illustrated'}))
     .sort((a,b)=>{
       const pos=s=>top.includes(s.id)?top.indexOf(s.id):!s.rows.length?99:featured.has(s.id)?10:11;
