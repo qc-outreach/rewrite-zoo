@@ -60,6 +60,22 @@ for(const base of ['','preview/']){
     if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li et al. · Figure 6'),m.id);
   }
 
+  // The list is curated independently of the source's mathematical status.
+  navigate('#open');
+  const listed=links($('.records').innerHTML);
+  for(const [id,path] of [['ct','ct/3'],['cs','cs/4'],['bscs','bscs/4'],
+    ['tofhad','tofhad/4'],['rev','rev/5'],['independence','rev/4?claim=minimal']]){
+    const target='#open/'+id,kept=['ct','cs','bscs'].includes(id);
+    assert.equal(listed.has(target),kept,target);
+    const page=navigate(target);
+    assert.equal(page.includes('href="#contribute/update/'+id+'"'),kept,target);
+    if(!kept)assert.deepEqual(links($('.records').innerHTML),listed);
+    navigate('#map/'+path);
+    const panel=$('#mapInfo').innerHTML;
+    assert.match(panel,/Open in source/,path);
+    assert.deepEqual([...links(panel)].filter(h=>h.startsWith('#open/')),kept?[target]:[],path);
+  }
+
   let total=0,drawings=0;
   for(const [key,paper] of Object.entries(PAPERS)){
     const path='#papers/'+key,html=navigate(path),shown=visible(html);

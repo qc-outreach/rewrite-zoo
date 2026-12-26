@@ -12,10 +12,7 @@ function selectField(name,label,options,value,all='All'){
 const problems=[
   ['ct','Completeness',3,'Which equations suffice for Clifford+T on three or more qubits?','Blake’s list covers one and two qubits. Use H, T, CX and the scalar ω₈ = exp(iπ/4), without ancillas.'],
   ['cs','Completeness',4,'Which equations suffice for Clifford+CS+ω₈ beyond three qubits?','The known presentation uses H, S, CS and the scalar ω₈ = exp(iπ/4).'],
-  ['bscs','Completeness',4,'Which equations suffice for Clifford+CS with scalar i on four qubits?','Use the scaled Hadamard K, S and adjacent CS gates. The scalar is i, so the result for the ω₈ extension does not transfer directly.'],
-  ['tofhad','Completeness',4,'Can Toffoli–Hadamard completeness extend beyond three qubits?','Use X, CX, CCX and H. EquaCert §5.1 repairs a matrix relation in the three-qubit proof.'],
-  ['rev','Completeness',5,'Do the seven reversible equations suffice on five or more bits?','Derivations may use only X, CX and CCX on the original bits, without ancillas.'],
-  ['independence','Independence',4,'Is each of the seven reversible equations necessary?','For each rule R1–R7, can the other six derive it? A separating interpretation can establish independence. A bounded search alone cannot.']
+  ['bscs','Completeness',4,'Which equations suffice for Clifford+CS with scalar i on four qubits?','Use the scaled Hadamard K, S and adjacent CS gates. The scalar is i, so the result for the ω₈ extension does not transfer directly.']
 ];
 const paperCards=new Map();
 function paperCard(key){
@@ -58,17 +55,18 @@ function libraryPage(page,id) {
   const items=papers?Object.keys(PAPERS).sort((a,b)=>PAPERS[b].year-PAPERS[a].year):problems;
   const topic=x=>papers?PAPERS[x].topic:x[1];
   const options=[...new Set(items.map(topic))];
+  const showFilters=papers||options.length>1;
   const active=params.get('topic')||params.get('evidence');
   el.innerHTML=`<article class="sub research bibliography">
     <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${papers?'':flag}
     <div class="collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
-      <details class="filter-options"${active?' open':''}><summary>Filters</summary>
+      ${showFilters?`<details class="filter-options"${active?' open':''}><summary>Filters</summary>
         <div class="research-filters">
         ${selectField('topic',papers?'Topic':'Question',options,params.get('topic'))}
         ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries','Other references'],params.get('evidence')):''}
         </div>
-      </details><button class="textbtn" data-clear>Clear</button>
+      </details>`:''}<button class="textbtn" data-clear>Clear</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div></article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll('select')];
   function draw(){
@@ -78,7 +76,7 @@ function libraryPage(page,id) {
     saveHash(page,query);
     const words=norm(search.value.trim()).split(/\s+/);
     const hits=items.filter(x=>{
-      if(filters[0].value&&filters[0].value!==topic(x))return false;
+      if(filters[0]?.value&&filters[0].value!==topic(x))return false;
       const evidence=filters[1]?.value;
       if(evidence==='Other references'&&catalogueSources.has(x))return false;
       if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x))return false;
@@ -93,7 +91,7 @@ function libraryPage(page,id) {
     const activeFilters=filters.filter(f=>f.value).length;
     const searching=!!search.value||activeFilters>0;
     $('[data-clear]').hidden=!searching;
-    $('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
+    if(showFilters)$('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
     const total=items.length+' '+heading.toLowerCase();
     $('.index-count').textContent=searching?hits.length+' of '+total:(papers?total:'');
     $('.records').innerHTML=hits.length?hits.map(x=>papers?paperCard(x):problemCard(x)).join(''):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';

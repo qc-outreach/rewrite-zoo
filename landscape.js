@@ -58,6 +58,8 @@ function mapNote(m,w,mode) {
 }
 function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
+  const question=mode==='minimal'?'independence':m.id;
+  const listed=status==='open'&&problems.some(([id])=>id===question);
   const label=mode==='complete'?'Completeness':'Minimality';
   const scope=s?.paper==='blake' && mode==='minimal'?refLink('blake',16,'Theorem 37 & Figure 8'):refLink(m.paper,m.page,m.theorem);
   const splitWidths=m.id==='tofhad'||m.id==='bscs';
@@ -76,7 +78,7 @@ function mapInfo(m,w,mode) {
     ${s?'<div><span>Gates</span><b>'+esc(s.gates)+'</b></div>':''}</div>
     ${s?'':'<p>'+esc(m.detail)+'</p>'}
     <a class="map-paper" href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} (${PAPERS[m.paper].year}) · Results and rules →</a>
-    <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${status==='open'?'<a href="#open/'+(mode==='minimal'?'independence':m.id)+'">Open problem</a>':''}</div>
+    <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
     ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>
       ${s?'<p>'+esc(proofMethod(s))+'</p>':''}
       ${detailSource?'<div class="refs">'+detailSource+'</div>':''}
