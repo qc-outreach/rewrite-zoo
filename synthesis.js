@@ -271,67 +271,107 @@ const synthesisData=(()=>{
     });
     return `<section class="sy-family" id="sy-${slug}">${blocks.join('')}</section>`;
   }
+  const targetNames={all:'All targets',...targets,beyond:'Beyond unitaries'};
+  function matches(kind,target){
+    if(target==='unitary')return isUnitary(kind);
+    if(target==='beyond')return !isUnitary(kind);
+    return target==='all'||target===kind;
+  }
   function render(id){
     const mode=Object.hasOwn(modes,id)?id:'all';
     const params=hashParams(),requested=params.getAll('family');
     const chosen=new Set(families.map(f=>f[0]).filter(s=>requested.includes(s)));
     const value=params.get('target');
-    let target=value==='beyond'||Object.hasOwn(targets,value)?value:'all';
+    let target=Object.hasOwn(targetNames,value)?value:'all';
     const selected=()=>families.filter(([slug])=>chosen.has(slug));
-    const href=m=>route(m,selected().map(f=>f[0]),target);
-    const matches=kind=>target==='all'||(target==='unitary'?isUnitary(kind):target==='beyond'?!isUnitary(kind):target===kind);
-    function listing(){
-      const rows=entries.filter(item=>(mode==='all'||mode===item.mode)&&matches(item.kind)&&(!chosen.size||chosen.has(item.slug)));
-      if(!rows.length)return `<p class="sy-empty">No results recorded for these filters. <a href="${esc(route(mode,null,target))}">Show all gate sets</a> · <a href="#synthesis">Reset filters</a></p>`;
-      return families.map(f=>section(f,rows,mode)).join('');
+    const href=(m,t=target)=>route(m,selected().map(f=>f[0]),t);
+    const title=()=>[titles[mode]||'Synthesis',target!=='all'&&targetNames[target],...selected().map(f=>f[1])].filter(Boolean).join(' · ');
+    // Families are alternatives. Precision and target each narrow their union.
+    function results(m,t,slugs){
+      return entries.filter(item=>(m==='all'||m===item.mode)&&matches(item.kind,t)&&(!slugs.size||slugs.has(item.slug)));
     }
-    const tabBar=()=>Object.entries({all:'All',...titles}).map(([m,title])=>
-      `<a href="${esc(href(m))}"${mode===m?' aria-current="page"':''}>${title}</a>`).join('');
-    const choices={all:'All targets',unitary:targets.unitary,oracle:targets.oracle,beyond:'Beyond unitaries'};
-    const option=([k,title])=>`<option value="${k}"${target===k?' selected':''}>${esc(title)}</option>`;
-    const tasks=Object.entries(targets).filter(([k])=>!isUnitary(k));
-    const filters=(title,list)=>`<fieldset><legend>${title}</legend>${list.map(([slug,name])=>
-      `<label><input type="checkbox" value="${slug}"${chosen.has(slug)?' checked':''}><span>${esc(name)}</span></label>`).join('')}</fieldset>`;
-    const title=()=>[titles[mode]||'Synthesis',choices[target]&&target!=='all'?choices[target]:targets[target],...selected().map(f=>f[1])].filter(Boolean).join(' · ');
-    const mobileLabel=()=>chosen.size?'Filters ('+chosen.size+')':'Filters';
+    function view(){
+      const rows=results(mode,target,chosen);
+      const available=new Set(results(mode,target,new Set()).map(row=>row.slug));
+      const missing=selected().filter(([s])=>!available.has(s)).map(f=>f[1]);
+      const canChoose=t=>results(mode,t,chosen).length>0;
+      const limited=mode!=='all'||chosen.size||target!=='all';
+      const tabs=Object.entries({all:'All',...titles}).map(([m,label])=>{
+        const link=m===mode||results(m,target,chosen).length?
+          `href="${esc(href(m))}"`:'aria-disabled="true" title="No matching results recorded"';
+        return `<a ${link}${mode===m?' aria-current="page"':''}>${label}</a>`;
+      }).join('');
+      // Show the finer targets only within the selected category.
+      const radio=(t,child=false)=>`<label${child?' class="sy-child"':''}>
+        <input type="radio" name="sy-target" value="${t}"${target===t?' checked':!canChoose(t)?' disabled':''}><span>${esc(targetNames[t])}</span></label>`;
+      const targetGroup=['unitary','beyond'].map(parent=>{
+        const nested=target!=='all'&&matches(target,parent);
+        const children=Object.keys(targets).filter(t=>t!==parent&&matches(t,parent));
+        return radio(parent)+(nested?children.map(t=>radio(t,true)).join(''):'');
+      }).join('');
+      const groups=(caption,list)=>`<fieldset><legend>${caption}</legend>${list.map(([slug,name])=>{
+        const checked=chosen.has(slug);
+        // Keep unmatched selections removable if only part of a comparison has results.
+        const lastMatch=checked&&chosen.size>1&&available.has(slug)&&chosen.size-missing.length===1;
+        const disabled=lastMatch||(!checked&&!available.has(slug));
+        return `<label><input type="checkbox" name="sy-family" value="${slug}"${checked?' checked':''}${disabled?' disabled':''}><span>${esc(name)}${lastMatch?'<small>Clear unmatched filters first</small>':''}</span></label>`;
+      }).join('')}</fieldset>`;
+      const options=`${limited?'<p class="sy-hint">Greyed out options would leave no results.</p>':''}
+        <fieldset class="sy-targets"><legend>Target</legend>${radio('all')}${targetGroup}</fieldset>
+        ${groups('Gate sets',families.slice(0,8))}
+        ${groups('Other models',families.slice(8))}`;
+      const count=chosen.size+Number(target!=='all');
+      const labels=[target!=='all'&&targetNames[target],...selected().map(f=>f[1])].filter(Boolean);
+      const summary=count?`<span>${esc(labels.join(' · '))} · ${rows.length} ${rows.length===1?'result':'results'}</span><a href="#synthesis">Reset</a>`:'';
+      let list=families.map(f=>section(f,rows,mode)).join('');
+      if(!rows.length){
+        // Older shared links may contain combinations the current controls prevent.
+        const fixes=[];
+        if(chosen.size&&available.size)fixes.push([route(mode,null,target),'Show all gate sets']);
+        if(target!=='all'&&canChoose('all'))fixes.push([href(mode,'all'),'Show all targets']);
+        if(mode!=='all'&&results('all',target,chosen).length)fixes.push([href('all'),'Show both precisions']);
+        list=`<p class="sy-empty">No results recorded for this combination.</p>`+
+          fixes.map(([url,label])=>`<a href="${esc(url)}">${label}</a>`).join(' · ');
+      }else if(missing.length){
+        list=`<p class="sy-empty">No matching results for ${esc(missing.join(', '))}. <a href="${esc(route(mode,selected().map(f=>f[0]).filter(s=>available.has(s)),target))}">Remove unmatched filters</a></p>`+list;
+      }
+      return {tabs,options,summary,list,mobile:count?'Filters ('+count+')':'Filters'};
+    }
+    const initial=view();
     el.innerHTML=`<article class="sub research sy-page">
       <div class="completeness-head">
         <h1>Synthesis</h1>
-        <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${tabBar()}</div>
-        <div class="paper-filters">
-          <button class="btn" id="sy-toggle" aria-expanded="false" aria-controls="sy-filters">${icon('filters')} <span>${mobileLabel()}</span></button>
-          <select id="sy-target" aria-label="Synthesis target">
-            ${Object.entries(choices).map(option).join('')}
-            <optgroup label="Beyond unitaries">${tasks.map(option).join('')}</optgroup>
-          </select>
-        </div>
+        <div class="paper-views" id="sy-tabs" role="navigation" aria-label="Precision">${initial.tabs}</div>
+        <button class="btn" id="sy-toggle" aria-expanded="false" aria-controls="sy-filters">${icon('filters')} <span>${initial.mobile}</span></button>
       </div>
+      <div id="sy-summary" role="status">${initial.summary}</div>
       <div class="catalogue">
         <aside id="sy-filters">
-          <div class="filtertop"><b>${icon('filters')} Filters</b><a href="#synthesis">Reset</a></div>
-          ${filters('Gate sets',families.slice(0,8))}
-          ${filters('Other models',families.slice(8))}
+          <div class="filtertop"><b>${icon('filters')} Filters</b></div>
+          <div id="sy-options">${initial.options}</div>
         </aside>
         <div class="sy-results">
-          <div id="sy-list">${listing()}</div>
+          <div id="sy-list">${initial.list}</div>
           <a class="sy-papers" href="#papers?topic=Synthesis">All synthesis papers →</a>
         </div>
       </div>
     </article>`;
-    function update(){
+    $('#sy-filters').onchange=({target:input})=>{
+      if(input.disabled)return;
+      if(input.name==='sy-target')target=input.value;
+      else if(input.checked)chosen.add(input.value);
+      else chosen.delete(input.value);
       history.replaceState(null,'',href(mode));
       lastPage=location.hash;
       document.title=lastTitle=title()+' | Quantum Circuit Rewrite Zoo';
-      $('#sy-tabs').innerHTML=tabBar();
-      $('#sy-list').innerHTML=listing();
-      $('#sy-toggle span').textContent=mobileLabel();
-    }
-    $('#sy-filters').onchange=({target:input})=>{
-      if(input.checked)chosen.add(input.value);
-      else chosen.delete(input.value);
-      update();
+      const next=view();
+      $('#sy-tabs').innerHTML=next.tabs;
+      $('#sy-summary').innerHTML=next.summary;
+      $('#sy-options').innerHTML=next.options;
+      $('#sy-list').innerHTML=next.list;
+      $('#sy-toggle span').textContent=next.mobile;
+      $('#sy-options input[value="'+input.value+'"]')?.focus({preventScroll:true});
     };
-    $('#sy-target').onchange=e=>{target=e.target.value;update()};
     $('#sy-toggle').onclick=()=>{
       const open=$('#sy-filters').classList.toggle('open');
       $('#sy-toggle').setAttribute('aria-expanded',String(open));
