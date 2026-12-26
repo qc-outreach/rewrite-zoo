@@ -170,9 +170,9 @@ for(const link of ['#rules/all','#normal-forms','#map/papers','#families/forest'
   assert(overview.includes('href="'+link+'"'), link);
 }
 const keepers=overview.split('<p>').find(p=>p.startsWith('The zookeepers are '));
-assert(keepers.replace(/<[^>]+>/g,'').startsWith('The zookeepers are Sarah Meng Li, John van de Wetering, and Xiaoning Bian.'));
+assert(keepers.replace(/<[^>]+>/g,'').startsWith('The zookeepers are Xiaoning Bian, Sarah Meng Li, and John van de Wetering.'));
 assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].slice(0,3).map(([,url,name])=>[name,url]),
-  ${JSON.stringify(curators)});
+  ${JSON.stringify([curators[2],curators[0],curators[1]])});
 assert(about.includes('diagram count')&&about.includes('examples and derived equations'));
 const setsPage=navigate('#sets');
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
