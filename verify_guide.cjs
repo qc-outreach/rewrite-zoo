@@ -13,6 +13,7 @@ const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
 assert(menu.includes('<h2 id="zg-heading">More</h2>'));
 assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
 assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
+  ['#families/all','Circuit family graph'],
   ['#contribute','Contribute a result or correction']
 ]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
