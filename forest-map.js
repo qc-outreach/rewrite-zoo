@@ -38,7 +38,7 @@ const forestMap=(()=>{
   function tree(key){
     const m=models[key];
     const hint=key==='qubits'
-      ? '<a href="#families/tree">Clifford + T</a> · <a href="#families/forest/angles">Arbitrary angles</a>'
+      ? '<a href="#families/tree">Clifford+T</a> · <a href="#families/forest/angles">Arbitrary angles</a>'
       : esc(m.hint);
     return `<div class="ff-tree ff-${key}">
       <a class="ff-title" href="${href(key)}">${esc(m.name)}<span aria-hidden="true"> ›</span></a>

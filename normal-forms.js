@@ -21,7 +21,7 @@ const normalForms=(()=>{
   const purposes=new Map(forms.map(f=>[f,Object.keys(labels).filter(k=>
     k===f.category||uses[k]?.includes(f.id))]));
 
-  // The same family can occur in more than one topic, e.g. Clifford + T.
+  // The same family can occur in more than one topic, e.g. Clifford+T.
   const familyKey=name=>name.toLowerCase().replaceAll('+',' plus ').replace(/[^a-z0-9]+/g,'-');
   const families=new Map();
   const opening=['qubit','bruhat','sample'];

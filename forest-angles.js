@@ -36,7 +36,7 @@ const anglesTree = {
       refs: ['minimal']
     },
     acqc: {
-      name: 'Controlled ancillas', sub: 'Control + clean wires', status: 'All isometries',
+      name: 'Controlled ancillas', sub: 'Control, clean wires', status: 'All isometries',
       family: 'aqcclean',
       info: 'This language combines structural control and clean workspace. Only a subcircuit with equally many inputs and outputs can be controlled. The whole circuit must denote an isometry. Its phase counts.',
       result: 'Theorem 3 proves completeness for this clean fragment. The proof reduces a comparison of isometries to one involving controlled unitaries. This presentation uses a rule of unbounded width (Figure 6, Eq. 43). It does not cover arbitrary postselection.',

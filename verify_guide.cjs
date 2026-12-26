@@ -214,6 +214,11 @@ for(const [term,id] of [['Toffoli','rev'],['Clifford+T','ct'],['Selinger','selin
   assert($('#zg-hits').innerHTML.includes('#explore/'+id+'?q='),term);
   assert(navigate(location.hash).includes(esc(term)),term);
 }
+for(const [term,key] of [['Clifford+T','ct'],['CNOT+Rₖ','cxr'],['Toffoli+H','tofhad'],['CNOT+ancillas','cnotcat'],['Toffoli+ancillas','tofcat']]){
+  for(const query of [term,term.replace('+',' + ')]){
+    assert(familySearchMatches(query,'all').some(r=>r.key===key),query);
+  }
+}
 for(const term of ['Clifford+T','Clifford + T','Clifford T','T']){
   const markup=navigate('#explore?q='+encodeURIComponent(term));
   assert(markup.includes('#explore/ct?'),term);

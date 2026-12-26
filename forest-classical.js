@@ -26,13 +26,13 @@ const classicalTree = {
       refs: ['feng']
     },
     cnot: {
-      name: 'CNOT + ancillas', sub: 'CX, prep, test', status: 'All bit registers', family: 'cnotcat',
+      name: 'CNOT+ancillas', sub: 'CX, prep, test', status: 'All bit registers', family: 'cnotcat',
       info: 'Prepare a bit in state 1 or test and consume a bit if it is 1. Input and output widths can differ. A failed test removes that input from the domain.',
       result: 'Cockett, Comfort and Srinivasan, Theorem C.27. Nine laws present the partial affine isomorphisms over the binary field. Each map is invertible between its domain and image.',
       refs: ['cnotcat']
     },
     tof: {
-      name: 'Toffoli + ancillas', sub: 'CCX, prep, test', status: 'All bit registers', family: 'tofcat',
+      name: 'Toffoli+ancillas', sub: 'CCX, prep, test', status: 'All bit registers', family: 'tofcat',
       info: 'CCX, wire swaps, preparation of 1 and testing for 1 can express any bijection between subsets of two bit registers. The subsets need not be affine.',
       result: 'Cockett and Comfort, Theorem 10.6. The seventeen laws of Figure 2 are complete for equality of these partial bijections, including their domains of definition.',
       refs: ['tofcat']

@@ -4,7 +4,7 @@
 const opticalPhaseNote = {
   label: "§5.6 · Optical phase shift",
   issue: "The phase shifter in §5.6 is drawn as a white spider labelled (0, φI₂). Under the paper’s symplectic convention this acts as a shear, which remains nontrivial at φ = 2π.",
-  basis: "In LOᵥ the phase factor is exp(iφ), so a full turn must act as the identity. Use a phase-space rotation on each polarisation mode. The two-mode encoding of each port is unchanged.",
+  basis: "In LOᵥ the phase factor is exp(iφ), so a full turn must act as the identity. Use a phase-space rotation on each polarisation mode. The two-mode encoding of each port is unchanged. The mixing diagrams containing tan(θ) require separate treatment when cos(θ) = 0.",
   links: [["https://arxiv.org/pdf/2403.10479#page=16", "Booth et al. · §5.6"], ["https://arxiv.org/pdf/2403.10479#page=7", "Symplectic phases"], ["https://arxiv.org/pdf/2204.11787#page=5", "Clément et al. · Table 1"]],
 };
 const sourceNotes = {

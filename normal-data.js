@@ -70,9 +70,9 @@ const normalData=(()=>{
     '2612.06108': ['Worst-case cost with free local Cliffords and no ancillas.', 'For n ≥ 3, even a permutation cycling three wires needs four programmable global interactions.'],
     '2309.08676': ['General form for stabiliser circuits with parity-controlled Pauli corrections.', 'An affine relabelling of possible outcomes matches the conditional action on all inputs.'],
     '2401.12017': ['Stabiliser channels and their logical action.', 'The five-stage circuit moves parity-controlled Pauli corrections to the output.'],
-    '0806.3834': ['Matsumoto–Amano form for single-qubit Clifford + T.', 'Each operator has a unique normal form. Giles and Selinger give the explicit T-count argument.'],
-    '1308.4134': ['Clifford + T · Pauli rotation decomposition.', 'Up to phase, a Clifford followed by Pauli rotations can attain the minimum T-count.'],
-    '1903.12456': ['Clifford + T · Scheduling a fixed list of Pauli rotations.', 'With unlimited clean ancillas, commuting swaps and grouping give minimum T-depth equal to the longest T-graph path in vertices. This excludes cancellation.']
+    '0806.3834': ['Matsumoto–Amano form for single-qubit Clifford+T.', 'Each operator has a unique normal form. Giles and Selinger give the explicit T-count argument.'],
+    '1308.4134': ['Clifford+T · Pauli rotation decomposition.', 'Up to phase, a Clifford followed by Pauli rotations can attain the minimum T-count.'],
+    '1903.12456': ['Clifford+T · Scheduling a fixed list of Pauli rotations.', 'With unlimited clean ancillas, commuting swaps and grouping give minimum T-depth equal to the longest T-graph path in vertices. This excludes cancellation.']
   };
   // Reuse existing citations. A paper with several applications has one record.
   function reference([source,where,page],description,claim){
@@ -108,7 +108,7 @@ const normalData=(()=>{
   add('real-one','cliff','Real Clifford','1 qubit · H and Z','Alternating H and Z',1,
     '[k× H Z ] [optional H ]',
     'Repeat H then Z for k = 0,…,7. The optional final H gives Hᵇ(ZH)ᵏ in matrix order. Here (ZH)⁴ = −I.',
-    'Prove the one-qubit case of real Clifford + CH completeness.',
+    'Prove the one-qubit case of real Clifford+CH completeness.',
     'Exactly 16 distinct operators, each with a unique word. This base case retains the global sign.',
     ['ch','Lemma 7.1',9]);
   add('qutrit','cliff','Qutrit Clifford','n qutrits','Qutrit Z and X layers',2,'L₂ M₂ L₁@1 M₁@1 #(−ω)ᵗ',
@@ -170,13 +170,13 @@ const normalData=(()=>{
     'Separate the phase polynomial from the affine map.',
     'In the fixed basis, unique up to degree 1 for every prime, 2 for odd d and 3 for d > 3.',
     ['affine','Defs. 12, 24 & Prop. 1',11]);
-  add('pauli-standard','extensions','Clifford + T','2 qubits · proof reduction','Pauli-rotation almost-normal form',2,
+  add('pauli-standard','extensions','Clifford+T','2 qubits · proof reduction','Pauli-rotation almost-normal form',2,
     'C R(Pₘ) … R(P₁)',
     'C is Clifford. R(P) phases the −1 eigenspace of Pauli P by exp(iπ/4). Absorb axis signs into the Clifford C. Order commuting neighbours, combine equal neighbours and repeat.',
     'Simplify relations in the two-qubit completeness proof.',
     'The reduction terminates. Equal operators can still have different reduced words. No T-count minimum follows.',
     ['bst','§4.3, Eqs. (2)–(3) and reductions',8]);
-  add('cs-three','extensions','Clifford + CS','3 qubits','Almost-normal form',3,
+  add('cs-three','extensions','Clifford+CS','3 qubits','Almost-normal form',3,
     'D Q C c [repeat e₁ e₂ e₃ e₄ c ]',
     'D is diagonal. Q and C are permutation subgroups. Each c is one of 105 coset representatives. Each eᵢ may be empty.',
     'Derive the relations of a larger presentation.',
@@ -209,12 +209,12 @@ const normalData=(()=>{
 
 
   category='optimisation';
-  add('ma','extensions','Clifford + T','1 qubit','Matsumoto–Amano form',1,ma,
+  add('ma','extensions','Clifford+T','1 qubit','Matsumoto–Amano form',1,ma,
     'C is Clifford. Each repeat chooses b = 0 or 1 independently.',
     'Minimise the T-count of an exact circuit.',
     'Unique for each operator. No equivalent single-qubit circuit uses fewer T gates.',
     ['0806.3834','Uniqueness · Thm. 1',6],['normal','T-count · Cor. 3.1 & Thm. 4.1',3]);
-  add('qutrit-t','extensions','Qutrit Clifford + T','1 qutrit · SU(3)','Six repeating syllables',1,grt,
+  add('qutrit-t','extensions','Qutrit Clifford+T','1 qutrit · SU(3)','Six repeating syllables',1,grt,
     'C is one of 648 Cliffords. Each repeat picks r ∈ {1, 3}, s ∈ {0, 1, 2}. The tail uses a bit e. H = −iF₃ (positive Fourier), S = ζ₉⁻¹ diag(1, 1, ζ₉³).',
     'Minimise the qutrit T-count.',
     'Unique and T-optimal with the §2 phases and T = diag(1, ζ₉, ζ₉⁻¹).',
@@ -225,13 +225,13 @@ const normalData=(()=>{
     'Minimise π/n rotations with free Cliffords.',
     'Unique up to phase. Minimum cost is the sum of min(a, n/2 − a) over the rotations.',
     ['1501.04944','Lemma 3.1 & Cor. 4.2',10]);
-  add('cs-two','extensions','Clifford + CS','2 qubits','CS syllables',2,
+  add('cs-two','extensions','Clifford+CS','2 qubits','CS syllables',2,
     'C R₁ R₂ … Rₖ',
     'Apply Clifford C, then R₁ through Rₖ. Each R is one of 15 Clifford conjugates of controlled-S.',
     'Synthesise an exact circuit with the fewest CS gates.',
     'Choosing the first eligible factor in Figure 1 at each reduction selects a unique minimum-CS word.',
     ['2001.05997','Thm. 4.15 & Def. 5.8',11]);
-  add('v-count','extensions','Clifford + V','1 qubit · no ancillas','V-gate sequence',1,
+  add('v-count','extensions','Clifford+V','1 qubit · no ancillas','V-gate sequence',1,
     'C V₁ V₂ … Vₖ',
     'C is Clifford and Vⱼ = (I ± 2iP)/√5 for P ∈ {X, Y, Z}. Arbitrary sequences can be redundant.',
     'Minimise V gates for exactly representable targets.',
@@ -275,25 +275,25 @@ const normalData=(()=>{
     'Up to phase the four classes need exactly 0, 1, 2 or 3 CX gates. CS is available as a separate gate.',
     ['2006.12042','Thms. 1–2',2]);
   forms.at(-1).variants=cxWords.map((word,count)=>({name:count+' CX',word}));
-  add('parity-network','phase','CNOT + arbitrary phases','n qubits · fixed parity expansion and output map','Pointed parity network',3,
+  add('parity-network','phase','CNOT+arbitrary phases','n qubits · fixed parity expansion and output map','Pointed parity network',3,
     'P(α)@1 !●@1|⊕@2 P(β)@2 !●@2|⊕@3 P(γ)@3 …',
     'P(t) = diag(1, exp(2πit)). Here the phases act on x, x ⊕ y and x ⊕ y ⊕ z. The network must visit every required parity and finish at the prescribed linear map.',
-    'Minimise CNOT count for CNOT + Rz circuits by sharing parity computations.',
+    'Minimise CNOT count for CNOT+Rz circuits by sharing parity computations.',
     'A shortest such network minimises CNOTs for the fixed expansion. This extends to all equivalent circuits when every nonzero coefficient is non-dyadic in turns.',
     ['1712.01859','Def. 2.3 & Props. 2.4, 2.7',5]);
-  add('t-count','phase','CNOT + T','n qubits · no ancillas','Phase polynomial',3,
+  add('t-count','phase','CNOT+T','n qubits · no ancillas','Phase polynomial',3,
     '!●@1|⊕@2 Tᵃ@2 !●@1|⊕@2 … A',
     'Compute, phase and uncompute each parity. For example, T² = S costs zero.',
     'Reduce T-count by decoding a punctured Reed–Muller code.',
     'With CNOT, S and Z free, the minimum T-count is the fewest odd coefficients among equivalent phase polynomials modulo 8.',
     ['1601.07363','Prop. 3.2 & Thm. 4.2',6]);
-  add('parity-layers','phase','CNOT + T','Fixed odd parities · clean ancilla budget a','Parity layers by matroid partition',3,
+  add('parity-layers','phase','CNOT+T','Fixed odd parities · clean ancilla budget a','Parity layers by matroid partition',3,
     '>∣0⟩@3 !●@1|⊕@3 !●@2|⊕@3 T@1|T@2|T@3 !●@2|⊕@3 !●@1|⊕@3 <⟨0∣@3',
     'The parities x, y and x ⊕ y need two T layers on two wires. One clean ancilla lets all three run together. Uncompute it after applying the phases.',
     'Minimise T-depth for a given phase polynomial.',
     'A set B of parities fits in one layer exactly when |B| − rank₂(B) ≤ a. Matroid partition gives the fewest layers for these terms. Changing the polynomial can lower the depth.',
     ['1303.2042','Lemma 2, §§3, 4.1',5]);
-  add('t-depth','rotation','Clifford + T','n qubits · unlimited clean ancillas','Pauli rotation sequence',3,
+  add('t-depth','rotation','Clifford+T','n qubits · unlimited clean ancillas','Pauli rotation sequence',3,
     'C R(Pₘ) … R(P₁)',
     'Each R is a π/4 Pauli rotation up to phase. Only commuting neighbours may swap. No cancellations.',
     'Schedule a fixed list by grouping commuting rotations.',
@@ -375,13 +375,13 @@ const normalData=(()=>{
     'An affine relabelling of possible outcomes matches the conditional outputs on every input. The Clifford blocks can vary.',
     ['2309.08676','Thm. 4.2 & Fig. 4.1',21],['2401.12017','Five stages · Fig. 1',3]);
   forms.at(-1).feedForward={from:'M',to:'P(v)'};
-  add('qudit-t','extensions','Qudit Clifford + T','1 qudit · prime p ≥ 5','Prime-dimensional syllables',1,
+  add('qudit-t','extensions','Qudit Clifford+T','1 qudit · prime p ≥ 5','Prime-dimensional syllables',1,
     'C [repeat Tᵐ H Sᵈ ] Tᵃ',
     'C is Clifford. Exponents are modulo p with m ≠ 0. Each nonzero T power costs one.',
     'Normalise single-qudit words in polynomial time.',
     'T-count never increases. Uniqueness is conjectured in this paper, so optimality is conditional.',
     ['2011.07970','Eq. 4.5 & §§5–6',10]);
-  add('alternating','extensions','Clifford + T','1 qubit · presented monoid','Alternating words in Agda',1,ma,
+  add('alternating','extensions','Clifford+T','1 qubit · presented monoid','Alternating words in Agda',1,ma,
     'C is Clifford and b is a bit. The alternating factors use the same pattern as Matsumoto–Amano.',
     'Verify a normal form for a presentation in Agda.',
     'A verified bijection between alternating words and elements of the presented monoid.',

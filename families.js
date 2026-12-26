@@ -3,9 +3,17 @@
 // The same family URL is shared by all presentations and diagrams.
 const graphLink=(id,mode='')=>'#families/'+id+(mode?'?view='+mode:'');
 const graphName=id=>familyNodes.get(id).label||familyNodes.get(id).name;
-const graphRelation={inclusion:'Inclusion',translation:'Translation',comparison:'Comparison'};
-const graphSymbol={inclusion:'→',translation:'↦',comparison:'–'};
-const graphLabel=(edge,names=graphName)=>names(edge.a)+' '+graphSymbol[edge.type]+' '+names(edge.b);
+const graphRelation={inclusion:'Inclusion',translation:'Translation',quotient:'Quotient',comparison:'Comparison'};
+const graphSymbol={inclusion:'→',translation:'↦',quotient:'↠',comparison:'–'};
+const graphLabel=(edge,names=graphName)=>names(edge.a)+' '+graphSymbol[edge.type]+' '+names(edge.b)+(edge.scope?' ('+edge.scope+')':'');
+function graphOpticalNote(){
+  return sourceDisclosure('cvvacuum-cvgaussian',{
+    summary:'Correction notes · Vacuum optics ↦ Gaussian optics',entries:[opticalPhaseNote]
+  });
+}
+function graphNotes(view){
+  return view.edges.some(e=>e.a==='cvvacuum'&&e.b==='cvgaussian')?graphOpticalNote():'';
+}
 const graphViewFor=(key)=>Object.keys(allFamilyViews).filter(id=>Object.hasOwn(allFamilyViews[id].positions,key));
 const graphSource=()=>refLink('equa',4,'Figure 2 ↗')+' · '+refLink('equa',12,'Figure 6 ↗');
 const allFamilyViews=groupedDiagrams();
@@ -14,7 +22,7 @@ function familyDetail(id){
   if(!Object.hasOwn(FRAGMENTS,id))return familyPage('fragments');
   const f=FRAGMENTS[id],result=f.href.startsWith('#fragment/')?'':'<a href="'+f.href+'">Open circuit result →</a>';
   const omega=[f.gates,f.note,f.group,f.generators].some(text=>text?.includes('ω'));
-  const notation=[f.group?'n = 2ᵏ for k qubits':'',f.group?.includes('𝔻')?'𝔻 = ℤ[1/2]':'',omega?'ω = exp(iπ/4)':''].filter(Boolean);
+  const notation=[f.group?'n = 2ᵐ for m qubits':'',f.group?.includes('𝔻')?'𝔻 = ℤ[1/2]':'',omega?'ω = exp(iπ/4)':''].filter(Boolean);
   el.innerHTML=`<article class="sub research fg-detail">
     <a class="fr-back" href="#families/fragments">← Qubit families</a>
     <h1>${esc(f.name)}</h1>
@@ -54,13 +62,24 @@ function graphConnectors(view,compact=false){
   const scale=compact?3.35:1, suffix=compact?'-small':'',m=compact?22:10;
 
   const paths=view.edges.map((e,i)=>{
-    const d=graphPath(graphPorts(view,e).map(([x,y])=>[x,y*scale])), marker=e.type==='comparison'?'':' marker-end="url(#fg-tip-'+e.type+suffix+')"';
-    return `<g class="fg-edge fg-${e.type}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}/><path class="fg-hit" d="${d}"><title>${esc(graphLabel(e,view.labels)+' · '+e.why)}</title></path></g>`;
+    const points=graphPorts(view,e).map(([x,y])=>[x,y*scale]);
+    const d=graphPath(points), marker=e.type==='comparison'?'':' marker-end="url(#fg-tip-'+e.type+suffix+')"';
+    // Keep the phase level and dimension visible without hovering. Short
+    // horizontal chapter edges need the label above the line to leave the arrowhead clear.
+    let scope='';
+    if(e.scope){
+      const [[x,y],[u,v]]=points;
+      const size=compact?24:14;
+      const baseline=(y+v)/2+size*(y===v?-.75:.34);
+      scope=`<text class="fg-scope" text-anchor="middle" x="${(x+u)/2}" y="${baseline}" font-size="${size}">${esc(e.scope)}</text>`;
+    }
+    return `<g class="fg-edge fg-${e.type}" data-edge="${i}"><path class="fg-cut" d="${d}"/><path class="fg-line" d="${d}"${marker}/>${scope}<path class="fg-hit" d="${d}"><title>${esc(graphLabel(e,view.labels)+' · '+e.why)}</title></path></g>`;
   }).join('');
   return `<svg class="fg-wires${suffix}" viewBox="0 0 ${view.width||1120} ${view.height*scale}" aria-hidden="true">
     <defs>
       <marker id="fg-tip-inclusion${suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${m}" markerHeight="${m}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10 2.4 5Z" fill="#435e7c"/></marker>
       <marker id="fg-tip-translation${suffix}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="${m+2}" markerHeight="${m+2}" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="#84364a" stroke-width="2"/></marker>
+      <marker id="fg-tip-quotient${suffix}" viewBox="0 0 16 12" refX="14" refY="6" markerWidth="${m*1.6}" markerHeight="${m*1.2}" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 6 1 11 M8 1L14 6 8 11" fill="none" stroke="#246556" stroke-width="2"/></marker>
     </defs>${paths}</svg>`;
 }
 const fragmentTypes={matrix:'Matrix group',finite:'Finite group',shared:'Shared group'};
@@ -101,7 +120,7 @@ function graphList(view,chapter){
   return '<div class="fg-list">'+Object.keys(view.positions).map(id=>{
     const links=view.edges.filter(e=>e.a===id||e.b===id).map(e=>{
       const to=e.a===id?e.b:e.a;
-      return '<li><a href="'+familyResultsURL(to,chapter,'list')+'">'+esc(graphLabel(e,familyName))+'</a> <span>'+graphRelation[e.type]+'</span>'+(chapter==='fragments'?'':'<p>'+esc(e.why)+'</p>')+'</li>';
+      return '<li><a href="'+familyResultsURL(to,chapter,'list')+'">'+esc(graphLabel(e,familyName))+'</a> <span>'+graphRelation[e.type]+'</span><p>'+esc(e.why)+'</p></li>';
     });
     return `<section class="fg-item" data-key="${id}"><div><h2><a href="${familyResultsURL(id,chapter,'list')}">${esc(familyName(id))} →</a></h2>
       <p>${esc(familySubtitle(id))}${circuitFamilies.get(id).items.length?' · '+familyCount(id):''}</p></div>
@@ -110,7 +129,7 @@ function graphList(view,chapter){
 }
 function graphDefinitions(){
   return `<details class="fg-notes"><summary>Gate conventions, matrix groups and generators</summary>
-    <p>Write k for qubits and n = 2ᵏ for matrix dimension. Here 𝔻 = ℤ[1/2], ω = exp(iπ/4) and F = (H + iI)/√2. The group descriptions allow up to one clean ancilla. The arrows compare circuits without ancillas.</p>
+    <p>For m qubits the matrix dimension is n = 2ᵐ. Here 𝔻 = ℤ[1/2], ω = exp(iπ/4) and F = (H + iI)/√2. The group descriptions allow up to one clean ancilla. The arrows compare circuits without ancillas.</p>
     <p>Brackets give the basis indices of an embedded gate. A matrix presentation gives relations between these multi-level gates. Turning them into local circuit rewrites is a separate proof step.</p>
     <div class="fg-groups">${Object.entries(FRAGMENTS).map(([id,f])=>`<section><h3><a href="#fragment/${id}">${esc(f.name)} ↗</a></h3>${f.group?'<p>'+esc(f.group)+' · '+esc(f.generators)+'</p>':''}<p>${esc(f.note)}</p></section>`).join('')}</div>
   </details>`;
@@ -123,7 +142,7 @@ function familySearchMatches(q,viewId){
       const f=familyNodes.get(k),t=theoryById(k);
       const row=g.items.includes(k)?familyEntry(g,k):null;
       const p=PAPERS[row?.paper||t?.paper||k];
-      const tokens=norm([key,k,g.name,familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
+      const tokens=norm([key,k,g.name,key==='tofhad'?'Toffoli-Hadamard':'',familyEdition(k)?.name,f?.name,f?.label,f?.status,f?.gates,f?.group,p?.title,p?.authors,row?.label,t?.model,t?.semantics].join(' '));
       return words.every(w=>tokens.includes(w));
     });
     if(!hits)continue;
@@ -255,13 +274,14 @@ function familyPage(topic,focus){
     ${graphHeader(tabs)}
     <div class="fg-description"><h2>${esc(view.headline)}</h2><p>${esc(view.intro)}</p></div>
     <div class="fg-frame">
-      <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = qubits</span>':''}</div>
+      <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = phase level</span>':''}</div>
       <div class="fg-tools"><div class="fg-options">${display.map(([k,label])=>`<a href="${graphLink(id,k)}" ${mode===k?'aria-current="true"':''}>${!main&&!k?'Diagram':label}</a>`).join('')}</div>
       ${mode==='list'?'':'<button id="fg-zoom" type="button" aria-pressed="false">Enlarge</button>'}</div></div>
       ${mode==='list'?graphList(view,id):graphDrawing(view,mode)}
       <div class="fg-caption"><div id="fg-hint">${mode==='list'?'Select a family to see its results.':'Select a family to see its results. <span class="fg-mouse-hint">Hover to trace connections.</span>'}</div>${sources}</div>
     </div>
     <p class="fg-note">${esc(view.note)}</p>
+    ${graphNotes(view)}
     ${main?graphDefinitions():''}
     <div class="refs"><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}</div>
     </article>`;

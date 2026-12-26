@@ -5,13 +5,13 @@ const mapOfFamilies = (() => {
   const subfamilies={
     affine0:{name:'Affine qudits',gates:'Prime dimensions · no phases',status:'All widths',paper:'affine',theorem:'Theorem 1',
       result:'For prime local dimension, the affine presentation is complete at arbitrary width. It describes reversible affine transformations of the basis labels. The phase-affine extension in Theorem 2 also permits diagonal phases.'},
-    cxt:{name:'CNOT + T',gates:'CX, T · no X',status:'All widths',paper:'acr',theorem:'Remark 3.7',
+    cxt:{name:'CNOT+T',gates:'CX, T · no X',status:'All widths',paper:'acr',theorem:'Remark 3.7',
       result:'Amy, Chen and Ross retain eight of their thirteen equations for CNOT and T alone. This is the k = 3 case of the dyadic family without X. Makary later proved that seven equations suffice and are necessary.'},
-    cxr:{name:'CNOT + Rₖ',gates:'CX, Rₖ · k ≥ 2',status:'Minimum size',paper:'dyadic',theorem:'Theorem 1.1',
+    cxr:{name:'CNOT+Rₖ',gates:'CX, Rₖ · k ≥ 2',status:'Minimum size',paper:'dyadic',theorem:'Theorem 1.1',
       result:'For Rₖ = diag(1, exp(2πi/2ᵏ)), the minimum number of equations for CNOT and Rₖ is k + 4 at each integer k ≥ 2. This assumes structural wire permutations, exact phases and no ancillas. Adding X and the matching scalar changes the minimum to k + 8.'}
   };
   for(const [id,f] of Object.entries(subfamilies))familyNodes.set(id,{...f,href:'#fragment/'+id,kind:'paper'});
-  Object.assign(familyNodes.get('dyadic'),{name:'Dyadic CNOT-dihedral + X',gates:'CX, Rₖ, X, ζ'});
+  Object.assign(familyNodes.get('dyadic'),{name:'Dyadic CNOT-dihedral+X',gates:'CX, Rₖ, X, ζ'});
   const extra=[
     ['affine0>affine','Adding the allowed diagonal phases preserves all prime-dimensional affine circuits.'],
     ['cxt>acr','Adjoin X to CNOT and T. The source also gives the restriction without X.'],
@@ -38,11 +38,9 @@ const mapOfFamilies = (() => {
     for(const {a,b,type,why} of view.edges)add(a,b,type,why);
   }
   for(const [pair,why] of extra){
-    const [a,b]=pair.split(/[>~:]/);
-    add(a,b,pair.includes('>')?'inclusion':pair.includes(':')?'translation':'comparison',why);
+    const {a,b,type}=parseRelation(pair);
+    add(a,b,type,why);
   }
-  pairs.get('cnot/ct').why='X = H T⁴ H. Conjugating CZ by H on the target gives CX.';
-  pairs.get('cvpassiveminimal/polycontrol').why='The proof encodes qudit basis words as single-photon modes in Gray order. It uses passive optics independently of the chosen presentation.';
 
   // A sparse selection of relations keeps the overview legible. Retain all
   // source-level links below the appropriate family result tables.
@@ -61,43 +59,63 @@ const mapOfFamilies = (() => {
   const chosen=[
     'integral>imaginary integral>tofhad integral>gaussian real>qubit tofhad>fullreal tofhad>superg gaussian>superg realch>fullreal real>tofhad gaussian>bscs superg>cs bscs>cs cs>ct qubit>superg imaginary>ct fullreal>ct cnot>ct',
     'cxr>cnot rev>integral real>realch rev>mixedtoffoli',
-    'cnotcat~comfort comfort~real cnotcat~tofcat iwama~cnotcat iwama~rev rev~tofcat',
-    'ct>exactqc ct:allzx exactqc:projectiveqc exactqc:cqc exactqc>polycontrol exactqc~ancillak projectiveqc~channelk ancillak~isometries isometries~channelk',
-    'cqc~aqcclean aqcclean~isometries cqc:hqc cqc~rigcontrol rigcontrol~mixedtoffoli rigcontrol~rigmodal rigmodal~rigv mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~polycontrol',
+    'cnotcat~comfort comfort~real cnotcat>tofcat iwama~cnotcat iwama~rev rev:tofcat',
+    'ct>exactqc ct:allzx exactqc↠projectiveqc exactqc:cqc exactqc>polycontrol exactqc~ancillak projectiveqc>channelk isometries>ancillak isometries:channelk',
+    'cqc>aqcclean aqcclean~isometries cqc:hqc cqc~rigcontrol rigcontrol~mixedtoffoli rigcontrol~rigmodal rigmodal~rigv mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~polycontrol',
     'affine0>affine affine>polycontrol prime>polycontrol prime~qutrit prime~affine',
-    'polycontrol:cvpassiveminimal exactqc:cvpassiveminimal cvfinitephoton~cvpassiveminimal cvpassiveminimal~cvvacuum cvvacuum:cvgaussian cvqpath~cvvacuum cvlagrangian~cvgaussian cvdiscard~cvlagrangian cvzwlifting~cvfinitephoton cvzwlifting~cvgaussian'
+    'polycontrol:cvpassiveminimal exactqc:cvpassiveminimal cvpassiveminimal:cvfinitephoton cvpassiveminimal>cvvacuum cvvacuum:cvgaussian cvqpath~cvvacuum cvlagrangian~cvgaussian cvdiscard~cvlagrangian cvzwlifting~cvfinitephoton cvzwlifting~cvgaussian'
   ];
+  const scopes={'cnot>ct':'k = 3','exactqc>polycontrol':'d = 2'};
   const explanations={
-    'cxr>cnot':'At each k ≥ 2 the larger dyadic alphabet adds X and a scalar. At k = 3 these are the two CNOT and T signatures.',
-    'cnot>ct':'Only the k = 3 CNOT-dihedral language is meant here. X = H T⁴ H and conjugating CZ on the target by H gives CX.',
+    'integral>imaginary':'Use the base Integral gates. F² = iH converts Z-type gates to X-type gates by conjugation. Two copies give −H⊗H, and F⁴ supplies the minus sign.',
+    'integral>tofhad':'Implement K = H⊗H with two single Hadamards. On three qubits the base group W(E₈) precedes the repaired extension with CCZ and negatively controlled K.',
+    'integral>gaussian':'Let W = ωH. Conjugation by W exchanges X and Z on the target. For the base Integral gate K, use −i(W⊗W) = H⊗H since W² = iI.',
+    'tofhad>fullreal':'Conjugate Z, CZ and CCZ by H on the target to get X, CX and CCX. The Real family also includes CH.',
+    'tofhad>superg':'Use Z = S². Conjugate Z, CZ and CCZ by H on their targets to obtain X, CX and CCX.',
+    'gaussian>superg':'Ordinary H and S give (HS)³ = ωI on a positive width. This supplies the phase in ωH exactly.',
+    'realch>fullreal':'The Real gate set keeps H, Z, CZ and CH and adds CCZ.',
+    'real>tofhad':'Conjugating X and CX by H on the target gives Z and CZ. The sign follows from (XZ)² = −I on a positive width.',
+    'gaussian>bscs':'CS² = CZ. Conjugation by ωH on the target gives CX. Applying CS on (a,b), (a,c) and CS† on (a,b ⊕ c) gives CCZ after undoing the parity.',
+    'superg>cs':'CS² gives CZ. Apply CS to (a,b) and (a,c), then CS† to (a,b ⊕ c). Undo the parity computation to leave exactly the CCZ sign.',
+    'bscs>cs':'With ordinary H and a free scalar ω we can form ωH. The scaled presentation has i but no free ω, whose value lies outside ℤ[1/2,i].',
+    'cs>ct':'S = T² and (HS)³ = ωI. Use T on both bits and T† on their parity, then undo the parity computation. The net phase is i raised to ab, giving CS.',
+    'qubit>superg':'Adjoin CCZ to H, S and CZ. Conjugate the target by H to exchange CZ with CX.',
+    'imaginary>ct':'Let B = SHTHS†. Then BZB† = H and F = ωBSB†, where S = T² and (HS)³ = ωI. The remaining gates Z, CZ and CCZ are also exact.',
+    'fullreal>ct':'For B = SHTHS† we have BZB† = H. Conjugating CZ by B on the target gives CH. Parity phases give CCZ.',
+    'superg>ct':'T² gives S. Parity phases implement CS and then CCZ with no extra wires.',
+    'cxr>cnot':'Keep the same k ≥ 2. Add X and the scalar exp(2πi/2ᵏ). Only the k = 3 row here uses T.',
+    'rev>integral':'A total bit permutation acts unitarily on basis states. The base Integral gate set keeps X, CX and CCX and adds H⊗H.',
+    'iwama~cnotcat':'Lafont’s linear circuits use CX and SWAP. Adding bit preparation and tests extends them to partial affine maps. Iwama’s nonlinear oracles need not be affine.',
+    'iwama~rev':'Lafont’s linear gates are available using CX and swaps. Iwama’s oracles can use more controls and workspace than the fixed X, CX, CCX family.',
+    'isometries:channelk':'For an isometry V and an environment E, take ρ ↦ Tr_E(VρV†). V and −V give the same channel.',
+    'mixedtoffoli~pureqml':'Compare bit permutations with the typed isometries of pure QML. Their equalities agree on permutations after linear extension.',
+    'exactqc:cvpassiveminimal':'Encode the whole n-qubit register as one photon in 2ⁿ modes. Separate dual-rail qubits use n photons in 2n modes. Parallel optical maps combine by direct sum.',
+    'cvqpath~cvvacuum':'Path represents arbitrary mode matrices. LOᵥ gives single-photon contractions. The QPath theorem concerns complex amplitudes of closed number-state diagrams.',
+    'cvzwlifting~cvgaussian':'Compare Fock-space lifting with Gaussian results. GSA⁺ and multimode Gaussian ZX ignore nonzero global scalars. The one-mode ZX chain result ignores global phase only.',
+    'affine0>affine':'At fixed prime p, affine gates have zero phase polynomial. Add linear phases at every prime, quadratic phases for odd p and cubic phases for p ≥ 5.',
+    'affine>polycontrol':'Set d = p. Value controls implement every unitary. The source allows linear phases at every prime, quadratic phases for odd p and cubic phases for p ≥ 5.',
+    'exactqc>polycontrol':'At d = 2 a control on 1 turns a scalar phase into P(θ). Then X = HP(π)H and controlling X gives CX. Both languages express all qubit unitaries.',
     'comfort~real':'The diagrammatic version allows computational ancillas and a scalar √2. The real Clifford circuit presentations keep fixed width.',
     'exactqc~ancillak':'Compare ordinary unitary equations with bounded equations that allow a workspace returned to its initial state.',
-    'isometries~channelk':'Discard after an isometry gives a channel. Equality of channels can identify distinct isometries.',
     'ct:allzx':'A Clifford+T circuit translates to qubit ZX with π/4 constants. A derivation may pass through non-circuit diagrams.',
     'cqc~rigcontrol':'Compare presentation of qubit unitaries under control with the structural laws for control itself.',
     'rigcontrol~rigmodal':'The binary laws are used with additional matrix equations over the two-element field.',
-    'mixedtoffoli~pureqml':'Compare reversible bit controls with a coherent quantum conditional. Their equality conventions differ.',
     'pureqml~pbscontrol':'Both support coherent branching. Compare the term language with path routing and a data register.',
     'prime~qutrit':'At p = 3 compare the uniform odd-prime presentation with the two qutrit presentations. Scalar conventions differ.',
-    'exactqc:cvpassiveminimal':'The original QC proof translates n qubits to one photon in 2ⁿ modes. The translation uses passive optics.',
-    'cvqpath~cvvacuum':'Weighted paths describe mode transformations. QPath concerns closed bosonic amplitudes while the vacuum calculus uses single-photon maps.',
-    'cvzwlifting~cvgaussian':'Compare the Gaussian completeness theorem with lifting and amplitude calculations in Fock space.',
     'cvzwlifting~cvfinitephoton':'A finite cutoff in a proof differs from finite photon support of the sources and detectors.',
     'qubit>ct':'The Clifford generators are available using S = T² and Hadamards to exchange CX with CZ.',
-    'rev>tofhad':'The Toffoli–Hadamard language adds H to X, CX and CCX.',
+    'rev>tofhad':'Toffoli+H adds H to X, CX and CCX.',
     'tofhad>ct':'The Toffoli gate has an exact Clifford+T implementation.',
     'allzx~cvgaussian':'Qubit and continuous-variable ZX use different state spaces and scalar conventions.',
-    'pureqml~projectiveqc':'A phase applied to only one branch of a coherent conditional can have observable consequences.',
-    'rigcontrol~realch':'Compare control as a constructor with a presentation that has just a fixed CH gate.',
     'realch~mixedtoffoli':'Compare control of H with control of a bit flip. CH need not be a permutation.'
   };
   const lookup=(pair)=>{
-    const [a,b]=pair.split(/[>~:]/),type=pair.includes('>')?'inclusion':pair.includes(':')?'translation':'comparison';
+    const {a,b,type}=parseRelation(pair);
     const old=[...pairs.values()].find(e=>e.type===type&&(
       (familyKey(e.a)===a&&familyKey(e.b)===b)||(type==='comparison'&&familyKey(e.a)===b&&familyKey(e.b)===a)));
     const why=explanations[pair]||old?.why;
     if(!why)throw new Error('Missing family explanation '+pair);
-    return {a,b,type,why};
+    return {a,b,type,why,scope:scopes[pair]};
   };
   const edges=chosen.join(' ').split(' ').map(lookup);
   const positions={},dx=210,dy=94;
@@ -106,7 +124,7 @@ const mapOfFamilies = (() => {
     title:'All families',headline:'Full map',positions,edges,topics,topic,labels:familyName,subfamilies,
     records:[...pairs.values()],lookup,width:dx*6,height:dy*grid.length,box:[80,24],
     intro:'Choose a family to compare results. Numbers show how many entries are grouped together.',
-    note:'Arrows show inclusion under the stated assumptions. An encoding can change the number of wires or the meaning of equality. Dashed lines mark comparisons. Open a family to check each presentation’s scope.'
+    note:'Inclusion preserves the source operations under the stated conditions. Translation changes the representation. The quotient forgets global phase. Dashed lines compare families. Completeness needs its own proof.'
   };
   // Four non-local links run between rows and columns. Every other pair
   // occupies neighbouring cells.
@@ -117,7 +135,7 @@ const mapOfFamilies = (() => {
     'rigcontrol:mixedtoffoli':[[1050,397],[1050,264]]
   };
   for(const e of edges)e.bends=bends[e.a+':'+e.b];
-  const layer={comparison:0,translation:1,inclusion:2};
+  const layer={comparison:0,translation:1,quotient:1,inclusion:2};
   edges.sort((a,b)=>layer[a.type]-layer[b.type]);
   return view;
 })();
@@ -126,7 +144,7 @@ function groupedDiagrams(){
   const result={all:mapOfFamilies};
   const source=familyViews.fragments;
   result.fragments={...source,labels:familyName,positions:Object.fromEntries(Object.entries(figPositions).map(([k,p])=>[familyKey(k),p])),
-    edges:figEdges.map(e=>({...e,a:familyKey(e.a),b:familyKey(e.b)}))};
+    edges:figEdges.map(e=>({...mapOfFamilies.lookup(familyKey(e.a)+'>'+familyKey(e.b)),bends:e.bends}))};
   // Each focused view is a short reading path through the same family pages.
   function chapter(key,rows,relations){
     const positions={};
@@ -135,17 +153,17 @@ function groupedDiagrams(){
     result[key]={...familyViews[key],positions,edges,height:118*rows.length+2,labels:familyName};
   }
   chapter('across',['rev tofhad ct cnot','mixedtoffoli cqc exactqc projectiveqc','prime polycontrol cvpassiveminimal channelk','qutrit affine cvvacuum cvgaussian'],
-    'rev>tofhad tofhad>ct cnot>ct rev>mixedtoffoli ct>exactqc exactqc:cqc exactqc:projectiveqc cqc~polycontrol prime>polycontrol prime~qutrit prime~affine affine>polycontrol polycontrol:cvpassiveminimal exactqc:cvpassiveminimal projectiveqc~channelk cvpassiveminimal~cvvacuum cvvacuum:cvgaussian');
+    'rev>tofhad tofhad>ct cnot>ct rev>mixedtoffoli ct>exactqc exactqc:cqc exactqc↠projectiveqc cqc~polycontrol prime>polycontrol prime~qutrit prime~affine affine>polycontrol polycontrol:cvpassiveminimal exactqc:cvpassiveminimal projectiveqc>channelk cvpassiveminimal>cvvacuum cvvacuum:cvgaussian');
   chapter('finite',['cxr cnot ct qubit','iwama rev tofhad real','cnotcat tofcat mixedtoffoli comfort'],
-    'cxr>cnot cnot>ct qubit>ct real>qubit real>tofhad tofhad>ct rev>tofhad rev>mixedtoffoli iwama~rev iwama~cnotcat cnotcat~tofcat rev~tofcat comfort~real');
+    'cxr>cnot cnot>ct qubit>ct real>qubit real>tofhad tofhad>ct rev>tofhad rev>mixedtoffoli iwama~rev iwama~cnotcat cnotcat>tofcat rev:tofcat comfort~real');
   chapter('qudits',['qutrit prime affine affine0','cqc polycontrol cvpassiveminimal -'],
     'prime~qutrit prime~affine affine0>affine prime>polycontrol affine>polycontrol cqc~polycontrol polycontrol:cvpassiveminimal');
   chapter('angles',['allzx ct exactqc projectiveqc','cvgaussian isometries ancillak channelk','- aqcclean cqc -'],
-    'ct:allzx ct>exactqc exactqc:projectiveqc exactqc~ancillak projectiveqc~channelk ancillak~isometries cqc~aqcclean aqcclean~isometries allzx~cvgaussian');
+    'ct:allzx ct>exactqc exactqc↠projectiveqc exactqc~ancillak projectiveqc>channelk isometries>ancillak cqc>aqcclean aqcclean~isometries allzx~cvgaussian');
   chapter('control',['realch mixedtoffoli pureqml pbscontrol','rigmodal rigcontrol cqc colouredpbs','rigv polycontrol hqc aqcclean'],
-    'realch~mixedtoffoli rigcontrol~mixedtoffoli mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~rigcontrol rigcontrol~rigmodal rigmodal~rigv cqc:hqc cqc~polycontrol cqc~aqcclean');
+    'realch~mixedtoffoli rigcontrol~mixedtoffoli mixedtoffoli~pureqml pureqml~pbscontrol pbscontrol~colouredpbs cqc~rigcontrol rigcontrol~rigmodal rigmodal~rigv cqc:hqc cqc~polycontrol cqc>aqcclean');
   chapter('cv',['exactqc cvpassiveminimal polycontrol -','cvqpath cvvacuum cvfinitephoton cvzwlifting','cvdiscard cvlagrangian cvgaussian -'],
-    'exactqc:cvpassiveminimal polycontrol:cvpassiveminimal cvfinitephoton~cvpassiveminimal cvpassiveminimal~cvvacuum cvqpath~cvvacuum cvvacuum:cvgaussian cvlagrangian~cvgaussian cvdiscard~cvlagrangian cvzwlifting~cvfinitephoton cvzwlifting~cvgaussian');
+    'exactqc:cvpassiveminimal polycontrol:cvpassiveminimal cvpassiveminimal:cvfinitephoton cvpassiveminimal>cvvacuum cvqpath~cvvacuum cvvacuum:cvgaussian cvlagrangian~cvgaussian cvdiscard~cvlagrangian cvzwlifting~cvfinitephoton cvzwlifting~cvgaussian');
   result.angles.intro='Compare unitary equality, phase conventions and auxiliary wires. Each family page lists the bounds for its presentations.';
   result.finite.intro='Explore fixed gate alphabets, ordered wires and auxiliary bits. Select a family to compare its presentations.';
   result.cv.intro='Compare optical networks and continuous-variable models. Each family page separates the hypotheses of its results.';
@@ -202,6 +220,7 @@ function renderFamilyMap(view,mode,tabs,focus){
       ${mapDrawing(view,'full')}
     </section>`}
     <p class="fg-note">${esc(view.note)}</p>
+    ${graphNotes(view)}
     <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a></div>
   </article>`;
   bindGraphSearch('all',list?'list':'full');

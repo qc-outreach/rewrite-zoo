@@ -15,14 +15,14 @@ groupFamily('real','Real Clifford','qubit','real makreal stabilizer orderedR',''
 groupFamily('ct','Clifford+T','qubit','ct bst','normal rigdiscrete signaturewidth',
   'Bian, Li et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','cnot acr dyadic','',
-  'This family includes X. The phase gate Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3.','#compare/cnot');
-groupFamily('cxr','CNOT + Rₖ','qubit','cxr cxt','',
+  'These circuits include X. The arrow into Clifford+T uses k = 3, where Rₖ = T. The dyadic row also covers higher levels.','#compare/cnot');
+groupFamily('cxr','CNOT+Rₖ','qubit','cxr cxt','',
   'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.','#compare/cnot');
 groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian, Li et al. list completeness beyond three qubits as open.');
-groupFamily('bscs','Clifford+CS','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
+groupFamily('bscs','Clifford+CS (ωH)','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
-groupFamily('tofhad','Toffoli–Hadamard','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. At three qubits the presentation includes r_K.');
-groupFamily('integral','Integral','qubit','integralBase integral','','Both results concern three qubits. K applies H ⊗ H to a pair of wires.');
+groupFamily('tofhad','Toffoli+H','qubit','tofhad','','Conjugating the target by H exchanges X, CX and CCX with Z, CZ and CCZ. At three qubits the presentation includes r_K.');
+groupFamily('integral','Integral','qubit','integralBase integral','','The graph uses X, CX, CCX and K = H ⊗ H. On three qubits the extended presentation also uses CCZ and a negatively controlled K.');
 groupFamily('fullreal','Real','qubit');
 groupFamily('imaginary','Imaginary','qubit');
 groupFamily('gaussian','Gaussian qubits','qubit','gaussian','rigdiscrete','Gaussian here refers to matrix entries over the dyadic Gaussian ring. The Gaussian optical calculus concerns bosonic modes.');
@@ -32,22 +32,22 @@ groupFamily('comfort','Real stabilizer maps','qubit');
 groupFamily('rev','X, CX, CCX','bits','rev','','Each gate has at most two controls.');
 groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli rigperm','',
   'A positive control tests for 1 and a negative control tests for 0.');
-groupFamily('iwama','Boolean circuits','bits','lafont iwama');
-groupFamily('cnotcat','CNOT with ancillas','bits');
-groupFamily('tofcat','Toffoli with ancillas','bits');
+groupFamily('iwama','Boolean circuits','bits','lafont iwama','','The classical tree starts with the linear row. Boolean oracles may use nonlinear controls.');
+groupFamily('cnotcat','CNOT+ancillas','bits');
+groupFamily('tofcat','Toffoli+ancillas','bits');
 
 groupFamily('prime','Odd-prime Clifford','qudits','prime','','For odd prime dimension p, write ω = exp(2πi/p).','#compare/qutrit');
 groupFamily('qutrit','Qutrit Clifford','qudits','qutrit li prime','',
   'These presentations use different Fourier transforms, scalar groups and swap conventions.','#compare/qutrit');
 groupFamily('affine0','Affine qudits','qudits');
 groupFamily('affine','Phase-affine qudits','qudits','affine affquadratic affcubic','',
-  'Each presentation is complete at all widths and includes the laws for lower degrees.');
+  'At a fixed prime each degree retains the lower ones. For odd primes the linear and quadratic circuits are Clifford. The cubic extension can leave Clifford.');
 groupFamily('polycontrol','Value-controlled qudits','qudits','polycontrol','controlbases');
 
 groupFamily('exactqc','Unitary QC','angles','exactqc alternativeqc qcsimplified qcoriginal controlledonewire','qcwidth qceulerlimit signaturewidth',
   'Circuits may use arbitrary real angles. Equality includes global phase. In ordinary circuit syntax, no fixed bound on axiom width suffices.','#contrast/exactqc/alternativeqc');
 groupFamily('projectiveqc','QC up to phase','angles','projectiveqc','qcwidth');
-groupFamily('isometries','Isometries','angles','isometries thesisextensions','channeluniversal','Fresh qubits can be prepared. There is no operation for removing an output.');
+groupFamily('isometries','Isometries','angles','isometries thesisextensions','channeluniversal','Every unitary is an isometry. Adding fresh |0⟩ inputs allows more outputs than inputs. No output is discarded.');
 groupFamily('ancillak','Clean ancillas','angles','ancillak ancillabounded thesisextensions','','A temporary wire must be returned to its prescribed state. The whole circuit denotes an isometry.','#contrast/ancillak/ancillabounded');
 groupFamily('channelk','Quantum channels','angles','channelk channelbounded thesisextensions','channeluniversal mixedtransfer measuredterms channelcontrol',
   'Two circuits are equal when they induce the same channel, even if their dilations differ.','#contrast/channelk/channelbounded');
@@ -69,10 +69,10 @@ groupFamily('cvpassiveminimal','Passive optics','cv','cvpassiveminimal cvpprs cv
 groupFamily('cvvacuum','Vacuum optics','cv','cvvacuum cvheurtel');
 groupFamily('cvfinitephoton','Finite photon sources','cv','cvfinitephoton cvheurtel');
 groupFamily('cvgaussian','Gaussian optics','cv','cvgaussian cvzxgaussian cvonemode','cvclassical',
-  'Allowing any nonzero global scalar also identifies diagrams that differ in magnitude.','#contrast/cvgaussian/cvzxgaussian');
+  'GSA⁺ and multimode Gaussian ZX ignore nonzero global scalars. The one-mode chain result ignores global phase only.','#contrast/cvgaussian/cvzxgaussian');
 groupFamily('cvlagrangian','Symplectic diagrams','cv');
 groupFamily('cvdiscard','Symplectic discard','cv');
-groupFamily('cvqpath','Path & QPath','cv','cvpaths cvqpath');
+groupFamily('cvqpath','Path & QPath','cv','cvpaths cvqpath','','Path represents mode matrices, including passive interferometers. QPath lifts the generators to Fock space and adds number states and effects.');
 groupFamily('cvzwlifting','Fock-space diagrams','cv','','cvzwlifting cvfockapplications',
   'These results do not establish unrestricted completeness for Fock-space diagrams.');
 
@@ -266,6 +266,7 @@ function familyLanding(id){
       <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
     ${id==='integral'?sourceDisclosure(id):''}
+    ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
     ${g.compare&&g.items.length>1?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
   </article>`;
 }

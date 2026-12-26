@@ -14,19 +14,19 @@ const quditTree = {
       refs: ['affine']
     },
     linear: {
-      name: 'Linear phases', sub: 'Affine + ω, Z · prime p', status: 'All widths · prime p', family: 'affine',
+      name: 'Linear phases', sub: 'Affine+ω+Z · prime p', status: 'All widths · prime p', family: 'affine',
       info: 'A basis input x acquires a phase ω raised to a linear function of x plus a constant. The output label is still an invertible affine function of x.',
       result: 'Blake, Theorem 2. Five additional schemes extend the affine rules to linear phases for every prime p. A scalar phase is retained even on a circuit with no wires.',
       refs: ['affine']
     },
     quadratic: {
-      name: 'Quadratic phases', sub: 'Linear phases + S · odd p', status: 'All widths · odd p', family: 'affquadratic',
+      name: 'Quadratic phases', sub: 'Linear phases+S · odd p', status: 'All widths · odd p', family: 'affquadratic',
       info: 'S has exponent j(j − 1)/2. Evaluating it on a sum of two labels and cancelling their separate phases gives the product exponent xy. This implements CZ using affine gates and S.',
       result: 'Blake, Theorem 2. Seven further schemes give completeness through degree two for every odd prime. The factor 2 must be invertible in the field.',
       refs: ['affine']
     },
     cubic: {
-      name: 'Cubic phases', sub: 'Quadratic phases + T · p ≥ 5', status: 'All widths · p ≥ 5', family: 'affcubic',
+      name: 'Cubic phases', sub: 'Quadratic phases+T · p ≥ 5', status: 'All widths · p ≥ 5', family: 'affcubic',
       info: 'T has exponent j(j − 1)(j − 2)/6. Here T conjugates X to XS, which is not a Pauli. Conversely, these circuits send each basis input to a single basis output up to phase, so they cannot realise a Fourier gate.',
       result: 'Blake, Theorem 2. Twelve further schemes cover degree at most three at every width for primes p > 3. This T is undefined at p = 3 because 6 has no inverse in that field.',
       refs: ['affine']

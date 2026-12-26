@@ -147,6 +147,9 @@ assert(allPurposes.checked);assert.deepEqual(checkedPurposes(),[]);
 assert.equal(location.hash,'#normal-forms');
 assert.equal(list.innerHTML,all);
 choose('clifford-plus-t');assert.deepEqual(ids().sort(),['alternating','ma','pauli-standard','t-depth']);
+assert(list.innerHTML.includes('<h2>Clifford+T</h2>'));
+for(const {family} of forms)assert.doesNotMatch(family,/ [+]|[+] /);
+
 choose('');purpose('synthesis');purpose('optimisation');
 assert.equal(ids().filter(id=>id==='cs-two').length,1);
 assert(ids().includes('ma')&&ids().includes('shannon'));

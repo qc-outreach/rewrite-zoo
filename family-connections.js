@@ -53,7 +53,7 @@ function orbitDrawing(side,gates){
 }
 function connectionDrawing(e,focus){
   const example=connectionExample[e.id];
-  const verb={inclusion:'is contained in',translation:'translates to',comparison:'compared with'}[e.type];
+  const verb={inclusion:'is contained in',translation:'translates to',quotient:'maps to phase classes in',comparison:'compared with'}[e.type];
   function endpoint(id,side){
     const href=familyResultsURL(id,'connection')+'&pair='+e.id+(focus?'&focus='+focus:'');
     return `<a class="fc-family" href="${href}" aria-label="${esc(familyName(id))} · ${familyCount(id)}">

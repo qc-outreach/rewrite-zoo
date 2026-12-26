@@ -77,20 +77,22 @@ const figEdges=[
 const familyViews = {
   fragments: {
     title:'Clifford+T', headline:'Qubit families', positions:figPositions, edges:figEdges, height:592,
-    intro:'Arrows point from a smaller family to one that can implement all its circuits at the same width, without ancillas.',
-    note:'An inclusion need not be strict. A proof in a larger family can use gates unavailable in a smaller one. Circuit completeness therefore needs a separate proof for each gate set.'
+    intro:'Each arrow gives an exact implementation using the target gates. Widths on the cards refer to completeness results.',
+    note:'Compare exact circuits at the same positive width without ancillas. The label k = 3 refers to the phase gate T. An inclusion need not be strict and does not transfer completeness.'
   }
 };
-// The remaining views are connected reading paths. Each edge has its own
-// explanation. Only literal extensions of the circuit model get solid arrows.
+// Use the same relation types in the source records and the grouped diagrams.
+function parseRelation(pair){
+  const [a,op,b]=pair.split(/([>~:↠])/);
+  return {a,b,type:({'>':'inclusion',':':'translation','↠':'quotient','~':'comparison'})[op]};
+}
 function graphChapter(id,title,headline,intro,rows,relations,note){
   const positions={};
   rows.forEach((row,i)=>row.split(' ').forEach((key,j)=>{
     if(key!=='-')positions[key]=[140+280*j,60+118*i];
   }));
   const edges=relations.map(([pair,why,bends])=>{
-    const [a,b]=pair.split(/[>~:]/);
-    return {a,b,bends,type:pair.includes('>')?'inclusion':pair.includes(':')?'translation':'comparison',why};
+    return {...parseRelation(pair),bends,why};
   });
   familyViews[id]={title,headline,intro,positions,edges,height:118*rows.length+2,note};
 }
@@ -105,29 +107,29 @@ graphChapter('across','Across families','From bits to optical modes',
 ],[
   ['rev>tofhad','Allow Hadamards alongside X, CX and CCX.'],
   ['tofhad>ct','The Toffoli gate has an exact Clifford+T decomposition.'],
-  ['cnot>ct','Adding H makes the Clifford+T generators available.'],
+  ['cnot>ct','At k = 3, Rₖ = T. Use X = HT⁴H and conjugate CZ by H on the target to get CX. This does not extend to k ≥ 4.'],
   ['rev>rigperm','Nested controls on X allow arbitrarily many controls.'],
   ['rigperm~cqc','Compare control of permutations with control of qubit unitaries.'],
   ['ct>exactqc','Set the qubit phase angle to π/4 for T and use the explicit scalar for ω.'],
-  ['exactqc:cqc','Encode the phase gate by controlling a scalar. The reverse translation eliminates controls.'],
-  ['exactqc:projectiveqc','Erase scalar phases. This changes the equality being proved.'],
+  ['exactqc:cqc','A control on the scalar exp(iθ) gives P(θ). Controlling X = HP(π)H gives CX. The translation preserves the exact unitary.'],
+  ['exactqc↠projectiveqc','Forget global phase, keeping relative phases such as P(θ). I and −I become equal, yet controlling −I applies Z to the control.'],
   ['prime>polycontrol','Fix d to the same odd prime. All Clifford operators are among the unitaries expressible at this dimension.'],
   ['cqc~polycontrol','Compare a qubit control on 1 with a control on any chosen level of a qudit.'],
   ['exactqc~qcoriginal','Two presentations of the same exact unitary semantics.'],
   ['polycontrol~qcoriginal','Both proofs use linear optics, with different encodings.'],
-  ['projectiveqc~channelbounded','Discard extends the model beyond unitary channels.'],
+  ['projectiveqc>channelbounded','The unitary channel ρ ↦ UρU† determines U up to phase. Add fresh |0⟩ inputs and discard to obtain all channels.'],
   ['qcoriginal~channelbounded','Compare exact unitary equality with equality after discarding outputs.'],
   ['qcoriginal:cvpprs','Encode k qubits as one photon in 2ᵏ optical modes.'],
-  ['polycontrol:cvpassiveminimal','Gray order labels dᵏ optical modes by k qudits. The connection is to passive optics, independent of the chosen presentation.'],
-  ['cvfinitephoton~cvpassiveminimal','Compare finite photon sources and effects with the passive single-photon language.'],
+  ['polycontrol:cvpassiveminimal','Encode n qudits by one photon in dⁿ modes in reflected Gray order. Blake’s proof decodes the optical equations in Figure 10 of Appendix K.'],
+  ['cvpassiveminimal:cvfinitephoton','Lift U to Fock space. On m photons it acts by the mth symmetric power of U. Only auxiliary sources and effects need finite support.'],
   ['cvpassiveminimal~cvpprs','Two approaches to equations for passive interferometers.'],
-  ['cvpprs~cvvacuum','Add vacuum boundaries and polarisation to passive networks.'],
-  ['cvvacuum:cvgaussian','Encode each polarised optical port using two modes, as in §5.6 of the Gaussian relations paper.'],
+  ['cvpprs>cvvacuum','In polarisation-block order a passive U acts as U ⊕ U. Add polarisation gates and vacuum inputs and effects.'],
+  ['cvvacuum:cvgaussian','Use two modes per port in GSA⁺. An optical phase shift rotates each phase plane. Overall nonzero process scalars are ignored. See the correction below.'],
   ['cvfinitephoton~cvzwlifting','Finite photon support plays different roles in source specifications and in truncation proofs.'],
   ['cvzwlifting~cvfockapplications','Compare number-state reasoning through finite truncations and through Fock generators.'],
   ['cvfockapplications~cvzxgaussian','The Gaussian theorem does not cover every diagram with arbitrary number states.'],
   ['cvzxgaussian:cvgaussian','Translate the Gaussian fragment into graphical symplectic algebra, identifying nonzero scalars.']
-],'A translation can change the number of wires, the generators or the meaning of equality. Inspect the target theorem before transferring a rewrite.');
+],'Translations can change the number of wires or the model. The quotient forgets global phase. Neither step automatically transfers completeness.');
 
 graphChapter('finite','Qubits & bits','Presentations and reversible circuits',
   'Different presentations can describe the same operators. Compare the gate alphabet, phases and allowed auxiliary bits.',[
@@ -139,7 +141,7 @@ graphChapter('finite','Qubits & bits','Presentations and reversible circuits',
 ],[
   ['normal~bst','Compare one-qubit normal forms with a two-qubit presentation.'],
   ['bst~ct','Compare the original two-qubit equations with Blake’s presentation.'],
-  ['cnot>ct','X is H T⁴ H. All other generators are already available.'],
+  ['cnot>ct','At k = 3, Rₖ = T. Use X = HT⁴H and conjugate CZ by H on the target to get CX. This does not extend to k ≥ 4.'],
   ['selinger~makqubit','Adjacent gates and structural permutations use different wiring conventions.'],
   ['makqubit~qubit','Conjugating the target by H exchanges CZ and CX.'],
   ['qubit>ct','S is the square of T.'],
@@ -151,11 +153,11 @@ graphChapter('finite','Qubits & bits','Presentations and reversible circuits',
   ['real>qubit','Adjoin S and an eighth-root scalar.'],
   ['comfort~stabilizer','The ZX translation permits computational ancillas and a scalar √2.'],
   ['cnotcat~comfort','Compare partial affine maps with the real stabilizer extension.'],
-  ['cnotcat~tofcat','The two categorical presentations have different classes of partial maps.'],
+  ['cnotcat>tofcat','Fix one CCX control at 1 and test it afterwards to recover CX. This preserves the domain and output of each partial affine map.'],
   ['lafont~iwama','Compare invertible linear maps with Boolean oracles that can use multiple controls.'],
   ['iwama~rev','X, CX and CCX use at most two controls and no workspace. Boolean oracles can use more controls and clean workspace.'],
   ['iwama~cnotcat','Preparing and testing bits allows partial maps between registers of different widths.'],
-  ['rev~tofcat','Partial maps with ancillary bits differ from fixed-width permutations.'],
+  ['rev:tofcat','Keep CCX. Fix one or both controls at 1 to obtain CX or X. Tests on these unchanged controls always succeed.'],
   ['rev>mixedtoffoli','Allow arbitrary numbers and polarities of controls.'],
   ['mixedtoffoli~tofhad','Compare two extensions of reversible circuits, one with more controls and the other with H.'],
   ['rev>tofhad','X, CX and CCX are all generators of the Toffoli–Hadamard presentation.']
@@ -168,11 +170,11 @@ graphChapter('qudits','Qudits','Qutrits and higher dimensions',
 ],[
   ['qutrit~li','Compare Blake’s ten rules with the eighteen-rule presentation. The Fourier and scalar conventions differ.'],
   ['li~prime','At p = 3 one can compare the general proof with the qutrit-specific presentation.'],
-  ['prime~affine','The admissible phase degrees depend on the prime. Cubic phase gates in general lie outside the Clifford fragment.'],
+  ['prime~affine','At odd primes the linear and quadratic fragments are Clifford. For p ≥ 5 the cubic T sends X to XS, which is not a Pauli.'],
   ['prime>polycontrol','At each fixed odd prime the full unitary language expresses every Clifford operator.'],
   ['controlbases~cqc','Compare changes of control basis with standard control on 1.'],
   ['cqc~polycontrol','For d = 2 a control can select either computational basis value.'],
-  ['polycontrol:cvpassiveminimal','Encode basis words as single-photon modes in Gray order. The proof uses the optical model, not a particular minimal presentation.']
+  ['polycontrol:cvpassiveminimal','Encode n qudits by one photon in dⁿ modes in reflected Gray order. Blake’s proof decodes the optical equations in Figure 10 of Appendix K.']
 ],'For qutrits use the comparison tool to translate generator conventions. A change of local dimension alone does not give a subgroup arrow.');
 
 graphChapter('angles','Angles & channels','Phases, auxiliary wires and channels',
@@ -198,13 +200,13 @@ graphChapter('angles','Angles & channels','Phases, auxiliary wires and channels'
   ['qcwidth~ancillabounded','The lower bound relies on the absence of auxiliary wires.'],
   ['projectiveqc~ancillabounded','Compare the changes made by quotienting phases and by adding clean wires.'],
   ['projectiveqc~qceulerlimit','The projective presentation drops scalar parameters from the Euler identity.'],
-  ['cqc~aqcclean','Controlled clean-ancilla circuits are restricted to isometries.'],
+  ['cqc>aqcclean','Add preparation and clean release. CQC needs no workspace. Only equal-width subcircuits can be placed under control.'],
   ['aqcclean~isometries','Compare isometric semantics with and without structural control.'],
-  ['isometries~ancillak','Compare initialisation alone with temporary work space and clean release.'],
+  ['isometries>ancillak','A circuit using preparation alone needs no releases. The extended syntax permits temporary wires restored to |0⟩ before release.'],
   ['isometries~thesisextensions','The thesis relates isometries to ancillas and channels.'],
   ['ancillabounded~thesisextensions','Compare clean release in the two presentations.'],
   ['thesisextensions~channelbounded','Discard extends the interpretation to channels.'],
-  ['projectiveqc~channelbounded','On unitaries, equal channels identify global phases. General channels need not be unitary.'],
+  ['projectiveqc>channelbounded','The unitary channel ρ ↦ UρU† determines U up to phase. Add fresh |0⟩ inputs and discard to obtain all channels.'],
   ['measuredterms~channeluniversal','Compare measurement with allocation and the universal property of channel dilation.'],
   ['channeluniversal~isometries','A channel can be represented by an isometry followed by discard.'],
   ['channeluniversal~mixedtransfer','Compare the categorical construction of channels and the transfer of complete relations.'],
@@ -227,11 +229,11 @@ graphChapter('control','Control','Ways to control a computation',
 ],[
   ['qcwidth~cqc','A structural control permits rewriting inside a controlled circuit. The ordinary width obstruction uses a different language.'],
   ['cqc~ccqc','Structural conjugation lets the four special conjugation rules be derived.'],
-  ['ccqc~aqcclean','Clean preparations and releases change the generator and relation lists.'],
+  ['ccqc>aqcclean','Clean preparations and releases change the generator and relation lists.'],
   ['cqc~controlledprop','The controlled PROP makes the structural control laws explicit.'],
   ['controlbases~controlledprop','The PROP framework supports distinct choices of control basis.'],
   ['controlledprop~polycontrol','Replace a binary control by a test on a specified basis value.'],
-  ['cqc:hqc','A usual controlled unitary is Z ⊙ U. The hierarchy also permits real powers.',[[551,119],[849,119]]],
+  ['cqc:hqc','Ordinary control is Z ⊙ U = diag(I,U). The left operand Z is Hermitian, so this control preserves sequential composition.',[[551,119],[849,119]]],
   ['polycontrol~hqc','A value test and a spectral power are different generalisations of control.'],
   ['rigdiscrete~rigcontrol','Add discrete gate relations to the structural control laws.'],
   ['rigcontrol~controlledprop','The two accounts separate structural laws from local gate equations.'],
@@ -247,11 +249,11 @@ graphChapter('control','Control','Ways to control a computation',
   ['quantumcase~pureqml','Compare quantum case analysis and coherent conditionals in QML.'],
   ['quantumcase~rigperm','Compare coherent quantum branching with branching on reversible bits.'],
   ['pureqml~projectiveqc','Dropping a phase from only one branch can change a coherent conditional.'],
-  ['colouredpbs~pbscontrol','Oracle labels change what paths can be distinguished.'],
+  ['colouredpbs~pbscontrol','Compare data matrices with monoid labels. A free monoid records ordered oracle words. Other monoids can identify different words.'],
   ['pbscontrol~quantumcase','Compare coherent path routing and a quantum guard.'],
   ['pbscontrol~channelcontrol','The controlled-channel result uses the routing language.'],
   ['channelcontrol~channelbounded','Equality as channels need not suffice inside coherent control.'],
-  ['projectiveqc~channelbounded','Global phases disappear for unitary channels.']
+  ['projectiveqc>channelbounded','The unitary channel ρ ↦ UρU† determines U up to phase. Add fresh |0⟩ inputs and discard to obtain all channels.']
 ],'A fixed CX in a gate alphabet does not by itself give a rule for placing arbitrary equations under coherent control.');
 
 graphChapter('cv','Optics & CV','Optical modes and continuous variables',
@@ -264,17 +266,17 @@ graphChapter('cv','Optics & CV','Optical modes and continuous variables',
 ],[
   ['qcoriginal:cvpprs','Encode a qubit basis as modes of one photon, then translate optical proofs back.'],
   ['cvpprs~cvpassiveminimal','Compare a terminating rewrite system with a five-schema independent presentation.'],
-  ['polycontrol:cvpassiveminimal','The proof represents qudit words by modes of one photon, with a reflected Gray ordering.'],
-  ['cvpprs~cvvacuum','The vacuum calculus includes the passive polarisation-preserving fragment.'],
+  ['polycontrol:cvpassiveminimal','Encode n qudits by one photon in dⁿ modes in reflected Gray order. Blake’s proof decodes the optical equations in Figure 10 of Appendix K.'],
+  ['cvpprs>cvvacuum','In polarisation-block order a passive U acts as U ⊕ U. Add polarisation gates and vacuum inputs and effects.'],
   ['cvpaths~cvvacuum','Both describe single-particle transfer matrices, with different generators.'],
   ['cvpaths~cvqpath','QPath adds number-state boundaries to mode diagrams.'],
   ['cvvacuum~cvheurtel','Chapter III revisits the vacuum calculus.'],
   ['cvpassiveminimal~cvheurtel','The thesis compares compact presentations of passive networks.'],
   ['cvheurtel~cvfinitephoton','Chapter III treats sources and detectors of finite photon support.'],
-  ['cvvacuum:cvgaussian','Represent each optical port by two polarisation modes, using §5.6 of the Gaussian relations paper.'],
+  ['cvvacuum:cvgaussian','Use two modes per port in GSA⁺. An optical phase shift rotates each phase plane. Overall nonzero process scalars are ignored. See the correction below.'],
   ['cvzxgaussian:cvgaussian','The Gaussian ZX proof translates to graphical symplectic algebra and ignores nonzero scalar factors.'],
   ['cvgaussian:cvclassical','Corollary 39 uses doubled wires to embed the quantum relations.'],
-  ['cvlagrangian~cvgaussian','The positive complex extension adds a Gaussian vacuum to the symplectic calculus.'],
+  ['cvlagrangian~cvgaussian','Start with real affine symplectic diagrams and adjoin the Gaussian vacuum to obtain positive complex affine Lagrangian relations.'],
   ['cvlagrangian~cvdiscard','Discarding extends the relational model to affine coisotropic relations.'],
   ['cvonemode~cvzxgaussian','One-mode chains and multimode diagrams are treated in different calculi.'],
   ['cvonemode~cvfockapplications','The quadratic one-mode proof has a narrower scope than the non-Gaussian applications.'],

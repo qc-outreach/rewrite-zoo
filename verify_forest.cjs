@@ -48,6 +48,12 @@ const titles=[...landing.matchAll(/<a class="ff-title" href="([^"]+)">([^<]+)/g)
 assert.deepEqual(titles.map(m=>[m[1],m[2].trim()]),entrances.map(([,name,url])=>[url,esc(name)]));
 assert(landing.includes('href="#families/all"')&&landing.includes('href="'+anglesURL+'"'));
 assert.match(landing,/<svg [^>]*class="ff-pins"[^>]*aria-hidden="true"/);
+assert(landing.includes('href="#families/tree">Clifford+T</a>'));
+const discrete=gateTree.markup(null);
+assert(discrete.includes('<h1 id="gt-heading">Clifford+T</h1>'));
+for(const label of ['Clifford+T','Clifford+CS (ωH)','Clifford+CS+ω','Real Clifford+CH','Toffoli+H'])
+  assert(discrete.includes('>'+label+'</text>'),label);
+
 
 // Each bridge must open its own labelled popover with both endpoints and an example.
 const connections=[

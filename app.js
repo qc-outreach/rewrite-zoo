@@ -383,7 +383,7 @@ function route(){
   const restore=['set','presentation','theory','papers'].includes(current)&&page===lastList&&location.hash===listHash;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
   const inForest=typeof familyForest!=='undefined'&&page==='families'&&(id==='forest'||id==='tree');
-  if(inForest)titles.families=id==='tree'?'Clifford + T':familyForest.title(label);
+  if(inForest)titles.families=id==='tree'?'Clifford+T':familyForest.title(label);
   const section=inForest ? 'families/forest'
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
