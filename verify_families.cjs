@@ -104,21 +104,25 @@ assert(graphSearchResults('qutrit','tree').includes('href="'+familyResultsURL('q
 location.hash='';
 console.log(shown.length,'tree families,',relations.length,'visible gate extensions and',leaves.length,'family result and return links passed');
 // Every graph and list exposes the same direct links, including deep links.
-const diagrams=['all','across','fragments','finite','qudits','angles','control','cv'];
-assert.deepEqual([...diagrams].sort(),Object.keys(allFamilyViews).sort());
+const diagrams=['all','fragments','finite','qudits','angles','control','cv'];
+assert.deepEqual([...diagrams,'across'].sort(),Object.keys(allFamilyViews).sort());
 function checkDiagramLinks(id){
   const markup=el.innerHTML;
   assert(!markup.includes('More diagrams')&&!markup.includes('fc-chapters'),location.hash);
   const row=markup.split('aria-label="Family diagrams">')[1].split('</div>')[0];
   const links=[...row.matchAll(new RegExp('<a href="#families/([a-z]+)"([^>]*)>','g'))];
   assert.deepEqual(links.map(m=>m[1]),['forest',...diagrams],location.hash);
-  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),[id],location.hash);
+  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),id==='across'?[]:[id],location.hash);
 }
-for(const id of diagrams){
+for(const id of Object.keys(allFamilyViews)){
   for(const mode of id==='fragments'?['','list','groups']:['','list']){
     location.hash=graphLink(id,mode);
     familyPage(id);
     checkDiagramLinks(id);
+    if(id==='across'){
+      assert(el.innerHTML.includes('<h2>'+esc(allFamilyViews.across.headline)+'</h2>'),location.hash);
+      assert(el.innerHTML.includes(mode==='list'?'class="fg-list"':'class="fg-board'),location.hash);
+    }
     if(id==='all'&&!mode)assert(el.innerHTML.includes('>Highlight a topic</summary>'));
   }
 }

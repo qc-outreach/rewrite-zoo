@@ -249,8 +249,8 @@ function graphHeader(id){
   const tree=typeof familyForest!=='undefined'
     ? '<a href="#families/forest">Family forest</a>'
     : '<a href="#families/tree">Family tree</a>';
-  const {all,across,...topics}=allFamilyViews;
-  const tabs=Object.entries({all,across,...topics}).map(([key,view])=>
+  // Keep the cross-family overview available via its existing URL.
+  const tabs=Object.entries(allFamilyViews).filter(([key])=>key!=='across').map(([key,view])=>
     `<a href="${graphLink(key)}"${id===key?' aria-current="page"':''}>${esc(view.title)}</a>`
   ).join('');
   return `<div class="fg-top"><h1>Circuit families</h1>
@@ -263,7 +263,7 @@ function bindGraphHeader(id,mode=''){
   const strip=$('.fg-tabs');
   if(strip.scrollWidth>strip.clientWidth){
     const active=strip.querySelector('[aria-current="page"]');
-    strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+    if(active)strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
   }
 }
 function familyPage(topic,focus){
