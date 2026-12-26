@@ -2,18 +2,30 @@
 // Keep each presentation and its diagrams together in one family.
 const ruleFamilies=(()=>{
   const sections=[
-    ['clifford','Clifford','qubit real qutrit prime'],
-    ['extensions','Clifford extensions','ct cs realch tofhad'],
-    ['discrete','Reversible and phase circuits','rev cnotcat tofcat mixedtoffoli cnot affine0 affine'],
-    ['angles','Continuous angles','exactqc projectiveqc isometries ancillak channelk allzx'],
-    ['control','Controlled circuits','cqc aqcclean polycontrol hqc rigcontrol rigdiscrete rigmodal pureqml pbscontrol colouredpbs'],
-    ['optics','Continuous variables','cvpassiveminimal cvvacuum cvfinitephoton cvgaussian cvlagrangian cvdiscard cvqpath'],
-    ['sources','Families without diagrams','comfort cxr iwama']
+    ['clifford','Clifford','qubit real qutrit prime comfort pauli graphs'],
+    ['extensions','Clifford extensions','ct cs realch tofhad integral qutritT quditT cyclotomic'],
+    ['discrete','Reversible and phase circuits','rev cnotcat tofcat mixedtoffoli cnot cxr affine0 affine lafont iwama permutations'],
+    ['angles','Continuous angles','exactqc projectiveqc isometries ancillak channelk allzx rotations synthesis matchgates'],
+    ['control','Controlled circuits','sumtypes cqc aqcclean polycontrol hqc rigcontrol rigdiscrete rigmodal pureqml pbscontrol colouredpbs'],
+    ['optics','Continuous variables','cvpassiveminimal cvvacuum cvfinitephoton cvgaussian cvlagrangian cvdiscard cvqpath cvzwlifting']
   ];
   // Graph identifiers for the dyadic signatures differ from the catalogue.
   // Keep the larger language for discrete control separate from Clifford.
-  const owner={dyadic:'cxr',dyadicx:'cnot',affcore:'affine0',afflinear:'affine',rigdiscrete:'rigdiscrete',bscs:'cs'};
+  const owner={dyadic:'cxr',dyadicx:'cnot',affcore:'affine0',afflinear:'affine',rigdiscrete:'rigdiscrete',bscs:'cs',
+    fengancilla:'mixedtoffoli',iwamaDAC:'iwama',channeluniversal:'channelk',
+    qcwidth:'exactqc',signaturewidth:'exactqc',qceulerlimit:'exactqc',controlbases:'cqc',rigv:'rigcontrol',
+    cvfockapplications:'cvzwlifting',moves160308788:'cvpassiveminimal',moves0307177:'synthesis',moves0701194:'cnotcat',moves250107939:'pauli',
+    moves231106133:'channelk',moves0209120:'synthesis',moves180311534:'cvgaussian',moves190705087:'cnotcat',
+    moves240112017:'channelk',moves190203178:'graphs',moves210910210:'graphs',moves230908676:'pauli',
+    moves180305047:'qutritT',moves180303228:'qutritT',moves201107970:'quditT',moves200105997:'cs',
+    moves150104944:'cyclotomic',moves14094355:'cyclotomic',moves160806596:'cyclotomic',
+    moves260305675:'matchgates',moves0406176:'synthesis',moves0407010:'synthesis',moves0308045:'synthesis',moves0303039:'synthesis'};
+  const selectedFamily={'Clifford':'qubit','Clifford extensions':'ct','CNOT-dihedral':'cnot','Continuous angles':'rotations'};
   const names={
+    graphs:'Graph states',pauli:'Pauli operators',qutritT:'Qutrit Clifford+T',quditT:'Qudit Clifford+T',
+    permutations:'Wire permutations',sumtypes:'Direct sums',lafont:'Boolean and linear maps',
+    rotations:'Phase gadgets and Pauli rotations',synthesis:'Controlled rotations and synthesis',matchgates:'Matchgates',
+    cyclotomic:'Other Clifford extensions',cvzwlifting:'Fock space and infinite ZW',
     prime:'Qudit Clifford',cs:'Clifford+CS',rev:'Reversible circuits',rigdiscrete:'Discrete gates under control',
     exactqc:'Unitary circuits',projectiveqc:'Unitaries up to phase',allzx:'Qubit ZX calculus',
     cvqpath:'Path & QPath',iwama:'Boolean oracles',comfort:'Real stabilizers with ancillas'
@@ -24,7 +36,7 @@ const ruleFamilies=(()=>{
     cqc:'Control as a constructor',rigdiscrete:'Discrete fragments in the rig language',
     measuredterms:'Measurement terms',controlledonewire:'Shared controls',cvpprs:'Passive rewriting (PPRS)'
   };
-  const wiring={selinger:'Adjacent CZ',stabilizer:'Adjacent CZ',qubit:'Structural swaps',makqubit:'Structural swaps',
+  const wiring={orderedQ:'Adjacent CZ',orderedR:'Adjacent CZ',selinger:'Adjacent CZ',stabilizer:'Adjacent CZ',qubit:'Structural swaps',makqubit:'Structural swaps',
     real:'Structural swaps',makreal:'Structural swaps',li:'Signed swap',qutrit:'Structural swaps'};
   const introductions={
     qubit:'Complete for any number of qubits, including global phase.',
@@ -41,6 +53,8 @@ const ruleFamilies=(()=>{
   const minimality={
     qubit:'All eight rules are independent at every width.',
     real:'All ten rules are independent at every width.',
+    orderedQ:'Eight rules are necessary and sufficient on ordered wires with adjacent CZ.',
+    orderedR:'Ten rules are necessary and sufficient on ordered wires with adjacent CZ.',
     makqubit:'Seven rules are necessary and sufficient with structural swaps, exact scalars and no ancillas.',
     makreal:'Seven rules are necessary and sufficient with structural swaps, exact signs and no ancillas.',
     qutrit:'Independence is proved for one and two qutrits.',
@@ -71,10 +85,12 @@ const ruleFamilies=(()=>{
       byId.set(id,{id,key,section,name:names[id]||familyName(id),sets:[],diagrams:0});
     }
   }
-  const mainResult=s=>s.id!=='lafont'&&(!s.topic||s.topic.status==='complete');
+  const mainResult=s=>!s.role&&(!s.topic||s.topic.status==='complete');
   for(const s of catalogueEntries){
     if(!mainResult(s)&&!s.rows.length)continue;
-    const group=byId.get(owner[s.id]||familyKey(s.id));
+    ruleScopes[s.id]??=s.scope;
+    const key=s.paper==='lafont'?'lafont':s.owner||owner[s.id]||familyKey(s.id)||selectedFamily[s.family];
+    const group=byId.get(key);
     if(!group)continue;
     group.sets.push(s);
     group.diagrams+=s.rows.length;
@@ -82,12 +98,12 @@ const ruleFamilies=(()=>{
   for(const g of byId.values()){
     g.sets.sort((a,b)=>Number(mainResult(b))-Number(mainResult(a))||PAPERS[a.paper].year-PAPERS[b.paper].year);
   }
-  const label=s=>labels[s.id]||(s.topic?s.name:s.gates);
-  const cite=s=>PAPERS[s.paper].short+' ('+PAPERS[s.paper].year+')';
+  const label=s=>labels[s.id]||(s.topic||s.paper==='lafont'?s.name:s.gates);
+  const cite=s=>PAPERS[s.paper].short+' ('+citationYear(PAPERS[s.paper])+')';
   const link=g=>'#rules/'+g.id;
   const searchText=g=>norm([g.name,g.section,g.id==='prime'?'odd prime qudits':'',...g.sets.flatMap(s=>{
     const p=PAPERS[s.paper];
-    return [s.name,s.gates,s.dim,s.family,p.authors,p.title,p.year,label(s),ruleScopes[s.id]];
+    return [s.name,s.gates,s.dim,s.family,companionSearch(s),p.authors,p.title,citationYear(p),label(s),ruleScopes[s.id]];
   })].join(' '));
   const artwork=new Map();
   function drawing(g){
@@ -122,7 +138,7 @@ const ruleFamilies=(()=>{
     el.innerHTML=`<article class="rules-gallery rf-index">
       <div class="rules-banner"><div class="wrap rf-title">
         <div><h1>Rewrite rules</h1>
-          <p>Choose a circuit family to compare complete rule sets.</p>
+          <p>Choose a circuit family to compare rule sets.</p>
         </div>
         ${allLink()}
       </div></div>
@@ -186,7 +202,7 @@ const ruleFamilies=(()=>{
     const items=claims.map(s=>{
       const independenceClaim=['qubit','real','qutrit','ct','cs','cnot','exactqc','alternativeqc',
         'projectiveqc','ccqc','pbscontrol','colouredpbs','cvpassiveminimal'].includes(s.id);
-      const minimum=['makqubit','makreal','dyadic','dyadicx','cnot'].includes(s.id);
+      const minimum=['makqubit','makreal','orderedQ','orderedR','dyadic','dyadicx','cnot'].includes(s.id);
       const id=proofStatus.edition(s.id);
       return '<li><a href="'+s.href+'">'+esc(cite(s))+'</a><span>'+esc(minimality[s.id])+
         (independenceClaim?proofStatus.mark(id,'minimal'):'')+(minimum?proofStatus.mark(id,'minimum'):'')+'</span></li>';
@@ -214,9 +230,20 @@ const ruleFamilies=(()=>{
     const main=g.sets.filter(mainResult);
     const rendered=g.sets.filter(s=>s.rows.length);
     const info=introductions[g.id];
+    const seen=new Set();
     const groups=rendered.map(s=>{
       const caption=mainResult(s)?label(s):ruleScopes[s.id];
-      return catalogueRules(s,s.rows,true,caption,examples[s.id]);
+      // A later presentation may inherit an entire block of earlier equations.
+      // Prefer new drawings. Keep at least one example for each source.
+      const ids=[],preferred=examples[s.id]||[s.example];
+      for(const row of [...preferred.map(code=>s.rows.find(r=>r[0]===code)).filter(Boolean),...s.rows]){
+        const drawing=catalogueDrawing(s,row).split('</title>').at(-1);
+        if(seen.has(drawing))continue;
+        seen.add(drawing);
+        ids.push(row[0]);
+        if(ids.length===3)break;
+      }
+      return catalogueRules(s,s.rows,true,caption,ids.length?ids:[s.rows[0][0]]);
     }).join('');
     el.innerHTML=`<article class="rules-gallery rf-detail">
       <div class="rules-banner"><div class="wrap rf-title">
@@ -224,12 +251,12 @@ const ruleFamilies=(()=>{
         ${allLink()}
       </div></div>
       <div class="wrap rf-body">
-        <section class="rf-complete"><h2>Completeness</h2>
+        ${main.length?`<section class="rf-complete"><h2>Completeness</h2>
           ${info?'<p>'+esc(info)+'</p>':''}
           ${proofStatus.legend('Completeness checks')}
           ${table(g,main)}
           ${independence(g)}
-        </section>
+        </section>`:''}
         ${groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2></div><div id="rf-diagrams">'+groups+'</div></section>':''}
       </div></article>`;
     if(groups)$('#rf-diagrams').onclick=toggleRules;

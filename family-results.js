@@ -160,10 +160,10 @@ function familyEntry(group,key){
   if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Mixed-polarity Toffoli · refined rules',
     claim:PAPERS[key].note,theorem:'Theorem 1',page:5};
   // Only the extended signature matches the archived proof keyed by integral.
-  if(key==='integralBase')return {paper:'tofhad',href:'#fragment/integral',
+  if(key==='integralBase')return {paper:'tofhad',href:'#fragment/integral',action:'Circuit & matrix',
     label:'X, CX, CCX, K',claim:'On three qubits X, CX, CCX and K = H⊗H generate W(E₈). Figure 4 presents this group on the expanded signature Σ_D with Z, CZ and swaps after correcting (33).',
     theorem:'Theorem 4.1 · Corollary 4.3',page:7};
-  if(key==='integral')return {paper:'equa',href:'#fragment/integral',
+  if(key==='integral')return {paper:'equa',href:'#fragment/integral',action:'Circuit & matrix',
     label:'X, CX, CCX, K, CCZ, NK',claim:'Adding CCZ and negatively controlled K gives Σ₁. On three qubits, Figures 4 and 7 with (33), (97) and (100) corrected and r_K added present O₈(ℤ[1/2]). Here NK applies K to wires 1 and 2 when wire 0 is 0.',
     theorem:'§5.1 · Repair of Amy, Ross and Wesley’s Theorem 5.2',page:13};
   if(key==='orderedQ'||key==='orderedR'){
@@ -224,7 +224,7 @@ function familyEntry(group,key){
 
 
 function familyRow(g,key){
-  const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key);
+  const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
   const primary=ed?.href||row.href;
   const label=primary==='#papers/'+row.paper?esc(row.label):`<a href="${primary}">${esc(row.label)}</a>`;
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
@@ -236,7 +236,7 @@ function familyRow(g,key){
   const surveyOnly=['imaginary','gaussian'].includes(key);
   const reported=['fullreal','superg'].includes(key)&&proofStatus.state(key)==='none';
   const proof=surveyOnly?'':reported?'<small>Proof link pending</small>':proofStatus.mark(proofKey,'complete',0,g.items.length>1);
-  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(p.year)}</a>${proof}${where?'<small>'+where+'</small>':''}${widthSource}`;
+  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(citationYear(p))}</a>${proof}${where?'<small>'+where+'</small>':''}${widthSource}`;
   if(g.items.length===1)return `<section class="fr-single">
     <h2>${label}</h2><p>${esc(row.claim)}</p>
     <div class="fr-source">${source}${extra}</div></section>`;
@@ -248,7 +248,7 @@ function familyNote(k){
   const f=familyNodes.get(k),t=theoryById(k),p=PAPERS[t?.paper||k];
   const ed=familyEdition(k);
   const text=resultNotes[k]?.[0]||t?.result||p.scope;
-  return `<li><div><strong>${esc(noteKinds[k])}</strong> · ${esc(p.short)} ${p.year}</div>
+  return `<li><div><strong>${esc(noteKinds[k])}</strong> · ${esc(p.short)} ${citationYear(p)}</div>
     <a href="${f.href}">${esc(f.name)} →</a><p>${esc(text)}</p>${ed?'<a href="'+ed.href+'">Presentation →</a>':''}</li>`;
 }
 function familyLanding(id){

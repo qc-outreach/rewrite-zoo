@@ -77,7 +77,7 @@ function mapInfo(m,w,mode) {
     <div class="map-facts">${Object.keys(mapFields).map(k=>'<div><span>'+mapFields[k]+'</span><b>'+esc(m[k])+'</b></div>').join('')}
     ${s?'<div><span>Gates</span><b>'+esc(s.gates)+'</b></div>':''}</div>
     ${s?'':'<p>'+esc(m.detail)+'</p>'}
-    <a class="map-paper" href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} (${PAPERS[m.paper].year}) · Results and rules →</a>
+    <a class="map-paper" href="#papers/${m.paper}">${esc(PAPERS[m.paper].short)} (${citationYear(PAPERS[m.paper])}) · Results and rules →</a>
     ${m.id==='feng'&&mode==='complete'?'<p><a href="#papers/fengrefined">Theorem 1 of Feng, Xiong and Li</a> proves that the original Rule 8 can replace Rule 5.</p>':''}
     <div class="refs">${source}${s?'<a href="#set/'+s.id+'">'+RULES[s.id].length+' rules</a>':''}${listed?'<a href="#open/'+question+'">Open problem</a>':''}</div>
     ${s||detailSource||evidence?`<details class="record-more"><summary>Sources and proof details</summary>

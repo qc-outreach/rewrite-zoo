@@ -95,7 +95,7 @@ const proofStatus=(()=>{
   }
   // Share the claim and its edition across badges, counts and evidence filters.
   function completenessId(id,topic=theoryById(id)){
-    if(id==='lafont'||(topic&&topic.status!=='complete'))return null;
+    if(byPresentation.get(id)?.role||(topic&&topic.status!=='complete'))return null;
     return edition(id);
   }
   function hasEvidence({id,topic}){

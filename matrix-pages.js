@@ -30,7 +30,7 @@ const matrixPages=(()=>{
   }
   function indexed(s){
     const p=PAPERS[s.paper];
-    return [s.group,s.group.replace('ₙ','(n)'),s.name,s.gates,s.where,s.range,p.title,p.short,p.authors,s.category,
+    return [s.group,s.group.replace('ₙ','(n)'),s.name,s.gates,s.where,s.range,p.title,p.short,p.authors,citationYear(p),p.id,s.category,
       'm-level multi-level operators matrix matrices',s.existing?'single photon optics':''].join(' ');
   }
   const keywords=key=>all.filter(s=>s.paper===key).map(indexed).join(' ');
@@ -65,7 +65,7 @@ const matrixPages=(()=>{
         return `<section class="ml-group"><h2>${esc(group)}</h2>
           <div class="ml-grid ml-head" aria-hidden="true"><span>Matrix group</span><span>Dimension</span><span>Generators</span><span>Source</span><span>Proof</span></div>
           ${list.map(s=>{
-            const p=PAPERS[s.paper],ref=p.short+' ('+p.year+')';
+            const p=PAPERS[s.paper],ref=p.short+' ('+citationYear(p)+')';
             return `<div class="ml-line">
               <a class="ml-grid" href="${href(s)+search}">
                 <span class="ml-group-name"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></span>

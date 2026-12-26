@@ -19,8 +19,41 @@ for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
 vm.runInContext(String.raw`
 const valid=(html,id)=>assert(!/undefined|NaN|\[object Object\]/.test(html),id);
 assert.equal(catalogueEntries.length,byPresentation.size);
+const publicationLabels=new Set();
+for(const [key,p] of Object.entries(PAPERS)){
+  assert(Number.isInteger(p.year),key);
+  const label=p.short+' '+citationYear(p);
+  assert(!publicationLabels.has(label),label);
+  publicationLabels.add(label);
+  assert(paperCard(key).includes('('+citationYear(p)+')'),label);
+}
+for(const [key,year] of Object.entries({poly:'2026a',affine:'2026b',blake:'2026c',dyadic:'2026a',makary:'2026b',
+  prop:'2026a',control:'2026b',cvlofi:'2025a',cvheurtel:'2025b',bst:'2023a',bscs:'2023b'})){
+  const p=PAPERS[key];
+  assert.equal(citationYear(p),year,key);
+  location.hash='#rules/all?q='+encodeURIComponent(p.short+' '+year);route();
+  const found=$('#results').innerHTML;
+  assert(found.includes('href="#papers/'+key+'"'),key);
+  for(const [k,q] of Object.entries(PAPERS))if(k!==key&&q.short===p.short&&q.year===p.year)
+    assert(!found.includes('href="#papers/'+k+'"'),key+' and '+k);
+}
+for(const s of catalogueEntries.filter(s=>s.role)){
+  assert(!proofStatus.forEntry(s.id),s.id);
+  assert(s.rules.every(r=>Number.isInteger(r[6]||s.page)),s.id);
+}
+for(const t of theories)if(t.rules.length)assert.equal(byPresentation.get(t.id).rows.length,t.rules.length,t.id);
+for(const [id,n] of Object.entries({orderedQ:8,orderedR:10,comfort:16,dyadic:5,dyadicx:9,allzx:13,iwama:0,
+  iwamaDAC:6,integral:66,integralBase:46,fengrefined:5,fengancilla:12,cvzwlifting:20,
+  'cvheurtel-cvpassiveminimal':5,'cvheurtel-cvvacuum':19,'cvheurtel-cvfinitephoton':16}))
+  assert.equal(byPresentation.get(id).rows.length,n,id);
+location.hash='#rules/all?q=Greylyn';route();
+assert($('#theorySuggestion').innerHTML.includes('href="#papers/greylyn"'));
+location.hash='#rules/all?q=Iwama';route();
+assert($('#results').innerHTML.includes('href="#papers/iwamaDAC"'));
+assert($('#theorySuggestion').innerHTML.includes('href="#papers/iwama"'));
+location.hash='#sets';route();
 // The inventory includes inherited axioms and, where stated, derived examples.
-assert.equal(ruleInventories.size,29);
+assert.equal(ruleInventories.size,32);
 for(const [id,entry] of ruleInventories){
   const set=byPresentation.get(id);
   assert(entry.source&&Number.isInteger(entry.expected),id);
@@ -116,33 +149,34 @@ valid(directory,'families');
 const grouped=new Set();
 let diagramTotal=0;
 assert.equal(directory.split('class="rf-card"').length-1,ruleFamilies.byId.size);
-assert.deepEqual([...ruleFamilies.byId.values()].filter(g=>g.key==='clifford').map(g=>g.id),['qubit','real','qutrit','prime']);
+assert.deepEqual([...ruleFamilies.byId.values()].filter(g=>g.key==='clifford').map(g=>g.id),['qubit','real','qutrit','prime','comfort','pauli','graphs']);
 for(const g of ruleFamilies.byId.values()){
   assert(g.name&&g.sets.length,g.id);
   location.hash='#rules/'+g.id;
   assert.equal(directory.split('href="'+location.hash+'"').length,2,g.id);
   route();
-  const page=el.innerHTML, primary=page.split('class="rf-complete"')[1].split('</table>')[0];
+  const page=el.innerHTML, primary=(page.split('class="rf-complete"')[1]||'').split('</table>')[0];
   valid(page,g.id);
   assert.doesNotMatch(page,/rf-related|Related results/,g.id);
   assert(page.includes('<h1>'+esc(g.name)+'</h1>')&&page.includes('href="#rules/all"'),g.id);
-  assert(primary.includes('<h2>Completeness</h2>')&&primary.includes('class="rf-view"'),g.id);
+  if(g.sets.some(s=>!s.role&&(!s.topic||s.topic.status==='complete')))assert(primary.includes('<h2>Completeness</h2>')&&primary.includes('class="rf-view"'),g.id);
   assert(!primary.includes('Minimality'),g.id);
   if(page.includes('<h3>Minimality</h3>'))assert(page.indexOf('<h3>Minimality</h3>')>page.indexOf('</table>'),g.id);
-  const previews=new Set();
-  for(const match of page.matchAll(/<a class="card small [^"]+" data-sample [^>]+><div class="drawing">(.*?)<\/div>/gs)){
-    const drawing=match[1].split('</title>').at(-1);
-    assert(!previews.has(drawing),g.id+' duplicate example');
+  const previews=new Set(),counts=new Map();
+  for(const match of page.matchAll(/<a class="card small ([^"]+)" data-sample [^>]+><div class="drawing">(.*?)<\/div>/gs)){
+    const id=match[1],drawing=match[2].split('</title>').at(-1);
+    counts.set(id,(counts.get(id)||0)+1);
+    if(previews.has(drawing))assert(byPresentation.get(id).rows.every(row=>previews.has(catalogueDrawing(byPresentation.get(id),row).split('</title>').at(-1))),id+' duplicate example');
     previews.add(drawing);
   }
-  assert.equal(previews.size,g.sets.reduce((n,s)=>n+Math.min(s.rows.length,3),0),g.id);
+  for(const s of g.sets.filter(s=>s.rows.length))assert(counts.get(s.id)>0&&counts.get(s.id)<=3,s.id);
   for(const s of g.sets){
     assert(!grouped.has(s.id)&&ruleScopes[s.id],s.id);
     grouped.add(s.id);
     const target='href="'+s.href+'"';
     assert(page.includes(target),s.id);
     if(s.rows.length>3)assert(page.includes('aria-expanded="false" aria-controls="rules-'+s.id+'"'),s.id);
-    if(['partial','context'].includes(s.topic?.status)){
+    if(s.role||['partial','context','obstruction'].includes(s.topic?.status)){
       assert(!primary.includes(target)&&page.includes(esc(ruleScopes[s.id])),s.id);
     }else{
       assert(primary.includes(target)&&primary.includes('href="#papers/'+s.paper+'/'+s.id+'"'),s.id);
@@ -154,12 +188,12 @@ for(const g of ruleFamilies.byId.values()){
   assert.equal(page.split('class="card small ').length-1,g.diagrams,g.id);
   diagramTotal+=g.diagrams;
 }
-// Lafont's normal form has no illustrated rules or completeness claim in this directory.
-assert.deepEqual(catalogueEntries.filter(s=>!grouped.has(s.id)).map(s=>s.id),['lafont']);
+// All editions, including the seven Lafont presentations, have a family.
+assert.deepEqual(catalogueEntries.filter(s=>!grouped.has(s.id)).map(s=>s.id),[]);
 assert.equal(diagramTotal,catalogueRowCount);
-for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit',real:'stabilizer real makreal',
+for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit orderedQ',real:'stabilizer real makreal orderedR',
   qutrit:'li qutrit',prime:'prime',cxr:'dyadic',cnot:'acr cnot dyadicx'})){
-  assert.deepEqual(ruleFamilies.byId.get(id).sets.map(s=>s.id),ids.split(' '));
+  assert.deepEqual(ruleFamilies.byId.get(id).sets.filter(s=>!s.role).map(s=>s.id),ids.split(' '));
 }
 location.hash='#rules/qutrit';route();
 assert(el.innerHTML.includes('any number of qutrits')&&el.innerHTML.includes('one and two qutrits'));

@@ -304,8 +304,9 @@ for(const [id,g] of circuitFamilies){
 }
 for(const k of familyNodes.keys())assert(covered.has(k),k);
 // Contextual entries remain in the catalogue, outside the family completeness tables.
-const outside=catalogueEntries.filter(s=>!coveredCatalogue.has(s.id)).map(s=>s.id).sort();
-assert.deepEqual(outside,['cvclassical','eqcdcontrol','measuredterms','quantumcase','rigdiscrete']);
+const outside=catalogueEntries.filter(s=>!s.role&&!coveredCatalogue.has(s.id)).map(s=>s.id).sort();
+assert.deepEqual(outside,['channeluniversal','controlbases','cvclassical','eqcdcontrol','fengancilla','iwamaDAC',
+  'lafontAffine','lafontBoolean','lafontCopy','lafontInj','lafontLinear','lafontSurj','measuredterms','mixedtransfer','qceulerlimit','qcwidth','quantumcase','rigdiscrete','signaturewidth']);
 console.log(coveredCatalogue.size,'presentations linked from family results');
 for(const id of ['qubit','qutrit','real','ct','cnot','cqc','exactqc','cvgaussian','cvpassiveminimal','ancillak','channelk'])
   assert(circuitFamilies.get(id).items.length>1,id);

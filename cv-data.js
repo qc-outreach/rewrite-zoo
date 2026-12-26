@@ -47,9 +47,10 @@ Object.assign(PAPERS, {
   cvheurtel: {
     title: 'Pour une description complète, formelle et calculatoire des circuits d’optique linéaire quantique',
     authors: 'Nicolas Heurtel', short: 'Heurtel', year: 2025, url: 'https://inspirehep.net/files/32212120a130c9a8b7aab821e5da4933',
+    pdf: 'https://inspirehep.net/files/32212120a130c9a8b7aab821e5da4933',
     venue: 'PhD thesis · Université Paris-Saclay', topic: 'Continuous variables',
     note: 'Chapter III compares the three optical calculi, including compact forms for polarisation optics. Chapter IV.1 explains how optical completeness helps prove qubit circuit completeness.',
-    scope: 'Theorems III.8–9, III.56 and III.82 revisit LOₚₚ, LOᵥ and LO𝒻ᵢ respectively. Theorem III.65 gives compact forms using coloured macros without an additional auxiliary mode. The thesis diagrams are in Chapter III, including the 19 LOᵥ laws of Figure III.5 on p. 136. This page summarises the results only.'
+    scope: 'Theorems III.8–9, III.56 and III.82 revisit LOₚₚ, LOᵥ and LO𝒻ᵢ respectively. Theorem III.65 gives compact forms using coloured macros without an additional auxiliary mode. The thesis diagrams are in Chapter III, including the 19 LOᵥ laws of Figure III.5 on p. 136.'
   },
   cvpath: {
     title: 'Quantum Linear Optics via String Diagrams',

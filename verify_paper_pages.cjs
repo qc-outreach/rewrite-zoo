@@ -34,8 +34,11 @@ for(const base of ['','preview/']){
   const index=links(visible(navigate('#map/papers')+$('.paper-list').innerHTML));
   assert($('.paper-list').innerHTML.includes('Bian, Li et al.'),'EquaCert credit in the paper list');
   assert(index.has('#map'),'Width matrix unavailable from Completeness');
-  for(const key of new Set(['cvheurtel',...entries.map(s=>s.paper)])){
+  for(const key of new Set(['cvheurtel',...entries.filter(s=>!s.role).map(s=>s.paper)])){
     assert(index.has('#papers/'+key),'Missing paper '+key);
+  }
+  for(const s of entries.filter(s=>s.role==='Selected rewrites')){
+    assert(!index.has('#papers/'+s.paper),'Selection labelled as completeness '+s.paper);
   }
   navigate('#map/papers?q=Makary&topic='+encodeURIComponent(PAPERS.makary.topic));
   const filtered=links($('.paper-list').innerHTML);
@@ -206,7 +209,7 @@ for(const base of ['','preview/']){
         }
         if(s.kind==='edition'){
           const page=row[6]||s.page;
-          return [esc(pageURL(key,page)),'p. '+page+' ↗'];
+          return [esc(pageURL(s.rulePaper||key,page)),'p. '+page+' ↗'];
         }
         const paper=sourceForLaw(s,row);
         const label=(paper===key?'':PAPERS[paper].short+' · ')+row[4];

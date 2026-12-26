@@ -125,7 +125,7 @@ assert(!directory.includes('rules-example')&&!directory.includes('href="#rule/')
 assert($('#rf-index-list').innerHTML.includes('class="rf-art"'));
 assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
 $('#rf-topic').value='clifford';$('#rf-topic').onchange();
-assert.equal($('#rf-count').textContent,'4');
+assert.equal($('#rf-count').textContent,'7');
 $('#rf-query').value='Makary';$('#rf-query').oninput();
 assert.equal($('#rf-count').textContent,'2');
 assert.equal(location.hash,'#rules/families?topic=clifford&search=Makary');
@@ -241,7 +241,7 @@ const data=createGuideData(), seen=new Set(), presentations=new Set(), diagrams=
 for(const topic of new Set(Object.values(data).map(d=>d.topic))){
   for(let page=1;page<50;page++){
     const markup=navigate('#explore?topic='+topic+'&page='+page);
-    for(const [,key] of markup.matchAll(/href="#explore\\/([a-z0-9]+)\\?/g))seen.add(key);
+    for(const [,key] of markup.matchAll(/href="#explore\\/([a-zA-Z0-9-]+)\\?/g))seen.add(key);
     if(!markup.includes('More results'))break;
   }
 }

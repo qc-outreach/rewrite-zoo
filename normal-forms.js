@@ -36,9 +36,9 @@ const normalForms=(()=>{
   const fold=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const cite=({key,where,page})=>{
     const p=PAPERS[key];
-    const short=p.short.replace(/, .+ and .+$/,' et al.').replace(' and ',' & ');
+    const short=key==='minimal'?p.short:p.short.replace(/, .+ and .+$/,' et al.').replace(' and ',' & ');
     const url=pageURL(key,page);
-    const label=esc(short+' ('+p.year+')');
+    const label=esc(short+' ('+citationYear(p)+')');
     return `<a class="nf-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(p.title)}"><span>${label} <span aria-hidden="true">↗</span></span><small>${esc(where)}</small></a>`;
   };
   const references=f=>f.refs.concat(f.related||[]);
@@ -73,7 +73,7 @@ const normalForms=(()=>{
     if(!index.has(f)){
       const source=r=>{
         const p=PAPERS[r.key];
-        return [p.title,p.authors,p.year,p.id,r.where,r.note||''];
+        return [p.title,p.authors,citationYear(p),p.id,r.where,r.note||''];
       };
       const main=fold([f.family,f.scope,topics[f.topic],f.name,f.legend,f.purpose,
         ...purposes.get(f).map(k=>labels[k]),f.guarantee,f.word,...f.refs.flatMap(source)].join(' '));

@@ -20,23 +20,16 @@ const paperPages=(()=>{
     </div>`;
   }
   const link=key=>'#papers/'+key;
-  const optical=['cvpassiveminimal','cvvacuum','cvfinitephoton'];
-  const researchKeys=()=>Object.keys(PAPERS).filter(key=>key==='cvheurtel'||entries(key).length||additional(key).length||matrixLibrary.forPaper(key).length)
+  // Rule examples used for optimisation do not create completeness results.
+  const resultsFor=key=>[...entries(key).filter(s=>!s.role),...matrixLibrary.forPaper(key)];
+  const researchKeys=()=>Object.keys(PAPERS).filter(key=>resultsFor(key).length)
     .sort((a,b)=>PAPERS[b].year-PAPERS[a].year||PAPERS[a].short.localeCompare(PAPERS[b].short));
-  // The fragment record and ordered-wire results have no separate gallery tables.
-  const additional=key=>key==='makary'?[
-    {id:'orderedQ',name:'Ordered complex Clifford'},{id:'orderedR',name:'Ordered real Clifford'}
-  ]:key==='equa'?[{id:'integral',name:'Integral'}]:
-    key==='fengrefined'?[{id:'fengrefined',name:'Mixed-polarity Toffoli · refined rules'}]:[];
-  // Include results without gallery tables and the separately indexed optical claims.
-  const resultsFor=key=>key==='cvheurtel'?optical.map(id=>({id:'cvheurtel-'+id})):
-    [...entries(key),...additional(key),...matrixLibrary.forPaper(key)];
   const hasEvidence=key=>resultsFor(key).some(proofStatus.hasEvidence);
   function hasCorrections(key){
     // Website corrections and general source notes are distinct from paper corrections.
     const corrected=id=>sourceNotes[id]?.summary==='Correction notes';
     return (key==='cvheurtel'&&corrected(key))||
-      [...entries(key),...additional(key)].some(s=>corrected(s.id))||
+      entries(key).some(s=>corrected(s.id))||
       matrixLibrary.forPaper(key).some(s=>s.note?.[0]==='Correction notes');
   }
 
@@ -46,11 +39,11 @@ const paperPages=(()=>{
     items??=researchKeys().map(key=>{
       const p=PAPERS[key],list=resultsFor(key),n=list.length;
       const related=n===1&&list[0].topic&&list[0].topic.status!=='complete';
-      const keywords=[p.title,p.authors,p.year,p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
+      const keywords=[p.title,p.authors,citationYear(p),p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
         ...list.flatMap(s=>[s.name,s.family,s.gates,s.group,s.where,s.range,s.topic?.theorem,s.topic?.model,
           ...(resultNotes[s.id]||editionNotes[s.id]||[discreteResults[s.id]])])];
       const row=`<a class="paper-item" href="${link(key)}">
-        <span class="paper-year">${p.year}</span>
+        <span class="paper-year">${citationYear(p)}</span>
         <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}${proofStatus.summary(list)}</span></span>
         <span class="paper-total">${related?esc(theoryStatus[list[0].topic.status]):n+' '+(n===1?'result':'results')} <span aria-hidden="true">→</span></span>
       </a>`;
@@ -94,7 +87,7 @@ const paperPages=(()=>{
   // row destinations. Only DOM identifiers are local to each section.
   function section(s,multiple){
     const {id,paper,topic:t}=s,prefix=id+'-';
-    let where,claim,definitions,table,type='Completeness';
+    let where,claim,definitions,table,type=s.role||'Completeness';
     if(t){
       [claim,...definitions]=resultNotes[id]||[t.result,t.model,t.semantics,t.limits];
       where=refLink(paper,t.page,t.theorem+' ↗');
@@ -129,30 +122,15 @@ const paperPages=(()=>{
   // Some papers also have results indexed by the family graph.
   function sourceScopes(key){
     if(key==='fengrefined'){
-      return `<div class="paper-scopes" id="result-fengrefined" tabindex="-1">
-        <h2>Mixed-polarity Toffoli · refined rules</h2>
-        <p>Completeness · ${refLink(key,5,'Theorem 1 ↗')}${proofStatus.mark(key)}</p>
-        <p>${refLink(key,3,'Rule 5 of the refined system ↗')} is Rule 8 of the <a href="#papers/feng">original presentation</a>.</p>
-      </div>`;
+      return '<p>Rule 5 in the refined system is Rule 8 in the <a href="#papers/feng">original presentation</a>.</p>';
     }
     if(key==='feng'){
       return '<p>For a simpler Rule 5, see <a href="#papers/fengrefined">Feng, Xiong and Li · Theorem 1</a>.</p>';
     }
-    if(key==='makary'){
-      return `<div class="paper-scopes"><h2>Ordered wires</h2>
-        <p>Adjacent gates, exact scalars and no free swaps or ancillas. ${refLink(key,4,'Figure 1 ↗')} · Proposition 3.2 and ${refLink(key,10,'Theorem 5.3 ↗')}</p>
-        <dl>${additional(key).map(({id})=>`<div id="result-${id}" tabindex="-1"><dt>${id==='orderedQ'?'Complex Clifford · 8 rules (C1–C5, C10, C11, C14)':'Real Clifford · 10 rules (R1–R5, R10, R11, R12, R*, R16)'}</dt><dd>${proofStatus.mark(id)}</dd></div>`).join('')}</dl></div>`;
-    }
-    if(key==='cvheurtel'){
-      return '<div class="paper-scopes">'+optical.map(id=>{
-        const [title,claim,ref]=scopedFamilySource[id];
-        return `<h2>${esc(title)}</h2>${proofStatus.mark('cvheurtel-'+id)}<p>${esc(ref)} · ${esc(claim)}</p>`;
-      }).join('')+'</div>';
-    }
     if(key==='equa'){
       return `<div class="paper-scopes"><h2>Circuit completeness by fragment</h2>
         <p>${refLink(key,12,'Figure 6 ↗')} · Width counts circuit wires. <a href="#map/matrix">Browse matrix presentations by dimension.</a></p>
-        <dl>${Object.entries(FRAGMENTS).map(([id,f])=>`<div${id==='integral'?' id="result-integral" tabindex="-1"':''}><dt><a href="#fragment/${id}">${esc(f.name)}</a></dt><dd>${esc(f.circuit)}${id==='integral'?proofStatus.mark(id)+sourceDisclosure('integral'):''}</dd></div>`).join('')}</dl></div>`;
+        <dl>${Object.entries(FRAGMENTS).map(([id,f])=>`<div><dt><a href="#fragment/${id}">${esc(f.name)}</a></dt><dd>${esc(f.circuit)}</dd></div>`).join('')}</dl></div>`;
     }
     return '';
   }
@@ -172,15 +150,15 @@ const paperPages=(()=>{
 
   function render(key,target){
     const p=PAPERS[key],list=entries(key),matrices=matrixLibrary.forPaper(key);
-    const all=[...list,...additional(key),...matrices],many=all.length>1;
+    const all=[...list,...matrices],many=all.length>1;
     const active=all.find(s=>s.id===target);
-    const citation=esc(p.authors)+(p.venue?.includes(String(p.year))?'':' ('+p.year+')')+(p.venue?' · '+esc(p.venue):'');
+    const citation=esc(p.authors)+(p.venue?.includes(citationYear(p))?'':' ('+citationYear(p)+')')+(p.venue?' · '+esc(p.venue):'');
     const source=ext(articleURL(p),p.id?'arXiv '+esc(p.id)+' ↗':'Source ↗');
     const jumps=many?`<div class="paper-jumps" role="navigation" aria-label="Results in this paper">
       <strong>${all.length} results</strong>
       ${all.map(s=>`<a href="${link(key)}/${s.id}">${esc(s.name)}</a>`).join('')}
     </div>`:'';
-    const back=all.length||key==='cvheurtel'?'<a href="#map/papers">← Completeness</a>':'';
+    const back=resultsFor(key).length?'<a href="#map/papers">← Completeness</a>':'';
     const proof=formal[key]?`<details class="record-more"><summary>Formal verification</summary>${formalDetails(key)}</details>`:'';
     el.innerHTML=`<article class="sub research theory-detail result-page publication paper-page" id="papers/${key}">
       <div class="crumb">${back}${matrixPages.back(key)}<a href="#papers">${back?'All papers':'← All papers'}</a></div>
@@ -190,7 +168,7 @@ const paperPages=(()=>{
       ${list.length>1||(!list.length&&!matrices.length)?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       ${proof}${proofStep(key)}
       ${list.map(s=>section(s,many)).join('')}
-      ${sourceScopes(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
+      ${sourceScopes(key)}${companionLinks(key)}${key==='cvheurtel'?sourceDisclosure(key):''}
       ${matrices.map(s=>matrixPages.section(s,many)).join('')}
       ${list.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       <div class="refs record-actions">

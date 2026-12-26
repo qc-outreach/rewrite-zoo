@@ -25,6 +25,9 @@ function createGuideData(){
   for(const g of circuitFamilies.values()){
     for(const id of g.items)if(familyEdition(id))ids.add(id);
   }
+  for(const s of catalogueEntries){
+    if(s.kind==='edition'&&!['dyadic','dyadicx','affcore','afflinear'].includes(s.id))ids.add(s.id);
+  }
   for(const id of ids){
     const node=familyNodes.get(id),family=circuitFamilies.get(familyKey(id));
     const theory=theoryById(id),ev=proofRecord(id);
@@ -35,22 +38,24 @@ function createGuideData(){
     const paperKey=presentation?.paper||theory?.paper||node?.paper||(PAPERS[id]?id:'equa');
     const paper=PAPERS[paperKey];
     const title=presentationTitles[id]||titles[id]||node?.name||presentation.name;
-    const topic=theory?.branch||(id==='cvheurtel'?'cv':clifford.has(id)?'cliff':phase.has(id)?'perm':'other');
+    const section={'Clifford':'cliff','Boolean maps':'perm',Reversible:'perm','CNOT-dihedral':'perm',
+      'Continuous angles':'angles','Controlled circuits':'control','Continuous variables':'cv'}[presentation?.family];
+    const topic=theory?.branch||section||(id==='cvheurtel'?'cv':clifford.has(id)?'cliff':phase.has(id)?'perm':'other');
     // Both editions describe three wires. Their map records also discuss
     // smaller widths from a different reference.
     const threeWire=id==='tofhad'||id==='bscs';
     const key=presentation?.id;
     const shared=claimSources[key]&&(discreteResults[key]||editionNotes[key]?.[1]||resultNotes[key]?.[0]);
-    const short=shared||opening[id]||ev?.theorem||resultNotes[id]?.[0]||theory?.result||(threeWire&&familyEntry(family,id).claim)||node?.circuit||node?.result||
+    const short=shared||opening[id]||(presentation?.reference&&presentation.note)||ev?.theorem||resultNotes[id]?.[0]||theory?.result||(threeWire&&familyEntry(family,id).claim)||node?.circuit||node?.result||
       familyScope[id]?.[1]||edition?.note||paper.note;
     const note=[theory?.limits,threeWire&&node?.note,presentation?.note,node?.note,paper.scope]
       .find(x=>x&&x!==short)||'';
     const tokens=[title,node?.name,node?.label,node?.gates,presentation?.name,presentation?.gates,
-      presentation?.dim,theory?.model,paper.authors,paper.short,paper.title,family?.name,aliases[id]]
+      presentation?.dim,theory?.model,citationYear(paper),paper.authors,paper.short,paper.title,family?.name,aliases[id]]
       .filter(Boolean).join(' ');
     entries[id]={
-      id,title,tokens,topic,short,note,scope:ev?.scope||theory?.semantics||'',
-      src:[paper.short+' · '+paper.year,paper.title,'#papers/'+paperKey],
+      id,title,tokens,topic,short,note,aliases:aliases[id]||'',scope:ev?.scope||theory?.semantics||'',
+      src:[paper.short+' · '+citationYear(paper),paper.title,'#papers/'+paperKey],
       href:node?.href||presentation.href,status:node?.status||presentation?.scope||'',
       gates:theory?'':presentation?.gates||'',rules:presentation?.rows.length||0,
       ec:!!ev,presentation

@@ -16,7 +16,7 @@ function paperCard(key){
   const sets=SETS.filter(s=>s.paper===key);
   const links=matrixPages.links(key)+(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
   const source=ext(articleURL(p),p.id?'arXiv ↗':'Source ↗');
-  const citation=esc(p.authors)+' ('+p.year+')';
+  const citation=esc(p.authors)+' ('+citationYear(p)+')';
   const card=`<section class="record">
     <h2><a href="#papers/${key}">${esc(p.title)}</a></h2>
     <p class="authors">${citation} ${source}${corrections[key]?' '+refLink('equa',corrections[key],'Correction ↗'):''}</p>
@@ -30,7 +30,7 @@ function questionType(item){
 }
 function problemSource([key,page,where,url]){
   const p=PAPERS[key];
-  return ext(url||pageURL(key,page),esc(p.short+' ('+p.year+') · '+where+' ↗'));
+  return ext(url||pageURL(key,page),esc(p.short+' ('+citationYear(p)+') · '+where+' ↗'));
 }
 function problemGroup(items,query){
   const first=items[0];
@@ -67,7 +67,7 @@ function problemKeywords(item){
   if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
   for(const [key,,where] of item.sources){
     const p=PAPERS[key];
-    words.push(p.authors,p.title,p.short,p.year,p.id,where);
+    words.push(p.authors,p.title,p.short,citationYear(p),p.id,where);
   }
   return words;
 }
@@ -139,7 +139,7 @@ function libraryPage(page,id) {
       if(evidence==='Corrections'&&!paperPages.hasCorrections(x))return false;
       if(evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
       if(!words[0])return true;
-      const hay=papers?[...Object.values(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
+      const hay=papers?[...Object.values(PAPERS[x]),citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });

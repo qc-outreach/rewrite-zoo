@@ -37,7 +37,7 @@ const values={
  result:['Complete at all widths','Minimal at all widths','Minimal at some widths','Minimum size attained','Open minimality','Minimality unlisted','Formal evidence']
 };
 const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,
- s=>s.paper==='dyadic'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
+ s=>s.paper==='dyadic'||s.paper==='makary'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
  s=>catalogueMinimal(s)==='Not listed',proofStatus.hasEvidence];
 const match=(s,k,v)=>k==='result'?resultTests[values.result.indexOf(v)](s):s[k]===v;
 const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
@@ -45,7 +45,7 @@ const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener nor
 const pdf=(s)=>s.id==='prime'?'https://github.com/SarahMMMLi/QuditClifford/blob/main/Figures/Figure1.png':'https://arxiv.org/pdf/'+PAPERS[s.paper].id+'#page='+s.page;
 const paperUrl=articleURL;
 const ruleHref=(s,row)=>'#rule/'+s.id+'/'+encodeURIComponent(row[0]);
-const source=s=>PAPERS[s.paper].short+' · '+PAPERS[s.paper].year;
+const source=s=>PAPERS[s.paper].short+' · '+citationYear(PAPERS[s.paper]);
 const getSet=id=>SETS.find(s=>s.id===id);
 const getRule=(s,label)=>RULES[s.id].find(r=>r[0]===label);
 function status(s,k){
@@ -64,6 +64,7 @@ function reset(){
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
     <div><a class="rf-back" href="#rules/families">← Circuit families</a><h1>${rulesTitle}</h1></div>
+    <a class="rf-back" href="#map/matrix">Matrix presentations →</a>
   </div></div>`;
 }
 function toggleRules(e){
@@ -138,7 +139,7 @@ const ruleSearchIndex=new Map();
 function searchEntry(s){
   if(ruleSearchIndex.has(s))return ruleSearchIndex.get(s);
   const p=PAPERS[s.paper],t=s.topic;
-  const common=norm([s.name,s.family,s.dim,s.gates,s.coverage,s.id,p.authors,p.title,p.id,p.year,p.short,
+  const common=norm([s.name,s.family,s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,citationYear(p),p.short,
     t?.theorem,t?.semantics,...(resultNotes[s.id]||[]),s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
   const rows=s.rows.map(r=>{
     const i=+r[0]-1;
@@ -246,7 +247,18 @@ function results(){
   $('[data-reset]').disabled=!active;
   $('kbd').hidden=!!query;
   if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
-  $('#theorySuggestion').innerHTML=theorySuggestion(query);
+  // Matrix relations are already typeset in their own tables. A search
+  // for their source should lead to the table even without a gate diagram.
+  const records=term&&isRules?Object.keys(PAPERS).filter(key=>{
+    if(catalogueSources.has(key)&&key!=='iwama')return false;
+    const p=PAPERS[key];
+    return matches(norm([p.authors,p.title,p.short,p.id,citationYear(p),matrixPages.keywords(key)].join(' ')),'');
+  }):[];
+  const more=records.length&&records.length<=3?records.map(key=>{
+    const p=PAPERS[key],label=matrixLibrary.forPaper(key).length?'Matrix relations':'Paper';
+    return '<a class="theory-hit" href="#papers/'+key+'">'+label+' · '+esc(p.short+' ('+citationYear(p)+')')+' →</a>';
+  }).join(''):'';
+  $('#theorySuggestion').innerHTML=more+theorySuggestion(query);
   stopGallery?.();
   const root=$('#results');
   if(isRules&&n)return drawGallery(root,hits);
@@ -318,7 +330,7 @@ function showRule(s,r){
     previousFocus=document.activeElement;
     backHash=lastPage||'#set/'+s.id;
   }
-  modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+esc(byPresentation.get(s.id).name)+' · '+PAPERS[s.paper].year+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
+  modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+esc(byPresentation.get(s.id).name)+' · '+citationYear(PAPERS[s.paper])+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
     '<h2 id="modalName">'+esc(r[1])+'</h2><p class="muted">Rule '+esc(r[0])+' · '+(r[2]===0?'Scalar':r[2]+' wire'+(r[2]>1?'s':''))+'</p>'+
     '<div class="detaildraw" tabindex="0">'+svg+'</div><p>'+s.notation+'</p>'+
     (s.id==='qutrit'&&r[0]==='E'||s.id==='qubit'&&r[0]==='CZ'?sourceDisclosure(s.id):'')+
@@ -332,7 +344,7 @@ function showRule(s,r){
   drawing.style.minWidth=(drawing.width.baseVal.value*.78)+'px';
   $('#download').onclick=()=>{
     const {url:sourceURL,figure}=discreteSource(s,r);
-    const credit=(s.id==='qutrit'&&r[0]==='E'?'Euler scalar ω₁₂ follows EquaCert, Table 2. '+pageURL('equa',25)+' · ':'')+'Redrawn from '+PAPERS[s.paper].authors+', '+PAPERS[s.paper].year+', Fig. '+figure+', '+sourceURL+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
+    const credit=(s.id==='qutrit'&&r[0]==='E'?'Euler scalar ω₁₂ follows EquaCert, Table 2. '+pageURL('equa',25)+' · ':'')+'Redrawn from '+PAPERS[s.paper].authors+', '+citationYear(PAPERS[s.paper])+', Fig. '+figure+', '+sourceURL+(s.paper==='blake'?' · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/':'');
     const blob=new Blob([svg.replace('</title>','</title><desc>'+esc(credit)+'</desc>')],{type:'image/svg+xml;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=document.createElement('a');
     a.href=url;a.download=s.id+'-'+r[0]+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);

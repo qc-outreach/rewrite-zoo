@@ -101,7 +101,7 @@ const familyForest=(()=>{
   function sources(refs){
     return '<div class="gt-sources"><h3>References</h3>'+refs.map(id=>{
       const p=PAPERS[id];
-      return '<a href="'+esc(articleURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.short+' ('+p.year+'). '+p.title)+' ↗</a>';
+      return '<a href="'+esc(articleURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.short+' ('+citationYear(p)+'). '+p.title)+' ↗</a>';
     }).join('')+'</div>';
   }
 

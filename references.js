@@ -230,3 +230,37 @@ Object.assign(PAPERS, {
     scope: 'The experiments impose width and depth bounds. Results within those bounds leave unrestricted completeness and independence as separate proof obligations.'
   }
 });
+
+PAPERS.iwamaDAC={
+  title:'Transformation Rules for Designing CNOT-based Quantum Circuits',
+  authors:'Kazuo Iwama, Yahiko Kambayashi and Shigeru Yamashita',short:'Iwama, Kambayashi and Yamashita',
+  venue:'DAC 2002 · pp. 419–424',year:2002,topic:'Reversible circuits',
+  url:'https://doi.org/10.1145/513918.514026',
+  pdf:'https://www.cecs.uci.edu/~papers/compendium94-03/papers/2002/dac02/pdffiles/28_4.pdf',
+  note:'Section 3 gives six local transformations for Boolean oracles with clean auxiliary bits.',
+  scope:'Theorem 2 connects any two proper circuits computing the same Boolean function. The proof may introduce fresh auxiliary bits.'
+};
+PAPERS.lafont.pdf='https://www.i2m.univ-amu.fr/perso/yves.lafont/pub/circuits.pdf';
+PAPERS.ding.pdf='https://yuantianding.github.io/uploads/CAV2026.pdf';
+
+// Resolve after every bibliography module has loaded. Keep numeric publication
+// years intact for ordering and metadata. Break ties deterministically by title.
+const citationYear=(()=>{
+  let labels;
+  return p=>{
+    if(!labels){
+      labels=new Map();
+      const groups=new Map();
+      for(const paper of Object.values(PAPERS)){
+        const key=paper.short+' '+paper.year;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(paper);
+      }
+      for(const group of groups.values()){
+        group.sort((a,b)=>a.title.localeCompare(b.title,'en'));
+        group.forEach((v,i)=>labels.set(v,String(v.year)+(group.length>1?String.fromCharCode(97+i):'')));
+      }
+    }
+    return labels.get(p)||String(p.year);
+  };
+})();

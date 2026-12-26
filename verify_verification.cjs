@@ -246,14 +246,14 @@ function checkCatalogue({proofStatus:pv,catalogueEntries,theories}){
     const id=aliases[entry.id]||entry.id;
     assert.equal(pv.edition(entry.id),id);
     const mark=pv.forEntry(entry.id,true);
-    if(entry.id==='lafont'||(entry.topic&&entry.topic.status!=='complete')){
+    if(entry.role||(entry.topic&&entry.topic.status!=='complete')){
       assert.equal(mark,'',id);
       continue;
     }
     checkMark(mark,id,'complete',0,pv.state(id));
     if(pv.state(id)!=='none')ids.add(id);
   }
-  const inFamilyOnly=['integral','orderedQ','orderedR'];
+  const inFamilyOnly=[];
   const expected=Object.values(known).flatMap(s=>s.split(' ')).filter(id=>!inFamilyOnly.includes(id));
   assert.deepEqual([...ids].sort(),expected.sort());
   assert.match(pv.forEntry('controlledonewire'),/3\.33/);
@@ -275,7 +275,7 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   for(const s of catalogueEntries){
     const html=navigate(s.href);
     const id=aliases[s.id]||s.id;
-    if(s.id==='lafont'||(s.topic&&s.topic.status!=='complete'))assert.deepEqual(marks(html),[],s.id);
+    if(s.role||(s.topic&&s.topic.status!=='complete'))assert.deepEqual(marks(html),[],s.id);
     else checkMark(html,id,'complete',0,pv.state(id));
   }
   // Papers can contain unverified siblings and results outside the gallery.

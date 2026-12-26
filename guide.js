@@ -59,7 +59,7 @@ const zooGuide=(()=>{
       return fragment?containsWord(q):words.every(w=>w.length===1?containsWord(w):r.index.includes(w));
     }
     const found=searchRows.filter(matches);
-    const score=r=>8*(r.title===q)+4*r.title.startsWith(q)+2*r.title.includes(q)+Number(!!r.d.rules);
+    const score=r=>12*Number(!!q&&normalise(r.d.aliases).split(' ').includes(q))+8*(r.title===q)+4*r.title.startsWith(q)+2*r.title.includes(q)+Number(!!r.d.rules);
     found.sort((a,b)=>score(b)-score(a)||a.title.localeCompare(b.title));
     if(!found.length)return '<p>No matching entries. Try “Clifford” or “Toffoli”.</p>'+link('#explore/topics','Browse all topics');
     const start=state.offset<found.length?state.offset:0;

@@ -273,7 +273,7 @@ const resultNotes = {
   cvzwlifting: [
     'On finite-support inputs, two ZW∞ diagrams agree iff for each n their truncations projected to total input photon number < n are provably equal in ZXW for every sufficiently large d. The threshold may depend on n.',
     'Inputs are finite linear combinations of number states. Pₙ keeps total photon number below n. The threshold for d may depend on n, so one cutoff cannot certify the identity.',
-    'The three illustrations are examples. Section 3.2 gives partial ZW∞ axioms whose soundness is proved separately in Theorem 4.5.'
+    'The first three rows are examples. Rows 4–20 show the partial ZW∞ axioms of §3.2, proved sound in Theorem 4.5.'
   ]
 };
 
@@ -321,18 +321,18 @@ function presentationCitation(s){
 }
 function resultIntro(title,key,sourceLink,claim,definitions,id){
   const p=PAPERS[key];
-  return '<h1>'+esc(presentationTitles[id]||title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
+  return '<h1>'+esc(presentationTitles[id]||title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+citationYear(p)+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
     resultText(claim,definitions,id)+sourceDisclosure(id);
 }
 // Search and comparison views use plain text. Link only the credited
 // phrases in the full result, with the same targets on all three routes.
 const claimSources={
-  qubit:{'Peter Selinger (2015)':'#presentation/selinger','Makary (2026)':'#set/makqubit'},
-  real:{'Makary, Ross and Selinger (2021)':'#presentation/stabilizer','Makary (2026)':'#set/makreal'},
+  qubit:{'Peter Selinger (2015)':'#presentation/selinger','Makary (2026b)':'#set/makqubit'},
+  real:{'Makary, Ross and Selinger (2021)':'#presentation/stabilizer','Makary (2026b)':'#set/makreal'},
   qutrit:{'CZ rules of Li et al. (2025)':'#set/li'},
-  ct:{'Bian and Selinger’s two-qubit presentation (2023)':'#presentation/bst'},
-  cs:{'Bian and Selinger’s three-qubit presentation (2023)':'#presentation/bscs'},
-  cnot:{'Amy, Chen and Ross (2018)':'#presentation/acr','Makary (2026)':'#presentation/dyadicx'},
+  ct:{'Bian and Selinger’s two-qubit presentation (2023a)':'#presentation/bst'},
+  cs:{'Bian and Selinger’s three-qubit presentation (2023b)':'#presentation/bscs'},
+  cnot:{'Amy, Chen and Ross (2018)':'#presentation/acr','Makary (2026a)':'#presentation/dyadicx'},
   li:{'Selinger’s qubit normal form':'#presentation/selinger'},
   prime:{'Li et al. (2025)':'#set/li'},
   makqubit:{'Blake’s eight rules':'#set/qubit'},
@@ -415,14 +415,14 @@ const editionNotes = {
   comfort:['Theorem 5.10','The circuit category with H, CNOT, scalar √2, |1⟩ and ⟨1| is isomorphic as a dagger symmetric monoidal category to the angle-free ZX-calculus for real stabilizers.']
 };
 const discreteResults={
-  qubit:'Peter Selinger (2015) proved completeness with adjacent CZ gates. With structural swaps, Blake’s eight independent rules derive every exact Clifford equality at any width. Makary (2026) proves that seven is the minimum under this convention.',
+  qubit:'Peter Selinger (2015) proved completeness with adjacent CZ gates. With structural swaps, Blake’s eight independent rules derive every exact Clifford equality at any width. Makary (2026b) proves that seven is the minimum under this convention.',
   prime:'Building on the qutrit result of Li et al. (2025), Bian, Li, Ross et al. give sixteen rules for exact Clifford equality at every width in each odd prime dimension. No rule acts on more than three wires.',
-  ct:'Starting from Bian and Selinger’s two-qubit presentation (2023), Blake gives eleven rules with CX and structural swaps. They are complete on one or two qubits. Blake proves independence on one qubit and leaves it open for the full two-qubit list.',
+  ct:'Starting from Bian and Selinger’s two-qubit presentation (2023a), Blake gives eleven rules with CX and structural swaps. They are complete on one or two qubits. Blake proves independence on one qubit and leaves it open for the full two-qubit list.',
   qutrit:'Blake adapts the CZ rules of Li et al. (2025) to SUM, structural swaps and a scalar of order twelve. The ten rules, with the corrected Euler phase, are complete at every width. Independence holds through two qutrits.',
-  real:'Building on Makary, Ross and Selinger (2021), Blake gives ten independent rules for exact real Clifford equality at every width with structural swaps. Makary (2026) proves that seven is the minimum under this convention.',
+  real:'Building on Makary, Ross and Selinger (2021), Blake gives ten independent rules for exact real Clifford equality at every width with structural swaps. Makary (2026b) proves that seven is the minimum under this convention.',
   rev:'Seven rules derive every equality between X, CX and CCX circuits on one to four wires without ancillas. On four wires the generated permutations are exactly the even ones. The paper leaves independence of the seven rules open, as well as completeness beyond four wires.',
-  cs:'Blake adapts Bian and Selinger’s three-qubit presentation (2023) to H and an explicit scalar ω₈. The fourteen rules are complete through three qubits. Independence holds through two qubits.',
-  cnot:'Building on Amy, Chen and Ross (2018), Blake gives eleven independent rules for exact CNOT-dihedral equality at every width. Makary (2026) proves that eleven is the minimum for this gate set at k = 3.',
+  cs:'Blake adapts Bian and Selinger’s three-qubit presentation (2023b) to H and an explicit scalar ω₈. The fourteen rules are complete through three qubits. Independence holds through two qubits.',
+  cnot:'Building on Amy, Chen and Ross (2018), Blake gives eleven independent rules for exact CNOT-dihedral equality at every width. Makary (2026a) proves that eleven is the minimum for this gate set at k = 3.',
   li:'Li et al. extend Selinger’s qubit normal form to qutrits. Their eighteen rules derive every exact Clifford equality at every width. The derived swap carries a minus sign.',
   makqubit:'With structural swaps, Blake’s eight rules are independent. Makary gives a different complete presentation with CZ and proves that seven rules are necessary and sufficient for exact equality at all widths.',
   makreal:'With structural swaps, Blake’s ten rules are independent. Makary gives a different complete presentation with CZ and proves that seven rules are necessary and sufficient for exact real Clifford equality at all widths.'
