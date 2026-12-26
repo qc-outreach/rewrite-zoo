@@ -13,13 +13,13 @@ const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
 assert(menu.includes('<h2 id="zg-heading">More</h2>'));
 assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
 assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
-  ['#compare','Notes from the Zookeepers'],
   ['#contribute','Contribute a result or correction']
 ]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
 }
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
+  assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
   const header=shell.split('<header')[1].split('</header>')[0];
   assert(!header.includes('href="#theories"'));
   const repositories=header.split('class="repo-links"')[1].split('</div>')[0];
@@ -57,6 +57,7 @@ function loadSite(source,base='',hash=''){
     if(key==='.detaildraw svg')return {width:{baseVal:{value:300}},style:{}};
     if(!elements.has(key))elements.set(key,{
       querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
+      createElement(){return {}},prepend(){},
       showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(){}
     });
     return elements.get(key);
@@ -88,32 +89,22 @@ assert(!$('#hero').hidden);
   }
   document.querySelectorAll=queryAll;
 }
-// The four saved comparison topics now share three notes.
-const notesPage=navigate('#compare');
-assert.equal(location.hash,'#compare');
-assert.equal(document.title,'Notes from the Zookeepers | Quantum Circuit Rewrite Zoo');
-assert.deepEqual([...notesPage.matchAll(/class="note-entry" href="#compare[/]([a-z]+)"/g)].map(m=>m[1]),['qubit','qutrit','cnot']);
-for(const [path,title,reference] of [
-  ['qubit','Eight rules','Blake · Theorem 37'],
-  ['real?wires=ordered','Eight rules','Makary · Theorem 5.3'],
-  ['qutrit?gate=swap','Why do three papers','Appendix A.2'],
-  ['cnot?k=6','Why are the two lists','Makary · Theorem 1.1']
+// Old links go to published results while the notes await review.
+assert.equal(typeof comparePage,'undefined');
+for(const [path,destination] of [
+  ['','#rules/all'],['/unknown','#rules/all'],['/qubit','#families/results/qubit'],
+  ['/real','#families/results/real'],['/makreal','#families/results/real'],
+  ['?wires=ordered','#presentation/orderedQ'],['/real?wires=ordered','#presentation/orderedR'],
+  ['/qutrit?gate=swap','#families/results/qutrit'],['/cnot?k=6','#families/results/cnot']
 ]){
-  const body=navigate('#compare/'+path);
-  assert.equal(location.hash,'#compare/'+path);
-  assert(document.title.startsWith(title)&&body.includes('href="#compare"'));
-  assert($('#cmp-detail').innerHTML.includes(reference));
+  const body=navigate('#compare'+path);
+  assert.equal(location.hash,destination,path);
+  assert(!body.includes('zoo-notes')&&!body.includes('href="#compare'),path);
+  assert(!document.title.includes('Zookeepers'),path);
 }
-assert($('#cmp-detail').innerHTML.includes('<strong>14</strong>'));
-navigate('#compare/makreal');
-assert.equal(location.hash,'#compare/real');
-assert($('#cmp-detail').innerHTML.includes('#set/makreal'));
-navigate('#compare/qutrit?gate=two');
-assert($('#cmp-detail').innerHTML.includes('SUM adds'));
-navigate('#compare/cnot');
-$('#cmp-k').oninput({target:{value:'10'}});
-assert.equal(location.hash,'#compare/cnot?k=10');
-assert($('#cmp-detail').innerHTML.includes('<strong>18</strong>'));
+for(const path of ['#rules/qubit','#rules/real','#families/qudits']){
+  assert(!navigate(path).includes('href="#compare'),path);
+}
 assert(navigate('#families/all').includes('fm-board'));
 assert($('#hero').hidden);
 const noCarousel=hash=>{
