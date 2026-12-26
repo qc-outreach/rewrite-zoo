@@ -190,7 +190,7 @@ function mapDrawing(view,layout=''){
   return `<div class="fm-port" tabindex="0" role="region" aria-label="Scroll through the circuit graph">
     <div class="fg-board fm-board" style="--fg-height:${view.height}">${graphConnectors(view)}${nodes}</div></div>`;
 }
-function renderFamilyMap(view,mode,tabs,focus){
+function renderFamilyMap(view,mode,focus){
   const list=mode==='list',nodes=Object.keys(view.positions);
   const links=Object.entries(graphRelation).map(([key,title])=>
     `<button class="fg-symbol fg-${key}" data-rel="${key}" aria-pressed="true" title="Show or hide ${title.toLowerCase()}s">${title}</button>`
@@ -199,7 +199,7 @@ function renderFamilyMap(view,mode,tabs,focus){
     `<button data-topic="${key}" aria-pressed="false" title="Highlight ${title}">${title}</button>`
   ).join('');
   el.innerHTML=`<article class="fg-page fm-page">
-    ${graphHeader(tabs,true)}
+    ${graphHeader('all')}
     <div class="fm-summary"><strong>${nodes.length} families</strong>
     <p>${list?'Follow a link to read the result.':view.intro}</p>
     <div class="fg-options"><a href="#families/all?view=full" ${list?'':'aria-current="true"'}>Map</a><a href="#families?view=list" ${list?'aria-current="true"':''}>List</a></div></div>
@@ -223,7 +223,7 @@ function renderFamilyMap(view,mode,tabs,focus){
     ${graphNotes(view)}
     <div class="refs"><a href="#families/fragments">Clifford+T fragments →</a><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a></div>
   </article>`;
-  bindGraphSearch('all',list?'list':'full');
+  bindGraphHeader('all',list?'list':'full');
   if(!list)return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }
 function bindMapTools(port,board,resetTrace){

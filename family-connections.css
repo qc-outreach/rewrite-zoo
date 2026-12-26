@@ -101,12 +101,8 @@
 @media(max-width:365px){.fc-toolbar a span{display:none}}
 
 
-/* Additional diagrams and filters are available when requested. */
-.fc-chapters{display:flex;align-items:baseline;gap:14px 28px;font-size:.95rem;margin:14px 0;flex-wrap:wrap}
-.fc-chapters summary,.fc-topics summary{color:var(--accent);cursor:pointer;font-weight:510}
-.fc-chapters details[open]{flex-basis:100%}
-.fc-chapters .fg-tabs{margin-top:5px;gap:6px 24px}
-.fc-topics summary{padding:5px 16px 9px;font-size:.88rem}
+/* Optional topic highlighting on the full graph. */
+.fc-topics summary{color:var(--accent);cursor:pointer;font-weight:510;padding:5px 16px 9px;font-size:.88rem}
 .fm-panel [data-topic]{--fm-hue:#245350;--fm-wash:#f5f8f6;--fm-ink:#193f40}
 .fm-panel .fm-node{box-shadow:none;background:#fff;border-color:#96aea6}
 .fm-panel .fm-node b{color:#245350;background:#e4ede8}

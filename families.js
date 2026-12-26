@@ -245,14 +245,26 @@ function bindDiagram(view,focus){
   }
   return false;
 }
-function graphHeader(tabs,compact=false){
+function graphHeader(id){
   const tree=typeof familyForest!=='undefined'
     ? '<a href="#families/forest">Family forest</a>'
     : '<a href="#families/tree">Family tree</a>';
-  const diagrams='<div class="fg-tabs" role="group" aria-label="Family diagrams">'+(compact?'':tree)+tabs+'</div>';
+  const {all,across,...topics}=allFamilyViews;
+  const tabs=Object.entries({all,across,...topics}).map(([key,view])=>
+    `<a href="${graphLink(key)}"${id===key?' aria-current="page"':''}>${esc(view.title)}</a>`
+  ).join('');
   return `<div class="fg-top"><h1>Circuit families</h1>
     <div class="fg-find"><div class="search">${icon('search')}<input type="search" id="fg-find" placeholder="Find a family or gate…" aria-label="Search all circuit families" aria-controls="fg-results" aria-expanded="false" autocomplete="off"></div><div id="fg-results" hidden></div></div></div>
-    ${compact?'<div class="fc-chapters">'+tree+'<details><summary>More diagrams</summary>'+diagrams+'</details></div>':diagrams}`;
+    <div class="fg-tabs" role="navigation" aria-label="Family diagrams">${tree}${tabs}</div>`;
+}
+function bindGraphHeader(id,mode=''){
+  bindGraphSearch(id,mode);
+  // Reveal the current diagram on a narrow screen without moving the graph.
+  const strip=$('.fg-tabs');
+  if(strip.scrollWidth>strip.clientWidth){
+    const active=strip.querySelector('[aria-current="page"]');
+    strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+  }
 }
 function familyPage(topic,focus){
   const dawnHome=typeof layoutChoice!=='undefined'&&layoutChoice==='dawn'&&!topic&&!hashParams().has('view');
@@ -266,12 +278,11 @@ function familyPage(topic,focus){
   const main=id==='fragments',choice=hashParams().get('view');
   const mode=choice==='list'||(main&&choice==='groups')?choice:'';
   const display=[['','Completeness'],...(main?[['groups','Matrix groups']]:[]),['list','List']];
-  const tabs=Object.entries(allFamilyViews).map(([k,v])=>`<a href="${graphLink(k)}" ${id===k?'aria-current="page"':''}>${esc(v.title)}</a>`).join('');
-  if(id==='all')return renderFamilyMap(view,mode,tabs,focus);
+  if(id==='all')return renderFamilyMap(view,mode,focus);
   const key=Object.entries(graphRelation).filter(([t])=>view.edges.some(e=>e.type===t)).map(([t,name])=>'<span class="fg-symbol fg-'+t+'">'+name+'</span>').join('');
   const sources=main?'<span>'+esc(PAPERS.equa.short)+' (2026) '+graphSource()+'</span>':'<span>'+Object.keys(view.positions).length+' nodes · '+view.edges.length+' connections</span>';
   el.innerHTML=`<article class="fg-page">
-    ${graphHeader(tabs)}
+    ${graphHeader(id)}
     <div class="fg-description"><h2>${esc(view.headline)}</h2><p>${esc(view.intro)}</p></div>
     <div class="fg-frame">
       <div class="fg-toolbar"><div class="fg-legend">${key}${main?'<span>k = phase level</span>':''}</div>
@@ -285,7 +296,7 @@ function familyPage(topic,focus){
     ${main?graphDefinitions():''}
     <div class="refs"><a href="#map">Completeness by width →</a><a href="#theories">Theory index →</a>${id==='qudits'?'<a href="#compare/qutrit">Compare qutrit conventions →</a>':''}</div>
     </article>`;
-  bindGraphSearch(id);
+  bindGraphHeader(id);
   if(mode!=='list')return bindDiagram(view,Object.hasOwn(view.positions,focus)?focus:null);
 }
 // Keep the chapter and the node in the return link, including after following
