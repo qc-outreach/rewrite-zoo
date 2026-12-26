@@ -430,6 +430,7 @@ function showRule(s,r){
   modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+esc(byPresentation.get(s.id).name)+' · '+citationYear(PAPERS[s.paper])+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
     '<h2 id="modalName">'+esc(r[1])+'</h2><p class="muted">Rule '+esc(r[0])+' · '+(r[2]===0?'Scalar':r[2]+' wire'+(r[2]>1?'s':''))+'</p>'+
     '<div class="detaildraw" tabindex="0">'+svg+'</div><p>'+s.notation+'</p>'+
+    ruleOccurrences(s.id,r[0])+
     (s.id==='qutrit'&&r[0]==='E'||s.id==='qubit'&&r[0]==='CZ'?sourceDisclosure(s.id):'')+
     '<details class="study-more"><summary>Independence and sources</summary>'+ruleEvidence(s,r)+refs(s)+'</details>'+
     '<div class="actions"><button class="btn primary" id="download">Download SVG</button></div>'+
