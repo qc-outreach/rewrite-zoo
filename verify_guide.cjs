@@ -14,7 +14,7 @@ assert(menu.includes('<h2 id="zg-heading">More</h2>'));
 assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
 assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
   ['#families','Circuit family graph'],['#sets','Rule sets'],['#rules/families','Rules by circuit family'],
-  ['#map','Completeness by width'],['#compare','Compare presentations'],
+  ['#map','Completeness by width'],['#compare','Notes from the Zookeepers'],
   ['#contribute','Contribute a result or correction']
 ]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
@@ -89,6 +89,32 @@ assert(!$('#hero').hidden);
   }
   document.querySelectorAll=queryAll;
 }
+// The four saved comparison topics now share three notes.
+const notesPage=navigate('#compare');
+assert.equal(location.hash,'#compare');
+assert.equal(document.title,'Notes from the Zookeepers | Quantum Circuit Rewrite Zoo');
+assert.deepEqual([...notesPage.matchAll(/class="note-entry" href="#compare[/]([a-z]+)"/g)].map(m=>m[1]),['qubit','qutrit','cnot']);
+for(const [path,title,reference] of [
+  ['qubit','Eight rules','Blake · Theorem 37'],
+  ['real?wires=ordered','Eight rules','Makary · Theorem 5.3'],
+  ['qutrit?gate=swap','Why do three papers','Appendix A.2'],
+  ['cnot?k=6','Why are the two lists','Makary · Theorem 1.1']
+]){
+  const body=navigate('#compare/'+path);
+  assert.equal(location.hash,'#compare/'+path);
+  assert(document.title.startsWith(title)&&body.includes('href="#compare"'));
+  assert($('#cmp-detail').innerHTML.includes(reference));
+}
+assert($('#cmp-detail').innerHTML.includes('<strong>14</strong>'));
+navigate('#compare/makreal');
+assert.equal(location.hash,'#compare/real');
+assert($('#cmp-detail').innerHTML.includes('#set/makreal'));
+navigate('#compare/qutrit?gate=two');
+assert($('#cmp-detail').innerHTML.includes('SUM adds'));
+navigate('#compare/cnot');
+$('#cmp-k').oninput({target:{value:'10'}});
+assert.equal(location.hash,'#compare/cnot?k=10');
+assert($('#cmp-detail').innerHTML.includes('<strong>18</strong>'));
 assert(navigate('#families/all').includes('fm-board'));
 assert($('#hero').hidden);
 const noCarousel=hash=>{

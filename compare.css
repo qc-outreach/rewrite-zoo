@@ -1,46 +1,55 @@
-/* Presentation comparisons */
-.comparison{max-width:970px;margin-inline:auto}
-.cmp-top,.cmp-slider{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
-.cmp-top{margin:24px 0;padding-bottom:24px;justify-content:space-between;border-bottom:1px solid var(--line)}
+/* Notes from the Zookeepers */
+.zoo-notes{max-width:760px;margin-inline:auto}
+.zoo-notes h1{font-size:clamp(2rem,4vw,2.7rem);line-height:1.13}
+.zoo-notes>p{font-size:1.08rem;line-height:1.7;margin-top:1em}
+.zoo-notes .notes-intro{color:var(--muted);margin:12px 0 30px}
+.note-entry{display:block;color:var(--ink);border-top:1px solid var(--line);padding:24px 0;text-decoration:none}
+.note-subject{display:block;color:var(--umber);font-size:.92rem;font-weight:600;margin-bottom:6px}
+.note-entry h2{color:var(--deep);font-size:clamp(1.3rem,2.8vw,1.58rem);line-height:1.25;text-wrap:balance}
+.note-entry:hover h2,.note-entry:focus-visible h2{color:var(--accent);text-decoration:underline}
+.note-entry p{margin:6px 0 0;color:var(--body)}
+.note-back{display:inline-block;font-size:.98rem;font-weight:550;margin-bottom:25px;text-decoration:none}
+.note-back:hover{text-decoration:underline}
+.note-example,.note-next{margin-top:24px;border-top:1px solid var(--line);padding-top:22px}
+.note-example{border-bottom:1px solid var(--line);padding-bottom:22px}
+.note-next{font-size:.97rem;color:var(--muted)}
+.note-next a{font-weight:600;margin-left:4px}
+#cmp-controls,.cmp-slider,.note-sources{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
 .comparison .switch{flex-wrap:wrap;max-width:100%}
-#cmp-controls h2{margin-bottom:14px;font-size:clamp(1.25rem,3vw,1.55rem)}
-.cmp-feature,.cmp-note{padding:19px 24px;border-radius:12px;background:var(--wash);color:var(--deep)}
-.cmp-feature{display:grid;grid-template-columns: minmax(140px,20%) 1fr;align-items:center;gap:25px;margin-top:18px}
-.cmp-feature p,.cmp-gate p{margin-top:5px;font-size:.95rem;color:var(--muted)}
-.cmp-number{font-size:.86rem;font-weight:580;text-align:center;border-right:1px solid var(--line);padding-right:24px;line-height:1.4;color:var(--accent)}
-.cmp-number strong{display:block;font-size:2.1rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.cmp-counts{margin:22px 0;border-radius:8px 8px 0 0}
-.cmp-counts caption{text-align:left;color:var(--muted);font-size:.9rem;font-weight:560;padding-bottom:8px}
-.cmp-counts th,.cmp-counts td{padding:12px 15px;text-align:center;font-size:.94rem;font-variant-numeric:tabular-nums}
+.comparison .switch button{padding:9px 12px}
+.comparison .cmp-result{font-size:1.06rem;margin-top:18px}
+.cmp-result strong{color:var(--deep)}
+.comparison .cmp-context{margin:5px 0 0;font-size:.96rem;color:var(--body)}
+.note-sources{margin-top:16px;gap:6px 18px;font-size:.94rem}
+.cmp-counts{margin:18px 0}
+.cmp-counts caption{text-align:left;color:var(--muted);font-size:.95rem;font-weight:550;padding-bottom:7px}
+.cmp-counts th,.cmp-counts td{padding:12px 14px;text-align:center;font-size:.98rem;font-variant-numeric:tabular-nums}
 .cmp-counts thead th{background:var(--quiet)}
-.cmp-counts tbody th{background:none;font-weight:570}
+.cmp-counts tbody th{background:none;font-weight:550}
 .cmp-counts th:first-child{text-align:left}
-.cmp-counts td:last-child{color:var(--accent);font-size:1.13rem;background:#edf3ff91}
-.cmp-gate{display:grid;grid-template-columns:1fr minmax(200px,32%);gap:30px;align-items:center}
+.cmp-counts td:last-child{color:var(--accent);font-size:1.05rem;background:var(--wash)}
+.cmp-gate{display:grid;grid-template-columns:1fr minmax(200px,32%);gap:20px;align-items:center}
 .cmp-gate svg{max-width:100%;height:auto;justify-self:center}
-.cmp-slider label{font-weight:600;gap:6px}
-.cmp-slider output{min-width:2ch;color:var(--accent)}
+.cmp-slider{width:100%}
+.cmp-slider label{font-weight:600}
+.cmp-slider output{display:inline-block;min-width:2ch;color:var(--accent)}
 .cmp-slider input{flex:1;min-width:126px;margin:0;height:40px;accent-color:var(--accent);cursor:pointer}
 .cmp-slider span{font-size:.95rem}
-@media(max-width:670px){
-  .cmp-feature{grid-template-columns:1fr;gap:12px;padding:17px}
-  .cmp-note{padding:15px}
-  .cmp-number{display:flex;align-items:center;gap:10px;padding:0;border:0}
-  .cmp-number strong{font-size:1.8rem}
+@media(max-width:720px){
+  .zoo-notes>p{font-size:1rem}
+  .note-entry{padding:18px 0}
+  .note-back{margin-bottom:18px}
   .cmp-gate{grid-template-columns:1fr;gap:12px}
-  .cmp-top{margin:18px 0;padding-bottom:16px}
   .comparison .switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
   .comparison .switch button{min-height:44px;padding:6px 4px;white-space:normal;line-height:1.25}
-  .cmp-counts th,.cmp-counts td,.cmp-counts td:last-child{font-size:.86rem;padding:10px 5px}
+  .cmp-counts th,.cmp-counts td,.cmp-counts td:last-child{font-size:.9rem;padding:10px 4px}
   .cmp-slider{gap:4px 10px}
   .cmp-slider span{flex-basis:100%}
 }
+@media(max-width:410px){
+  .cmp-counts th,.cmp-counts td,.cmp-counts td:last-child{font-size:.85rem;padding:9px 3px}
+}
 
-/* Compare each theorem once, aligning fields across the two sources. */
-.comparison .cmp-feature h2{font-size:1.16rem}
-.comparison .cmp-top{margin:20px 0 12px;padding:0;border:0}
-.comparison .cmp-gate{margin-block:12px}
-.comparison .cmp-counts td:last-child{background:var(--wash)}
 .side-by-side .pair-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
 .side-by-side .pair-choose{gap:28px;margin:20px 0}
 .side-by-side .pair-choose .choice{padding:0;background:transparent;border:0}

@@ -410,7 +410,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Notes from the Zookeepers',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
@@ -478,7 +478,7 @@ function route(){
     titles.map='Completeness by matrix dimension';
   }
   else if(page==='map')mapPage(id,label);
-  else if(page==='compare')comparePage(id);
+  else if(page==='compare')titles.compare=comparePage(id);
   else if(page==='papers'&&paperKey(id)){
     titles.papers=PAPERS[id].title;
     atTarget=paperPages.render(id,label);
