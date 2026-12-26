@@ -15,26 +15,17 @@ function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
 const count=catalogueRowCount;
-// Catalogue totals for the full menu and the preview.
-const catalogueCounts=[
-  ['sets','grid',catalogueEntries.length,'rule sets'],
-  ['rules','rule',count,'diagrams'],
-  ['theories','table',theories.length,'results'],
-  ['papers','papers',Object.keys(PAPERS).length,'papers']
-];
 const hasGuide=typeof zooGuide!=='undefined';
-function catalogueStats(){
-  return catalogueCounts.map(([key,i,n,s])=>
-    '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
-}
 if(!hasGuide){
-  $('#stats').innerHTML=catalogueStats();
-}else{
-  for(const [key,,n,unit] of catalogueCounts){
-    // Older cached menus have no count labels.
-    const badge=$('#zg-count-'+key);
-    if(badge)badge.textContent=key==='rules'||key==='theories'?n+' '+unit:String(n);
-  }
+  // The alternate preview shows catalogue totals on its homepage.
+  const catalogueCounts=[
+    ['sets','grid',catalogueEntries.length,'rule sets'],
+    ['rules','rule',count,'diagrams'],
+    ['theories','table',theories.length,'results'],
+    ['papers','papers',Object.keys(PAPERS).length,'papers']
+  ];
+  $('#stats').innerHTML=catalogueCounts.map(([key,i,n,s])=>
+    '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
 }
 const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
 // Only the rule-set catalogue includes entries without diagrams.

@@ -116,10 +116,6 @@ dialog.zg .zg-subnote{margin-bottom:.2rem}
 .zg .zg-trail span{line-height:1}
 @media(max-width:390px){.zg .zg-top{gap:13px}}
 @media(max-width:340px){.zg .zg-shortname{font-size:1rem}.zg .zg-brand{gap:4px}.zg .zg-brand svg{width:24px}}
-.zg .zg-count{
-  margin-left:auto;color:var(--soft);font-size:.875rem;line-height:1.35;
-  font-variant-numeric:tabular-nums;font-weight:400;text-align:right
-}
 @media(max-width:400px){
   dialog.zg{padding-inline:19px}
   dialog.zg .zg-result-row{gap:12px}

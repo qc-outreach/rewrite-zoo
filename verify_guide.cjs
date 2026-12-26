@@ -44,8 +44,9 @@ assert(intro.includes('>Explore circuit families</a>'));
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
-for(const key of ['sets','rules','theories','papers']){
-  assert(html.split('</dialog>')[0].includes('id="zg-count-'+key+'"'));
+const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
+for(const [route,label] of [['#sets','Rule sets'],['#rules/all','All diagrams'],['#theories','Theories'],['#papers','Papers']]){
+  assert(menu.includes('href="'+route+'">'+label+'</a>'),label);
 }
 function loadSite(source,base='',hash=''){
   const elements=new Map(),location={hash};
@@ -54,7 +55,6 @@ function loadSite(source,base='',hash=''){
     if(key==='#zg-query'&&!rendered.includes('id="zg-query"'))return null;
     if(key==='.feature-equation'&&!source.includes('class="feature-equation"'))return null;
     if(key==='.detaildraw svg')return {width:{baseVal:{value:300}},style:{}};
-    if(key.startsWith('#zg-count-')&&!source.includes('id="'+key.slice(1)+'"'))return null;
     if(!elements.has(key))elements.set(key,{
       querySelector:get,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},
       showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(){}
@@ -72,10 +72,6 @@ vm.runInContext(`
 const navigate=hash=>{location.hash=hash;route();return el.innerHTML};
 assert.equal(el.innerHTML,'');
 assert(!$('#hero').hidden);
-assert.equal($('#zg-count-sets').textContent,String(catalogueEntries.length));
-assert.equal($('#zg-count-rules').textContent,catalogueRowCount+' diagrams');
-assert.equal($('#zg-count-theories').textContent,theories.length+' results');
-assert.equal($('#zg-count-papers').textContent,String(Object.keys(PAPERS).length));
 assert(navigate('#families/all').includes('fm-board'));
 assert($('#hero').hidden);
 const noCarousel=hash=>{
@@ -255,9 +251,6 @@ vm.runInContext(`{
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
 }`,loadSite(html));
-// A cached copy of the previous menu can load the latest scripts.
-const cached=html.replace(/<span class="zg-count"[^>]*><\/span>/g,'');
-vm.runInContext("assert.equal(location.hash,'#home');assert(!$('#hero').hidden);",loadSite(cached,'','#explore/start'));
 console.log('Family tree and Explore without the carousel, six Rules links and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
 for(const [shell,base] of [[html,''],[preview,'preview/']]){
