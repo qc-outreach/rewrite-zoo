@@ -132,7 +132,8 @@ function theoryTable(t,index=-1,prefix='',selection){
       note=note.replace('QC rule E','<a href="#theory/exactqc/9">QC rule E</a>');
     const href=selection?catalogueLink(selection,selection.rows[position]):theoryURL(t)+'/'+(i+1);
     return ruleRow(prefix+'eq-'+(i+1),label,name,href,
-      diagram+formula+(note?'<p>'+note+'</p>':''),
+      diagram+formula+(note?'<p>'+note+'</p>':'')+
+      (index===i&&!selection?ruleOccurrences(t.id,String(i+1)):''),
       refLink(paper,r[5]||t.page,citation+' ↗'),index===i);
   });
   if(selection)return resultRules('Selected circuit equations',rows);

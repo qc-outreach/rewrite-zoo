@@ -150,7 +150,7 @@ function catalogueTable(sets){
       s.paper==='dyadic'?(s.id==='dyadic'?'k + 4':'k + 8'):s.paper==='makary'?s.rows.length:'Not listed')+'</td><td>'+
       ext(s.kind==='legacy'?pdf(s):pageURL(s.paper,s.page||s.topic?.page),esc(source(s)))+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Infinity){
+function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Infinity,inTable=false){
   const cards=rows.map((r,i)=>{
     const sample=samples?samples.includes(r[0]):i<3;
     const index=Number(r[0])-1;
@@ -160,7 +160,7 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
   });
   const paper=PAPERS[s.paper];
   const credit='<a class="rules-source" href="#papers/'+s.paper+'" title="'+esc(paper.title)+'">'+esc(source(s))+'</a>';
-  const status=s.circuitOnly?'':proofStatus.forEntry(s.id,true);
+  const status=inTable||s.circuitOnly?'':proofStatus.forEntry(s.id,true);
   const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+(caption?esc(caption):credit)+(s.role||s.exampleKind?' · '+esc(s.role||s.exampleKind):'')+'</span>'+status+'</h3>';
   if(gallery){
     const toggle=cards.length>(samples?samples.length:3)?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
@@ -175,7 +175,8 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
 function editionTable(s,idx=-1,prefix=''){
   const rows=s.rows.map((r,i)=>{
     return ruleRow(prefix+'law-'+i,r[0],r[1],catalogueLink(s,r),
-      lawDrawing(equation(s.name,r))+(r[5]?'<p>'+esc(r[5])+'</p>':''),
+      lawDrawing(equation(s.name,r))+(r[5]?'<p>'+esc(r[5])+'</p>':'')+
+      (idx===i?ruleOccurrences(s.id,r[0]):''),
       refLink(s.rulePaper||s.paper,r[6]||s.page,'p. '+(r[6]||s.page)+' ↗'),idx===i);
   });
   return rows.length?resultRules(s.full?'Equations':'Selected equations',rows,'',prefix,s.ruleGroups):'';
@@ -196,7 +197,8 @@ function presentationPage(s,label){
   const idx=s.rows.findIndex(r=>r[0]===label);
   const [reference,claim,meaning]=editionNotes[s.id]||['Paper',s.note];
   const citation=editionCitation(s,reference);
-  el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a></div>'+
+  el.innerHTML='<article class="sub research theory-detail result-page presentation"><div class="crumb"><a href="#sets">← Rule sets</a>'+
+    (s.ruleGroups?' · <a href="#families/results/affine">Phase-affine hierarchy</a>':'')+'</div>'+
     resultIntro(s.name,s.paper,(s.role?esc(s.role)+' · ':'')+citation,claim,editionDefinitions(s,meaning),s.id)+
     editionTable(s,idx)+
     (s.id==='iwama'?companionLinks('iwama'):'')+

@@ -322,11 +322,14 @@ function presentationCitation(s){
 function resultIntro(title,key,sourceLink,claim,definitions,id,showProof=true){
   const p=PAPERS[key];
   return '<h1>'+esc(presentationTitles[id]||title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+citationYear(p)+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+(showProof?proofStatus.forEntry(id):'')+'</div>'+
-    resultText(claim,definitions,id)+sourceDisclosure(id);
+    resultText(claim,definitions,id,showProof)+sourceDisclosure(id);
 }
 // Search and comparison views use plain text. Link only the credited
 // phrases in the full result, with the same targets on all three routes.
 const claimSources={
+  afflinear:{'affine presentation':'#presentation/affcore'},
+  affquadratic:{'linear presentation':'#presentation/afflinear'},
+  affcubic:{'quadratic presentation':'#presentation/affquadratic'},
   qubit:{'Peter Selinger (2015)':'#presentation/selinger','Makary (2026b)':'#set/makqubit'},
   real:{'Makary, Ross and Selinger (2021)':'#presentation/stabilizer','Makary (2026b)':'#set/makreal'},
   qutrit:{'CZ rules of Li et al. (2025)':'#set/li'},
@@ -353,8 +356,9 @@ function claimHTML(id,claim){
   }
   return html;
 }
-function resultText(claim,definitions,id){
+function resultText(claim,definitions,id,fullResult=true){
   return '<p class="result-claim">'+claimHTML(id,claim)+'</p>'+
+    (fullResult && typeof normalForms!=='undefined' ? normalForms.proofLink(id) : '')+
     (definitions.length?'<div class="result-defs">'+definitions.filter(Boolean).map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'');
 }
 // Keep a bookmarked equation visible in its original table.
@@ -378,7 +382,11 @@ function resultRules(heading,rows,extra='',prefix='',groups){
   const body=groups?.length>1?groups.map(({title,rules})=>{
     const items=rows.slice(offset,offset+rules.length);
     offset+=rules.length;
-    return '<tbody><tr class="law-group"><th scope="rowgroup" colspan="2"><'+subtag+'>'+esc(title)+
+    // Match the source block itself, never a layer name or an equation number.
+    const parent=affineArt.find(layer=>layer.ruleGroups[0].rules===rules);
+    const name=parent && (prefix || rules!==groups[0].rules)
+      ? '<a href="#presentation/'+parent.id+'">'+esc(title)+'</a>' : esc(title);
+    return '<tbody><tr class="law-group"><th scope="rowgroup" colspan="2"><'+subtag+'>'+name+
       '</'+subtag+'></th></tr>'+render(items)+'</tbody>';
   }).join(''):'<tbody>'+render(rows)+'</tbody>';
   return '<section class="law-list"><'+tag+' id="'+title+'">'+esc(heading)+' <span>'+count+'</span></'+tag+'>'+extra+

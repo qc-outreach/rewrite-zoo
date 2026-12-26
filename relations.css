@@ -1,0 +1,59 @@
+/* A single family page, entered from either the map or the rule directory. */
+.fr-page .fr-top {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fr-top .textbtn,.fr-gallery {font-size:.92rem;font-weight:550}
+.fr-gallery {display:inline-block;margin-top:24px}
+.fr-page :is(#fr-results,#fr-rules) {scroll-margin-top:24px}
+.fr-page #fr-rules+#fr-results {border-top:1px solid var(--line);margin-top:32px}
+.fr-page .fr-single h3 {margin-top:16px}
+.fr-page .fr-single h3 .fr-alt {font-size:.9rem;font-weight:450}
+.fr-page .fr-observation {margin-top:24px;border-left:3px solid var(--highlight);padding:0 0 0 17px}
+.fr-page .fr-observation h3 {font-size:1.04rem;color:var(--deep)}
+.fr-page .fr-observation p {color:var(--body);max-width:77ch;margin-top:4px;line-height:1.55}
+.fr-page .rf-illustrations {margin-top:24px}
+.fr-page h1+#fr-rules .rf-illustrations {border-top:0;margin-top:0}
+.fr-page .rf-illustrations .heading h2 {margin:0;flex-wrap:wrap}
+.fr-page .rules-group-title h3 {margin:0;gap:4px 10px}
+.fr-page .rf-illustrations .group {padding:0;margin:0 0 24px}
+.fr-page .rf-illustrations .grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.fr-page .rf-illustrations .drawing {background:white}
+.fr-page .rf-illustrations .card {min-width:0}
+.fr-page .card .info {overflow-wrap:anywhere}
+.fr-page .card .info h3 {font-size:.92rem;line-height:1.32}
+.fr-page .card .info .label {min-width:0;overflow-wrap:anywhere}
+.fr-page .card:hover {text-decoration:none}
+@media(max-width:850px){.fr-page .rf-illustrations .grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fr-page .rf-illustrations .grid {grid-template-columns:minmax(0,1fr)}}
+
+/* Affine is the base. Keep that reading order for assistive technology. */
+.phase-layout {display:grid;grid-template-columns:minmax(178px,21%) minmax(0,1fr);align-items:start;gap:26px;margin-top:20px}
+.phase-layout .fr-table {margin-top:0}
+.phase-chain {margin:0 auto;width:100%;max-width:210px;text-align:center}
+.phase-chain ol {display:flex;flex-direction:column-reverse;list-style:none;padding:0;margin:0}
+.phase-chain li {display:flex;flex-direction:column-reverse;align-items:center;margin:0;padding:0}
+.phase-chain li a {display:block;width:100%;padding:11px 5px;border:1px solid var(--edge);
+  background:#f6f8f7;border-radius:12px;color:var(--deep);font-size:.94rem;font-weight:600;line-height:1.25}
+.phase-chain li a:is(:hover,:focus-visible) {background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.phase-add {position:relative;display:grid;place-items:center;isolation:isolate;width:48px;height:53px;
+  color:var(--muted);font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;
+  background:linear-gradient(#879997,#879997) center/1px 100% no-repeat}
+.phase-add::after,.phase-add::before {position:absolute;content:"";z-index:-1}
+.phase-add:after {height:23px;width:40px;border-radius:14px;border:1px solid var(--edge);background:white}
+.phase-add:before {top:2px;left:calc(50% - 3.5px);height:6px;width:6px;transform:rotate(45deg);
+  border-left:1.5px solid #728782;border-top:1.5px solid #728782}
+.phase-chain figcaption {color:var(--muted);font-size:.84rem;margin-top:9px;line-height:1.45}
+@media(max-width:840px){
+  .phase-layout {grid-template-columns:minmax(0,1fr);gap:20px}
+  .phase-add {height:45px}
+}
+.law-group a,.fr-page .fr-observation a,.nf-uses a,.proof-form a,.rule-occurrences a {
+  text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--highlight);text-underline-offset:3px}
+.sub p.proof-form,.nf-uses,.rule-occurrences {font-size:.91rem;line-height:1.6;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}
+.nf-uses {display:block}
+.law-content .rule-occurrences {text-align:center}
+.rule-occurrences span {margin-right:.3em}
+.rule-occurrences a {font-weight:500}
+.rule-occurrences details,.rule-occurrences summary {display:inline;padding:0;margin:0;border:none;background:none}
+.rule-occurrences summary {cursor:pointer;color:var(--accent);font-weight:550;white-space:nowrap;margin-left:.35em}
+.rule-occurrences summary::-webkit-details-marker {display:none}
+.rule-occurrences summary:hover {text-decoration:underline}
+.rule-occurrences details[open] div {margin-top:5px}
