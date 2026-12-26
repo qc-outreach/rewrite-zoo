@@ -203,12 +203,13 @@ for(const g of ruleFamilies.byId.values()){
   location.hash='#rules/'+g.id;
   assert.equal(directory.split('href="'+location.hash+'"').length,2,g.id);
   route();
-  const page=el.innerHTML, primary=(page.split('class="rf-complete"')[1]||'').split('</table>')[0];
+  const shared=ruleFamilies.sharedGroup(g.id);
+  const page=el.innerHTML, primary=(page.split(shared?'id="fr-results"':'class="rf-complete"')[1]||'').split('</table>')[0];
   valid(page,g.id);
   assert.doesNotMatch(page,/rf-related|Related results/,g.id);
-  assert(page.includes('<h1>'+esc(g.name)+'</h1>')&&page.includes('href="#rules/all"'),g.id);
-  if(g.sets.some(s=>!s.role&&(!s.topic||s.topic.status==='complete')))assert(primary.includes('<h2>Completeness</h2>')&&primary.includes('class="rf-view"'),g.id);
-  assert(!primary.includes('Minimality'),g.id);
+  assert(page.includes('<h1>'+esc(shared?circuitFamilies.get(g.id).name:g.name)+'</h1>')&&page.includes('href="#rules/all"'),g.id);
+  if(g.sets.some(s=>!s.role&&(!s.topic||s.topic.status==='complete')))assert(primary.includes('<h2>Completeness</h2>')&&primary.includes(shared?'class="fr-source"':'class="rf-view"'),g.id);
+  assert(!primary.includes('<h3>Minimality</h3>')||!page.includes('<table'),g.id);
   if(page.includes('<h3>Minimality</h3>'))assert(page.indexOf('<h3>Minimality</h3>')>page.indexOf('</table>'),g.id);
   const previews=new Set(),counts=new Map();
   for(const match of page.matchAll(/<a class="card small ([^"]+)" data-sample [^>]+><div class="drawing">(.*?)<\/div>/gs)){
@@ -234,6 +235,18 @@ for(const g of ruleFamilies.byId.values()){
   assert.doesNotMatch(page,/catalogue-guide|How are diagrams counted|Fully illustrated/,g.id);
   if(g.diagrams)assert(page.includes('Illustrated rules <span>'+g.diagrams+' diagrams</span>'),g.id);
   assert.equal(page.split('class="card small ').length-1,g.diagrams,g.id);
+  if(shared){
+    location.hash='#families/results/'+g.id;
+    familyLanding(g.id);
+    const graph=el.innerHTML;
+    const sections=html=>html.split(/<div id="fr-(?:rules|results)" tabindex="-1">|<a class="fr-gallery"/).slice(1,3).map(s=>s.trim());
+    assert(page.includes('aria-controls="fr-results"')&&graph.includes('aria-controls="fr-rules"'),g.id);
+    assert.equal(sections(page).length,2,g.id);
+    assert.deepEqual(sections(graph),sections(page).reverse(),g.id+' family sections differ');
+    const observed=['qubit','real'].includes(g.id);
+    assert.equal(graph.includes('class="fr-observation"'),observed,g.id);
+    if(observed)for(const ref of ['2602.09874#page=15','2612.04550#page=12'])assert(graph.includes(ref),g.id+' '+ref);
+  }
   diagramTotal+=g.diagrams;
 }
 // All editions, including the seven Lafont presentations, have a family.
@@ -244,9 +257,9 @@ for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit orderedQ',r
   assert.deepEqual(ruleFamilies.byId.get(id).sets.filter(s=>!s.role).map(s=>s.id),ids.split(' '));
 }
 location.hash='#rules/qutrit';route();
-assert(el.innerHTML.includes('any number of qutrits')&&el.innerHTML.includes('one and two qutrits'));
+assert(el.innerHTML.includes('Complete at all widths')&&el.innerHTML.includes('one and two qutrits'));
 location.hash='#rules/qubit';route();
-assert(el.innerHTML.includes('eight rules are independent')&&el.innerHTML.includes('Seven rules are necessary'));
+assert(el.innerHTML.includes('Independent with structural swaps')&&el.innerHTML.includes('Minimum size with structural swaps'));
 assert(el.innerHTML.includes('Adjacent CZ')&&el.innerHTML.includes('Structural swaps'));
 console.log(ruleFamilies.byId.size,'families, one home per presentation, scoped results and',diagramTotal,'diagrams passed.');
 location.hash='#rules/all';route();
