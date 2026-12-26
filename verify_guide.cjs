@@ -215,7 +215,7 @@ const filtered=$('#rf-index-list').innerHTML;
 const qubitFamily=navigate('#rules/qubit');
 assert(qubitFamily.includes('href="#rules/families?topic=clifford&amp;search=Makary"'));
 assert(qubitFamily.includes('Browse all diagrams</a>'));
-assert(qubitFamily.includes('>8 rules ')&&qubitFamily.includes('>7 rules '));
+assert(qubitFamily.includes('CX · 8 rules</a>')&&qubitFamily.includes('CZ · 7 rules</a>'));
 navigate('#rules?topic=clifford&search=Makary');
 assert.equal(location.hash,'#rules/families?topic=clifford&search=Makary');
 assert.equal($('#rf-index-list').innerHTML,filtered);
