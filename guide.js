@@ -7,9 +7,8 @@ const zooGuide=(()=>{
     other:'Clifford extensions and other qubit circuits',angles:'Continuous angles, channels and ZX',
     control:'Controlled circuits',cv:'Continuous variables and optics'
   };
-  const presets=['rev','qubit','ct','prime'];
   const size=6;
-  let data,menuDialog,searchRows;
+  let data,menuDialog;
   const link=(href,name,cls='zg-text')=>'<a class="'+cls+'" href="'+esc(href)+'">'+esc(name)+'</a>';
   const fold=(title,body)=>'<details name="zg-reading"><summary>'+esc(title)+'</summary>'+body+'</details>';
   const paragraph=x=>x?'<p>'+esc(x)+'</p>':'';
@@ -30,60 +29,26 @@ const zooGuide=(()=>{
     const params=new URLSearchParams();
     if(state.topic)params.set('topic',state.topic);
     else if(state.term)params.set('q',state.term);
+    if(!state.topic&&state.category)params.set('category',state.category);
     if(state.offset)params.set('page',String(1+state.offset/size));
     return params.toString()?'?'+params:'';
   }
-  const normalise=s=>String(s).toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'')
-    .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  function initialise(){
-    if(data)return;
-    data=createGuideData();
-    searchRows=Object.values(data).map(d=>({
-      d,title:normalise(d.title),index:normalise(d.tokens+' '+topics[d.topic])
-    }));
-  }
-  function item(id,state,small=false){
-    const d=data[id];
-    return line('#explore/'+id+suffix(state),d.title,small?d.src[0]:'');
-  }
-  function list(state){
-    const q=normalise(state.term),words=q.split(' ');
-    if(!q&&!state.topic)return presets.map(id=>item(id,state)).join('')+
-      '<div class="zg-more">'+link('#explore/topics','All topics')+link('#families','Family graph')+'</div>';
-    // Treat gate names such as T as tokens. A plus joins a named fragment
-    // such as Clifford+T, even if the visitor types spaces around the sign.
-    const fragment=words.length>1&&/[+⁺]/.test(state.term);
-    function matches(r){
-      if(state.topic)return r.d.topic===state.topic;
-      const containsWord=w=>(' '+r.index+' ').includes(' '+w+' ');
-      return fragment?containsWord(q):words.every(w=>w.length===1?containsWord(w):r.index.includes(w));
-    }
-    const found=searchRows.filter(matches);
-    const score=r=>12*Number(!!q&&normalise(r.d.aliases).split(' ').includes(q))+8*(r.title===q)+4*r.title.startsWith(q)+2*r.title.includes(q)+Number(!!r.d.rules);
-    found.sort((a,b)=>score(b)-score(a)||a.title.localeCompare(b.title));
-    if(!found.length)return '<p>No matching entries. Try “Clifford” or “Toffoli”.</p>'+link('#explore/topics','Browse all topics');
+  function catalogue(state){
+    const found=Object.values(data).filter(d=>d.topic===state.topic)
+      .sort((a,b)=>Number(!!b.rules)-Number(!!a.rules)||a.title.localeCompare(b.title));
     const start=state.offset<found.length?state.offset:0;
     const jump=(n,label)=>link('#explore'+suffix({...state,offset:n}),label);
-    return found.slice(start,start+size).map(r=>item(r.d.id,state,true)).join('')+
+    return page(trail(['#explore/topics','All topics'])+'<h1>'+esc(topics[state.topic])+'</h1><br>'+
+      found.slice(start,start+size).map(d=>line('#explore/'+d.id+suffix(state),d.title,d.src[0])).join('')+
       '<div class="zg-more">'+(start?jump(start-size,'Previous results'):'')+
-      (start+size<found.length?jump(start+size,'More results'):'')+
-      (state.topic?link('#explore/topics','All topics'):'')+'</div>';
-  }
-  function catalogue(state){
-    const heading=topics[state.topic]||'Find a circuit family';
-    const crumb=state.topic?trail(['#explore/topics','All topics']):'';
-    const search=`<label class="zg-search">${icon('search')}
-      <input id="zg-query" type="search" aria-label="Search by circuit, gate or author"
-        placeholder="Circuit, gate or author" value="${esc(state.term)}"></label>`;
-    return page(crumb+'<h1>'+esc(heading)+'</h1>'+(state.topic?'<br>':search)+
-      '<div id="zg-hits" aria-live="polite">'+list(state)+'</div>');
+      (start+size<found.length?jump(start+size,'More results'):'')+link('#explore/topics','All topics')+'</div>');
   }
 
   function familyProof(id){
     return Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id):'';
   }
   function result(d,state){
-    const bread=trail(['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Circuit families')]);
+    const bread=trail(['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Search the Zoo')]);
     const [authors,paper,source]=d.src;
     const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a>'+
       (d.presentation?proofStatus.forEntry(d.presentation.id):familyProof(d.id))+'</p>';
@@ -145,13 +110,13 @@ const zooGuide=(()=>{
       title='Try a rewrite';
       if(step<2)after=()=>bindExercise(step);
     }else{
-      initialise();
+      data??=createGuideData();
       const p=hashParams(),topic=p.get('topic');
-      const state={term:p.get('q')||'',topic:Object.hasOwn(topics,topic)?topic:'',
+      const state={term:p.get('q')||'',category:p.get('category'),topic:Object.hasOwn(topics,topic)?topic:'',
         offset:Math.max(0,Math.floor(Number(p.get('page'))||1)-1)*size};
       if(id==='topics'){
         title='All topics';
-        html=page(trail(['#explore','Circuit families'])+'<h1>All topics</h1><br>'+
+        html=page(trail(['#explore','Search the Zoo'])+'<h1>All topics</h1><br>'+
           Object.entries(topics).map(([k,t])=>line('#explore?topic='+k,t)).join(''));
       }else if(data[id]){
         title=data[id].title;
@@ -159,20 +124,14 @@ const zooGuide=(()=>{
         const t=theoryById(id);
         if(t?.rules.length||data[id].rules)
           after=()=>enableArtwork(t?{id:t.id,name:t.name,paper:t.paper,page:t.page,topic:t}:data[id].presentation);
-      }else{
-        title=topics[state.topic]||'Find a circuit family';
+      }else if(state.topic){
+        title=topics[state.topic];
         html=catalogue(state);
-        if(!state.topic)after=()=>{
-          const input=$('#zg-query');
-          input.oninput=()=>{
-            state.term=input.value;
-            state.offset=0;
-            $('#zg-hits').innerHTML=list(state);
-            lastPage='#explore'+suffix(state);
-            history.replaceState(null,'',lastPage);
-          };
-          if(id==='search')input.focus({preventScroll:true});
-        };
+      }else{
+        title='Search the Zoo';
+        const search=siteSearch.view(data,p,line);
+        html=page(search.html,'zoo-search');
+        after=()=>search.bind(id==='search');
       }
     }
     el.innerHTML='<article class="zg">'+html+'</article>';
