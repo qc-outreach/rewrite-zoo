@@ -9,15 +9,15 @@ function groupFamily(id,name,topic,results=id,related='',intro='',compare=''){
   familyForRecord.set(id,id);
 }
 groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ','rigdiscrete signaturewidth',
-  'Conjugating the target by H exchanges CX and CZ. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/qubit');
+  'Conjugating the target by H exchanges CX and CZ. Structural swaps are free. Ordered wires require a circuit for each swap.');
 groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
-  'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/real');
+  'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.');
 groupFamily('ct','Clifford+T','qubit','bst ct','normal rigdiscrete signaturewidth',
   'Bian, Li et al. list completeness for three or more qubits as open for this fixed gate set.');
 groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',
-  'These circuits include X. The arrow into Clifford+T uses k = 3, where Rₖ = T. The dyadic row also covers higher levels.','#compare/cnot');
+  'These circuits include X. The arrow into Clifford+T uses k = 3, where Rₖ = T. The dyadic row also covers higher levels.');
 groupFamily('cxr','CNOT+Rₖ','qubit','cxt cxr','',
-  'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.','#compare/cnot');
+  'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.');
 groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian, Li et al. list completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS (ωH)','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
 groupFamily('realch','Real Clifford+CH','qubit');
@@ -36,9 +36,9 @@ groupFamily('iwama','Boolean circuits','bits','lafont iwama','','The classical t
 groupFamily('cnotcat','CNOT+ancillas','bits');
 groupFamily('tofcat','Toffoli+ancillas','bits');
 
-groupFamily('prime','Odd-prime Clifford','qudits','prime','','For odd prime dimension p, write ω = exp(2πi/p).','#compare/qutrit');
+groupFamily('prime','Odd-prime Clifford','qudits','prime','','For odd prime dimension p, write ω = exp(2πi/p).');
 groupFamily('qutrit','Qutrit Clifford','qudits','li qutrit prime','',
-  'These presentations use different Fourier transforms, scalar groups and swap conventions.','#compare/qutrit');
+  'These presentations use different Fourier transforms, scalar groups and swap conventions.');
 groupFamily('affine0','Affine qudits','qudits');
 groupFamily('affine','Phase-affine qudits','qudits','affine affquadratic affcubic','',
   'At a fixed prime each degree retains the lower ones. For odd primes the linear and quadratic circuits are Clifford. The cubic extension can leave Clifford.');
@@ -170,7 +170,7 @@ function familyEntry(group,key){
     const real=key==='orderedR';
     return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:real?
       '−1, H, Z, adjacent CZ. Ten equations are necessary and sufficient for one all-width presentation with ordered wires and no ancillas.':
-      'ω₈, H, S, adjacent CZ. Eight equations are necessary and sufficient for one all-width presentation with ordered wires and no ancillas.',theorem:'Proposition 3.2 · Theorem 5.3',href:'#compare/'+id+'?wires=ordered',action:'Compare'};
+      'ω₈, H, S, adjacent CZ. Eight equations are necessary and sufficient for one all-width presentation with ordered wires and no ancillas.',theorem:'Proposition 3.2 · Theorem 5.3',href:'#presentation/'+key};
   }
   const f=familyNodes.get(key),s=SETS.find(s=>s.id===key),t=theoryById(key);
   if(['affine','affquadratic','affcubic'].includes(key)){
