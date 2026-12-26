@@ -119,7 +119,9 @@ assert(landing.includes('<h1>All diagrams</h1>')&&landing.includes('href="#rules
 assert.equal(location.hash,'#rules/all');
 const directory=navigate('#rules/families');
 for(const page of [landing,directory])assert.doesNotMatch(page,/href="#sets"|Rule set index/);
-assert(directory.includes('href="#rules/all"')&&directory.includes('href="#rule/real/CZr"'));
+assert(directory.includes('<h1>Rewrite rules</h1>')&&directory.includes('href="#rules/all"'));
+assert(!directory.includes('rules-example')&&!directory.includes('href="#rule/'));
+assert($('#rf-index-list').innerHTML.includes('class="rf-art"'));
 assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
 $('#rf-topic').value='clifford';$('#rf-topic').onchange();
 assert.equal($('#rf-count').textContent,'4');

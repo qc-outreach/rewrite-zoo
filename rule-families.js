@@ -121,12 +121,11 @@ const ruleFamilies=(()=>{
     const topic=sections.some(([key])=>key===params.get('topic'))?params.get('topic'):'';
     const choices=sections.map(([key,title])=>'<option value="'+key+'"'+(key===topic?' selected':'')+'>'+title+'</option>').join('');
     el.innerHTML=`<article class="rules-gallery rf-index">
-      <div class="rules-banner"><div class="wrap rules-intro">
+      <div class="rules-banner"><div class="wrap rf-title">
         <div><h1>Rewrite rules</h1>
           <p>Choose a circuit family to compare complete rule sets.</p>
-          <div class="rules-actions">${allLink()}</div>
         </div>
-        <a class="rules-example" href="#rule/real/CZr" aria-label="Explore the CNOT reversal rule">${equation('real',getRule(getSet('real'),'CZr'),'hero')}</a>
+        ${allLink()}
       </div></div>
       <div class="wrap rf-body">
         <div class="rf-tools">

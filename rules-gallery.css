@@ -12,31 +12,13 @@ body:has(#page > .rules-gallery) .zg-brand img {filter:invert(1) hue-rotate(155d
   color:var(--ink);
 }
 .rules-banner {background:#e2f6ef;overflow:hidden;border-bottom:1px solid #d5ece6}
-.rules-intro {
-  display:grid;grid-template-columns:1.7fr 1fr;gap:4%;align-items:center;
-  padding:clamp(28px,3vw,48px) 0 clamp(26px,2.7vw,44px);
-}
-.rules-intro h1 {font-weight:680;letter-spacing:-.043em;line-height:1.2}
-.rules-intro p {font-size:1.12rem;line-height:1.55;margin-top:12px;max-width:590px;color:#385856}
-.rules-stats,.rules-stats a,.rules-actions {display:flex;align-items:center;flex-wrap:wrap}
+.rules-stats,.rules-stats a {display:flex;align-items:center;flex-wrap:wrap}
 .rules-stats {margin-top:20px;gap:12px 20px}
 .rules-stats a {gap:5px;font-size:.95rem;color:#315653;line-height:1.1;text-decoration:none}
 .rules-stats a+a {border-left:1px solid #b2d8cf;padding-left:20px}
 .rules-stats a:hover {text-decoration:underline}
 .rules-stats b {font-weight:700;color:var(--deep)}
 .rules-stats svg {margin-right:3px;color:var(--accent)}
-.rules-actions {gap:12px;margin-top:22px}
-.rules-actions .btn {padding:10px 16px}
-.rules-actions .btn:not(.primary) {border-color:#a5cfc4}
-.rules-actions .btn:not(.primary):hover {background:white}
-.rules-example {display:flex;position:relative;justify-content:center;isolation:isolate}
-.rules-example::before {
-  content:"";position:absolute;inset:-130px -35%;pointer-events:none;z-index:-1;
-  background:radial-gradient(#9bcec3 1px,transparent 1.4px) 0 0/17px 17px;
-  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 71%);
-}
-.rules-example svg {width:91%;height:auto;max-width:436px;background:#fff;border-radius:12px}
-.rules-example:hover svg {transform:scale(1.035)}
 
 .rules-gallery .catalogue {padding-top:28px}
 .rules-gallery .search {height:48px;border-radius:9px}
@@ -62,33 +44,18 @@ body:has(#page > .rules-gallery) #detail .detaildraw {background:#fff}
   .rules-stats a+a {padding-left:12px}
 }
 @media(max-width:880px) {
-  .rules-intro {display:block}
-  .rules-example {display:none}
   .rules-gallery .catalogue {padding-top:20px}
 }
 @media(max-width:650px) {
-  .rules-intro {padding:20px 0}
-  .rules-intro p {font-size:1rem;margin-top:8px}
   .rules-stats {display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:10px}
   .rules-stats a+a {padding:0;border:none}
-  .rules-actions {gap:8px;margin-top:16px}
-  .rules-actions .btn {font-size:.85rem;padding:9px 10px}
   .rules-gallery .catalogue aside.open fieldset {margin-top:16px}
   .rules-gallery .heading {margin-top:10px}
   .rules-gallery .rules-group-title h3 {font-size:1.06rem}
 }
-@media(max-width:380px) {
-  .rules-actions .btn {font-size:.8rem;padding:8px}
-  .rules-actions span {display:none}
-}
-
 /* Browse by circuit family. The full gallery retains its filters and grid. */
 .rules-gallery .btn,.rf-card,.rf-back,.rf-view,.rf-search-all {text-decoration:none}
 .rules-gallery .rf-body {padding-block:26px 56px}
-.rf-index .rules-intro {padding-block:clamp(24px,2.4vw,36px);grid-template-columns:1.55fr 1fr}
-.rf-index .rules-actions {margin-top:19px;gap:12px 24px}
-.rf-index .rules-intro p {margin-top:8px;font-size:1.05rem}
-.rf-index .rules-example svg {max-width:390px}
 .rf-back,.rf-search-all {font-size:.94rem;font-weight:580}
 .rules-gallery :is(.rf-back,.rf-view,.rf-search-all):hover {text-decoration:underline}
 .rf-tools,.rf-fields,.rf-title,.rf-caption {display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -130,6 +97,9 @@ body:has(#page > .rules-gallery) #detail .detaildraw {background:#fff}
 .rf-title {padding-block:26px 31px;flex-wrap:wrap}
 .rf-title h1 {margin-top:8px;font-weight:640;letter-spacing:-.04em;font-size:clamp(2rem,3.55vw,2.75rem)}
 .rf-title .btn {padding:10px 15px}
+.rf-index .rf-title {padding-block:clamp(16px,1.8vw,24px);gap:12px 20px}
+.rf-index .rf-title h1 {margin:0}
+.rf-index .rf-title p {margin-top:5px;color:#385856}
 .rf-detail .rf-body {padding-top:30px}
 .rf-complete h2 {font-size:1.56rem;font-weight:650}
 .rf-complete>p {font-size:1.045rem;color:#315451;margin-top:8px}
@@ -189,8 +159,7 @@ body:has(#page > .rules-gallery) #detail .detaildraw {background:#fff}
   .rf-illustrations .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
-  .rf-index .rules-actions {gap:12px 16px}
-  .rf-index .rules-actions .btn {padding:10px 11px}
+  .rf-index .rf-title .btn {padding:9px 11px;font-size:.85rem}
   .rules-gallery .rf-body {padding-top:20px}
   .rf-fields select {width:35%;padding-inline:7px}
   .rf-fields input,.rf-fields select {font-size:1rem}
