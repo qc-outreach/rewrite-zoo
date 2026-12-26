@@ -127,7 +127,7 @@ const normalData=(()=>{
     'CNOT and swap ladders grow by one wire. Final flips add the translation.',
     'Separate the linear map from the offset.',
     'One representative for each invertible map x ↦ Ax ⊕ b.',
-    ['acr','Def. 4.3 & Lemma 5.4',6],['lafont','Linear circuits']);
+    ['acr','Def. 4.3 & Lemma 5.4',6],['lafont','Thm. 11 & Fig. 41',28]);
   add('stairs','reversible','X, CX, CCX','4 bits · no ancillas','Gray-code stairs',4,
     'S₁₃ S₁₂ … S₁ S₀',
     'Each stair is a sequence of 3-cycles on consecutive Gray-code positions.',
