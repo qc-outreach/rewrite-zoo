@@ -144,7 +144,7 @@ function editionTable(s,idx=-1,prefix=''){
       lawDrawing(equation(s.name,r))+(r[5]?'<p>'+esc(r[5])+'</p>':''),
       refLink(s.paper,r[6]||s.page,'p. '+(r[6]||s.page)+' ↗'),idx===i);
   });
-  return rows.length?resultRules(s.full?'Equations':'Selected equations',rows,'',prefix):'';
+  return rows.length?resultRules(s.full?'Equations':'Selected equations',rows,'',prefix,s.ruleGroups):'';
 }
 // The equation tables and their completeness theorems often live on different pages.
 function editionCitation(s,reference){

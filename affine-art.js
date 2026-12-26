@@ -3,9 +3,12 @@
 // Equation numbers, figure numbers and PDF pages use the proceedings version.
 // Keep each inherited schema tied to the page where it first appears.
 const affineArt = (() => {
-  const section = (start, page, entries) => entries.map(([name, n, lhs, rhs, detail = ''], i) =>
-    [String(start + i), name, n, lhs, rhs, detail, page]);
-  const core = section(1, 4, [
+  const section = (title, start, page, entries) => ({
+    title,
+    rules: entries.map(([name, n, lhs, rhs, detail = ''], i) =>
+      [String(start + i), name, n, lhs, rhs, detail, page])
+  });
+  const core = section('Affine', 1, 4, [
     ['Unit multiplier', 1, 'M(1)@0', ''],
     ['Compose multipliers', 1, 'M(x)@0 M(y)@0', 'M(xy)@0'],
     ['Scale a translation', 1, 'X[−1]@0 M(x)@0 X[x]@0', 'M(x)@0',
@@ -19,7 +22,7 @@ const affineArt = (() => {
     ['Redirect a sum', 3, 'CX02 CX12 CX01', 'CX01 CX12',
       'In both circuits the output labels are u, u + v and u + v + w.']
   ]);
-  const lin = section(19, 9, [
+  const lin = section('Linear', 19, 9, [
     ['Order of the scalar', 0, '#ωᵈ', ''],
     ['Order of Z', 1, 'Z[d]@0', ''],
     ['Split a linear phase', 2, 'Z0 Z1 CX01', 'CX01 Z1'],
@@ -27,7 +30,7 @@ const affineArt = (() => {
     ['Translate a linear phase', 1, 'X0 Z0', '#ω Z0 X0',
       'The scalar ω accounts for the shift by one.']
   ]);
-  const quad = section(24, 9, [
+  const quad = section('Quadratic', 24, 9, [
     ['Order of S', 1, 'S[d]@0', ''],
     ['Translate a quadratic phase', 1, 'X0 S0', 'S0 Z0 X0'],
     ['Commute Z and S', 1, 'Z0 S0', 'S0 Z0'],
@@ -39,7 +42,7 @@ const affineArt = (() => {
     ['Split a bilinear phase', 3, 'CX01 Z@12', 'Z@02 Z@12 CX01',
       'The change of variables expands (u + v)w into uw + vw.']
   ]);
-  const cube = section(31, 10, [
+  const cube = section('Cubic', 31, 10, [
     ['Order of T', 1, 'T[d]@0', ''],
     ['Scale a cubic phase', 1, 'T[x³]@0 Z[ν]@0 S[2xμ]@0 M(x)@0', 'M(x)@0 T0',
       'Here μ = x(x − 1)/2 and ν = x(x − 1)(x − 2)/6.'],
@@ -74,12 +77,12 @@ const affineArt = (() => {
     ['affcubic', 'Cubic phase-affine circuits', 'Primes above three', 'ω, X, CX, M(x), Z, S, T', 5, cube, third,
       'Theorem 2 covers phases of degree at most three for primes d > 3. Figure 5 adds twelve schemata to the quadratic presentation.']
   ];
-  let inherited = [], notation = '';
+  let ruleGroups = [], notation = '';
   return layers.map(([id, name, dim, gates, figure, additions, explanation, note]) => {
     notation += explanation;
-    const rules = [...additions, ...inherited];
-    inherited = rules;
+    ruleGroups = [additions, ...ruleGroups];
+    const rules = ruleGroups.flatMap(group => group.rules);
     return {id, paper: 'affine', name, family: 'Phase-affine', dim, gates, full: true,
-      scope: 'All widths', note, notation, page: additions[0][6], figure, rules};
+      scope: 'All widths', note, notation, page: rules[0][6], figure, rules, ruleGroups};
   });
 })();

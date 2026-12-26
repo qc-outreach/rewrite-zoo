@@ -59,8 +59,27 @@ for(const t of theories){
     deep(href,'eq-'+(i+1));total++;
   }
 }
+// The original numbering skips (9)–(18). Linear and Quadratic share a PDF
+// page, but each must retain its own group of equations.
+const phaseLayers=[['Cubic',31,42],['Quadratic',24,30],['Linear',19,23],['Affine',1,8]];
+const phasePages=['affcubic','affquadratic','afflinear'];
+function checkPhaseGroups(html,id,tag){
+  const groups=[...html.matchAll(/<tbody><tr class="law-group"><th scope="rowgroup" colspan="2"><(h[34])>([^<]+)<[/]h[34]><[/]th><[/]tr>(.*?)<[/]tbody>/gs)];
+  const expected=phaseLayers.slice(phasePages.indexOf(id));
+  assert.deepEqual(groups.map(m=>m[2]),expected.map(([title])=>title),id);
+  for(const [i,group] of groups.entries()){
+    const [title,first,last]=expected[i];
+    assert.equal(group[1],tag,id);
+    const labels=[...group[3].matchAll(/<span class="law-label">(\d+)<[/]span>/g)].map(m=>Number(m[1]));
+    assert.deepEqual(labels,Array.from({length:last-first+1},(_,j)=>first+j),id+' '+title);
+  }
+}
 for(const s of catalogueEntries.filter(s=>s.kind==='edition')){
   const html=checkResult(s.href,s.rows.length,editionNotes[s.id][1]);
+  if(phasePages.includes(s.id)){
+    checkPhaseGroups(html,s.id,'h3');
+    checkPhaseGroups(editionTable(s,-1,s.id+'-'),s.id,'h4');
+  }else assert(!html.includes('scope="rowgroup"'),s.id);
   for(const [i,row] of s.rows.entries()){
     const href=catalogueLink(s,row);
     assert(html.includes('href="'+href+'"'),href);
