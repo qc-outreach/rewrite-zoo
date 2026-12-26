@@ -61,7 +61,16 @@ const ruleSuggestions=(()=>{
     return ranked.slice(0,5).map(x=>x.item);
   }
   function bind(input,list,pick,allowed){
-    let items,visible=[],index=-1;
+    let items;
+    const reset=combobox(input,list,pick,text=>{
+      items??=choices(circuitRuleEntries.filter(allowed));
+      return suggest(items,text);
+    },types);
+    return ()=>{items=null;reset()};
+  }
+  // Both searches share the keyboard, pointer, IME and focus behaviour.
+  function combobox(input,list,pick,options,labels){
+    let visible=[],index=-1;
     function close(){
       if(index>=0)input.removeAttribute('aria-activedescendant');
       index=-1;
@@ -69,15 +78,14 @@ const ruleSuggestions=(()=>{
       input.setAttribute('aria-expanded','false');
     }
     function open(){
-      items??=choices(circuitRuleEntries.filter(allowed));
-      visible=suggest(items,input.value);
+      visible=options(input.value);
       if(!visible.length){close();return}
       if(index>=0)input.removeAttribute('aria-activedescendant');
       index=-1;
       list.innerHTML='<div role="presentation" class="rs-heading">'+(input.value.trim()?'Suggestions':'Try a search')+'</div>'+
         visible.map(({kind,label,context},i)=>
           '<div id="rs-'+i+'" role="option" aria-selected="false" data-option="'+i+'">'+
-          '<span class="rs-type">'+types[kind]+'</span><span class="rs-label">'+
+          '<span class="rs-type">'+labels[kind]+'</span><span class="rs-label">'+
           esc(kind==='paper'?label.replace(/ (\d{4}[a-z]?)$/,' ($1)'):label)+
           (context?' <span class="rs-context">· '+esc(context)+'</span>':'')+'</span></div>').join('');
       list.hidden=false;
@@ -124,7 +132,7 @@ const ruleSuggestions=(()=>{
       const option=e.target.closest('[data-option]');
       if(option)choose(+option.dataset.option);
     };
-    return ()=>{items=null;close()};
+    return close;
   }
-  return {types,labelFor,choices,suggest,bind};
+  return {types,labelFor,choices,suggest,bind,combobox,clean};
 })();
