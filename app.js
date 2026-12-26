@@ -39,7 +39,20 @@ const values={
 const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,
  s=>s.paper==='dyadic'||s.paper==='makary'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
  s=>catalogueMinimal(s)==='Not listed',proofStatus.hasEvidence];
-const match=(s,k,v)=>k==='result'?resultTests[values.result.indexOf(v)](s):s[k]===v;
+// Walk from the selected dimensions to ranges that cover every one of them.
+const broaderDimension={
+  Qubits:'Prime qudits',Qutrits:'Odd prime qudits',
+  'Primes above three':'Odd prime qudits','Odd prime qudits':'Prime qudits',
+  'Prime qudits':'Finite qudits'
+};
+function match(s,k,v){
+  if(k==='result')return resultTests[values.result.indexOf(v)](s);
+  if(k!=='dim')return s[k]===v;
+  for(let scope=v;scope;scope=broaderDimension[scope]){
+    if(s.dim===scope)return true;
+  }
+  return false;
+}
 const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
 const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
 const pdf=(s)=>s.id==='prime'?'https://github.com/SarahMMMLi/QuditClifford/blob/main/Figures/Figure1.png':'https://arxiv.org/pdf/'+PAPERS[s.paper].id+'#page='+s.page;
