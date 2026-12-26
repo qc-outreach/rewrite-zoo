@@ -38,7 +38,7 @@ const values={
 };
 const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,
  s=>s.paper==='dyadic'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
- s=>catalogueMinimal(s)==='Not listed',s=>!!formal[s.paper]];
+ s=>catalogueMinimal(s)==='Not listed',proofStatus.hasEvidence];
 const match=(s,k,v)=>k==='result'?resultTests[values.result.indexOf(v)](s):s[k]===v;
 const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
 const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';

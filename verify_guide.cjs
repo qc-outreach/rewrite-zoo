@@ -256,8 +256,16 @@ assert.equal(navigate('#home'),'');assert(!$('#hero').hidden);
 console.log(seen.size,'results,',presentations.size,'presentations,',diagrams.size,'diagram links, menu, search and exercise passed.');
 `,loadSite(html));
 vm.runInContext("assert.equal(location.hash,'#home');assert.equal(el.innerHTML,'');assert(!$('#hero').hidden);",loadSite(html,'','#explore/start'));
-// The Papers page keeps the total visible when a search is cleared.
-vm.runInContext(`{
+// Compare the actual filter results with the displayed badges and correction notes.
+vm.runInContext(String.raw`{
+  const visit=hash=>{location.hash=hash;route();return el.innerHTML};
+  const verified=markup=>/pv-(machine|human)\b/.test(markup);
+  visit('#map/papers');
+  const papers=[...$('.paper-list').innerHTML.matchAll(/class="paper-item" href="#papers\/([^"]+)">(.*?)<\/a>/gs)];
+  const checked=papers.filter(m=>verified(m[2])).map(m=>m[1]);
+  const corrected=Object.keys(PAPERS).filter(key=>visit('#papers/'+key).includes('<summary>Correction notes</summary>'));
+  assert(checked.length&&corrected.length);
+
   const filters=[{name:'topic',value:''},{name:'evidence',value:''}];
   el.querySelectorAll=selector=>selector==='select'?filters:[];
   const search=$('input');
@@ -271,6 +279,24 @@ vm.runInContext(`{
   assert.equal($('.index-count').textContent,'0 of '+total);
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
+  for(const [label,keys] of [['Formal evidence',checked],['Corrections',corrected]]){
+    filters[1].value=label;
+    filters[1].onchange();
+    const found=[...$('.records').innerHTML.matchAll(/<h2><a href="#papers\/([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(found.sort(),keys.sort(),label);
+    assert.equal($('.index-count').textContent,keys.length+' of '+total);
+  }
+
+  const groups=()=>[...$('#results').innerHTML.matchAll(/<h3><a href="([^"]+)">(.*?)<\/h3>/gs)];
+  visit('#rules/all');
+  const illustrated=groups().filter(m=>verified(m[2])).map(m=>m[1]);
+  assert(illustrated.length);
+  visit('#rules/all?result=Formal+evidence');
+  assert.deepEqual(groups().map(m=>m[1]),illustrated);
+  // Rule sets also include presentations without diagrams.
+  visit('#sets?result=Formal+evidence');
+  const cards=[...$('#results').innerHTML.matchAll(/class="card catalogue-entry [^"]+" href="([^"]+)"/g)];
+  assert.deepEqual(cards.map(m=>m[1]),catalogueEntries.filter(s=>verified(proofStatus.forEntry(s.id))).map(s=>s.href));
 }`,loadSite(html));
 console.log('Family tree and Explore without the carousel, six Rules links and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');

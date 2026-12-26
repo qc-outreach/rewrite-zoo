@@ -81,7 +81,10 @@ function libraryPage(page,id) {
       if(filters[0].value&&filters[0].value!==topic(x))return false;
       const evidence=filters[1]?.value;
       if(evidence==='Other references'&&catalogueSources.has(x))return false;
-      if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x)||evidence==='Formal evidence'&&!formal[x]||evidence==='Corrections'&&!corrections[x]||evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
+      if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x))return false;
+      if(evidence==='Formal evidence'&&!paperPages.hasEvidence(x))return false;
+      if(evidence==='Corrections'&&!paperPages.hasCorrections(x))return false;
+      if(evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
       if(!words[0])return true;
       const hay=papers?[...Object.values(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+',PAPERS.equa.short];
       const haystack=norm(hay.join(' '));

@@ -83,18 +83,26 @@ const proofStatus=(()=>{
     if(mapStatus(m,w,mode)!=='yes')return '';
     return mark(matrix(m.id),mode,w,compact);
   }
+  // Share the claim and its edition across badges, counts and evidence filters.
+  function completenessId(id,topic=theoryById(id)){
+    if(id==='lafont'||(topic&&topic.status!=='complete'))return null;
+    return edition(id);
+  }
+  function hasEvidence({id,topic}){
+    const claim=completenessId(id,topic);
+    return claim!==null&&state(claim)!=='none';
+  }
   function forEntry(id,compact=false){
-    // Context, obstructions and open problems have no completeness claim.
-    if(id==='lafont')return '';
-    const topic=theoryById(id);
-    return topic&&topic.status!=='complete'?'':mark(edition(id),'complete',0,compact);
+    const claim=completenessId(id);
+    return claim===null?'':mark(claim,'complete',0,compact);
   }
   function summary(list){
     // A paper can contain several results in different review states.
     const counts={};
     for(const s of list){
-      if(s.id==='lafont'||(s.topic&&s.topic.status!=='complete'))continue;
-      const k=state(edition(s.id));
+      const claim=completenessId(s.id,s.topic);
+      if(claim===null)continue;
+      const k=state(claim);
       counts[k]=(counts[k]||0)+1;
     }
     return Object.entries(counts).map(([k,n])=>'<span class="pv-count pv-'+k+'" role="img" aria-label="'+n+' '+labels[k]+'" title="'+n+' '+labels[k]+'">'+icon(k)+n+'</span>').join('');
@@ -175,5 +183,5 @@ const proofStatus=(()=>{
       view.showModal();
     });
   }
-  return {legend,mark,forEntry,byWidth,summary,partial,details,state,edition};
+  return {legend,mark,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
 })();

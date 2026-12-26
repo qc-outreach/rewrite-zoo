@@ -27,19 +27,30 @@ const paperPages=(()=>{
   const additional=key=>key==='makary'?[
     {id:'orderedQ',name:'Ordered complex Clifford'},{id:'orderedR',name:'Ordered real Clifford'}
   ]:key==='equa'?[{id:'integral',name:'Integral'}]:[];
+  // Include results without gallery tables and the separately indexed optical claims.
+  const resultsFor=key=>key==='cvheurtel'?optical.map(id=>({id:'cvheurtel-'+id})):
+    [...entries(key),...additional(key),...matrixLibrary.forPaper(key)];
+  const hasEvidence=key=>resultsFor(key).some(proofStatus.hasEvidence);
+  function hasCorrections(key){
+    // Website corrections and general source notes are distinct from paper corrections.
+    const corrected=id=>sourceNotes[id]?.summary==='Correction notes';
+    return (key==='cvheurtel'&&corrected(key))||
+      [...entries(key),...additional(key)].some(s=>corrected(s.id))||
+      matrixLibrary.forPaper(key).some(s=>s.note?.[0]==='Correction notes');
+  }
+
   // A visit gets fresh controls. The paper list only changes with site data.
   let items;
   function index(){
     items??=researchKeys().map(key=>{
-      const p=PAPERS[key],list=[...entries(key),...additional(key),...matrixLibrary.forPaper(key)];
-      const n=list.length||(key==='cvheurtel'?optical.length:0);
+      const p=PAPERS[key],list=resultsFor(key),n=list.length;
       const related=n===1&&list[0].topic&&list[0].topic.status!=='complete';
       const keywords=[p.title,p.authors,p.year,p.id,p.topic,p.note,p.scope,matrixPages.keywords(key),
         ...list.flatMap(s=>[s.name,s.family,s.gates,s.group,s.where,s.range,s.topic?.theorem,s.topic?.model,
           ...(resultNotes[s.id]||editionNotes[s.id]||[discreteResults[s.id]])])];
       const row=`<a class="paper-item" href="${link(key)}">
         <span class="paper-year">${p.year}</span>
-        <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}${proofStatus.summary(key==='cvheurtel'?optical.map(id=>({id:'cvheurtel-'+id})):list)}</span></span>
+        <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}${proofStatus.summary(list)}</span></span>
         <span class="paper-total">${related?esc(theoryStatus[list[0].topic.status]):n+' '+(n===1?'result':'results')} <span aria-hidden="true">→</span></span>
       </a>`;
       return {topic:p.topic,hay:norm(keywords.join(' ')),row};
@@ -183,5 +194,5 @@ const paperPages=(()=>{
     }
     return false;
   }
-  return {index,views,render};
+  return {index,views,render,hasEvidence,hasCorrections};
 })();
