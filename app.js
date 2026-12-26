@@ -70,8 +70,12 @@ function minimum(s){
 }
 const emptyFilters=()=>Object.fromEntries(Object.keys(attrs).map(k=>[k,new Set()]));
 let current='', filters=emptyFilters(),query='', mode='grid',previousFocus,backHash='',scrollTop=0;
+let searchBy='';
+function passesFilters(s){
+  return Object.keys(filters).every(k=>!filters[k].size||[...filters[k]].some(v=>match(s,k,v)));
+}
 function reset(){
-  filters=emptyFilters(); query='';
+  filters=emptyFilters(); query=''; searchBy='';
 }
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
@@ -94,8 +98,11 @@ function controls(){
     return '<fieldset><legend>'+attrs[k]+'</legend>'+labels+'</fieldset>';
   }).join('');
   const filtered=Object.values(filters).some(v=>v.size);
+  const suggest=gallery&&typeof ruleSuggestions!=='undefined';
+  const combo=suggest?'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rule-choices" autocomplete="off"':'';
   const toolbar=`<div class="toolbar">
-      <div class="search">${icon('search',21)}<input type="search" aria-label="Search catalogue" placeholder="Search gates, rules or authors…" value="${esc(query)}"><kbd>/</kbd></div>
+      <div class="search">${icon('search',21)}${suggest?'<span class="rs-active"></span>':''}<input type="search" aria-label="Search catalogue" ${combo} placeholder="Search gates, rules or authors…" value="${esc(query)}"><kbd>/</kbd></div>
+      ${suggest?'<div class="rs-popup" id="rule-choices" role="listbox" aria-label="Suggested searches" hidden></div>':''}
       <button id="mobile" class="btn" aria-expanded="${filtered}" aria-controls="catalogue-filters">${icon('filters')} <span>Filters</span></button>
       ${rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>'}
     </div>`;
@@ -134,14 +141,23 @@ function controls(){
   };
   hint();
   window.onresize = hint;
-  search.oninput=e=>{query=e.target.value;results()};
+  function updateSearch(value,kind=''){
+    query=value;
+    searchBy=kind;
+    if(suggest)$('.rs-active').textContent=ruleSuggestions.types[kind]||'';
+    results();
+  }
+  search.oninput=e=>updateSearch(e.target.value);
+  const invalidate=suggest&&ruleSuggestions.bind(search,$('#rule-choices'),
+    item=>updateSearch(item.label,item.kind),passesFilters);
   $('aside').onchange=e=>{
     const {value,dataset,checked}=e.target, k=dataset.key;
+    if(suggest)invalidate();
     filters[k][checked?'add':'delete'](values[k][+value]); results();
   };
   $('#mobile').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('aside').classList.toggle('open'))};
   if(!rules)for(const m of ['grid','table'])$('#'+m).onclick=()=>{mode=m;results()};
-  results();
+  updateSearch(query,searchBy);
 }
 function norm(x){
   return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
@@ -227,6 +243,7 @@ function drawGallery(root,hits){
 function results(){
   const opts=new URLSearchParams();
   if(query)opts.set('q',query);
+  if(searchBy)opts.set('by',searchBy);
   if(mode==='table'&&current==='sets')opts.set('view','table');
   for(const key of Object.keys(attrs))for(const value of filters[key])opts.append(key,value);
   if(current==='sets'||current==='rules'){
@@ -237,7 +254,12 @@ function results(){
   const isRules=current==='rules';
   const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
   for(const s of catalogueEntries){
-    if(Object.keys(filters).some(k=>filters[k].size&&![...filters[k]].some(v=>match(s,k,v))))continue;
+    if(!passesFilters(s))continue;
+    if(searchBy){
+      const selected=s.rows.filter(row=>ruleSuggestions.labelFor[searchBy](s,row)===query);
+      if(selected.length)hits.push([s,selected]);
+      continue;
+    }
     if(!term){
       if(s.rows.length||!isRules)hits.push([s,s.rows]);
       continue;
@@ -261,7 +283,7 @@ function results(){
   if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
   // Matrix relations are already typeset in their own tables. A search
   // for their source should lead to the table even without a gate diagram.
-  const records=term&&isRules?Object.keys(PAPERS).filter(key=>{
+  const records=term&&!searchBy&&isRules?Object.keys(PAPERS).filter(key=>{
     if(catalogueSources.has(key)&&key!=='iwama')return false;
     const p=PAPERS[key];
     return matches(norm([p.authors,p.title,p.short,p.id,citationYear(p),matrixPages.keywords(key)].join(' ')),'');
@@ -270,7 +292,7 @@ function results(){
     const p=PAPERS[key],label=matrixLibrary.forPaper(key).length?'Matrix relations':'Paper';
     return '<a class="theory-hit" href="#papers/'+key+'">'+label+' · '+esc(p.short+' ('+citationYear(p)+')')+' →</a>';
   }).join(''):'';
-  $('#theorySuggestion').innerHTML=more+theorySuggestion(query);
+  $('#theorySuggestion').innerHTML=searchBy?'':more+theorySuggestion(query);
   stopGallery?.();
   const root=$('#results');
   if(isRules&&n)return drawGallery(root,hits);
@@ -451,6 +473,9 @@ function route(){
     const p=hashParams();
     reset();
     query=p.get('q')||'';
+    if(rulesGallery&&query&&typeof ruleSuggestions!=='undefined'&&Object.hasOwn(ruleSuggestions.types,p.get('by'))){
+      searchBy=p.get('by');
+    }
     for(const k of filterKeys(page))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)));
     mode=p.get('view')==='table'?'table':'grid';
     controls();lastList=page;
