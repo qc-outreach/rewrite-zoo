@@ -337,6 +337,24 @@ vm.runInContext(String.raw`{
   }
 
   const groups=()=>[...$('#results').innerHTML.matchAll(/<h3><a href="([^"]+)">(.*?)<\/h3>/gs)];
+  // A result must apply throughout the selected range. Nested filters never duplicate a group.
+  const affine=['affcore','afflinear','affquadratic','affcubic'].map(id=>'#presentation/'+id);
+  for(const [query,n,count] of [
+    ['',4,73],['&dim=Prime+qudits',2,21],['&dim=Odd+prime+qudits',3,41],
+    ['&dim=Primes+above+three',4,73],['&dim=Qubits',2,21],['&dim=Qutrits',3,41],
+    ['&dim=Finite+qudits',0,0],['&dim=Bits',0,0],['&dim=Prime+qudits&dim=Odd+prime+qudits',3,41]
+  ]){
+    const params='?family=Phase-affine'+query;
+    visit('#rules/all'+params);
+    assert.deepEqual(groups().map(m=>m[1]),affine.slice(0,n),params);
+    assert.equal($('#total').textContent,count+' matches',params);
+    visit('#sets'+params);
+    const links=[...$('#results').innerHTML.matchAll(/class="card catalogue-entry [^"]+" href="([^"]+)"/g)];
+    assert.deepEqual(links.map(m=>m[1]),affine.slice(0,n),params);
+  }
+  visit('#rules/all?dim=Qutrits');
+  assert(groups().some(m=>m[1]==='#set/prime'));
+  assert(groups().some(m=>m[1]===byPresentation.get('polycontrol').href));
   visit('#rules/all');
   const illustrated=groups().filter(m=>verified(m[2])).map(m=>m[1]);
   assert(illustrated.length);
