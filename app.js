@@ -26,31 +26,44 @@ if(!hasGuide){
   $('#stats').innerHTML=catalogueCounts.map(([key,i,n,s])=>
     '<a href="#'+key+'">'+icon(i)+(n===null?'':'<b>'+n+'</b> ')+s+'</a>').join('');
 }
-const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
+const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model'};
 // Only the rule-set catalogue includes entries without diagrams.
 const filterKeys=page=>Object.keys(attrs).filter(k=>page!=='rules'||k!=='coverage');
+// A presentation has one home in the directory but can match several families.
+const alsoInFamily={
+  realch:['Clifford extensions'],
+  mixedtoffoli:['Reversible'],rigperm:['Reversible'],
+  fengrefined:['Controlled circuits'],fengancilla:['Controlled circuits','Boolean maps']
+};
+// Delorme & Perdrix, Ex. 8.8. The third example works modulo d, the first two use qubits.
+const ruleDimensions={controlbases:{3:'Finite qudits'}};
+const filterEntries=circuitRuleEntries.map(s=>{
+  const families=[s.family,...(alsoInFamily[s.id]||[])];
+  const overrides=ruleDimensions[s.id];
+  const dimensions=overrides?[s.dim,...Object.values(overrides)]:[s.dim];
+  return {...s,families,dimensions,overrides};
+});
 const values={
  coverage:coverageLabels,
- family:[...new Set(circuitRuleEntries.map(s=>s.family))],
- dim:[...new Set(circuitRuleEntries.map(s=>s.dim))],
- result:['Complete at all widths','Minimal at all widths','Minimal at some widths','Minimum size attained','Open minimality','Minimality unlisted','Formal evidence']
+ family:[...new Set(filterEntries.flatMap(s=>s.families))],
+ dim:[...new Set(filterEntries.flatMap(s=>s.dimensions))]
 };
-const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,
- s=>s.paper==='dyadic'||s.paper==='makary'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
- s=>catalogueMinimal(s)==='Not listed',s=>!s.circuitOnly&&proofStatus.hasEvidence(s)];
 // Walk from the selected dimensions to ranges that cover every one of them.
 const broaderDimension={
   Qubits:'Prime qudits',Qutrits:'Odd prime qudits',
   'Primes above three':'Odd prime qudits','Odd prime qudits':'Prime qudits',
   'Prime qudits':'Finite qudits'
 };
-function match(s,k,v){
-  if(k==='result')return resultTests[values.result.indexOf(v)](s);
-  if(k!=='dim')return s[k]===v;
+function coversDimension(dim,v){
   for(let scope=v;scope;scope=broaderDimension[scope]){
-    if(s.dim===scope)return true;
+    if(dim===scope)return true;
   }
   return false;
+}
+function match(s,k,v){
+  if(k==='family')return s.families.includes(v);
+  if(k==='dim')return s.dimensions.some(dim=>coversDimension(dim,v));
+  return s[k]===v;
 }
 const fmt=(s,n)=>n===Infinity?'All widths':!n?(s.id==='rev'?'Open':'Not listed'):(n>1?'Up to '+n+' ':'1 ')+(s.dim==='Bits'?'bit':s.dim==='Qutrits'?'qutrit':'qubit')+(n===1?'':'s');
 const ext=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
@@ -71,8 +84,18 @@ function minimum(s){
 const emptyFilters=()=>Object.fromEntries(Object.keys(attrs).map(k=>[k,new Set()]));
 let current='', filters=emptyFilters(),query='', mode='grid',previousFocus,backHash='',scrollTop=0;
 let searchBy='';
-function passesFilters(s){
-  return Object.keys(filters).every(k=>!filters[k].size||[...filters[k]].some(v=>match(s,k,v)));
+// Search, suggestions and the gallery must all see the same applicable rows.
+function filteredEntries(){
+  const selected=Object.keys(filters).filter(k=>filters[k].size);
+  if(!selected.length)return filterEntries;
+  const entries=[];
+  for(const s of filterEntries){
+    if(!selected.every(k=>[...filters[k]].some(v=>match(s,k,v))))continue;
+    if(!s.overrides||!filters.dim.size){entries.push(s);continue}
+    const rows=s.rows.filter(r=>[...filters.dim].some(v=>coversDimension(s.overrides[r[0]]||s.dim,v)));
+    if(rows.length)entries.push(rows.length===s.rows.length?s:{...s,rows,fullSet:s});
+  }
+  return entries;
 }
 function reset(){
   filters=emptyFilters(); query=''; searchBy='';
@@ -109,7 +132,7 @@ function toggleRules(e){
 function controls(resume){
   const rules=current==='rules';
   const gallery=rules&&hasGuide;
-  const hasEntries=(k,v)=>circuitRuleEntries.some(s=>(!rules||s.rows.length)&&match(s,k,v));
+  const hasEntries=(k,v)=>filterEntries.some(s=>(!rules||s.rows.length)&&match(s,k,v));
   const options=filterKeys(current).map(k=>{
     const labels=values[k].map((v,i)=>!hasEntries(k,v)?'':
       '<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span></label>'
@@ -169,7 +192,7 @@ function controls(resume){
   }
   search.oninput=e=>updateSearch(e.target.value);
   const invalidate=suggest&&ruleSuggestions.bind(search,$('#rule-choices'),
-    item=>updateSearch(item.label,item.kind),passesFilters);
+    item=>updateSearch(item.label,item.kind),filteredEntries);
   $('aside').onchange=e=>{
     const {value,dataset,checked}=e.target, k=dataset.key;
     if(suggest)invalidate();
@@ -186,15 +209,15 @@ function norm(x){
   return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
 }
 // Search the whole catalogue even when only visible equations are drawn.
-const ruleSearchIndex=new Map();
+const ruleSearchIndex=new WeakMap();
 function searchEntry(s){
   if(ruleSearchIndex.has(s))return ruleSearchIndex.get(s);
   const p=PAPERS[s.paper],t=s.topic;
-  const common=norm([s.name,s.family,s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,citationYear(p),p.short,
+  const common=norm([s.name,...s.families,s.overrides?'':s.dim,s.gates,s.coverage,s.id,s.role,s.exampleKind,companionSearch(s),p.authors,p.title,p.id,citationYear(p),p.short,
     t?.theorem,t?.semantics,...(resultNotes[s.id]||[]),s.scope,s.id==='realch'?'Real Clifford+CH':''].join(' '));
   const rows=s.rows.map(r=>{
     const i=+r[0]-1;
-    const hay=norm([r[0],r[1],r[3],r[4],r[5],...(t?.rules[i]||[])].join(' '));
+    const hay=norm([s.overrides?.[r[0]]||s.dim,r[0],r[1],r[3],r[4],r[5],...(t?.rules[i]||[])].join(' '));
     return hay+(t?' '+norm(ruleHeading(t,t.rules[i],i)[1]):'');
   });
   const entry={common,rows,notes:norm((s.note||t?.result||'')+' '+(t?.limits||''))};
@@ -276,10 +299,10 @@ function results(){
   const hits=[],term=norm(query.trim()),words=term.split(/\s+/);
   const isRules=current==='rules';
   const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
-  for(const s of circuitRuleEntries){
-    if(!passesFilters(s))continue;
+  for(const s of filteredEntries()){
     if(searchBy){
-      const selected=s.rows.filter(row=>ruleSuggestions.labelFor[searchBy](s,row)===query);
+      const selected=searchBy==='family'?(s.families.includes(query)?s.rows:[]):
+        s.rows.filter(row=>ruleSuggestions.labelFor[searchBy](s,row)===query);
       if(selected.length)hits.push([s,selected]);
       continue;
     }
@@ -291,7 +314,8 @@ function results(){
     const selected=s.rows.filter((r,i)=>matches(index.common+' '+index.rows[i],r[0]));
     if(selected.length||(!isRules&&matches(index.common+' '+index.notes,'')))hits.push([s,selected]);
   }
-  const sets=hits.map(a=>a[0]);
+  // The directory reports the size of the original set, even for a single matching rule.
+  const sets=hits.map(([s])=>s.fullSet||s);
   const n=isRules?hits.reduce((a,[,r])=>a+r.length,0):sets.length;
   const active=Object.values(filters).some(v=>v.size)||query!=='';
   const size=Object.values(filters).reduce((sum,v)=>sum+v.size,0);

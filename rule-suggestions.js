@@ -19,7 +19,7 @@ const ruleSuggestions=(()=>{
     }
     for(const s of entries){
       if(!s.rows.length)continue;
-      add('family',s.family);
+      for(const family of s.families||[s.family])add('family',family);
       add('set',s.name);
       add('paper',paperName(s),s.family,PAPERS[s.paper].authors);
       for(const row of s.rows)add('rule',row[1]);
@@ -60,10 +60,10 @@ const ruleSuggestions=(()=>{
       a.item.label.localeCompare(b.item.label,'en'));
     return ranked.slice(0,5).map(x=>x.item);
   }
-  function bind(input,list,pick,allowed){
+  function bind(input,list,pick,getEntries){
     let items;
     const reset=combobox(input,list,pick,text=>{
-      items??=choices(circuitRuleEntries.filter(allowed));
+      items??=choices(getEntries());
       return suggest(items,text);
     },types);
     return ()=>{items=null;reset()};
