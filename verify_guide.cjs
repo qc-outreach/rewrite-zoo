@@ -161,7 +161,10 @@ assert(el.innerHTML.includes('href="#families/all"'));
       const group=navigate(location.hash);
       assert.equal(group.split('class="sy-family"').length,2);
       assert(group.includes('id="sy-'+slug+'"'));
-      for(const m of ['exact','approximate'])assert(group.includes('href="#synthesis/'+m+'?family='+slug+'"'));
+      for(const m of ['exact','approximate']){
+        const url='#synthesis/'+m+'?family='+slug;
+        assert.equal(group.includes('href="'+url+'"'),size(navigate(url))>0,url);
+      }
       for(const row of group.split('class="sy-sources">').slice(1)){
         const links=[...row.split('</div>')[0].matchAll(/href="https:\\/\\/arxiv[.]org\\/pdf\\/([^#"]+)#page=[1-9][0-9]*"/g)];
         assert(links.length);
@@ -188,7 +191,9 @@ assert(el.innerHTML.includes('href="#families/all"'));
   $('#sy-filters').onchange({target:{value:'clifford',checked:true}});
   assert.equal(location.hash,multi);
   assert.equal(size($('#sy-list').innerHTML),single+other);
-  $('#sy-target').onchange({target:{value:'isometry'}});
+  $('#sy-filters').onchange({target:{name:'sy-target',value:'beyond',checked:true}});
+  assert($('#sy-options').innerHTML.includes('value="isometry"'));
+  $('#sy-filters').onchange({target:{name:'sy-target',value:'isometry',checked:true}});
   assert.equal(location.hash,multi+'&target=isometry');
   assert($('#sy-tabs').innerHTML.includes('#synthesis/approximate?family=clifford&amp;family=clifford-t&amp;target=isometry'));
   assert.equal(size($('#sy-list').innerHTML),size(navigate(location.hash)));
@@ -196,6 +201,51 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
   assert.equal(size($('#sy-list').innerHTML),size(iso));
   assert.equal(size(navigate('#synthesis')),75);
+
+  // Every offered gate set, target and precision must lead to a nonempty result.
+  const input=(html,key)=>html.split('value="'+key+'"')[1]?.split('>')[0];
+  const home=navigate('#synthesis');
+  assert(!home.includes('<select')&&!home.includes('id="sy-target"'));
+  const families=[...home.matchAll(/name="sy-family" value="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(families.length,13);
+  const targetKeys=['all','unitary','oracle','beyond','isometry','state','channel','measurement','block'];
+  const query=(m,f,t)=>'#synthesis'+m+'?'+new URLSearchParams([...(f?[['family',f]]:[]),...(t==='all'?[]:[['target',t]])]);
+  for(const mode of ['','/exact','/approximate']){
+    const byTarget=new Map();
+    for(const t of targetKeys){
+      const available=navigate(query(mode,'',t));
+      const hits=new Set([...available.matchAll(/<section class="sy-family" id="sy-([^"]+)">/g)].map(m=>m[1]));
+      byTarget.set(t,hits);
+      if(!hits.size)continue;
+      for(const f of families)assert.equal(input(available,f).includes('disabled'),!hits.has(f),mode+' '+t+' '+f);
+    }
+    for(const f of families){
+      for(const t of targetKeys){
+        if(!byTarget.get(t).has(f))continue;
+        const html=navigate(query(mode,f,t));
+        assert(size(html)>0);
+        for(const [,key,attrs] of html.matchAll(/name="sy-target" value="([^"]+)"([^>]*)>/g))
+          assert.equal(attrs.includes('disabled'),!byTarget.get(key).has(f),mode+' '+key+' '+f);
+        const tabs=html.split('id="sy-tabs"')[1].split('</div>')[0];
+        for(const [,link] of tabs.matchAll(/href="([^"]+)"/g))assert(size(navigate(link.replaceAll('&amp;','&')))>0,link);
+      }
+    }
+  }
+  assert(input(navigate('#synthesis?family=clifford-v'),'beyond').includes('disabled'));
+  assert(input(navigate('#synthesis?target=beyond'),'clifford-v').includes('disabled'));
+  assert(navigate('#synthesis?family=clifford&target=isometry').includes('aria-disabled="true"'));
+  const partial=navigate('#synthesis/approximate?family=clifford&family=clifford-t&target=isometry');
+  assert.equal(size(partial),1);
+  assert(partial.includes('No matching results for Clifford.'));
+  assert.equal(input(partial,'clifford'),' checked');
+  assert(input(partial,'clifford-t').includes('checked disabled'));
+  $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
+  assert.equal(location.hash,'#synthesis/approximate?family=clifford-t&target=isometry');
+  assert(!$('#sy-options').innerHTML.includes('checked disabled'));
+  const legacy=navigate('#synthesis/approximate?family=clifford-v&target=beyond');
+  assert(legacy.includes('href="#synthesis/approximate?target=beyond"'));
+  assert(legacy.includes('href="#synthesis/approximate?family=clifford-v"'));
+  assert(legacy.includes('Show all gate sets')&&legacy.includes('Show all targets'));
 }
 navigate('#normal-forms');assert($('#nf-list').innerHTML.includes('Recursive Clifford form'));
 navigate('#normal-forms/optimisation');assert($('#nf-list').innerHTML.includes('Matsumoto–Amano form'));
