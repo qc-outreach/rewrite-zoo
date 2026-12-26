@@ -429,6 +429,20 @@ function route(){
     bits=['rules'];
   }
   let [page,id,label]=bits;
+  // The notes are awaiting review. Keep saved links useful without serving drafts.
+  if(page==='compare'){
+    const params=hashParams();
+    const topic=id==='makreal'?'real':(!id&&params.has('wires')?'qubit':id);
+    if((topic==='qubit'||topic==='real')&&params.get('wires')==='ordered'){
+      bits=['presentation',topic==='real'?'orderedR':'orderedQ'];
+    }else if(['qubit','real','qutrit','cnot'].includes(topic)){
+      bits=['families','results',topic];
+    }else{
+      bits=hasGuide?['rules','all']:['rules'];
+    }
+    [page,id,label]=bits;
+    history.replaceState(null,'','#'+bits.join('/'));
+  }
   // Keep the two source results reachable from old ZX family bookmarks.
   if(page==='rules'&&id==='allzx'){
     [page,id,label]=['families','results','allzx'];
@@ -461,7 +475,7 @@ function route(){
   if(modal.open)modal.close();
   let atTarget=false;
   const previousHash=lastPage;
-  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Notes from the Zookeepers',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
@@ -544,7 +558,6 @@ function route(){
     titles.map='Completeness by matrix dimension';
   }
   else if(page==='map')mapPage(id,label);
-  else if(page==='compare')titles.compare=comparePage(id);
   else if(page==='papers'&&paperKey(id)){
     titles.papers=PAPERS[id].title;
     atTarget=paperPages.render(id,label);
