@@ -136,26 +136,34 @@ for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
 {
-  const ids=new Set(),size=markup=>markup.split('scope="row"').length-1;
+  const ids=new Set(),size=markup=>markup.split('<details class="sy-row">').length-1;
   for(const [mode,count] of [['',75],['/exact',50],['/approximate',25]]){
     const base='#synthesis'+mode,all=navigate(base);
     assert.equal(size(all),count);
     const unitary=navigate(base+'?target=unitary'),beyond=navigate(base+'?target=beyond');
     assert.equal(size(unitary)+size(beyond),count);
-    assert(!unitary.includes('Isometry synthesis'));
-    assert(beyond.includes('Isometry synthesis'));
-    const groups=[...all.matchAll(/<h2 id="sy-([^"]+)">/g)];
+    assert(!unitary.includes('class="sy-scope">Isometry synthesis'));
+    assert(beyond.includes('class="sy-scope">Isometry synthesis'));
+    const groups=[...all.matchAll(/<section class="sy-family" id="sy-([^"]+)">/g)];
     assert(groups.length>=8);
-    navigate(base);
+    assert.equal(all.split('<summary>').length-1,count);
+    assert.equal(all.split('class="sy-sources">').length-1,count);
+    for(const part of all.split('<summary>').slice(1)){
+      const brief=part.split('</summary>')[0];
+      assert.equal(brief.split('<span>').length,3);
+      assert(!brief.includes('href=')&&!brief.includes('sy-sources'));
+      assert(part.indexOf('</summary>')<part.indexOf('class="sy-body"'));
+    }
     for(const [,slug] of groups){
-      $('#sy-filter').onchange({target:{value:slug}});
+      navigate(base);
+      $('#sy-filters').onchange({target:{value:slug,checked:true}});
       assert.equal(location.hash,base+'?family='+slug);
       const group=navigate(location.hash);
       assert.equal(group.split('class="sy-family"').length,2);
       assert(group.includes('id="sy-'+slug+'"'));
       for(const m of ['exact','approximate'])assert(group.includes('href="#synthesis/'+m+'?family='+slug+'"'));
       for(const row of group.split('class="sy-sources">').slice(1)){
-        const links=[...row.split('</td>')[0].matchAll(/href="https:\\/\\/arxiv[.]org\\/pdf\\/([^#"]+)#page=[1-9][0-9]*"/g)];
+        const links=[...row.split('</div>')[0].matchAll(/href="https:\\/\\/arxiv[.]org\\/pdf\\/([^#"]+)#page=[1-9][0-9]*"/g)];
         assert(links.length);
         for(const [,id] of links){
           const keys=Object.keys(PAPERS).filter(key=>PAPERS[key].id===id);
@@ -173,6 +181,21 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(navigate('#synthesis/approximate?family=clifford-t&target=isometry').includes('per column'));
   assert(navigate('#synthesis/approximate?family=clifford-v&target=beyond').includes('Show all gate sets'));
   for(const href of synthesisData.searchIndex.keys())assert(size(navigate(href))>0,href);
+
+  const multi='#synthesis/exact?family=clifford&family=clifford-t';
+  const single=size(navigate('#synthesis/exact?family=clifford'));
+  const other=size(navigate('#synthesis/exact?family=clifford-t'));
+  $('#sy-filters').onchange({target:{value:'clifford',checked:true}});
+  assert.equal(location.hash,multi);
+  assert.equal(size($('#sy-list').innerHTML),single+other);
+  $('#sy-target').onchange({target:{value:'isometry'}});
+  assert.equal(location.hash,multi+'&target=isometry');
+  assert($('#sy-tabs').innerHTML.includes('#synthesis/approximate?family=clifford&amp;family=clifford-t&amp;target=isometry'));
+  assert.equal(size($('#sy-list').innerHTML),size(navigate(location.hash)));
+  $('#sy-filters').onchange({target:{value:'clifford',checked:false}});
+  assert.equal(location.hash,'#synthesis/exact?family=clifford-t&target=isometry');
+  assert.equal(size($('#sy-list').innerHTML),size(iso));
+  assert.equal(size(navigate('#synthesis')),75);
 }
 navigate('#normal-forms');assert($('#nf-list').innerHTML.includes('Recursive Clifford form'));
 navigate('#normal-forms/optimisation');assert($('#nf-list').innerHTML.includes('Matsumoto–Amano form'));
