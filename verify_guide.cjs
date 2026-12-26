@@ -200,6 +200,13 @@ function checkFilterLabels(page){
   assert.doesNotMatch(sidebar,/<small>/);
   const labels=[...sidebar.matchAll(/<label><input type="checkbox" data-key="([^"]+)" value="([0-9]+)"[^>]*>(.*?)<[/]label>/g)];
   assert(labels.length>0);
+  const dimensions=labels.filter(m=>m[1]==='dim').map(m=>values.dim[m[2]]);
+  assert.deepEqual(dimensions.slice(0,16),[
+    'Qubits','Qutrits','Primes above three','Odd prime qudits','Prime qudits','Finite qudits',
+    'Binary field','Bits','Wires',
+    'Optical modes','Optical paths','Real variables',
+    'Coherent branches','Measurement terms','Sum types','Typed isometries'
+  ]);
   for(const [,key,index,text] of labels)assert.equal(text,'<span>'+values[key][index]+'</span>');
 }
 checkFilterLabels(gallery);
