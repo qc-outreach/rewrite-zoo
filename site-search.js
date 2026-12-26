@@ -2,9 +2,9 @@
 // Build the index only on the first visit to Search. Use the same records,
 // citation labels and deep links as the individual catalogues.
 const siteSearch=(()=>{
-  const groups={family:'Circuit families',result:'Completeness',rule:'Rewrite rules',set:'Rule sets',
+  const groups={family:'Circuit families',synthesis:'Synthesis',result:'Completeness',rule:'Rewrite rules',set:'Rule sets',
     form:'Normal forms',problem:'Open problems',paper:'Papers',page:'Pages'};
-  const labels={family:'Family',result:'Result',rule:'Rule',set:'Rule set',
+  const labels={family:'Family',synthesis:'Synthesis',result:'Result',rule:'Rule',set:'Rule set',
     form:'Normal form',problem:'Open problem',paper:'Paper',page:'Page'};
   const pages=[
     ['#families/forest','Circuit families','Forest'],
@@ -65,6 +65,9 @@ const siteSearch=(()=>{
         add('rule',title,s.name+' · '+citation,catalogueLink(s,row),
           [s.family,p.authors,p.id,code,left,right,note]);
       }
+    }
+    for(const {title,sub,href,words} of synthesisData.searchIndex.values()){
+      add('synthesis',title,sub,href,words);
     }
     for(const f of normalData.forms){
       add('form',f.name,f.family+' · '+cite(f.refs[0].key),normalForms.permanent(f),

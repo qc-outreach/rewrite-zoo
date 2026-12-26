@@ -146,14 +146,15 @@ const zooGuide=(()=>{
     if(!window.matchMedia)return;
     const phone=window.matchMedia('(max-width: 43rem)');
     const main=$('.zg-links'),more=$('#sections');
-    // Keep the first three tabs in the header. Move the same links on rotation
+    // Keep About and the first three tabs visible. Move the same links on rotation
     // so their order, labels and current-page state stay in sync.
-    const secondary=[...main.querySelectorAll('a')].slice(3);
+    const tabs=[...main.querySelectorAll('a')];
+    const secondary=tabs.slice(3).filter(a=>a.hash!=='#about');
     const arrange=()=>{
       const movingFocus=secondary.includes(document.activeElement);
       secondary.forEach(a=>a.classList.toggle('zg-result-row',phone.matches));
       if(phone.matches)more.prepend(...secondary);
-      else main.append(...secondary);
+      else main.append(...tabs);
       more.setAttribute('aria-label',phone.matches?'More sections and tools':'Additional tools');
       if(movingFocus)$(menuDialog.open?'#zg-close':'#zg-open').focus();
     };

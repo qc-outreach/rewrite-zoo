@@ -507,6 +507,7 @@ function route(){
   const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
   if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
+  if(typeof synthesisData!=='undefined')titles.synthesis='Synthesis';
   if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
   titles.equacert='Use EquaCert';
   if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
@@ -572,6 +573,7 @@ function route(){
     if(location.hash)$('#content').focus({preventScroll:true});
   }
   else if(hasGuide&&['explore','try'].includes(page))titles[page]=zooGuide.render(page,id,label);
+  else if(page==='synthesis')titles[page]=synthesisData.render(id);
   else if(page==='normal-forms')titles[page]=normalForms.render(id,label);
   else if(page==='families')atTarget=familyPage(id,label);
   else if(page==='fragment')familyDetail(id);
