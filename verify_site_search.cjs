@@ -71,6 +71,9 @@ assert.equal(sections(hits.innerHTML)[0],'paper');
 assert(hits.innerHTML.includes('#papers/dyadic'));
 assert(!hits.innerHTML.includes('#papers/makary"'));
 assert.equal(rows(search('2612.27300'))[0],'#papers/equa');
+for(const [term,href] of [['Circuit rules','#rules/all'],['Illustrated rules','#rules/all'],['Matrix rules','#rules/matrix'],['Matrix presentations','#map/matrix']]){
+  assert.equal(rows(search(term,'page'))[0],href,term);
+}
 assert.equal(rows(search('Circuit family graph'))[0],'#families/all');
 assert.equal(rows(search('Recursive Clifford form'))[0],'#normal-forms/completeness/qubit');
 assert.equal(rows(search(problems[0].title))[0],'#open/'+problems[0].id);

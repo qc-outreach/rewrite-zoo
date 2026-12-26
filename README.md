@@ -36,6 +36,8 @@ Keep the short statements in `result-notes.js` in sync with the source records. 
 
 ## Rule set catalogue
 
+Rewrite rules opens on [Circuit rules](https://qc-outreach.github.io/rewrite-zoo/#rules/all). Browse by circuit family or by rule set, then return to the same search, filters and scroll position. [Matrix rules](https://qc-outreach.github.io/rewrite-zoo/#rules/matrix) shows the original numbered relations, conditions and sources. Filter by matrix dimension, group, generator or author. The single-photon rules retain their diagrams and rewrite directions.
+
 The [paper-by-paper audit](RULES-AUDIT.md) records the source locations, coverage and exceptions for the 26 December 2026 review. A search such as [Blake 2026b](https://qc-outreach.github.io/rewrite-zoo/#rules/all?q=Blake+2026b) selects a single publication. For a repeated author and year, the letters follow title order. **Selected rewrites** identify examples from normalisation and optimisation. They carry no extra completeness claim.
 
 [Rule sets](https://qc-outreach.github.io/rewrite-zoo/index.html#sets) groups the discrete presentations, selected circuit theories and references to other presentations. Browse the [full illustrations](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Fully+illustrated) or [index entries](https://qc-outreach.github.io/rewrite-zoo/index.html#sets?coverage=Indexed). The labels describe diagram coverage. A fully illustrated list can show a particular instance of a parameterised law. Completeness and independence depend on the precise source theorem. Repeated laws, inherited axioms and selected derived equations each count once per appearance.

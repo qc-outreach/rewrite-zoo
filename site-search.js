@@ -13,7 +13,8 @@ const siteSearch=(()=>{
     ['#map/papers','Browse by paper','Completeness and related results'],
     ['#map','Circuit presentations','Completeness by circuit width · Minimality and independence'],
     ['#map/matrix','Matrix presentations','Completeness by matrix dimension'],
-    ['#rules/all','Illustrated rules','Rewrite rules'],
+    ['#rules/all','Circuit rules','Rewrite rules · Circuit diagrams','Illustrated rules'],
+    ['#rules/matrix','Matrix rules','Rewrite rules · Matrix relations','m-level operators'],
     ['#rules/families','Rules by circuit family',''],
     ['#sets','Rule sets',''],['#normal-forms','Normal forms',''],['#open','Open problems','Conjectures'],
     ['#papers','Papers','Bibliography'],['#about','About the Zoo','Zookeepers and verification'],
@@ -87,7 +88,7 @@ const siteSearch=(()=>{
           [m.claim,m.group,m.range,m.gates,m.defs,p.title,p.authors,p.id]);
       }
     }
-    for(const [href,title,sub] of pages)add('page',title,sub,href,[],title,sub);
+    for(const [href,title,sub,alias=''] of pages)add('page',title,sub,href,[],title,sub+' '+alias);
     // A shared name searches across categories, so offer it only once.
     choices=[...new Map([...unique.values()].map(item=>[item.label,item])).values()];
     examples=['family|Clifford+T','rule|CNOT cancellation','form|Recursive Clifford form',
@@ -120,7 +121,7 @@ const siteSearch=(()=>{
       matches[item.kind].push({item,score});
     }
     // When the reader gives a complete rule name, match the same rows as
-    // choosing that name in Illustrated rules. A set's name can otherwise
+    // choosing that name in Circuit rules. A set's name can otherwise
     // make “Bit flip cancellation” look like “CNOT cancellation”.
     const exact=matches.rule.filter(({item})=>item.name===q);
     if(words.length>1&&exact.length)matches.rule=exact;

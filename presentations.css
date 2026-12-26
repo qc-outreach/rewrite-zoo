@@ -126,10 +126,24 @@
 .sub.browse-rules {display:block;max-width:1050px}
 .gallery-back {display:inline-block;margin-bottom:8px;font-size:.94rem;font-weight:580;text-decoration:none}
 .gallery-back:hover {text-decoration:underline}
-.rules-browse {display:flex;align-items:center;gap:.65em;margin-top:8px;font-size:1rem;font-weight:580}
+.rules-heading {width:100%;padding-top:10px}
+.rules-heading .rules-page-title {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.rules-heading .rules-views {font-size:clamp(1.13rem,2vw,1.3rem);border-bottom:1px solid #bdded4}
+.rules-heading .rules-views a {font-weight:620;min-height:54px}
+.rules-browse {
+  display:flex;align-items:center;gap:.75em;padding:6px 0 8px;
+  font-size:clamp(1.08rem,1.65vw,1.17rem);font-weight:610
+}
 .rules-browse span {color:var(--muted)}
-.rules-browse a {text-decoration:none}
+.rules-browse a {display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .rules-browse a:hover {text-decoration:underline}
+@media(max-width:640px){
+  .rules-heading {padding-top:2px}
+  .rules-heading .rules-views {font-size:1.12rem}
+  .rules-browse {justify-content:center;gap:.5em;font-size:clamp(1rem,4.6vw,1.08rem);padding:3px 0}
+}
 .browse-rules .rules-note {margin:8px 0 0;color:var(--body);line-height:1.5}
 .browse-rules .rules-note a {font-weight:580}
 .browse-rules .toolbar {margin:20px 0 10px}

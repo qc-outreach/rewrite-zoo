@@ -353,7 +353,7 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
     $('aside').classList={contains:()=>true};
     window.scrollY=12780;
     location.hash=directory;route();
-    assert(el.innerHTML.includes('href="#rules/all?q=CNOT">← Illustrated rules</a>'));
+    assert(el.innerHTML.includes('href="#rules/all?q=CNOT">← Circuit rules</a>'));
     expanded='true';
     location.hash='#rules/all?q=CNOT';route();
     assert.equal(restored,12780);
