@@ -109,7 +109,25 @@ purpose('sampling');purpose('sampling',false);
 assert(allPurposes.checked);assert.equal(location.hash,familySearch);
 assert.deepEqual(ids(),['qubit']);
 const readingOpen='<details class="nf-reading" open>';
+function checkRelated(f,markup){
+  const refs=f.related||[];
+  const inline='<div class="nf-related">';
+  assert.equal(markup.split(inline).length-1,Number(refs.length===1),f.id);
+  assert.equal(markup.includes('<details class="nf-reading"'),refs.length>1,f.id);
+  if(refs.length===1){
+    const block=markup.split('<div class="nf-refs">')[1].split('</div>')[0];
+    const [main,note]=block.split(inline);
+    for(const ref of f.refs)assert(main.includes(esc(pageURL(ref.key,ref.page))),f.id);
+    assert(note.includes(esc(pageURL(refs[0].key,refs[0].page))),f.id);
+    assert(note.includes(esc(refs[0].note)),f.id);
+  }
+}
+for(const row of all.split('<article ').slice(1)){
+  checkRelated(formById(row.match(/data-form="([^"]+)"/)[1]),row.split('</article>')[0]);
+}
 assert(!all.includes(readingOpen));
+show();query('2210.16195');assert.deepEqual(ids(),['pzx']);
+checkRelated(formById('pzx'),list.innerHTML);
 show();query('Mazumder');assert.deepEqual(ids(),['t-count']);
 assert(list.innerHTML.includes(readingOpen));
 show(location.hash);assert(list.innerHTML.includes(readingOpen));
@@ -196,6 +214,7 @@ for(const f of forms){
   for(const view of views)assert(list.innerHTML.includes(normalCircuit(view)));
   assert(list.innerHTML.includes(esc(f.guarantee)));
   assert(!list.innerHTML.includes(readingOpen));
+  checkRelated(f,list.innerHTML);
   for(const ref of f.refs.concat(f.related||[])){
     const p=PAPERS[ref.key];
     assert(p&&p.title&&p.year&&p.authors&&p.short&&ref.where&&p.note&&p.scope);
@@ -207,13 +226,15 @@ for(const f of forms){
       const deepLink=url+'?paper='+encodeURIComponent(ref.key);
       assert(normalForms.forPaper(ref.key).includes(deepLink));
       show(deepLink);
-      assert(list.innerHTML.includes(readingOpen));
+      checkRelated(f,list.innerHTML);
+      assert.equal(list.innerHTML.includes(readingOpen),f.related.length>1,f.id);
       show(url);
     }
     sources.add(articleURL(p));
   }
   list.onclick({target:{closest:s=>s==='button[data-form]'?{dataset:{form:f.id}}:null}});
   assert($('.nf-detail').open&&$('.nf-detail').innerHTML.includes(url));
+  checkRelated(f,$('.nf-detail').innerHTML);
   assert($('.nf-detail').innerHTML.includes(esc(f.legend))&&$('.nf-detail').innerHTML.includes(esc(f.purpose)));
   for(const view of views)assert($('.nf-detail').innerHTML.includes(normalCircuit(view,true)));
   checkCorrection(f,list.innerHTML);

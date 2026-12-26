@@ -53,8 +53,13 @@ const normalForms=(()=>{
   const heading=`<div class="nf-head nf-grid" aria-hidden="true"><div>Normal form</div><div>Purpose</div><div>Guarantees</div><div>Reference</div></div>`;
   const correction=f=>normalData.corrections[f.id]
     ?sourceDisclosure('nf-'+f.id,normalData.corrections[f.id]):'';
+  function sources(f){
+    const r=f.related?.length===1?f.related[0]:null;
+    const note=r?`<div class="nf-related">Related · ${cite(r)}<span>${esc(r.note)}</span></div>`:'';
+    return `<div class="nf-refs">${f.refs.map(cite).join('')}${note}</div>`;
+  }
   function more(f,expanded=false){
-    if(!f.related)return '';
+    if(!f.related||f.related.length<2)return '';
     const items=f.related.map(r=>'<li>'+cite(r)+'<span>'+esc(r.note)+'</span></li>').join('');
     return '<details class="nf-reading"'+(expanded?' open':'')+'><summary>Related results ('+f.related.length+')</summary><ul>'+items+'</ul></details>';
   }
@@ -92,7 +97,7 @@ const normalForms=(()=>{
         <figcaption>${esc(f.legend)}</figcaption></figure>
       <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span></p>
       <p class="nf-guarantee"><b>Guarantees</b>${esc(f.guarantee)}</p>
-      <div class="nf-refs">${f.refs.map(cite).join('')}</div>
+      ${sources(f)}
       ${more(f,expanded)}${correction(f)}
     </article>`;
     if(!single&&!expanded)rowCache.set(f,markup);
@@ -223,7 +228,7 @@ const normalForms=(()=>{
         <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>Guarantees</b>${esc(f.guarantee)}</p>
         ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
-        <div class="nf-modal-foot">${f.refs.map(cite).join('')}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
+        <div class="nf-modal-foot">${sources(f)}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
       zoom.querySelector('button').onclick=()=>zoom.close();
       zoom.querySelector('.nf-perma').onclick=()=>zoom.close();
       zoom.onclick=event=>{

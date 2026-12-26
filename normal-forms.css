@@ -84,6 +84,10 @@
 .nf-source{display:block;font-size:.935rem;font-weight:555;text-decoration:none;line-height:1.35;overflow-wrap:anywhere}
 .nf-source small{font-weight:400;font-variant-numeric:tabular-nums;font-size:.845rem}
 .nf-source:hover>span,.nf-source:focus-visible>span{text-decoration:underline}
+.nf-related{flex-basis:100%;font-size:.865rem;line-height:1.45;color:var(--soft);overflow-wrap:anywhere}
+.nf-related .nf-source,.nf-related .nf-source small{display:inline;font-size:inherit}
+.nf-related .nf-source small{margin-left:.4em}
+.nf-related>span{display:block;margin-top:3px}
 .nf-reading{font-size:.9rem;line-height:1.45;color:var(--ink)}
 .nf-row>.nf-reading{grid-column:1/-1;margin-top:6px}
 .nf-reading summary{cursor:pointer;width:fit-content;font-weight:550;color:var(--accent);padding:4px 0}
@@ -114,6 +118,8 @@
 .nf-detail .nf-circuit{max-height:32svh}
 .nf-detail>p{display:grid;grid-template-columns:106px 1fr;align-items:baseline;margin:8px 0}
 .nf-modal-foot{margin-top:24px;border-top:1px solid var(--edge);padding-top:18px;gap:14px;flex-wrap:wrap}
+.nf-modal-foot .nf-refs{display:flex;flex-wrap:wrap;gap:10px 14px;flex:1 1 270px;min-width:0;align-self:start}
+.nf-modal-foot .nf-perma{align-self:start}
 .nf-perma{margin-left:auto;font-size:.92rem}
 @media(max-width:950px){
   .nf-tools{gap:9px}
