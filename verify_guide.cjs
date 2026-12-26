@@ -206,7 +206,13 @@ assert.deepEqual(seen,new Set(Object.keys(data)));
 for(const [id,d] of Object.entries(data)){
   const markup=navigate('#explore/'+id);
   assert(!/undefined|NaN|\\[object Object\\]/.test(markup),id);
-  assert(markup.includes(esc(d.short))&&markup.includes('href="'+d.href+'"'),id);
+  const lead=markup.match(/<p class="zg-lead">(.*?)<[/]p>/)?.[1];
+  assert.equal(lead?.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1'),esc(d.short),id);
+  assert(markup.includes('href="'+d.href+'"'),id);
+  if(id==='qubit'){
+    assert(markup.includes('Qubit Clifford — Eight independent rules'));
+    assert(lead.includes('#presentation/selinger')&&lead.includes('#set/makqubit'));
+  }
   assert(markup.includes('href="'+d.src[2]+'"'),id);
   assert.equal(markup.includes('#equacert/verify/'),Object.hasOwn(EC_CODE,id),id);
   assert.doesNotMatch(markup,/All family results|Try a rewrite/,id);

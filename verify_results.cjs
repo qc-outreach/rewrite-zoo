@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const nodes=new Map();
 const get=k=>{
   if(!nodes.has(k))nodes.set(k,{querySelector:get,querySelectorAll:()=>[],addEventListener(){},
-    focus(){},scrollIntoView(){},setAttribute(){},insertAdjacentHTML(){},value:'',clientWidth:320});
+    focus(){},scrollIntoView(){},setAttribute(){},insertAdjacentHTML(){},prepend(){},createElement(){return {}},value:'',clientWidth:320});
   return nodes.get(k);
 };
 const location={hash:'#home'};
@@ -20,7 +20,8 @@ const checkResult=(hash,n,claim)=>{
   const html=el.innerHTML;
   assert.doesNotMatch(html,/undefined|NaN|\[object Object\]|Related results|Related presentations|Related work/,hash);
   assert(html.includes('class="result-source"'),hash);
-  assert(html.includes('<p class="result-claim">'+esc(claim)+'</p>'),hash);
+  const lead=html.match(/<p class="result-claim">(.*?)<[/]p>/)?.[1];
+  assert.equal(lead?.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1'),esc(claim),hash);
   assert(html.indexOf('result-claim')<html.indexOf('<details'),hash);
   assert.equal((html.match(/<table class="law-table"/g)||[]).length,n?1:0,hash);
   assert.equal((html.match(/<tr class="scheme"/g)||[]).length,n,hash);
@@ -78,6 +79,43 @@ for(const s of SETS){
     const ruleTarget=target+'/'+encodeURIComponent(row[0]);
     assert.equal(ruleEvidence(s,row).includes('href="'+ruleTarget+'"'),archived,ruleTarget);
   }
+}
+// The author line and verification badge belong to the displayed result.
+const prior={qubit:'selinger',real:'stabilizer',ct:'bst',cs:'bscs',qutrit:'li',cnot:'acr'};
+for(const [id,expected] of Object.entries(prior)){
+  location.hash='#set/'+id;route();
+  const head=el.innerHTML.split('<details')[0];
+  const title=byPresentation.get(id).name;
+  assert.equal(title,presentationTitles[id],id);
+  assert(head.includes('<h1>'+esc(title)+'</h1>')&&document.title.startsWith(title),id);
+  assert(head.includes('href="#papers/blake"')&&head.includes('data-proof-id="'+id+'"'),id);
+  const partPage={qubit:15,real:15,qutrit:15,ct:16,cs:16,cnot:16}[id];
+  assert(head.includes(pageURL('blake',12))&&head.includes(pageURL('blake',partPage)),id);
+  assert(head.includes('href="'+byPresentation.get(expected).href+'"'),id);
+}
+location.hash='#papers/blake';route();
+for(const scope of ['1 qubit','up to 2 qubits','up to 2 qutrits']){
+  assert(el.innerHTML.includes('Independence ('+scope+')'),scope);
+}
+for(const [id,sources] of Object.entries(claimSources)){
+  const s=byPresentation.get(id);
+  location.hash=s.href;route();
+  const lead=el.innerHTML.match(/<p class="result-claim">(.*?)<[/]p>/)[1];
+  for(const [label,hash] of Object.entries(sources)){
+    assert(lead.includes('<a href="'+hash+'">'+esc(label)+'</a>'),id+' → '+hash);
+    const [,kind,key]=hash.split(/[#/]/);
+    assert(kind==='papers'?PAPERS[key]:byPresentation.get(key)?.href===hash,hash);
+  }
+  location.hash='#papers/'+s.paper+'/'+id;route();
+  assert(el.innerHTML.includes('<p class="result-claim">'+lead+'</p>'),id);
+}
+for(const [id,original,n,minimum] of [['qubit','selinger',15,8],['real','stabilizer',16,10]]){
+  location.hash='#families/results/'+id;route();
+  assert(el.innerHTML.split('<tbody>')[1].split('</tr>')[0].includes('#presentation/'+original),id);
+  location.hash='#compare/'+id+'?wires=ordered';route();
+  const rows=$('#cmp-detail').innerHTML.split('<tbody>')[1].split('</tr>');
+  assert(rows[0].includes('#presentation/'+original)&&rows[0].includes('<strong>'+n+'</strong>'),id);
+  assert(rows[1].includes('Makary')&&rows[1].includes('<strong>'+minimum+'</strong>'),id);
 }
 location.hash='#contrast/exactqc/alternativeqc';route();
 assert(el.innerHTML.includes('choose-First')&&el.innerHTML.includes('choose-Second'));

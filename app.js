@@ -264,10 +264,9 @@ function discreteDefinitions(s){
   return ['Gates · '+s.gates,s.notation,scope];
 }
 function setPage(s){
-  const [page,theorem]=theoremOf(s);
   el.innerHTML=`<article class="sub research theory-detail result-page">
     <div class="crumb"><a href="#sets">← Rule sets</a></div>
-    ${resultIntro(s.name,s.paper,refLink(s.paper,page,theorem+' ↗'),discreteResults[s.id]||s.note,discreteDefinitions(s),s.id)}
+    ${resultIntro(s.name,s.paper,presentationCitation(s),discreteResults[s.id]||s.note,discreteDefinitions(s),s.id)}
     ${discreteTable(s)}
     <details class="study-more"><summary>Sources and proof details</summary>
       <p>${esc(s.note)}</p>
@@ -309,7 +308,7 @@ function showRule(s,r){
     previousFocus=document.activeElement;
     backHash=lastPage||'#set/'+s.id;
   }
-  modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+s.name+' · '+PAPERS[s.paper].year+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
+  modal.innerHTML='<div class="dialogtop"><a href="#set/'+s.id+'">'+esc(byPresentation.get(s.id).name)+' · '+PAPERS[s.paper].year+'</a><button aria-label="Close" class="close">'+icon('close',24)+'</button></div>'+
     '<h2 id="modalName">'+esc(r[1])+'</h2><p class="muted">Rule '+esc(r[0])+' · '+(r[2]===0?'Scalar':r[2]+' wire'+(r[2]>1?'s':''))+'</p>'+
     '<div class="detaildraw" tabindex="0">'+svg+'</div><p>'+s.notation+'</p>'+
     (s.id==='qutrit'&&r[0]==='E'||s.id==='qubit'&&r[0]==='CZ'?sourceDisclosure(s.id):'')+
@@ -372,6 +371,7 @@ function route(){
   let atTarget=false;
   const previousHash=lastPage;
   const titles={families:id==='results'&&familyName(label)?familyName(label)+' | Circuit families':'Circuit families',fragment:Object.hasOwn(FRAGMENTS,id)?FRAGMENTS[id].name:'Circuit families',contrast:'Compare theories',theories:Object.hasOwn(branches,id)?branches[id].name:'Circuit theories',theory:theoryById(id)?.name||'Circuit theories',map:'Completeness landscape',compare:'Compare presentations',open:'Open problems',contribute:'Contribute',papers:'Papers',about:'About',sets:'',set:s?.name,rules:'Rules'};
+  if(page==='set'&&s)titles.set=presentation.name;
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
   titles.equacert='Use EquaCert';

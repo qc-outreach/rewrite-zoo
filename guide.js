@@ -101,7 +101,7 @@ const zooGuide=(()=>{
     const proof=d.ec?link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),d.id==='prime'?'Algebraic model':'Formal statement'):'';
     const more=(d.href!==source?link(d.href,'View result'):'')+proof;
     const context=scope&&!reading?fold('Scope and assumptions',scope):'';
-    return page(bread+'<h1>'+esc(d.title)+'</h1>'+citation+'<p class="zg-lead">'+esc(d.short)+'</p>'+
+    return page(bread+'<h1>'+esc(d.title)+'</h1>'+citation+'<p class="zg-lead">'+claimHTML(s?.id||d.id,d.short)+'</p>'+
       (definitions?'<div class="zg-terms">'+definitions+'</div>':'')+(rules?'<div class="theory-detail">'+rules+'</div>':'')+context+
       (more?'<div class="zg-more">'+more+'</div>':''),'zg-result');
   }

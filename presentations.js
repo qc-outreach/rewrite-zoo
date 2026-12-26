@@ -2,7 +2,7 @@
 // Keep existing site identifiers intact. One paper can have several presentations,
 // and a theorem about a lower bound or an algorithm need not supply any rules.
 const catalogueEntries=(()=>{
-  const legacy=SETS.map(s=>({...s,kind:'legacy',full:true,rows:RULES[s.id],href:'#set/'+s.id}));
+  const legacy=SETS.map(s=>({...s,name:presentationTitles[s.id]||s.name,kind:'legacy',full:true,rows:RULES[s.id],href:'#set/'+s.id}));
   const indexOnly=[
     ['dyadic','dyadic','Dyadic CNOT-dihedral','CNOT-dihedral','Qubits','CX, Rₖ','All widths','Theorem 1.1 gives a minimum of k + 4 equations for k ≥ 2. Rₖ has angle 2π/2ᵏ. Wire permutations are structural and ancillas are excluded.'],
     ['dyadicx','dyadic','Dyadic CNOT-dihedral with X','CNOT-dihedral','Qubits','X, CX, Rₖ, scalar','All widths','Theorem 1.1 gives a minimum of k + 8 equations for k ≥ 2 when X and the explicit scalar are included. Wire permutations are structural and ancillas are excluded.'],

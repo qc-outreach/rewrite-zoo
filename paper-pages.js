@@ -100,8 +100,7 @@ const paperPages=(()=>{
       type=independentSets.has(id)?'Completeness and independence':theoryStatus[t.status];
       table=theoryTable(t,-1,prefix);
     }else if(s.kind==='legacy'){
-      const [page,theorem]=theoremOf(s);
-      where=refLink(paper,page,theorem+' ↗');
+      where=presentationCitation(s);
       claim=discreteResults[id]||s.note;
       definitions=discreteDefinitions(s);
       table=discreteTable(s,prefix);
@@ -113,11 +112,13 @@ const paperPages=(()=>{
       table=editionTable(s,-1,prefix);
     }
     const proof=s.kind==='legacy'?verificationLink(s):'';
+    if(paper==='blake')type=s.minimal===s.complete?'Completeness and independence':
+      'Completeness · Independence ('+fmt(s,s.minimal).toLowerCase()+')';
     if(paper==='makary'||paper==='dyadic')type='Completeness and minimum size';
     return `<section class="paper-result" id="result-${id}" aria-labelledby="papers/${paper}/${id}" tabindex="-1">
       <h2 id="papers/${paper}/${id}">${esc(s.name)}</h2>
       <div class="paper-locator">${esc(type)} · ${where}${proof?' · '+proof:''}${proofStatus.forEntry(id)}</div>
-      ${matrixPages.mode(id)}${resultText(claim,definitions)}${sourceDisclosure(id)}
+      ${matrixPages.mode(id)}${resultText(claim,definitions,id)}${sourceDisclosure(id)}
       ${table}
       <div class="paper-return"><a href="${s.href}">View this result separately →</a>
         ${multiple?'<a href="'+link(paper)+'">Back to results ↑</a>':''}</div>

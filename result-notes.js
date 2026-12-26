@@ -3,7 +3,7 @@
 // notation, proof ideas, limitations and equation-specific conditions.
 const resultNotes = {
   exactqc: [
-    'The ten QC rules derive every exact equality between unitary qubit circuits at any finite width, including zero wires. Removing any one rule schema makes the system incomplete.',
+    'Clément, Delorme and Perdrix give ten independent QC rules for exact unitary equality at every finite width, including zero wires. Earlier presentations by Clément et al. used eighteen rules (2023) and eleven rules (CSL 2024).',
     'H is Hadamard, CX is CNOT, P(t) = diag(1, eⁱᵗ) and S(t) = eⁱᵗ is a scalar. The angle t is real. Rₓ(t) = S(−t/2) H P(t) H.',
     'Global phase counts. Wires may be permuted without an axiom. No ancillas are allowed. Rule I is a family at every width n ≥ 3.'
   ],
@@ -33,7 +33,7 @@ const resultNotes = {
     'Global phase counts. Wire permutations are structural. No ancillas are allowed. A and B are defined separately in n, o and r. Rule r has nine output parameters at every width n ≥ 2.'
   ],
   qcsimplified: [
-    'Eleven rules suffice for exact unitary equality at every width. In the eight-angle rule K* at width n ≥ 2, all factors share n−2 extra positive controls.',
+    'Clément et al. simplify the original QC presentation (2023) to eleven rules for exact unitary equality at every width. In the eight-angle rule K* at width n ≥ 2, all factors share n−2 extra positive controls.',
     'The gates are H, CX, P(t) = diag(1, eⁱᵗ) and a scalar S(t) = eⁱᵗ for real t. Rₓ(t) = S(−t/2) H P(t) H. Wires may be permuted but never added or discarded.'
   ],
   isometries: [
@@ -47,7 +47,7 @@ const resultNotes = {
     'Use H, CX, P(t) = diag(1, exp(it)) and the scalar S(t) = exp(it) for real t. Rₓ(t) = S(−t/2) H P(t) H.'
   ],
   ancillabounded: [
-    'QC and QC′ each have a complete extension for clean ancillas with twelve rules on at most three wires.',
+    'The clean-ancilla extension of Clément et al. (CSL 2024) applies to both QC and QC′. Each resulting presentation is complete with twelve rules on at most three wires.',
     'Temporary qubits start in |0⟩ and must return to |0⟩ for every input before release by ⟨0|. Equality of the resulting isometries includes global phase.',
     'Use H, CX, P(t) = diag(1, exp(it)) and the scalar S(t) = exp(it) for real t. Rₓ(t) = S(−t/2) H P(t) H.'
   ],
@@ -58,7 +58,7 @@ const resultNotes = {
     'In K² the controlled rotation uses the full unitary exp(−it/2) H P(t) H before passing to channels. The conditional phase is observable.'
   ],
   channelbounded: [
-    'Replacing I by 5CX and adding six rules gives completeness for channels. Use 14 rules for QC or 13 for QC′, each on at most three wires.',
+    'The authors use the discard construction of Clément et al. (CSL 2024), replace I by 5CX and add six rules. The resulting channel presentations are complete with 14 rules for QC and 13 for QC′, each on at most three wires.',
     'Channels are completely positive trace-preserving maps. Compare them on every input density matrix. Fresh qubits start in |0⟩. Discard traces out a qubit in any state.',
     'Use H, CX and P(t) = diag(1, exp(it)) for real t. Here Rₓ(t) = H P(t) H.'
   ],
@@ -249,7 +249,7 @@ const resultNotes = {
     'Finite mean photon number alone is insufficient. The independence theorem for passive optics concerns a different rule set.'
   ],
   cvpassiveminimal: [
-    'Five independent rules derive every exact equality of passive single-photon unitaries on any finite number of modes.',
+    'Heurtel derives the earlier passive optics equations of Clément et al. (2022) from five independent rules with structural swaps. They derive every exact equality of passive single-photon unitaries on any finite number of modes.',
     'The gates are phase shifters and beam splitters with real angles. Swaps are structural. Parallel wiring acts by direct sum on the single-photon space.',
     'Removing any rule loses completeness. Other presentations could have different sizes.'
   ],
@@ -301,17 +301,63 @@ function ruleHeading(t,r,i){
   return name?[r[0],name]:[String(i+1),r[0]];
 }
 
-// All three source formats use the same table. A bookmarked equation can
-// receive focus without hiding the other equations or changing their order.
+// A family can have several complete presentations. Qualify the individual
+// result without renaming the family, its map node or its proof record.
+const presentationTitles={
+  qubit:'Qubit Clifford — Eight independent rules',
+  real:'Real Clifford — Ten independent rules',
+  qutrit:'Qutrit Clifford — Ten rules with SUM',
+  ct:'Clifford+T — Eleven rules for up to two qubits',
+  cs:'Clifford+CS — Fourteen rules for up to three qubits',
+  cnot:'CNOT-dihedral — Eleven independent rules'
+};
+function presentationCitation(s){
+  const [page,theorem]=theoremOf(s);
+  // Blake proves completeness and independence separately.
+  const source=refLink(s.paper,page,theorem+' ↗');
+  if(s.paper!=='blake')return source;
+  const independencePage=['qubit','real','qutrit'].includes(s.id)?15:16;
+  return source+' · '+refLink(s.paper,independencePage,'Theorem 37 ↗');
+}
 function resultIntro(title,key,sourceLink,claim,definitions,id){
   const p=PAPERS[key];
-  return '<h1>'+esc(title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
-    resultText(claim,definitions)+sourceDisclosure(id);
+  return '<h1>'+esc(presentationTitles[id]||title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+p.year+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
+    resultText(claim,definitions,id)+sourceDisclosure(id);
 }
-function resultText(claim,definitions){
-  return '<p class="result-claim">'+esc(claim)+'</p>'+
+// Search and comparison views use plain text. Link only the credited
+// phrases in the full result, with the same targets on all three routes.
+const claimSources={
+  qubit:{'Peter Selinger (2015)':'#presentation/selinger','Makary (2026)':'#set/makqubit'},
+  real:{'Makary, Ross and Selinger (2021)':'#presentation/stabilizer','Makary (2026)':'#set/makreal'},
+  qutrit:{'CZ rules of Li et al. (2025)':'#set/li'},
+  ct:{'Bian and Selinger’s two-qubit presentation (2023)':'#presentation/bst'},
+  cs:{'Bian and Selinger’s three-qubit presentation (2023)':'#presentation/bscs'},
+  cnot:{'Amy, Chen and Ross (2018)':'#presentation/acr','Makary (2026)':'#presentation/dyadicx'},
+  li:{'Selinger’s qubit normal form':'#presentation/selinger'},
+  prime:{'Li et al. (2025)':'#set/li'},
+  makqubit:{'Blake’s eight rules':'#set/qubit'},
+  makreal:{'Blake’s ten rules':'#set/real'},
+  exactqc:{'eighteen rules (2023)':'#theory/qcoriginal','eleven rules (CSL 2024)':'#theory/qcsimplified'},
+  alternativeqc:{'QC':'#theory/exactqc'},
+  qcsimplified:{'original QC presentation (2023)':'#theory/qcoriginal'},
+  ancillabounded:{'clean-ancilla extension of Clément et al. (CSL 2024)':'#theory/ancillak'},
+  channelbounded:{'discard construction of Clément et al. (CSL 2024)':'#theory/channelk'},
+  cvpassiveminimal:{'earlier passive optics equations of Clément et al. (2022)':'#theory/cvpprs'},
+  dyadic:{'CNOT+T case of Amy, Chen and Ross (2018)':'#papers/acr'},
+  dyadicx:{'CNOT-dihedral presentation of Amy, Chen and Ross (2018)':'#presentation/acr','Blake’s eleven rules':'#set/cnot'}
+};
+function claimHTML(id,claim){
+  let html=esc(claim);
+  for(const [label,href] of Object.entries(claimSources[id]||{})){
+    html=html.replace(esc(label),'<a href="'+esc(href)+'">'+esc(label)+'</a>');
+  }
+  return html;
+}
+function resultText(claim,definitions,id){
+  return '<p class="result-claim">'+claimHTML(id,claim)+'</p>'+
     (definitions.length?'<div class="result-defs">'+definitions.filter(Boolean).map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'');
 }
+// Keep a bookmarked equation visible in its original table.
 function ruleRow(id,label,name,href,body,source='',selected=false){
   return {id,label,name,href,body,source,selected};
 }
@@ -353,22 +399,22 @@ const editionNotes = {
   affcubic:['Theorem 2','Twelve additional rules extend the quadratic presentation to phases of degree at most three for primes d > 3 at all widths.','With ω = exp(2πi/d), T gives |u⟩ the phase ω raised to u(u − 1)(u − 2)/6. Equality includes global phase.'],
   cnotcat:['Theorem C.27','Nine laws present partial affine isomorphisms over the two-element field. Two laws each contain a pair of equations.','|1⟩ supplies a bit and ⟨1| consumes a bit only if it is 1. A failed test excludes that input from the domain, which may be empty. Width may change.'],
   tofcat:['Theorem 10.6','Seventeen laws present partial bijections between finite bit registers. Two laws each contain a pair of equations.','|1⟩ prepares a bit and ⟨1| tests and consumes it. Setting one control of CCX to 1 gives CX. Setting both gives X, which changes a 1 preparation or test into a 0 preparation or test. A failed test excludes the input from the domain.'],
-  dyadic:['Theorem 1.1','For k ≥ 2 the minimum is k + 4 equations at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
-  dyadicx:['Theorem 1.1','With X and the scalar exp(2πi/2ᵏ) the minimum is k + 8 equations for k ≥ 2 at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
+  dyadic:['Theorem 1.1','For CX and Rₖ, Makary extends the CNOT+T case of Amy, Chen and Ross (2018) to every k ≥ 2 and proves that the minimum is k + 4 equations at arbitrary width.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
+  dyadicx:['Theorem 1.1','Makary generalises the CNOT-dihedral presentation of Amy, Chen and Ross (2018) to every k ≥ 2. With X and the scalar ζ, the minimum is k + 8 equations at arbitrary width. At k = 3, Blake’s eleven rules attain it.','Rₖ = diag(1, ζ) with ζ = exp(2πi/2ᵏ). Equality is exact. Wire permutations are structural and ancillas are excluded.'],
   iwama:['Paper','The transformations connect equivalent circuits in the authors’ Boolean model.','In the companion DAC paper a gate flips its target when all selected controls are 1. The circuit maps y to y ⊕ f(x), restores x and returns each zero-initialised auxiliary bit to zero.'],
   lafont:['Theorem 6 · Figure 15','Six relations present invertible linear maps over 𝔽₂ at every width. Swap and crossed addition generate the same maps as SWAP and CX.','Theorems 5 and 7 also cover linear maps between different widths. Theorem 5 uses exchange, copy, deletion, addition and zero. Theorem 7 uses exchange, crossed addition, deletion and zero.'],
   comfort:['Theorem 5.10','The circuit category with H, CNOT, scalar √2, |1⟩ and ⟨1| is isomorphic as a dagger symmetric monoidal category to the angle-free ZX-calculus for real stabilizers.']
 };
 const discreteResults={
-  qubit:'Eight independent rules derive every exact Clifford equality on any number of qubits. A different presentation achieves the minimum of seven.',
-  prime:'Sixteen rules derive every exact Clifford equality on any number of qudits in each odd prime dimension p. No rule acts on more than three wires.',
-  ct:'Eleven rules suffice for exact Clifford+T equality on one or two qubits. Independence is proved for the one-qubit restriction. Independence of the full two-qubit list remains open in the paper.',
-  qutrit:'Ten rules suffice for exact Clifford equality at every width. Independence holds through two qutrits.',
-  real:'Ten independent rules suffice for real Clifford circuits at every width, including the scalar sign. A different presentation achieves the minimum of seven.',
+  qubit:'Peter Selinger (2015) proved completeness with adjacent CZ gates. With structural swaps, Blake’s eight independent rules derive every exact Clifford equality at any width. Makary (2026) proves that seven is the minimum under this convention.',
+  prime:'Building on the qutrit result of Li et al. (2025), Bian, Li, Ross et al. give sixteen rules for exact Clifford equality at every width in each odd prime dimension. No rule acts on more than three wires.',
+  ct:'Starting from Bian and Selinger’s two-qubit presentation (2023), Blake gives eleven rules with CX and structural swaps. They are complete on one or two qubits. Blake proves independence on one qubit and leaves it open for the full two-qubit list.',
+  qutrit:'Blake adapts the CZ rules of Li et al. (2025) to SUM, structural swaps and a scalar of order twelve. The ten rules, with the corrected Euler phase, are complete at every width. Independence holds through two qutrits.',
+  real:'Building on Makary, Ross and Selinger (2021), Blake gives ten independent rules for exact real Clifford equality at every width with structural swaps. Makary (2026) proves that seven is the minimum under this convention.',
   rev:'Seven rules derive every equality between X, CX and CCX circuits on one to four wires without ancillas. On four wires the generated permutations are exactly the even ones. The paper leaves independence of the seven rules open, as well as completeness beyond four wires.',
-  cs:'Fourteen rules suffice for exact Clifford+CS equality through three qubits. The independence theorem covers the restriction to at most two qubits.',
-  cnot:'Eleven independent rules derive every exact CNOT-dihedral equality at any width. The dyadic result with X and scalar gives the same minimum at k = 3.',
-  li:'Eighteen rules derive every exact Clifford equality on any number of qutrits. The derived swap carries a minus sign.',
-  makqubit:'Seven rules are necessary and sufficient for exact qubit Clifford equality at every width with these generators.',
-  makreal:'Seven rules are necessary and sufficient for exact real Clifford equality at every width with these generators.'
+  cs:'Blake adapts Bian and Selinger’s three-qubit presentation (2023) to H and an explicit scalar ω₈. The fourteen rules are complete through three qubits. Independence holds through two qubits.',
+  cnot:'Building on Amy, Chen and Ross (2018), Blake gives eleven independent rules for exact CNOT-dihedral equality at every width. Makary (2026) proves that eleven is the minimum for this gate set at k = 3.',
+  li:'Li et al. extend Selinger’s qubit normal form to qutrits. Their eighteen rules derive every exact Clifford equality at every width. The derived swap carries a minus sign.',
+  makqubit:'With structural swaps, Blake’s eight rules are independent. Makary gives a different complete presentation with CZ and proves that seven rules are necessary and sufficient for exact equality at all widths.',
+  makreal:'With structural swaps, Blake’s ten rules are independent. Makary gives a different complete presentation with CZ and proves that seven rules are necessary and sufficient for exact real Clifford equality at all widths.'
 };

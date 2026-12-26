@@ -14,7 +14,7 @@ function comparePage(id) {
   const buttons = (title,key,items,active) => `<div class="switch" role="group" aria-label="${title}">${Object.entries(items).map(([v,n])=>
     `<button type="button" data-${key}="${v}" aria-pressed="${v===active}">${n}</button>`).join('')}</div>`;
   const link = (set,title) => '<a href="#set/'+set+'">'+title+'</a>';
-  const profile = set => [0,1,2,3].map(n=>RULES[set].filter(row=>row[2]===n).length);
+  const profile = set => [0,1,2,3].map(n=>byPresentation.get(set).rows.filter(row=>row[2]===n).length);
   const count = a => a.reduce((x,y)=>x+y,0);
   function counts(rows) {
     const arities=rows[0][1].length===5?['0','1','2','3','4+']:['0','1','2','3'];
@@ -29,19 +29,23 @@ function comparePage(id) {
     const real=topic==='real', mak='mak'+topic, structural=wiring==='structural';
     const ordered=real?[1,3,4,2]:[1,3,3,1];
     const basis=real?'−1, H, Z':'ω₈, H, S';
+    const original=real?'stabilizer':'selinger';
     const rows=structural?[
       [link(topic,'Blake · CX'),profile(topic)],
       [link(mak,'Makary · CZ'),profile(mak)]
-    ]:[[refLink('makary',4,'Makary · CZ'),ordered]];
+    ]:[
+      ['<a href="#presentation/'+original+'">'+esc(PAPERS[original].short)+' · CZ</a>',profile(original)],
+      [refLink('makary',4,'Makary · CZ'),ordered]
+    ];
     const size=count(rows.at(-1)[1]);
     const explanation=structural?
       'Each of Blake’s '+RULES[topic].length+' rules is necessary in that list. Makary proves a shorter list is optimal. Both allow free wire permutations.':
-      'Only adjacent CZ gates are primitive two-wire gates. Swaps must be built from gates. Free wire permutations reduce the minimum to seven.';
+      'Makary proves that '+count(ordered)+' rules are necessary and sufficient with adjacent CZ gates. Swaps must be built from gates. Free wire permutations reduce the minimum to seven.';
     return `<div class="cmp-feature"><div class="cmp-number"><strong>${size}</strong>minimum size</div>
       <div><h2>${topics[topic]} · ${conventions[wiring]}</h2><p>${explanation}</p></div></div>
       <p>The gates are ${basis} and ${structural?'CX or CZ':'adjacent CZ'}. Equality is exact and no ancillas are allowed.</p>
       ${counts(rows)}
-      <div class="refs">${structural?refLink('makary',12,'Makary · Theorem 6.3')+refLink('blake',16,'Blake · Theorem 37'):
+      <div class="refs">${structural?refLink('makary',12,'Makary · Theorem 6.3')+refLink('blake',15,'Blake · Theorem 37'):
         refLink('makary',10,'Makary · Theorem 5.3')+refLink('makary',4,'Ordered lists · Figure 1')}</div>
       <details class="record-more"><summary>Translating CX and CZ</summary>
       <div class="cmp-gate"><p>Conjugating either gate by H on the target gives the other. The ${structural?'ordered-wire minimum is '+count(ordered):'lists below assume structural swaps'}.</p>

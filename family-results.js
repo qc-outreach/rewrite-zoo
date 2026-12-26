@@ -8,15 +8,15 @@ function groupFamily(id,name,topic,results=id,related='',intro='',compare=''){
   for(const key of [...items,...notes])if(!familyForRecord.has(key))familyForRecord.set(key,id);
   familyForRecord.set(id,id);
 }
-groupFamily('qubit','Qubit Clifford','qubit','qubit makqubit selinger orderedQ','rigdiscrete signaturewidth',
+groupFamily('qubit','Qubit Clifford','qubit','selinger qubit makqubit orderedQ','rigdiscrete signaturewidth',
   'Conjugating the target by H exchanges CX and CZ. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/qubit');
-groupFamily('real','Real Clifford','qubit','real makreal stabilizer orderedR','',
+groupFamily('real','Real Clifford','qubit','stabilizer real makreal orderedR','',
   'Equality includes the sign of the real unitary. Structural swaps are free. Ordered wires require a circuit for each swap.','#compare/real');
-groupFamily('ct','Clifford+T','qubit','ct bst','normal rigdiscrete signaturewidth',
+groupFamily('ct','Clifford+T','qubit','bst ct','normal rigdiscrete signaturewidth',
   'Bian, Li et al. list completeness for three or more qubits as open for this fixed gate set.');
-groupFamily('cnot','CNOT-dihedral','qubit','cnot acr dyadic','',
+groupFamily('cnot','CNOT-dihedral','qubit','acr cnot dyadic','',
   'These circuits include X. The arrow into Clifford+T uses k = 3, where Rₖ = T. The dyadic row also covers higher levels.','#compare/cnot');
-groupFamily('cxr','CNOT+Rₖ','qubit','cxr cxt','',
+groupFamily('cxr','CNOT+Rₖ','qubit','cxt cxr','',
   'Rₖ = diag(1, exp(2πi/2ᵏ)) equals T at k = 3. The minimum assumes exact phases, structural wire permutations and no ancillas.','#compare/cnot');
 groupFamily('cs','Clifford+CS+ω','qubit','cs','','This convention has ordinary H and a separate eighth-root scalar. Bian, Li et al. list completeness beyond three qubits as open.');
 groupFamily('bscs','Clifford+CS (ωH)','qubit','bscs','','The scaled Hadamard absorbs the phase. This presentation has the scalar i, with no free eighth-root scalar.');
@@ -37,14 +37,14 @@ groupFamily('cnotcat','CNOT+ancillas','bits');
 groupFamily('tofcat','Toffoli+ancillas','bits');
 
 groupFamily('prime','Odd-prime Clifford','qudits','prime','','For odd prime dimension p, write ω = exp(2πi/p).','#compare/qutrit');
-groupFamily('qutrit','Qutrit Clifford','qudits','qutrit li prime','',
+groupFamily('qutrit','Qutrit Clifford','qudits','li qutrit prime','',
   'These presentations use different Fourier transforms, scalar groups and swap conventions.','#compare/qutrit');
 groupFamily('affine0','Affine qudits','qudits');
 groupFamily('affine','Phase-affine qudits','qudits','affine affquadratic affcubic','',
   'At a fixed prime each degree retains the lower ones. For odd primes the linear and quadratic circuits are Clifford. The cubic extension can leave Clifford.');
 groupFamily('polycontrol','Value-controlled qudits','qudits','polycontrol','controlbases');
 
-groupFamily('exactqc','Unitary QC','angles','exactqc alternativeqc qcsimplified qcoriginal controlledonewire','qcwidth qceulerlimit signaturewidth',
+groupFamily('exactqc','Unitary QC','angles','qcoriginal qcsimplified exactqc alternativeqc controlledonewire','qcwidth qceulerlimit signaturewidth',
   'Circuits may use arbitrary real angles. Equality includes global phase. In ordinary circuit syntax, no fixed bound on axiom width suffices.','#contrast/exactqc/alternativeqc');
 groupFamily('projectiveqc','QC up to phase','angles','projectiveqc','qcwidth');
 groupFamily('isometries','Isometries','angles','isometries thesisextensions','channeluniversal','Every unitary is an isometry. Adding fresh |0⟩ inputs allows more outputs than inputs. No output is discarded.');
@@ -64,7 +64,7 @@ groupFamily('pureqml','Coherent branching','control','pureqml','quantumcase');
 groupFamily('pbscontrol','Coherent routing','control','pbscontrol','channelcontrol');
 groupFamily('colouredpbs','Coloured PBS','control');
 
-groupFamily('cvpassiveminimal','Passive optics','cv','cvpassiveminimal cvpprs cvheurtel','',
+groupFamily('cvpassiveminimal','Passive optics','cv','cvpprs cvpassiveminimal cvheurtel','',
   'LOₚₚ describes passive, polarisation-preserving single-photon interferometers.','#contrast/cvpassiveminimal/cvpprs');
 groupFamily('cvvacuum','Vacuum optics','cv','cvvacuum cvheurtel');
 groupFamily('cvfinitephoton','Finite photon sources','cv','cvfinitephoton cvheurtel');
@@ -163,7 +163,7 @@ function familyEntry(group,key){
     theorem:'Theorem 4.1 · Corollary 4.3',page:7};
   if(key==='integral')return {paper:'equa',href:'#fragment/integral',
     label:'X, CX, CCX, K, CCZ, NK',claim:'Adding CCZ and negatively controlled K gives Σ₁. On three qubits, Figures 4 and 7 with (33), (97) and (100) corrected and r_K added present O₈(ℤ[1/2]). Here NK applies K to wires 1 and 2 when wire 0 is 0.',
-    theorem:'§5.1 · Repair of Theorem 5.2',page:13};
+    theorem:'§5.1 · Repair of Amy, Ross and Wesley’s Theorem 5.2',page:13};
   if(key==='orderedQ'||key==='orderedR'){
     const real=key==='orderedR';
     return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:real?

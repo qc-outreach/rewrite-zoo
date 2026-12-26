@@ -150,7 +150,7 @@ for(const base of ['','preview/']){
       const id=start[1],s=expected.find(r=>r.id===id),target=path+'/'+id;
       const body=shown.slice(start.index,starts[i+1]?.index);
       const claim=s.group&&s.claim?s.claim:s.kind==='legacy'?discreteResults[id]:s.kind==='edition'?editionNotes[id][1]:resultNotes[id][0];
-      assert(body.includes(esc(claim)),'Missing claim at '+target);
+      assert(body.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1').includes(esc(claim)),'Missing claim at '+target);
       if(expected.length>1)assert(shown.includes('href="'+target+'"'),'Missing jump to '+target);
       if(matrixLibrary.rows.includes(s)){
         assert.equal((body.match(/<th scope="row">/g)||[]).length,s.rules.length,target);
