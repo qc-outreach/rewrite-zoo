@@ -32,13 +32,23 @@ function problemSource([key,page,where,url]){
   const p=PAPERS[key];
   return ext(url||pageURL(key,page),esc(p.short+' ('+p.year+') · '+where+' ↗'));
 }
-function problemCard(item,full=false,query=''){
-  const {id,kind,width,title,detail,sources,followUp}=item;
-  const tag=kind+(item.type?' · '+questionType(item):'');
-  if(!full)return `<section class="record problem">
-    <h2><a href="#open/${id}${query}">${esc(title)}</a></h2>
-    <p class="authors">${esc(tag)} · ${problemSource(sources[0])}</p>
+function problemGroup(items,query){
+  const first=items[0];
+  const tag=esc(first.kind+(first.type?' · '+questionType(first):''));
+  const source=problemSource(first.sources[0]);
+  const link=item=>`<a href="#open/${item.id}${query}">${esc(item.title)}</a>`;
+  if(items.length===1)return `<section class="record problem">
+    <h2>${link(first)}</h2>
+    <p class="authors">${tag} · ${source}</p>
   </section>`;
+  return `<section class="record problem">
+    <h2>${tag}</h2>
+    <p class="authors">${source}</p>
+    <ul class="problem-list">${items.map(item=>'<li>'+link(item)+'</li>').join('')}</ul>
+  </section>`;
+}
+function problemDetail(item){
+  const {id,kind,width,title,detail,sources,followUp}=item;
   const m=width&&LANDSCAPE.find(x=>x.id===id);
   const related=m?`<a href="#map/${id}/${width}">Width map</a>${m.set?'<a href="#set/'+id+'">Equations</a>':'<a href="#papers/'+m.paper+'">Presentation</a>'}`:
     width?`<a href="#fragment/${id}">Circuit family</a>`:'';
@@ -63,7 +73,18 @@ function problemKeywords(item){
 }
 function questionList(hits,query){
   const suffix=query.size?'?'+esc(query.toString()):'';
-  const cards=list=>list.map(x=>problemCard(x,false,suffix)).join('');
+  function cards(list){
+    // Compare adjacent visible entries by their displayed category and primary citation.
+    const groups=[];
+    let previous;
+    for(const item of list){
+      const key=JSON.stringify([item.kind,item.type,item.sources[0]]);
+      if(key!==previous)groups.push([]);
+      groups[groups.length-1].push(item);
+      previous=key;
+    }
+    return groups.map(group=>problemGroup(group,suffix)).join('');
+  }
   const questions=hits.filter(x=>x.type!=='direction');
   const directions=hits.filter(x=>x.type==='direction');
   return cards(questions)+(directions.length?`<h2 class="direction-heading">Research directions</h2>${cards(directions)}`:'');
@@ -76,7 +97,7 @@ function libraryPage(page,id) {
   if(record){
     const back=hashParams().toString();
     el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#open${back?'?'+esc(back):''}">← ${back?'Search results':'All open problems'}</a></div>
-      ${problemCard(record,true)}</article>`;
+      ${problemDetail(record)}</article>`;
     return;
   }
   const params=hashParams();

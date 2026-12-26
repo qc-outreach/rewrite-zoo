@@ -75,6 +75,26 @@ for(const base of ['','preview/']){
   const openIndex=navigate('#open');
   assert(links(openIndex).has('#contribute/update'));
   assert.match(openIndex,/Literature last reviewed on/);
+  // Every visible question keeps its own link. Only adjacent matches share a citation.
+  function checkGroups(entries){
+    const ordered=[...entries.filter(x=>x.type!=='direction'),...entries.filter(x=>x.type==='direction')];
+    const records=[...$('.records').innerHTML.matchAll(/<section class="record problem">([\s\S]*?)<\/section>/g)];
+    let i=0;
+    for(const [,html] of records){
+      const first=ordered[i], [key,page,where,url]=first.sources[0];
+      const refs=citations(html).filter(([href])=>!href.startsWith('#open/'));
+      assert.equal(refs.length,1,first.id);
+      assert.equal(refs[0][0],esc(url||pageURL(key,page)),first.id);
+      assert(refs[0][1].includes(esc(where))&&html.includes(esc(first.kind)),first.id);
+      const start=i++;
+      while(i<ordered.length&&first.kind===ordered[i].kind&&first.type===ordered[i].type&&
+        first.sources[0].join('|')===ordered[i].sources[0].join('|'))i++;
+      const ids=citations(html).filter(([href])=>href.startsWith('#open/')).map(([href])=>href.slice(6).split('?')[0]);
+      assert.deepEqual(ids,ordered.slice(start,i).map(x=>x.id),first.id);
+    }
+    assert.equal(i,ordered.length);
+  }
+  checkGroups(problems);
   const listed=links($('.records').innerHTML);
   assert(!listed.has('#open/mixed-replacement'));
   for(const [id,path] of [['ct','ct/3'],['cs','cs/4'],['bscs','bscs/4'],
@@ -117,6 +137,7 @@ for(const base of ['','preview/']){
   }
   for(const key of papersWithQuestions){
     navigate('#open?paper='+key);
+    checkGroups(problems.filter(x=>x.sources.some(([k])=>k===key)));
     const shown=links($('.records').innerHTML);
     for(const {id,sources} of problems){
       assert.equal(shown.has('#open/'+id+'?paper='+key),sources.some(([k])=>k===key),id);
