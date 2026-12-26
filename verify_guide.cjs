@@ -202,7 +202,8 @@ function checkFilterLabels(page){
 }
 checkFilterLabels(gallery);
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
-for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
+for(const key of ['family','dim'])assert(gallery.includes('data-key="'+key+'"'));
+assert.doesNotMatch(gallery,/data-key="result"|<legend>Result<[/]legend>/);
 const cards=$('#results').innerHTML;
 assert.equal(cards.split('class="card small ').length-1,circuitRowCount);
 assert.equal(cards.split('class="grid"').length-1,circuitRuleEntries.filter(s=>s.rows.length).length);
@@ -436,13 +437,64 @@ vm.runInContext(String.raw`{
   assert(groups().some(m=>m[1]===byPresentation.get('polycontrol').href));
   visit('#rules/all');
   const illustrated=groups().filter(m=>verified(m[2])).map(m=>m[1]);
-  assert(illustrated.length);
-  visit('#rules/all?result=Formal+evidence');
-  assert.deepEqual(groups().map(m=>m[1]),illustrated);
-  // Rule sets also include presentations without diagrams.
-  visit('#sets?result=Formal+evidence');
-  const cards=[...$('#results').innerHTML.matchAll(/class="card catalogue-entry [^"]+" href="([^"]+)"/g)];
-  assert.deepEqual(cards.map(m=>m[1]),circuitRuleEntries.filter(s=>verified(proofStatus.forEntry(s.id))).map(s=>s.href));
+  const diagrams=circuitRuleEntries.filter(s=>s.rows.length);
+  assert.deepEqual(illustrated,diagrams.filter(s=>!s.circuitOnly&&verified(proofStatus.forEntry(s.id))).map(s=>s.href));
+  // Old URLs discard just the retired filter. Other selections and proof badges survive.
+  for(const path of ['#rules/all','#sets']){
+    const base=path+'?family=Phase-affine&dim=Odd+prime+qudits';
+    visit(base);
+    const expected=$('#results').innerHTML;
+    const page=visit(base+'&result=Formal+evidence');
+    assert.equal(location.hash,base);
+    assert.equal($('#results').innerHTML,expected);
+    assert.deepEqual([...page.matchAll(/<legend>([^<]+)<[/]legend>/g)].map(m=>m[1]),
+      [...(path==='#sets'?['Diagram coverage']:[]),'Circuit family','Dimension or model']);
+  }
+
+  // Every entry must be reachable through each of its catalogue labels in both directories.
+  const cards=()=>[...$('#results').innerHTML.matchAll(/class="card catalogue-entry [^"]+" href="([^"]+)"/g)].map(m=>m[1]);
+  for(const key of ['family','dim']){
+    const labels=new Set(circuitRuleEntries.map(s=>s[key]));
+    assert([...labels].every(label=>label&&label===label.trim()));
+    for(const path of ['#rules/all','#sets']){
+      const entries=path==='#sets'?circuitRuleEntries:diagrams;
+      const page=visit(path);
+      const options=[...page.matchAll(/data-key="([^"]+)"[^>]*><span>([^<]+)<[/]span>/g)].filter(m=>m[1]===key).map(m=>m[2]);
+      assert.deepEqual(options.slice().sort(),[...new Set(entries.map(s=>s[key]))].sort());
+      for(const value of options){
+        visit(path+'?'+new URLSearchParams({[key]:value}));
+        const found=path==='#sets'?cards():groups().map(m=>m[1]);
+        assert.equal(found.length,new Set(found).size,value);
+        for(const s of entries.filter(s=>s[key]===value))assert(found.includes(s.href),value+' '+s.id);
+      }
+    }
+  }
+  for(const [family,ids] of [['Reversible',['mixedtoffoli','rigperm']],['Clifford extensions',['realch']],
+    ['Controlled circuits',['fengrefined','fengancilla']],['Boolean maps',['fengancilla']]]){
+    visit('#rules/all?'+new URLSearchParams({family}));
+    const matches=groups().map(m=>m[1]);
+    for(const id of ids)assert(matches.includes(byPresentation.get(id).href),id);
+    visit('#rules/all?'+new URLSearchParams({q:family,by:'family'}));
+    assert.deepEqual(groups().map(m=>m[1]),matches);
+  }
+  visit('#rules/all?family=Reversible&family=Controlled+circuits&dim=Bits');
+  const shared=groups().map(m=>m[1]);
+  assert.equal(new Set(shared).size,shared.length);
+  const control=byPresentation.get('controlbases');
+  visit('#rules/all?q=Finite+qudits');
+  for(const r of control.rows)assert.equal($('#results').innerHTML.includes('href="'+catalogueLink(control,r)+'"'),r[0]==='3');
+  for(const dim of ['Qutrits','Prime qudits','Odd prime qudits','Primes above three','Finite qudits','Qubits']){
+    const params='?'+new URLSearchParams({family:'Controlled circuits',dim});
+    visit('#rules/all'+params);
+    const suggestions=ruleSuggestions.choices(filteredEntries()).map(item=>item.label);
+    for(const r of control.rows){
+      const expected=r[0]==='3'||dim==='Qubits';
+      assert.equal($('#results').innerHTML.includes('href="'+catalogueLink(control,r)+'"'),expected,dim+' '+r[0]);
+      assert.equal(suggestions.includes(r[1]),expected,dim+' '+r[0]);
+    }
+    visit('#sets'+params);
+    assert(cards().includes(control.href),dim);
+  }
 }`,loadSite(html));
 console.log('Family tree and Explore without the carousel, six Rules links and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
