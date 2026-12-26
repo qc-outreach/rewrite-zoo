@@ -69,7 +69,7 @@ const ruleSuggestions=(()=>{
       input.setAttribute('aria-expanded','false');
     }
     function open(){
-      items??=choices(catalogueEntries.filter(allowed));
+      items??=choices(circuitRuleEntries.filter(allowed));
       visible=suggest(items,input.value);
       if(!visible.length){close();return}
       if(index>=0)input.removeAttribute('aria-activedescendant');
