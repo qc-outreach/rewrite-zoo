@@ -196,7 +196,6 @@ const ruleFamilies=(()=>{
   function independence(g){
     const claims=g.sets.filter(s=>minimality[s.id]);
     if(!claims.length)return '';
-    const comparison=['qubit','real'].includes(g.id)?'<a href="#compare/'+g.id+'">Compare wiring conventions →</a>':'';
     const items=claims.map(s=>{
       const independenceClaim=['qubit','real','qutrit','ct','cs','cnot','exactqc','alternativeqc',
         'projectiveqc','ccqc','pbscontrol','colouredpbs','cvpassiveminimal'].includes(s.id);
@@ -209,7 +208,6 @@ const ruleFamilies=(()=>{
       <ul>${items.join('')}</ul>
       <details><summary>Minimal or minimum?</summary>
         <p>A complete set is <strong>minimal</strong> if removing any rule destroys completeness. It has <strong>minimum size</strong> if no smaller complete set exists under the same gate, scalar, wiring and ancilla conventions.</p>
-        ${comparison}
       </details></section>`;
   }
   // The opening scalar and cancellation laws recur in several papers.
