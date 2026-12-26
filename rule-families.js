@@ -82,7 +82,6 @@ const ruleFamilies=(()=>{
   for(const g of byId.values()){
     g.sets.sort((a,b)=>Number(mainResult(b))-Number(mainResult(a))||PAPERS[a.paper].year-PAPERS[b.paper].year);
   }
-  const pretty=n=>n.toLocaleString('en-US');
   const label=s=>labels[s.id]||(s.topic?s.name:s.gates);
   const cite=s=>PAPERS[s.paper].short+' ('+PAPERS[s.paper].year+')';
   const link=g=>'#rules/'+g.id;
@@ -107,7 +106,7 @@ const ruleFamilies=(()=>{
     artwork.set(g.id,svg);
     return svg;
   }
-  const allLink=()=>'<a class="btn primary" href="#rules/all">'+icon('grid',16)+' Browse all '+pretty(catalogueRowCount)+' diagrams</a>';
+  const allLink=()=>'<a class="btn primary" href="#rules/all">'+icon('grid',16)+' Browse all diagrams</a>';
   function card(g){
     const text=g.id==='prime'?'Odd prime dimensions':g.sets.length+(g.sets.length===1?' rule set':' rule sets');
     const art=g.diagrams?'<div class="rf-art" aria-hidden="true">'+drawing(g)+'</div>':'';

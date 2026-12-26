@@ -14,18 +14,17 @@ const icons={
 function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
-const count=catalogueRowCount;
 const hasGuide=typeof zooGuide!=='undefined';
 if(!hasGuide){
   // The alternate preview shows catalogue totals on its homepage.
   const catalogueCounts=[
     ['sets','grid',catalogueEntries.length,'rule sets'],
-    ['rules','rule',count,'diagrams'],
+    ['rules','rule',null,'All diagrams'],
     ['theories','table',theories.length,'results'],
     ['papers','papers',Object.keys(PAPERS).length,'papers']
   ];
   $('#stats').innerHTML=catalogueCounts.map(([key,i,n,s])=>
-    '<a href="#'+key+'">'+icon(i)+'<b>'+n+'</b> '+s+'</a>').join('');
+    '<a href="#'+key+'">'+icon(i)+(n===null?'':'<b>'+n+'</b> ')+s+'</a>').join('');
 }
 const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension or model',result:'Result'};
 // Only the rule-set catalogue includes entries without diagrams.
@@ -93,7 +92,7 @@ function controls(){
         <section class="library">
           ${toolbar}
           <div id="theorySuggestion"></div>
-          <div class="heading"><h2>Illustrated rules ${total}</h2></div>
+          <div class="heading"><h2>Illustrated rules</h2>${total}</div>
           ${proofStatus.legend('Completeness checks')}
           <div id="results"></div>
         </section>
@@ -233,7 +232,11 @@ function results(){
   const active=Object.values(filters).some(v=>v.size)||query!=='';
   const size=Object.values(filters).reduce((sum,v)=>sum+v.size,0);
   $('#mobile span').textContent=size?'Filters ('+size+')':'Filters';
-  $('#total').textContent=(active?n+' of ':'')+(isRules?count+' diagrams':catalogueEntries.length+' rule sets');
+  const total=$('#total');
+  total.textContent=isRules
+    ? (n===catalogueRowCount?'':n+(n===1?' match':' matches'))
+    : (active?n+' of ':'')+catalogueEntries.length+' rule sets';
+  total.hidden=!total.textContent;
   $('[data-reset]').disabled=!active;
   $('kbd').hidden=!!query;
   if(!isRules)for(const m of ['grid','table'])$('#'+m).setAttribute('aria-pressed',mode===m);
@@ -295,7 +298,6 @@ function aboutPage(){
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
       <p>Read circuits from left to right. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
-      <p>The <a href="#rules/all">diagram count</a> includes examples and derived equations. If the same rule appears in three rule sets, it counts three times. A diagram may show one instance of a general rule.</p>
       <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
     <details class="study-more"><summary>Sources, checks and credits</summary>

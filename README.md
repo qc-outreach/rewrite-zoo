@@ -6,7 +6,7 @@ Explore quantum circuit equations, compare the widths covered by completeness an
 
 ## Homepage and search
 
-The header links directly to **Circuit families**, **Completeness**, **Rules**, **Normal forms**, **Open problems**, **Papers** and **About**. Rules and Papers show their totals on their respective pages. Use **Search** or press `/` to look up a family, gate or author. **More** opens a list of additional tools, including the circuit family graph, rule sets and comparisons.
+The header links directly to **Circuit families**, **Completeness**, **Rules**, **Normal forms**, **Open problems**, **Papers** and **About**. The Rules page shows counts for individual rule sets. Use **Search** or press `/` to look up a family, gate or author. **More** opens a list of additional tools, including the circuit family graph, rule sets and comparisons.
 
 On the homepage, choose **Explore circuit families** to open the circuit family forest. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 

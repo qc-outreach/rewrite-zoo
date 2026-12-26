@@ -113,13 +113,14 @@ noCarousel('#explore/rev');
 noCarousel('#explore/search');
 navigate('#home');assert(!$('#hero').hidden);
 noCarousel('#families/tree');
-// The original gallery uses live counts, filters, and every current diagram.
+// The gallery keeps every diagram and reports matches only for narrower searches.
 const landing=navigate('#rules');
 assert(landing.includes('<h1>All diagrams</h1>')&&landing.includes('href="#rules/families"'));
 assert.equal(location.hash,'#rules/all');
 const directory=navigate('#rules/families');
 for(const page of [landing,directory])assert.doesNotMatch(page,/href="#sets"|Rule set index/);
 assert(directory.includes('<h1>Rewrite rules</h1>')&&directory.includes('href="#rules/all"'));
+assert(directory.includes('Browse all diagrams</a>'));
 assert(!directory.includes('rules-example')&&!directory.includes('href="#rule/'));
 assert($('#rf-index-list').innerHTML.includes('class="rf-art"'));
 assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
@@ -129,7 +130,10 @@ $('#rf-query').value='Makary';$('#rf-query').oninput();
 assert.equal($('#rf-count').textContent,'2');
 assert.equal(location.hash,'#rules/families?topic=clifford&search=Makary');
 const filtered=$('#rf-index-list').innerHTML;
-assert(navigate('#rules/qubit').includes('href="#rules/families?topic=clifford&amp;search=Makary"'));
+const qubitFamily=navigate('#rules/qubit');
+assert(qubitFamily.includes('href="#rules/families?topic=clifford&amp;search=Makary"'));
+assert(qubitFamily.includes('Browse all diagrams</a>'));
+assert(qubitFamily.includes('>8 rules ')&&qubitFamily.includes('>7 rules '));
 navigate('#rules?topic=clifford&search=Makary');
 assert.equal(location.hash,'#rules/families?topic=clifford&search=Makary');
 assert.equal($('#rf-index-list').innerHTML,filtered);
@@ -142,7 +146,9 @@ assert(gallery.includes('class="rules-gallery"')&&gallery.includes('aria-label="
 assert(!gallery.includes('class="branches"')&&!gallery.includes('href="#theories/'));
 assert.equal(gallery,landing);
 assert.doesNotMatch(gallery,/catalogue-guide|How are diagrams counted|Fully illustrated/);
-assert.equal($('#total').textContent,catalogueRowCount+' diagrams');
+assert(gallery.includes('<h2>Illustrated rules</h2>'));
+assert($('#total').hidden);
+assert.equal($('#total').textContent,'');
 assert(gallery.includes('aria-controls="catalogue-filters"')&&gallery.includes('<span>Filters</span>'));
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
@@ -159,7 +165,8 @@ $('aside').onchange({target:{value:String(values.family.indexOf(getSet('real').f
 assert.equal($('#mobile span').textContent,'Filters (1)');
 const matches=$('#results').innerHTML;
 assert(matches.includes('class="card small ')&&matches.length<cards.length);
-assert.equal($('#total').textContent,(matches.split('class="card small ').length-1)+' of '+catalogueRowCount+' diagrams');
+assert(!$('#total').hidden);
+assert.equal($('#total').textContent,(matches.split('class="card small ').length-1)+' matches');
 const bookmarked=location.hash;
 const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
@@ -180,8 +187,11 @@ const keepers=overview.split('<p>').find(p=>p.startsWith('The zookeepers are '))
 assert(keepers.replace(/<[^>]+>/g,'').startsWith('The zookeepers are Xiaoning Bian, Sarah Meng Li, and John van de Wetering.'));
 assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].slice(0,3).map(([,url,name])=>[name,url]),
   ${JSON.stringify([curators[2],curators[0],curators[1]])});
-assert(about.includes('diagram count')&&about.includes('examples and derived equations'));
+assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
+assert(about.includes('Reading a circuit diagram')&&about.includes('Read circuits from left to right.'));
 const setsPage=navigate('#sets');
+assert.equal($('#total').textContent,catalogueEntries.length+' rule sets');
+assert(!$('#total').hidden);
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
 assert(!setsPage.includes('rules-gallery')&&setsPage.includes('data-key="coverage"'));
 assert.equal(navigate('#home'),'');
@@ -349,6 +359,8 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       assert.equal(current,'rules');
       assert(!el.innerHTML.includes('href="#sets"'));
       assert.doesNotMatch(el.innerHTML,/catalogue-guide|How are diagrams counted|Fully illustrated/);
+      assert($('#total').hidden);
+      if(!hasGuide)assert(!$('#stats').innerHTML.includes('<b>'+catalogueRowCount+'</b>'));
       if(hasGuide)assert(el.innerHTML.includes('<h1>All diagrams</h1>'));
       assert($('#results').innerHTML.includes('#rule/'));
     }
