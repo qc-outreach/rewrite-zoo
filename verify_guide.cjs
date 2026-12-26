@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/forest','#map/papers','#rules/all','#normal-forms','#open','#papers','#about']);
+  ['#families/forest','#map','#rules/all','#normal-forms','#open','#papers','#about']);
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
   ['Circuit families','Completeness','Rewrite rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
@@ -22,6 +22,7 @@ for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   assert.doesNotMatch(shell,/href="#compare|Notes from the Zookeepers|(?:src|href)="(?:[.][.][/])?compare[.](?:js|css)/);
   const header=shell.split('<header')[1].split('</header>')[0];
+  assert(header.includes('<a href="#map">Completeness</a>'));
   assert(!header.includes('href="#theories"'));
   const repositories=header.split('class="repo-links"')[1].split('</div>')[0];
   assert.deepEqual([...repositories.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
@@ -77,17 +78,32 @@ assert(!$('#hero').hidden);
 {
   const headerLink=(hash,main)=>({hash,closest:()=>main,
     setAttribute(name,value){this[name]=value},removeAttribute(name){delete this[name]}});
-  const tab=headerLink('#map/papers',true),width=headerLink('#map',false);
+  const tab=headerLink('#map',true),papers=headerLink('#papers',true);
   const queryAll=document.querySelectorAll;
-  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a'?[tab,width]:queryAll(sel);
-  for(const hash of ['#map/papers','#map','#map/ct/2','#map/matrix']){
+  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a'?[tab,papers]:queryAll(sel);
+  for(const [hash,active] of [
+    ['#map','#map'],['#map/ct/2?claim=minimal','#map'],
+    ['#map/matrix?n=4','#map/matrix'],['#map/papers?q=Makary','#map/papers']
+  ]){
     const page=navigate(hash);
     assert.equal(tab['aria-current'],'page',hash);
-    assert.equal(width['aria-current'],['#map','#map/ct/2'].includes(hash)?'page':undefined,hash);
+    assert(!papers['aria-current']);
     const views=page.split('class="paper-views"')[1].split('</div>')[0];
     assert.deepEqual([...views.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\\/a>/g)].map(([,href,label])=>[href,label]),
-      [['#map/papers','By paper'],['#map','By circuit width'],['#map/matrix','By matrix dimension']]);
+      [['#map','Circuit presentations'],['#map/matrix','Matrix presentations']]);
+    assert(page.includes('class="paper-browse" href="#map/papers"'));
+    assert(page.includes('>Browse by paper<')&&!views.includes('Browse by paper'));
+    assert.deepEqual([...page.matchAll(/href="([^"]+)" aria-current="page"/g)].map(m=>m[1]),[active]);
+    if(hash==='#map')assert($('#matrix').innerHTML.includes('class="width-map"'));
   }
+  // The main navigation should start at the top even from a family on mobile.
+  for(const hash of ['#map','#map/matrix','#map/papers']){
+    lastPage='#families/results/qubit';
+    const page=navigate(hash);
+    assert(page.includes('class="completeness-head"'));
+  }
+  navigate('#rules/all');
+  assert(!tab['aria-current']);
   document.querySelectorAll=queryAll;
 }
 // Old links go to published results while the notes await review.
@@ -137,6 +153,7 @@ const browse=landing.split('<h1>Illustrated rules</h1>')[1].split('</div>')[0];
 assert(browse.includes('href="#rules/families">By circuit family</a>'));
 assert(browse.includes('href="#sets">By rule set</a>'));
 assert(!landing.includes('← Circuit families'));
+assert(!landing.includes('#map/matrix')&&!landing.includes('Matrix presentations'));
 assert.equal(location.hash,'#rules/all');
 assert(navigate('#rules/allzx').includes('Linear symbolic angles'));
 assert.equal(location.hash,'#families/results/allzx');
@@ -226,7 +243,7 @@ for(const label of ['Unverified','Machine verified','Human reviewed']){
 }
 assert(key.includes('awaits human approval')&&key.includes('reviewed and published'));
 assert(about.includes('href="#contribute/update"')&&about.includes('href="#contribute"'));
-for(const link of ['#rules/all','#normal-forms','#map/papers','#families/forest','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
+for(const link of ['#rules/all','#normal-forms','#map','#families/forest','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
   assert(overview.includes('href="'+link+'"'), link);
 }
 const keepers=overview.split('<p>').find(p=>p.startsWith('The zookeepers are '));
@@ -238,7 +255,7 @@ assert(about.includes('Reading a circuit diagram')&&about.includes('Read circuit
 const setsPage=navigate('#sets');
 assert(setsPage.includes('href="#rules/all">← Illustrated rules</a><h1>Rule sets</h1>'));
 assert.doesNotMatch(setsPage,/Browse all diagrams|Illustrated rules →/);
-assert(setsPage.split('<h1>Rule sets</h1>')[1].trimStart().startsWith('<p class="rules-note">A rule set need not be complete. See <a href="#map/papers">Completeness</a> for known results.</p>'));
+assert(setsPage.split('<h1>Rule sets</h1>')[1].trimStart().startsWith('<p class="rules-note">A rule set need not be complete. See <a href="#map">Completeness</a> for known results.</p>'));
 assert.equal(document.title,'Rule sets | Quantum Circuit Rewrite Zoo');
 checkFilterLabels(setsPage);
 assert.equal($('#total').textContent,circuitRuleEntries.length+' rule sets');

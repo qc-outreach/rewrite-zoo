@@ -22,7 +22,7 @@ const matrixPages=(()=>{
   const valid=n=>/^[1-9][0-9]*$/.test(n)&&Number.isSafeInteger(Number(n));
   const back=key=>{
     const p=hashParams();
-    return all.some(s=>s.paper===key)?'<a href="#map/matrix'+suffix(filters(p.get('n'),p.get('q')))+'">By matrix dimension</a>':'';
+    return all.some(s=>s.paper===key)?'<a href="#map/matrix'+suffix(filters(p.get('n'),p.get('q')))+'">Matrix presentations</a>':'';
   };
   // Never infer a circuit width or verification status from a matrix dimension.
   function matches(s,n){
@@ -37,14 +37,13 @@ const matrixPages=(()=>{
   function index(){
     const params=hashParams();
     el.innerHTML=`<article class="sub research paper-index ml-index">
-      <h1>Completeness</h1>
-      <div class="paper-tools">${paperPages.views('matrix')}
-        <div class="paper-filters"><label class="ml-input">Dimension n
-          <input type="text" inputmode="numeric" id="ml-n" maxlength="16" placeholder="All" autocomplete="off"></label>
-          <label class="search">${icon('search')}<input type="search" id="ml-q" aria-label="Search groups, generators and authors" placeholder="Group or author"></label>
-        </div>
-      </div>
+      ${paperPages.views('matrix')}
       <p class="ml-intro">An <i>m</i>-level operator acts on <i>m</i> of the <i>n</i> basis vectors and fixes the rest. Completeness here concerns exact matrix products. A circuit presentation requires a separate proof.</p>
+      <div class="paper-filters">
+        <label class="ml-input">Dimension n
+          <input type="text" inputmode="numeric" id="ml-n" maxlength="16" placeholder="All" autocomplete="off"></label>
+        <label class="search">${icon('search')}<input type="search" id="ml-q" aria-label="Search groups, generators and authors" placeholder="Group or author"></label>
+      </div>
       ${proofStatus.legend('Matrix completeness')}
       <div class="paper-count"><span id="ml-count" role="status"></span><button class="textbtn" id="ml-clear">Clear filters</button></div>
       <div id="ml-list"></div></article>`;

@@ -91,8 +91,8 @@ function mapPage(id,width) {
   let selected=id||'ct', w=mapChoices.includes(+width)?+width:2, mode=params.get('claim')==='minimal'?'minimal':'complete';
   const filters=Object.keys(mapFields).map(k=>selectField(k,mapFields[k],[...new Set(LANDSCAPE.map(m=>m[k]))],params.get(k))).join('');
   const filtered=Object.keys(mapFields).some(k=>params.has(k));
-  el.innerHTML=`<article class="sub research width-overview"><h1 id="mapHeading">Completeness by circuit width</h1>
-    ${paperPages.views(false)}
+  el.innerHTML=`<article class="sub research width-overview">
+    ${paperPages.views('circuit')}
     <p class="lede" id="mapDefinition"></p>
     <div class="map-toolbar"><div class="switch" aria-label="Result to compare" role="group"><button data-claim="complete">Completeness</button><button data-claim="minimal">Minimality</button></div>
     <div class="key">${Object.entries(mapLabels).map(([v,n])=>'<span><b class="'+v+'">'+mapSigns[v]+'</b>'+n+'</span>').join('')}</div></div>
@@ -104,7 +104,7 @@ function mapPage(id,width) {
   </article>`;
   const fields=[...el.querySelectorAll('select')];
   function draw(move=false){
-    $('#mapHeading').textContent=(mode==='complete'?'Completeness':'Minimality')+' by circuit width';
+    $('#mapHeading').textContent=mode==='complete'?'Completeness':'Minimality';
     $('#mapDefinition').textContent=mode==='complete'?
       'A complete rule set derives every valid equality. Width counts the wires in the whole circuit.':
       'A minimal rule set loses completeness if any rule is removed. Columns count circuit wires.';

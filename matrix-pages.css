@@ -1,8 +1,4 @@
-/* Three completeness views share the same reading width and active link. */
-.paper-tools .paper-views{flex-shrink:0;gap:clamp(16px,2vw,26px)}
-.paper-tools .paper-filters{min-width:0}
-.paper-tools .paper-filters .search{max-width:215px;min-width:0}
-.paper-tools .paper-filters select{max-width:195px}
+/* Matrix dimension and generator search. */
 .ml-input{display:flex;align-items:center;gap:10px;font-size:.94rem;white-space:nowrap;color:var(--body)}
 .ml-input input{width:5.25rem;font:inherit;color:var(--ink);height:40px;padding:0 10px;background:white;border:1px solid var(--edge);border-radius:7px}
 .ml-input input[aria-invalid=true]{border-color:#9c4c30}
@@ -42,12 +38,6 @@
 .ml-equation,.ml-generators{color:var(--deep);font-variant-numeric:tabular-nums;font-size:1.08rem;word-spacing:.04em;line-height:1.8}
 .ml-op{white-space:nowrap}
 .ml-op sub{font-size:.78em;line-height:0;vertical-align:-.27em;letter-spacing:0}
-@media(max-width:1020px){
-  .paper-tools{flex-direction:column;align-items:stretch;gap:12px;border:0;margin-top:5px}
-  .paper-tools .paper-views{border-bottom:1px solid var(--line)}
-  .paper-tools .paper-filters .search{flex:1;max-width:none}
-  .paper-tools .paper-filters select{max-width:42%}
-}
 @media(max-width:760px){
   .ml-head{display:none}
   .ml-line .ml-grid{grid-template-columns:1fr auto;gap:5px 8px;padding:14px 40px 14px 0}
@@ -60,8 +50,6 @@
   .ml-equation{font-size:1rem}
 }
 @media(max-width:560px){
-  .paper-tools .paper-views,.width-overview .paper-views{display:grid;grid-template-columns:.75fr 1fr 1.14fr;gap:10px;font-size:.91rem;line-height:1.2}
-  .paper-views a{padding:10px 0;text-wrap:balance}
   .ml-input{font-size:.89rem;gap:5px}
   .ml-input input{width:3.7rem;padding:0 6px;font-size:1rem}
   .ml-blocks{gap:14px 20px}
