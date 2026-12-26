@@ -6,7 +6,7 @@ const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   ['#families/forest','#map/papers','#rules/all','#normal-forms','#open','#papers','#about']);
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
-  ['Circuit families','Completeness','Rules','Normal forms','Open problems','Papers','About']);
+  ['Circuit families','Completeness','Rewrite rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
 assert.match(html,/<button [^>]*id="zg-open"[^>]*><span>More<\/span>/);
 const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
@@ -429,6 +429,7 @@ vm.runInContext(String.raw`{
 }`,loadSite(html));
 console.log('Family tree and Explore without the carousel, six Rules links and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
+assert(preview.includes('<a href="#rules">Rewrite rules</a>'));
 for(const [shell,base] of [[html,''],[preview,'preview/']]){
   assert.doesNotMatch(shell,/proof lab|#lab\b|\blab\.(?:js|css)\b/i);
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
