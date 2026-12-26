@@ -179,7 +179,7 @@ for(const base of ['','preview/']){
   for(const [key,paper] of Object.entries(PAPERS)){
     const path='#papers/'+key,html=navigate(path),shown=visible(html);
     assert.equal(links(html).has('#open?paper='+key),papersWithQuestions.has(key),path);
-    assert.doesNotMatch(html,/paper-extras|Related presentation/,path);
+    assert.doesNotMatch(html,/paper-extras|Related presentation|<details\b[^>]*\bml-set\b/,path);
     assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
     assert(shown.includes(esc(paper.title)),path);
     assert(shown.includes('href="#contribute/correction/'+key+'">Suggest a correction</a>'),path);
@@ -254,19 +254,28 @@ for(const base of ['','preview/']){
   const rulesPage=navigate('#rules/matrix');
   assert.match(rulesPage,/<a [^>]*href="#rules\/matrix"[^>]*aria-current="page"/);
   assert.doesNotMatch(rulesPage,/By circuit family|By rule set|href="#map[^"]*" aria-current/);
-  const ruleTables=()=>visible($('#ml-list').innerHTML);
+  const ruleTables=()=>$('#ml-list').innerHTML;
   const tables=ruleTables();
   assert.doesNotMatch(tables,/\bundefined\b|\(null\)/);
-  const sections=Array.from(tables.matchAll(/\sid="result-([^"]+)"/g));
+  const sections=Array.from(tables.matchAll(/<details\b(?=[^>]*\bclass="[^"]*\bml-set\b)[^>]*\sid="result-([^"]+)"[^>]*>/g));
   const ids=Array.from(tables.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs in matrix rules');
   assert.deepEqual(sections.map(m=>m[1]).sort(),Array.from(matrixLibrary.all,s=>s.id).sort());
   for(const [i,start] of sections.entries()){
     const id=start[1],s=matrixLibrary.all.find(entry=>entry.id===id);
-    const body=tables.slice(start.index,sections[i+1]?.index);
+    // Closed by default, with no exclusive group. Leave correction notes collapsed.
+    assert.doesNotMatch(start[0],/\s(?:open|name)\b/,id);
+    const panel=visible(tables.slice(start.index+start[0].length,sections[i+1]?.index));
+    const summary=panel.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
+    assert(summary&&panel.includes('</details>'),id);
+    assert.doesNotMatch(summary[1],/<(?:a|button|input|select)\b/,id);
+    const body=panel.slice(summary[0].length).split('</details>')[0];
     const paper=PAPERS[s.paper],year=citationYear(paper);
     assert.match(year,/^[0-9]{4}[a-z]?$/,id);
-    assert(body.includes('href="#papers/'+s.paper+'/'+id+'">'+esc(paper.short+' ('+year+')')+'</a>'),id);
+    for(const text of [s.group,s.name,s.range,paper.short+' ('+year+')']){
+      assert(summary[1].replace(/<[^>]+>/g,'').includes(esc(text)),id+' '+text);
+    }
+    assert(links(body).has('#papers/'+s.paper+'/'+id),id);
     if(s.existing){
       const t=theories.find(entry=>entry.id===id);
       assert.equal((body.match(/<tr class="scheme"/g)||[]).length,t.rules.length,id);
@@ -274,7 +283,7 @@ for(const base of ['','preview/']){
       for(const row of t.rules)assert(links(body).has(esc(pageURL(sourceForLaw(t,row),row[5]||t.page))),id);
       continue;
     }
-    assert(body.includes(esc(s.range))&&links(body).has(esc(s.url||pageURL(s.paper,s.at))),id);
+    assert(links(body).has(esc(s.url||pageURL(s.paper,s.at))),id);
     const rows=Array.from(body.matchAll(/<tr[^>]*>\s*<th scope="row">([^<]+)<\/th>\s*<td>([\s\S]*?)<\/td>/g),
       ([,tag,law])=>[tag,law.replace(/<[^>]+>/g,'').trim()]);
     assert.deepEqual(rows,Array.from(s.rules,([tag,law,condition=''])=>[esc(tag),esc(law+condition)]),id);
@@ -292,6 +301,32 @@ for(const base of ['','preview/']){
   $('#ml-clear').onclick();
   assert.equal(location.hash,'#rules/matrix');
   assert.deepEqual(Array.from(ruleTables().matchAll(/\sid="result-([^"]+)"/g),m=>m[1]),sections.map(m=>m[1]));
+  // Independent disclosure, filtering, and Back from a paper preserve the chosen sets.
+  const toggleSet=(id,open)=>{
+    const panel=$('#result-'+id);
+    panel.isConnected=true;
+    panel.open=open;
+    panel.ontoggle();
+  };
+  toggleSet('mlgrey',true);
+  toggleSet('cvpprs',true);
+  assert.equal(location.hash,'#rules/matrix?open=mlgrey&open=cvpprs');
+  $('#ml-q').value='Greylyn';$('#ml-q').oninput();
+  assert(ruleTables().includes('id="result-mlgrey" open'));
+  assert(!ruleTables().includes('id="result-cvpprs"'));
+  $('#ml-clear').onclick();
+  const shared=location.hash;
+  navigate('#papers/greylyn/mlgrey');
+  navigate(shared);
+  assert(ruleTables().includes('id="result-mlgrey" open'));
+  assert(ruleTables().includes('id="result-cvpprs" open'));
+  toggleSet('mlgrey',false);
+  assert.equal(location.hash,'#rules/matrix?open=cvpprs');
+  toggleSet('cvpprs',false);
+  assert.equal(location.hash,'#rules/matrix');
+  navigate('#rules/matrix?open=unknown');
+  assert.equal(location.hash,'#rules/matrix');
+  assert.equal(ruleTables(),tables);
 
   // The dimension index links to paper sections, never to wire counts.
   const verified=new Set(['mlgrey','mlgauss','mlorth','mlscaled','mlpi','mlclem']);
@@ -299,6 +334,7 @@ for(const base of ['','preview/']){
   assert(links(navigate('#map')).has('#map/matrix'));
   const all=navigate('#map/matrix');
   assert.match(all,/href="#map\/matrix" aria-current="page"/);
+  assert.doesNotMatch(all+$('#ml-list').innerHTML,/<details\b[^>]*\bml-set\b/);
   const items=links($('#ml-list').innerHTML);
   assert.equal(items.size,matrixLibrary.all.length);
   for(const s of matrixLibrary.all){
