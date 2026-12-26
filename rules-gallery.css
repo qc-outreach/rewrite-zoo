@@ -173,3 +173,30 @@ body:has(#page > .rules-gallery) #detail .detaildraw {background:#fff}
   .rf-illustrations .grid {grid-template-columns:minmax(0,1fr)}
   .rf-illustrations .rules-group-title {align-items:flex-start;flex-wrap:wrap;gap:7px}
 }
+
+/* Search suggestions overlay the catalogue without moving the diagrams. */
+.rules-gallery .toolbar {position:relative}
+.rules-gallery .library:has(#rule-choices:not([hidden])) > #total {display:none}
+.rules-gallery .rs-popup {
+  position:absolute;z-index:12;top:calc(100% + 6px);left:0;right:0;
+  max-height:min(350px,48dvh);overflow:auto;overscroll-behavior:contain;
+  padding:6px;border:1px solid var(--edge);border-radius:11px;background:white;
+  box-shadow:0 12px 30px #0f33351c,0 2px 6px #0f33350a;
+}
+.rs-heading {color:var(--muted);font-size:.84rem;font-weight:600;padding:5px 10px 6px}
+.rs-popup [role=option] {
+  display:grid;grid-template-columns:4.7rem minmax(0,1fr);align-items:center;
+  gap:10px;padding:10px;min-height:44px;border-radius:6px;cursor:pointer;
+  line-height:1.35;color:var(--ink);font-weight:550;font-size:.98rem;
+}
+.rs-popup [role=option]:hover,.rs-popup [aria-selected=true] {background:var(--wash)}
+.rs-popup [aria-selected=true] {box-shadow:inset 3px 0 var(--accent)}
+.rs-type,.rs-active {color:var(--accent);font-size:.83rem;font-weight:650;white-space:nowrap}
+.rs-active:empty {display:none}
+.rs-label {overflow-wrap:anywhere}
+.rs-context {font-size:.87rem;font-weight:450;color:var(--muted)}
+@media(max-width:600px){
+  .rs-popup [role=option] {grid-template-columns:3.55rem minmax(0,1fr);gap:6px;padding:9px 6px;font-size:.92rem}
+  .rs-type,.rs-active {font-size:.78rem}
+  .rs-context {display:block;font-size:.8rem}
+}
