@@ -21,12 +21,13 @@ const paperPages=(()=>{
   }
   const link=key=>'#papers/'+key;
   const optical=['cvpassiveminimal','cvvacuum','cvfinitephoton'];
-  const researchKeys=()=>Object.keys(PAPERS).filter(key=>key==='cvheurtel'||entries(key).length||matrixLibrary.forPaper(key).length)
+  const researchKeys=()=>Object.keys(PAPERS).filter(key=>key==='cvheurtel'||entries(key).length||additional(key).length||matrixLibrary.forPaper(key).length)
     .sort((a,b)=>PAPERS[b].year-PAPERS[a].year||PAPERS[a].short.localeCompare(PAPERS[b].short));
   // The fragment record and ordered-wire results have no separate gallery tables.
   const additional=key=>key==='makary'?[
     {id:'orderedQ',name:'Ordered complex Clifford'},{id:'orderedR',name:'Ordered real Clifford'}
-  ]:key==='equa'?[{id:'integral',name:'Integral'}]:[];
+  ]:key==='equa'?[{id:'integral',name:'Integral'}]:
+    key==='fengrefined'?[{id:'fengrefined',name:'Mixed-polarity Toffoli · refined rules'}]:[];
   // Include results without gallery tables and the separately indexed optical claims.
   const resultsFor=key=>key==='cvheurtel'?optical.map(id=>({id:'cvheurtel-'+id})):
     [...entries(key),...additional(key),...matrixLibrary.forPaper(key)];
@@ -127,6 +128,16 @@ const paperPages=(()=>{
 
   // Some papers also have results indexed by the family graph.
   function sourceScopes(key){
+    if(key==='fengrefined'){
+      return `<div class="paper-scopes" id="result-fengrefined" tabindex="-1">
+        <h2>Mixed-polarity Toffoli · refined rules</h2>
+        <p>Completeness · ${refLink(key,5,'Theorem 1 ↗')}${proofStatus.mark(key)}</p>
+        <p>${refLink(key,3,'Rule 5 of the refined system ↗')} is Rule 8 of the <a href="#papers/feng">original presentation</a>.</p>
+      </div>`;
+    }
+    if(key==='feng'){
+      return '<p>For a simpler Rule 5, see <a href="#papers/fengrefined">Feng, Xiong and Li · Theorem 1</a>.</p>';
+    }
     if(key==='makary'){
       return `<div class="paper-scopes"><h2>Ordered wires</h2>
         <p>Adjacent gates, exact scalars and no free swaps or ancillas. ${refLink(key,4,'Figure 1 ↗')} · Proposition 3.2 and ${refLink(key,10,'Theorem 5.3 ↗')}</p>

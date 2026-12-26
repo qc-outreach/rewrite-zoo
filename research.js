@@ -33,7 +33,7 @@ function problemSource([key,page,where,url]){
   return ext(url||pageURL(key,page),esc(p.short+' ('+p.year+') · '+where+' ↗'));
 }
 function problemCard(item,full=false,query=''){
-  const {id,kind,width,title,detail,sources}=item;
+  const {id,kind,width,title,detail,sources,followUp}=item;
   const tag=kind+(item.type?' · '+questionType(item):'');
   if(!full)return `<section class="record problem">
     <h2><a href="#open/${id}${query}">${esc(title)}</a></h2>
@@ -45,13 +45,15 @@ function problemCard(item,full=false,query=''){
   return `<section class="record problem">
     <div class="overline">${esc(questionType(item))} · ${esc(kind)}</div>
     <h1>${esc(title)}</h1><p>${esc(detail)}</p>
-    <div class="question-sources">${sources.map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}</div>
+    <div class="question-sources">${sources.map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}
+      ${followUp?`<p>${ext(followUp[1],esc(followUp[0])+' ↗')}</p>`:''}</div>
     <div class="refs record-actions">${related}<a href="#contribute/update/${id}">Report progress</a></div>
   </section>`;
 }
 const citesPaper=(item,key)=>item.sources.some(([source])=>source===key);
 function problemKeywords(item){
   const words=[item.title,item.detail,item.kind,questionType(item)];
+  if(item.followUp)words.push(item.followUp[0]);
   if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
   for(const [key,,where] of item.sources){
     const p=PAPERS[key];
@@ -70,11 +72,11 @@ function questionList(hits,query){
 function libraryPage(page,id) {
   const papers=page==='papers', heading=papers?'Papers':'Open problems';
   const record=!papers&&problems.find(p=>p.id===id);
-  const flag='<p class="muted">These questions were open in the cited papers. Later work may have resolved some of them.</p>';
+  const review='<p class="muted footnote">Literature last reviewed on 26 December 2026. Know of a solution or recent progress? <a href="#contribute/update">Let us know.</a></p>';
   if(record){
     const back=hashParams().toString();
     el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#open${back?'?'+esc(back):''}">← ${back?'Search results':'All open problems'}</a></div>
-      ${problemCard(record,true)+(record.type==='direction'?'':'<p class="muted">Status follows the cited source. Later work may have resolved this question.</p>')}</article>`;
+      ${problemCard(record,true)}</article>`;
     return;
   }
   const params=hashParams();
@@ -86,7 +88,7 @@ function libraryPage(page,id) {
   const active=params.get('topic')||params.get(papers?'evidence':'type');
   const sourceFilter=paper?`<p class="authors">From <a href="#papers/${paper}">${esc(PAPERS[paper].title)}</a></p>`:'';
   el.innerHTML=`<article class="sub research bibliography">
-    <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${papers?'':flag+sourceFilter}
+    <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${sourceFilter}
     <div class="collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, author, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
       ${showFilters?`<details class="filter-options"${active?' open':''}><summary>Filters</summary>
@@ -95,7 +97,7 @@ function libraryPage(page,id) {
         ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries','Other references'],params.get('evidence')):selectField('type','Type',['Open question','Conjecture','Research direction'],params.get('type'))}
         </div>
       </details>`:''}<button class="textbtn" data-clear>Clear</button>
-    </div><div class="index-count" aria-live="polite"></div><div class="records"></div></article>`;
+    </div><div class="index-count" aria-live="polite"></div><div class="records"></div>${papers?'':review}</article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll('select')];
   function draw(){
     const query=new URLSearchParams();

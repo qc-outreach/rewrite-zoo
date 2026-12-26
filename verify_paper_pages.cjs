@@ -61,9 +61,22 @@ for(const base of ['','preview/']){
     if(['tofhad','bscs'].includes(m.id))assert(info.includes('Bian, Li et al. · Figure 6'),m.id);
   }
 
+  // A resolved question should lead to its theorem from old bookmarks as well.
+  assert(index.has('#papers/fengrefined'));
+  const refined=navigate('#open/mixed-replacement');
+  assert(refined.includes(esc(PAPERS.fengrefined.title)));
+  assert(links(refined).has(pageURL('fengrefined',5))&&links(refined).has('#papers/feng'));
+  assert(links(navigate('#papers/feng')).has('#papers/fengrefined'));
+  navigate('#map/feng/3');
+  assert(links($('#mapInfo').innerHTML).has('#papers/fengrefined'));
+  assert(links(navigate('#families/results/mixedtoffoli')).has('#papers/fengrefined'));
+
   // The list is curated independently of the source's mathematical status.
-  navigate('#open');
+  const openIndex=navigate('#open');
+  assert(links(openIndex).has('#contribute/update'));
+  assert.match(openIndex,/Literature last reviewed on/);
   const listed=links($('.records').innerHTML);
+  assert(!listed.has('#open/mixed-replacement'));
   for(const [id,path] of [['ct','ct/3'],['cs','cs/4'],['bscs','bscs/4'],
     ['tofhad','tofhad/4'],['rev','rev/5'],['independence','rev/4?claim=minimal']]){
     const target='#open/'+id,kept=['ct','cs','bscs'].includes(id);
@@ -90,6 +103,7 @@ for(const base of ['','preview/']){
     assert.doesNotMatch(title+' '+detail,/Toffoli(?:\+|–|-)H|seven (?:reversible |Boolean )?rules|Clifford\s+\+/i,id);
     const page=navigate('#open/'+id);
     assert(page.includes(esc(title))&&page.includes(esc(detail)),id);
+    if(entry.followUp)assert(links(page).has(entry.followUp[1]),id);
     assert(links(page).has('#contribute/update/'+id),id);
     assert.doesNotMatch(page,/undefined|NaN|\[object Object\]/,id);
     for(const [key,num,where,url] of sources){

@@ -353,6 +353,12 @@ function route(){
     bits=['rules'];
   }
   let [page,id,label]=bits;
+  // Preserve bookmarks when an open question gains a published answer.
+  if(page==='open'&&id==='mixed-replacement'){
+    page='papers';
+    id='fengrefined';
+    history.replaceState(null,'','#papers/'+id);
+  }
   if(hasGuide){
     zooGuide.dismiss();
     if(page==='explore'&&id==='start'){

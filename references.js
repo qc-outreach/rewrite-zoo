@@ -193,6 +193,27 @@ Object.assign(PAPERS, {
     note: 'Five rule schemata reduce reversible circuits to a canonical form. Each control may test either bit value.',
     scope: 'Theorems 1–3 allow mixed-polarity Toffoli gates with arbitrarily many controls. Completeness in the fixed X, CX, CCX language is a separate question.'
   },
+  fengrefined: {
+    title: 'On the completeness of transformation rules in reversible logic synthesis',
+    authors: 'Shiguang Feng, Zongxing Xiong and Lvzhou Li', short: 'Feng, Xiong and Li',
+    venue: 'Preprint', year: 2026, id: '2607.19059', topic: 'Reversible circuits',
+    note: 'For mixed-polarity Toffoli circuits, the original Rule 8 can replace Rule 5 while keeping Rules 1–4. The resulting five rules are complete at every width without ancillas.',
+    scope: 'To remove negative controls, flip each negatively controlled bit before and after the corresponding all-positive gate. Equality means the two circuits induce the same permutation.'
+  },
+  acuaviva: {
+    title: 'CNOT-Distance is NP-complete under all-to-all connectivity',
+    authors: 'Antonio Acuaviva, Arturo Acuaviva and Pablo Acuaviva', short: 'Acuaviva et al.',
+    venue: 'Preprint', year: 2026, id: '2608.03825', topic: 'Reversible circuits',
+    note: 'Deciding whether an invertible binary map can be implemented with at most K CNOT gates is NP-complete on labelled wires with all-to-all connectivity.',
+    scope: 'Corollary 4.4 proves APX-hardness without ancillas, with clean ancillas and with borrowed ancillas. A constant-factor approximation is still possible in principle.'
+  },
+  clementoptics: {
+    title: 'Graphical Languages for Quantum Control and Linear Optics',
+    authors: 'Alexandre Clément', short: 'Clément', year: 2023, venue: 'Doctoral thesis, Université de Lorraine',
+    url: 'https://docnum.univ-lorraine.fr/public/DDOC_T_2023_0093_CLEMENT.pdf', topic: 'Controlled circuits',
+    note: 'Chapter 7 studies when coherent control can distinguish two purified channels. It reports unpublished proofs relating iso-equivalence to observations across all control dimensions and to instantaneous feedback in linear optics.',
+    scope: 'The delayed-trace semantics is a separate open case (p. 207). The thesis does not include the two reported proofs.'
+  },
   normal: {
     title: 'Remarks on Matsumoto and Amano’s normal form for single-qubit Clifford+T operators',
     authors: 'Brett Giles and Peter Selinger', short: 'Giles and Selinger', venue: 'Preprint', year: 2013, id: '1312.6584',

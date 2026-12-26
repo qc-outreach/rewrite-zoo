@@ -30,7 +30,7 @@ groupFamily('superg','Super-Gaussian','qubit');
 groupFamily('comfort','Real stabilizer maps','qubit');
 
 groupFamily('rev','X, CX, CCX','bits','rev','','Each gate has at most two controls.');
-groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli rigperm','',
+groupFamily('mixedtoffoli','Controlled bit flips','bits','mixedtoffoli fengrefined rigperm','',
   'A positive control tests for 1 and a negative control tests for 0.');
 groupFamily('iwama','Boolean circuits','bits','lafont iwama','','The classical tree starts with the linear row. Boolean oracles may use nonlinear controls.');
 groupFamily('cnotcat','CNOT+ancillas','bits');
@@ -157,6 +157,8 @@ function familyEdition(key){
 }
 function familyEntry(group,key){
   const id=group.id;
+  if(key==='fengrefined')return {paper:key,href:'#papers/'+key,label:'Mixed-polarity Toffoli · refined rules',
+    claim:PAPERS[key].note,theorem:'Theorem 1',page:5};
   // Only the extended signature matches the archived proof keyed by integral.
   if(key==='integralBase')return {paper:'tofhad',href:'#fragment/integral',
     label:'X, CX, CCX, K',claim:'On three qubits X, CX, CCX and K = H⊗H generate W(E₈). Figure 4 presents this group on the expanded signature Σ_D with Z, CZ and swaps after correcting (33).',
