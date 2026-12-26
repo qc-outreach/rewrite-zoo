@@ -124,6 +124,8 @@
 .theory-line .who {margin:3px 0 6px;font-size:.92rem}
 .theory-line p {margin:0;color:var(--body);line-height:1.5}
 .sub.browse-rules {display:block;max-width:1050px}
+.gallery-back {display:inline-block;margin-bottom:8px;font-size:.94rem;font-weight:580;text-decoration:none}
+.gallery-back:hover {text-decoration:underline}
 .rules-browse {display:flex;align-items:center;gap:.65em;margin-top:8px;font-size:1rem;font-weight:580}
 .rules-browse span {color:var(--muted)}
 .rules-browse a {text-decoration:none}

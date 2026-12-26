@@ -77,6 +77,18 @@ function passesFilters(s){
 function reset(){
   filters=emptyFilters(); query=''; searchBy='';
 }
+// The two directories have their own searches and nested detail pages.
+// Keep the original gallery URL (including exact suggestions and repeated
+// filters) and its layout separate from the most recent list/detail visit.
+const galleryPath=hasGuide?'#rules/all':'#rules';
+let galleryOrigin;
+function galleryBackLink(){
+  return '<a class="gallery-back" href="'+esc(galleryOrigin?.hash||galleryPath)+'">← Illustrated rules</a>';
+}
+function rememberGallery(hash){
+  return {hash,y:window.scrollY,filtersOpen:$('aside').classList?.contains('open'),
+    collapsed:new Set([...el.querySelectorAll('.rules-toggle[aria-expanded="false"]')].map(b=>b.getAttribute('aria-controls')))};
+}
 function rulesHeading(){
   return `<div><h1>${rulesTitle}</h1>
     <div class="rules-browse" role="navigation" aria-label="Browse rules">
@@ -95,7 +107,7 @@ function toggleRules(e){
   const toggle=e.target.closest('.rules-toggle');
   if(toggle)toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
 }
-function controls(){
+function controls(resume){
   const rules=current==='rules';
   const gallery=rules&&hasGuide;
   const hasEntries=(k,v)=>circuitRuleEntries.some(s=>(!rules||s.rows.length)&&match(s,k,v));
@@ -105,16 +117,16 @@ function controls(){
     ).join('');
     return '<fieldset><legend>'+attrs[k]+'</legend>'+labels+'</fieldset>';
   }).join('');
-  const filtered=Object.values(filters).some(v=>v.size);
+  const filtersOpen=resume?.filtersOpen??Object.values(filters).some(v=>v.size);
   const suggest=gallery&&typeof ruleSuggestions!=='undefined';
   const combo=suggest?'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rule-choices" autocomplete="off"':'';
   const toolbar=`<div class="toolbar">
       <div class="search">${icon('search',21)}${suggest?'<span class="rs-active"></span>':''}<input type="search" aria-label="Search catalogue" ${combo} placeholder="Search gates, rules or authors…" value="${esc(query)}"><kbd>/</kbd></div>
       ${suggest?'<div class="rs-popup" id="rule-choices" role="listbox" aria-label="Suggested searches" hidden></div>':''}
-      <button id="mobile" class="btn" aria-expanded="${filtered}" aria-controls="catalogue-filters">${icon('filters')} <span>Filters</span></button>
+      <button id="mobile" class="btn" aria-expanded="${filtersOpen}" aria-controls="catalogue-filters">${icon('filters')} <span>Filters</span></button>
       ${rules?'':'<div class="toggle"><button id="grid" title="Grid view" aria-label="Grid view">'+icon('grid')+'</button><button id="table" title="Compare rule sets" aria-label="Compare rule sets">'+icon('table')+'</button></div>'}
     </div>`;
-  const sidebar=`<aside id="catalogue-filters" ${filtered?'class="open"':''}>
+  const sidebar=`<aside id="catalogue-filters" ${filtersOpen?'class="open"':''}>
       <div class="filtertop"><b>${gallery?icon('filters')+' Filters':'Filter by'}</b><button class="textbtn" data-reset>Reset</button></div>${options}
     </aside>`;
   const total='<span id="total" aria-live="polite"></span>';
@@ -134,9 +146,8 @@ function controls(){
     </div>
   </article>`:`<article class="sub catalogue browse-rules">
     <div class="research-title">
-      ${rules?rulesHeading():`<div><h1>Rule sets</h1>
-        <p class="rules-note">A rule set need not be complete. See <a href="${hasGuide?'':'../'}#map/papers">Completeness</a> for known results.</p></div>
-        <a href="${hasGuide?'#rules/all':'#rules'}">Illustrated rules →</a>`}
+      ${rules?rulesHeading():`<div>${galleryBackLink()}<h1>Rule sets</h1>
+        <p class="rules-note">A rule set need not be complete. See <a href="${hasGuide?'':'../'}#map/papers">Completeness</a> for known results.</p></div>`}
     </div>
     ${toolbar}
     ${sidebar}
@@ -168,6 +179,9 @@ function controls(){
   $('#mobile').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('aside').classList.toggle('open'))};
   if(!rules)for(const m of ['grid','table'])$('#'+m).onclick=()=>{mode=m;results()};
   updateSearch(query,searchBy);
+  if(resume?.collapsed.size)for(const button of el.querySelectorAll('.rules-toggle')){
+    if(resume.collapsed.has(button.getAttribute('aria-controls')))button.setAttribute('aria-expanded','false');
+  }
 }
 function norm(x){
   return x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/cnot/g,'cx').replace(/([a-z])iz(?=[ae])/g,'$1is').replace(/\s*\+\s*/g,'+');
@@ -455,9 +469,16 @@ function route(){
   if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
+  const detailPages=['set','presentation','theory','papers'];
   const fromList=['sets','rules'].includes(current);
-  if(fromList&&['set','presentation','theory','papers'].includes(page))scrollTop=window.scrollY;
-  const restore=['set','presentation','theory','papers'].includes(current)&&page===lastList&&location.hash===listHash;
+  if(fromList&&detailPages.includes(page))scrollTop=window.scrollY;
+  const restore=detailPages.includes(current)&&page===lastList&&location.hash===listHash;
+  const rulesGallery=page==='rules'&&hasGuide&&ruleFamilies.isGallery(id,hashParams());
+  const browsing=page==='sets'||page==='rules'&&hasGuide&&!rulesGallery;
+  if(browsing&&previousHash.split('?')[0]===galleryPath)galleryOrigin=rememberGallery(previousHash);
+  const resume=galleryOrigin?.hash===location.hash?galleryOrigin:null;
+  const returnY=resume?.y??(restore?scrollTop:0);
+  if(!browsing&&!detailPages.includes(page))galleryOrigin=null;
   current=page;lastPage=location.hash||(hasGuide?'#home':'#sets');
   const inForest=typeof familyForest!=='undefined'&&page==='families'&&(id==='forest'||id==='tree');
   if(inForest)titles.families=id==='tree'?'Clifford+T':familyForest.title(label);
@@ -465,7 +486,6 @@ function route(){
     : ['set','presentation'].includes(page) ? 'sets'
     : page==='fragment' ? 'families'
     : ['contrast','theory'].includes(page) ? 'theories' : page;
-  const rulesGallery=page==='rules'&&hasGuide&&ruleFamilies.isGallery(id,hashParams());
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
     const active=hasGuide&&page==='sets'&&a.closest('.zg-links') ? a.hash==='#rules/all'
       : hasGuide&&page==='rules'
@@ -494,8 +514,8 @@ function route(){
     }
     for(const k of filterKeys(page))filters[k]=new Set(p.getAll(k).filter(v=>values[k].includes(v)));
     mode=p.get('view')==='table'?'table':'grid';
-    controls();lastList=page;
-    if(restore&&rulesGallery&&scrollTop>0)measureGallery($('#results'));
+    controls(resume);lastList=page;
+    if(rulesGallery&&returnY>0)measureGallery($('#results'));
   }
   else if(hasGuide&&page==='home'){
     el.innerHTML='';
@@ -536,7 +556,7 @@ function route(){
   else if(page==='equacert')equaCert.page(id,label,bits[3]);
   else aboutPage();
   document.title=lastTitle=(titles[page]?titles[page]+' | ':'')+'Quantum Circuit Rewrite Zoo';
-  if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,restore?scrollTop:0);
+  if(!atTarget&&!familyReturn(previousHash,page))window.scrollTo(0,returnY);
 }
 let lastList='sets',listHash='';
 modal.addEventListener('cancel',e=>{e.preventDefault();closeRule()});

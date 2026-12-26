@@ -151,7 +151,8 @@ assert.equal(location.hash,'#families/results/allzx');
 const directory=navigate('#rules/families');
 assert.doesNotMatch(directory,/href="#sets"|Rule set index/);
 assert(directory.includes('<h1>Rewrite rules</h1>')&&directory.includes('href="#rules/all"'));
-assert(directory.includes('Browse all diagrams</a>'));
+assert(directory.includes('href="#rules/all">← Illustrated rules</a><h1>Rewrite rules</h1>'));
+assert.doesNotMatch(directory,/Browse all diagrams|Illustrated rules →/);
 assert(!directory.includes('rules-example')&&!directory.includes('href="#rule/'));
 assert($('#rf-index-list').innerHTML.includes('class="rf-art"'));
 assert($('#rf-index-list').innerHTML.includes('href="#rules/qubit"'));
@@ -243,6 +244,8 @@ assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
 assert(about.includes('Reading a circuit diagram')&&about.includes('Read circuits from left to right.'));
 const setsPage=navigate('#sets');
+assert(setsPage.includes('href="#rules/all">← Illustrated rules</a><h1>Rule sets</h1>'));
+assert.doesNotMatch(setsPage,/Browse all diagrams|Illustrated rules →/);
 assert(setsPage.split('<h1>Rule sets</h1>')[1].trimStart().startsWith('<p class="rules-note">A rule set need not be complete. See <a href="#map/papers">Completeness</a> for known results.</p>'));
 assert.equal(document.title,'Rule sets | Quantum Circuit Rewrite Zoo');
 checkFilterLabels(setsPage);
@@ -256,6 +259,40 @@ checkFilterLabels(el.innerHTML);
 assert.equal(location.hash,bookmarked);
 assert.equal($('#mobile span').textContent,'Filters (1)');
 assert.equal($('#results').innerHTML,matches);
+// Directory searches and nested details must not replace the original
+// gallery's free text, exact suggestion, multi-select filters or position.
+{
+  const scroll=window.scrollTo;
+  window.scrollTo=(x,y)=>{window.scrollY=y};
+  for(const [hash,directory,child,y] of [
+    ['#rules/all?q=CNOT&family=Clifford&family=Clifford+extensions&dim=Qubits','#rules/families','#rules/qubit',2740],
+    ['#rules/all?q=Makary+2026a&by=paper&family=CNOT-dihedral&dim=Qubits','#sets','#presentation/selinger',385]
+  ]){
+    navigate(hash);
+    const original=$('#results').innerHTML,originalCount=$('#total').textContent;
+    assert(original.includes('class="card small '));
+    window.scrollY=y;
+    const link='href="'+esc(hash)+'">← Illustrated rules</a>';
+    assert(navigate(directory).includes(link));
+    assert.equal(window.scrollY,0);
+    if(directory==='#sets')searchFor('Selinger');
+    else{$('#rf-query').value='Makary';$('#rf-query').oninput()}
+    const changed=location.hash;
+    assert.notEqual(changed,directory);
+    window.scrollY=127;
+    navigate(child);
+    const back=navigate(changed);
+    assert(back.includes(link));
+    navigate(back.split('class="gallery-back" href="')[1].split('"')[0].replaceAll('&amp;','&'));
+    assert.equal(location.hash,hash);
+    assert.equal(window.scrollY,y);
+    assert.equal($('#results').innerHTML,original);
+    assert.equal($('#total').textContent,originalCount);
+  }
+  navigate('#sets');navigate('#about');
+  assert(navigate('#sets').includes('href="#rules/all">← Illustrated rules</a>'));
+  window.scrollTo=scroll;
+}
 navigate('#rules/all');
 assert.equal($('#results').innerHTML,cards);
 // Each former example still opens from its original Rules catalogue card.

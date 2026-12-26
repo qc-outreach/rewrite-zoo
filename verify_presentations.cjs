@@ -342,6 +342,27 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
   location.hash='#rules/all';route();
   assert.equal(restored,52000);
   assert(groups.every(g=>g.style.contentVisibility==='visible'));
+  // Restore collapsed groups and mobile filter visibility before measuring
+  // the gallery. The two directories must not share the detail scroll slot.
+  const queryAll=el.querySelectorAll;
+  for(const directory of ['#rules/families','#sets']){
+    search('CNOT');
+    let expanded='false';
+    const toggle={getAttribute:()=> 'rules-qubit',setAttribute:(key,value)=>{expanded=value}};
+    el.querySelectorAll=selector=>selector.startsWith('.rules-toggle')?[toggle]:[];
+    $('aside').classList={contains:()=>true};
+    window.scrollY=12780;
+    location.hash=directory;route();
+    assert(el.innerHTML.includes('href="#rules/all?q=CNOT">← Illustrated rules</a>'));
+    expanded='true';
+    location.hash='#rules/all?q=CNOT';route();
+    assert.equal(restored,12780);
+    assert.equal(expanded,'false');
+    assert(el.innerHTML.includes('aria-expanded="true" aria-controls="catalogue-filters"'));
+    assert(groups.every(g=>g.style.contentVisibility==='visible'));
+    assert(groups.some(g=>g.boxes.some(b=>!b.innerHTML)));
+  }
+  el.querySelectorAll=queryAll;
   search('CNOT');
   location.hash='#home';route();
   assert.equal(active.targets.size,0);

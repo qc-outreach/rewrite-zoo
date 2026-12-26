@@ -136,10 +136,9 @@ const ruleFamilies=(()=>{
     const choices=sections.map(([key,title])=>'<option value="'+key+'"'+(key===topic?' selected':'')+'>'+title+'</option>').join('');
     el.innerHTML=`<article class="rules-gallery rf-index">
       <div class="rules-banner"><div class="wrap rf-title">
-        <div><h1>Rewrite rules</h1>
+        <div>${galleryBackLink()}<h1>Rewrite rules</h1>
           <p>Choose a circuit family to compare rule sets.</p>
         </div>
-        ${allLink()}
       </div></div>
       <div class="wrap rf-body">
         <div class="rf-tools">
