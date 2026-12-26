@@ -294,7 +294,7 @@ function aboutPage(){
       ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
-      <p>Read circuits from left to right. An equation works in either direction. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
+      <p>Read circuits from left to right. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
       <p>The <a href="#rules/all">diagram count</a> includes examples and derived equations. If the same rule appears in three rule sets, it counts three times. A diagram may show one instance of a general rule.</p>
       <p>In the <a href="#sets">catalogue</a>, “Open” identifies a question in the source. “Not listed” makes no claim.</p>
     </details>
