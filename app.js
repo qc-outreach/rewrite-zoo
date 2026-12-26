@@ -15,7 +15,7 @@ function icon(k,size=18){
   return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 }
 const hasGuide=typeof zooGuide!=='undefined';
-const rulesTitle='Illustrated rules';
+const rulesTitle='Circuit rules';
 if(!hasGuide){
   // The alternate preview shows catalogue totals on its homepage.
   const catalogueCounts=[
@@ -100,29 +100,35 @@ function filteredEntries(){
 function reset(){
   filters=emptyFilters(); query=''; searchBy='';
 }
-// The two directories have their own searches and nested detail pages.
+// The directories and matrix view have their own searches and detail pages.
 // Keep the original gallery URL (including exact suggestions and repeated
 // filters) and its layout separate from the most recent list/detail visit.
 const galleryPath=hasGuide?'#rules/all':'#rules';
 let galleryOrigin;
 function galleryBackLink(){
-  return '<a class="gallery-back" href="'+esc(galleryOrigin?.hash||galleryPath)+'">← Illustrated rules</a>';
+  return '<a class="gallery-back" href="'+esc(galleryOrigin?.hash||galleryPath)+'">← Circuit rules</a>';
 }
 function rememberGallery(hash){
   return {hash,y:window.scrollY,filtersOpen:$('aside').classList?.contains('open'),
     collapsed:new Set([...el.querySelectorAll('.rules-toggle[aria-expanded="false"]')].map(b=>b.getAttribute('aria-controls')))};
 }
-function rulesHeading(){
-  return `<div><h1>${rulesTitle}</h1>
-    <div class="rules-browse" role="navigation" aria-label="Browse rules">
+function rulesHeading(matrix=false){
+  const circuit=matrix&&galleryOrigin?galleryOrigin.hash:galleryPath;
+  return `<div class="rules-heading">
+    <h1 class="rules-page-title">${matrix?'Matrix rules':rulesTitle}</h1>
+    <div class="paper-views rules-views" role="navigation" aria-label="Rewrite rules">
+      <a href="${esc(circuit)}"${matrix?'':' aria-current="page"'}>${rulesTitle}</a>
+      <a href="#rules/matrix"${matrix?' aria-current="page"':''}>Matrix rules</a>
+    </div>
+    ${matrix?'':`<div class="rules-browse" role="navigation" aria-label="Browse circuit rules">
       <a href="${hasGuide?'':'../'}#rules/families">By circuit family</a>
       <span aria-hidden="true">·</span>
       <a href="#sets">By rule set</a>
-    </div></div>`;
+    </div>`}</div>`;
 }
-function rulesBanner(){
-  return `<div class="rules-banner"><div class="wrap rf-title">
-    ${rulesHeading()}
+function rulesBanner(matrix=false){
+  return `<div class="rules-banner"><div class="wrap">
+    ${rulesHeading(matrix)}
   </div></div>`;
 }
 function toggleRules(e){
@@ -508,10 +514,15 @@ function route(){
   if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
   const detailPages=['set','presentation','theory','papers'];
   const fromList=['sets','rules'].includes(current);
-  if(fromList&&detailPages.includes(page))scrollTop=window.scrollY;
+  if(fromList&&detailPages.includes(page)){
+    scrollTop=window.scrollY;
+    // A search can change the list URL without triggering another route.
+    listHash=previousHash;
+  }
   const restore=detailPages.includes(current)&&page===lastList&&location.hash===listHash;
+  const matrixRules=page==='rules'&&id==='matrix';
   const rulesGallery=page==='rules'&&hasGuide&&ruleFamilies.isGallery(id,hashParams());
-  const browsing=page==='sets'||page==='rules'&&hasGuide&&!rulesGallery;
+  const browsing=matrixRules||page==='sets'||page==='rules'&&hasGuide&&!rulesGallery;
   if(browsing&&previousHash.split('?')[0]===galleryPath)galleryOrigin=rememberGallery(previousHash);
   const resume=galleryOrigin?.hash===location.hash?galleryOrigin:null;
   const returnY=resume?.y??(restore?scrollTop:0);
@@ -526,13 +537,18 @@ function route(){
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
     const active=hasGuide&&page==='sets'&&a.closest('.zg-links') ? a.hash==='#rules/all'
       : hasGuide&&page==='rules'
-      ? a.hash===(a.closest('.zg-links')||rulesGallery?'#rules/all':'#rules/families')
+      ? a.hash===(a.closest('.zg-links')||rulesGallery||matrixRules?'#rules/all':'#rules/families')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
-  $('#hero').hidden=hasGuide?page!=='home':page!=='sets'&&page!=='rules';
+  $('#hero').hidden=hasGuide?page!=='home':matrixRules||page!=='sets'&&page!=='rules';
   window.onresize=null;
-  if(page==='rules'&&hasGuide&&!rulesGallery){
+  if(matrixRules){
+    titles.rules='Matrix rules';
+    matrixPages.rules();
+    lastList=page;listHash=lastPage;
+  }
+  else if(page==='rules'&&hasGuide&&!rulesGallery){
     const view=ruleFamilies.render(id,previousHash);
     titles.rules=view.title;
     atTarget=view.restored;

@@ -18,7 +18,7 @@ function load(base){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
   return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
-    'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
+    'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
 const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
@@ -26,7 +26,7 @@ const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1])
 const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
   const {matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
-    catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
+    catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,location,navigate}=load(base);
 
   assert.equal(PAPERS.equa.short,'Bian, Li et al.');
   // Theory entries also present in the rule catalogue are a single result.
@@ -249,6 +249,46 @@ for(const base of ['','preview/']){
       total++;
     }
   }
+  // Rewrite rules exposes the relations themselves, including the two optical
+  // tables. Compare by position because some source numbers occur twice.
+  const rulesPage=navigate('#rules/matrix');
+  assert.match(rulesPage,/<a [^>]*href="#rules\/matrix"[^>]*aria-current="page"/);
+  assert.doesNotMatch(rulesPage,/By circuit family|By rule set|href="#map[^"]*" aria-current/);
+  const ruleTables=()=>visible($('#ml-list').innerHTML);
+  const tables=ruleTables();
+  const sections=Array.from(tables.matchAll(/\sid="result-([^"]+)"/g));
+  const ids=Array.from(tables.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs in matrix rules');
+  assert.deepEqual(sections.map(m=>m[1]).sort(),Array.from(matrixLibrary.all,s=>s.id).sort());
+  for(const [i,start] of sections.entries()){
+    const id=start[1],s=matrixLibrary.all.find(entry=>entry.id===id);
+    const body=tables.slice(start.index,sections[i+1]?.index);
+    if(s.existing){
+      const t=theories.find(entry=>entry.id===id);
+      assert.equal((body.match(/<tr class="scheme"/g)||[]).length,t.rules.length,id);
+      if(id==='cvpprs')assert.equal((body.match(/aria-label="[^"]* rewrites to /g)||[]).length,t.rules.length,id);
+      for(const row of t.rules)assert(links(body).has(esc(pageURL(sourceForLaw(t,row),row[5]||t.page))),id);
+      continue;
+    }
+    assert(body.includes(esc(s.range))&&links(body).has(esc(s.url||pageURL(s.paper,s.at))),id);
+    const rows=Array.from(body.matchAll(/<tr[^>]*>\s*<th scope="row">([^<]+)<\/th>\s*<td>([\s\S]*?)<\/td>/g),
+      ([,tag,law])=>[tag,law.replace(/<[^>]+>/g,'').trim()]);
+    assert.deepEqual(rows,Array.from(s.rules,([tag,law,condition=''])=>[esc(tag),esc(law+condition)]),id);
+  }
+  navigate('#rules/matrix?n=4&q=scaled+integral');
+  assert(ruleTables().includes('id="result-mlscaled"')&&!ruleTables().includes('id="result-mlorth"'));
+  assert(links(ruleTables()).has('#papers/dyadicorthogonal/mlorth'),'Missing inherited relations');
+  $('#ml-q').value='Greylyn';
+  $('#ml-q').oninput();
+  assert.equal(location.hash,'#rules/matrix?n=4&q=Greylyn');
+  assert(ruleTables().includes('id="result-mlgrey"'));
+  $('#ml-n').value='5';
+  $('#ml-n').oninput();
+  assert(!ruleTables().includes('id="result-mlgrey"'));
+  $('#ml-clear').onclick();
+  assert.equal(location.hash,'#rules/matrix');
+  assert.deepEqual(Array.from(ruleTables().matchAll(/\sid="result-([^"]+)"/g),m=>m[1]),sections.map(m=>m[1]));
+
   // The dimension index links to paper sections, never to wire counts.
   const verified=new Set(['mlgrey','mlgauss','mlorth','mlscaled','mlpi','mlclem']);
   assert(index.has('#map/matrix'));
