@@ -19,7 +19,7 @@ const rulesTitle='Illustrated rules';
 if(!hasGuide){
   // The alternate preview shows catalogue totals on its homepage.
   const catalogueCounts=[
-    ['sets','grid',catalogueEntries.length,'rule sets'],
+    ['sets','grid',circuitRuleEntries.length,'rule sets'],
     ['rules','rule',null,rulesTitle],
     ['papers','papers',Object.keys(PAPERS).length,'papers']
   ];
@@ -31,13 +31,13 @@ const attrs={coverage:'Diagram coverage',family:'Circuit family',dim:'Dimension 
 const filterKeys=page=>Object.keys(attrs).filter(k=>page!=='rules'||k!=='coverage');
 const values={
  coverage:coverageLabels,
- family:[...new Set(catalogueEntries.map(s=>s.family))],
- dim:[...new Set(catalogueEntries.map(s=>s.dim))],
+ family:[...new Set(circuitRuleEntries.map(s=>s.family))],
+ dim:[...new Set(circuitRuleEntries.map(s=>s.dim))],
  result:['Complete at all widths','Minimal at all widths','Minimal at some widths','Minimum size attained','Open minimality','Minimality unlisted','Formal evidence']
 };
 const resultTests=[s=>s.complete===Infinity,s=>s.minimal===Infinity,s=>s.minimal&&s.minimal!==Infinity,
  s=>s.paper==='dyadic'||s.paper==='makary'||s.kind==='legacy'&&lowerBounds[s.id]===s.rows.length,s=>s.id==='rev',
- s=>catalogueMinimal(s)==='Not listed',proofStatus.hasEvidence];
+ s=>catalogueMinimal(s)==='Not listed',s=>!s.circuitOnly&&proofStatus.hasEvidence(s)];
 // Walk from the selected dimensions to ranges that cover every one of them.
 const broaderDimension={
   Qubits:'Prime qudits',Qutrits:'Odd prime qudits',
@@ -77,9 +77,17 @@ function passesFilters(s){
 function reset(){
   filters=emptyFilters(); query=''; searchBy='';
 }
+function rulesHeading(){
+  return `<div><h1>${rulesTitle}</h1>
+    <div class="rules-browse" role="navigation" aria-label="Browse rules">
+      <a href="${hasGuide?'':'../'}#rules/families">By circuit family</a>
+      <span aria-hidden="true">·</span>
+      <a href="#sets">By rule set</a>
+    </div></div>`;
+}
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
-    <div><a class="rf-back" href="#rules/families">← Circuit families</a><h1>${rulesTitle}</h1></div>
+    ${rulesHeading()}
     <a class="rf-back" href="#map/matrix">Matrix presentations →</a>
   </div></div>`;
 }
@@ -90,7 +98,7 @@ function toggleRules(e){
 function controls(){
   const rules=current==='rules';
   const gallery=rules&&hasGuide;
-  const hasEntries=(k,v)=>catalogueEntries.some(s=>(!rules||s.rows.length)&&match(s,k,v));
+  const hasEntries=(k,v)=>circuitRuleEntries.some(s=>(!rules||s.rows.length)&&match(s,k,v));
   const options=filterKeys(current).map(k=>{
     const labels=values[k].map((v,i)=>!hasEntries(k,v)?'':
       '<label><input type="checkbox" data-key="'+k+'" value="'+i+'" '+(filters[k].has(v)?'checked':'')+'><span>'+v+'</span></label>'
@@ -125,8 +133,10 @@ function controls(){
       </div>
     </div>
   </article>`:`<article class="sub catalogue browse-rules">
-    <div class="research-title"><h1>${rules?rulesTitle:'Rule sets'}</h1>
-      ${rules?'':'<a href="'+(hasGuide?'#rules/all':'#rules')+'">Individual rules →</a>'}
+    <div class="research-title">
+      ${rules?rulesHeading():`<div><h1>Rule sets</h1>
+        <p class="rules-note">A rule set need not be complete. See <a href="${hasGuide?'':'../'}#map/papers">Completeness</a> for known results.</p></div>
+        <a href="${hasGuide?'#rules/all':'#rules'}">Illustrated rules →</a>`}
     </div>
     ${toolbar}
     ${sidebar}
@@ -253,7 +263,7 @@ function results(){
   const hits=[],term=norm(query.trim()),words=term.split(/\s+/);
   const isRules=current==='rules';
   const matches=(hay,code)=>words.every(w=>/^[cr][0-9]+$/.test(w)?norm(code)===w:hay.includes(w));
-  for(const s of catalogueEntries){
+  for(const s of circuitRuleEntries){
     if(!passesFilters(s))continue;
     if(searchBy){
       const selected=s.rows.filter(row=>ruleSuggestions.labelFor[searchBy](s,row)===query);
@@ -276,7 +286,7 @@ function results(){
   const total=$('#total');
   total.textContent=isRules
     ? (size||term?n+(n===1?' match':' matches'):'')
-    : (active?n+' of ':'')+catalogueEntries.length+' rule sets';
+    : (active?n+' of ':'')+circuitRuleEntries.length+' rule sets';
   total.hidden=!total.textContent;
   $('[data-reset]').disabled=!active;
   $('kbd').hidden=!!query;
@@ -405,6 +415,11 @@ function route(){
     bits=['rules'];
   }
   let [page,id,label]=bits;
+  // Keep the two source results reachable from old ZX family bookmarks.
+  if(page==='rules'&&id==='allzx'){
+    [page,id,label]=['families','results','allzx'];
+    history.replaceState(null,'','#families/results/allzx');
+  }
   // Preserve bookmarks when an open question gains a published answer.
   if(page==='open'&&id==='mixed-replacement'){
     page='papers';
@@ -437,7 +452,7 @@ function route(){
   if(presentation?.kind==='edition')titles.presentation=presentation.name;
   if(typeof normalForms!=='undefined')titles['normal-forms']='Normal forms';
   titles.equacert='Use EquaCert';
-  if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite'});
+  if(hasGuide)Object.assign(titles,{home:'',explore:'Circuit families',try:'Try a rewrite',sets:'Rule sets'});
   if(!Object.hasOwn(titles,page)||page==='set'&&!s)page='sets';
   if(!hasGuide)$('.menu').setAttribute('aria-expanded','false');
   const fromList=['sets','rules'].includes(current);
@@ -452,7 +467,8 @@ function route(){
     : ['contrast','theory'].includes(page) ? 'theories' : page;
   const rulesGallery=page==='rules'&&hasGuide&&ruleFamilies.isGallery(id,hashParams());
   document.querySelectorAll(hasGuide?'#sections a, .zg-links a':'nav a').forEach(a=>{
-    const active=hasGuide&&page==='rules'
+    const active=hasGuide&&page==='sets'&&a.closest('.zg-links') ? a.hash==='#rules/all'
+      : hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery?'#rules/all':'#rules/families')
       : hasGuide&&page==='map'
       ? (a.closest('.zg-links') ? a.hash==='#map/papers'
@@ -491,7 +507,12 @@ function route(){
   else if(page==='fragment')familyDetail(id);
   else if(page==='contrast')compareTheories(id,label);
   else if(page==='theories')theoriesPage(id);
-  else if(page==='theory')atTarget=theoryPage(id,label);
+  else if(page==='theory'){
+    const selection=hashParams().get('view')==='circuit'?
+      circuitRuleEntries.find(s=>s.id===id&&s.circuitOnly):null;
+    if(selection)titles.theory=selection.name;
+    atTarget=theoryPage(id,label,selection);
+  }
   else if(page==='map'&&id==='papers'){
     paperPages.index();
     // The paper index has no width panel to focus when leaving a family.

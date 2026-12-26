@@ -83,7 +83,27 @@ const byPresentation=new Map(catalogueEntries.map(s=>[s.id,s]));
 const coverageLabels=['Fully illustrated','Partially illustrated','Indexed'];
 const catalogueSources=new Set(catalogueEntries.map(s=>s.paper));
 const catalogueRowCount=catalogueEntries.reduce((n,s)=>n+s.rows.length,0);
-const catalogueLink=(s,r)=>s.kind==='legacy'?ruleHref(s,r):s.href+'/'+encodeURIComponent(r[0]);
+// Filter by the language of the equation, independently of the proof method.
+// The original inventories and their numbered links stay available to papers.
+const circuitRuleEntries=(()=>{
+  const mixed={
+    cvonemode:{name:'One-mode Gaussian gates',codes:'1 2 3 4 5 6 7 10 11 12 13 16 17 19 20 21 22 23 24 25 26 27 28 29'},
+    cvzxgaussian:{name:'Gaussian phases, rotations and multipliers',codes:'2 3 4 25'},
+    cvfockapplications:{name:'Photon-counting parity',codes:'3'}
+  };
+  return catalogueEntries.flatMap(s=>{
+    if(s.id==='linearzx'||s.id==='allzx')return [];
+    const subset=mixed[s.id];
+    if(!subset)return [s];
+    const codes=new Set(subset.codes.split(' '));
+    return [{...s,name:subset.name,rows:s.rows.filter(r=>codes.has(r[0])),
+      href:s.href+'?view=circuit',circuitOnly:true,role:'Selected rewrites',
+      full:false,coverage:'Partially illustrated'}];
+  });
+})();
+const circuitRowCount=circuitRuleEntries.reduce((n,s)=>n+s.rows.length,0);
+const catalogueLink=(s,r)=>s.kind==='legacy'?ruleHref(s,r):s.circuitOnly?
+  theoryURL(s.topic)+'/'+r[0]+'?view=circuit':s.href+'/'+encodeURIComponent(r[0]);
 function paperPresentations(key){
   return catalogueEntries.filter(s=>s.paper===key&&s.kind==='edition')
     .map(s=>'<a href="'+s.href+'">'+esc(s.name)+' · '+(s.rows.length?s.rows.length+' diagrams':'index')+' →</a>').join('');
@@ -140,7 +160,8 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
   });
   const paper=PAPERS[s.paper];
   const credit='<a class="rules-source" href="#papers/'+s.paper+'" title="'+esc(paper.title)+'">'+esc(source(s))+'</a>';
-  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+(caption?esc(caption):credit)+(s.role||s.exampleKind?' · '+esc(s.role||s.exampleKind):'')+'</span>'+proofStatus.forEntry(s.id,true)+'</h3>';
+  const status=s.circuitOnly?'':proofStatus.forEntry(s.id,true);
+  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+(caption?esc(caption):credit)+(s.role||s.exampleKind?' · '+esc(s.role||s.exampleKind):'')+'</span>'+status+'</h3>';
   if(gallery){
     const toggle=cards.length>(samples?samples.length:3)?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
       <span>Show fewer</span><span>Show ${cards.length-(samples?samples.length:3)} more</span></button>`:'';
@@ -195,10 +216,11 @@ function enableArtwork(s,root=el){
   blocks.forEach((section,i)=>{
     const svg=section.querySelector('svg[role="img"]');
     if(!svg)return;
-    const law=s.topic?.rules[i];
     const row=s.rows?.[i];
-    const label=law?String(i+1):row[0];
-    const name=law?ruleHeading(s.topic,law,i)[1]:row[1];
+    const index=s.circuitOnly?Number(row[0])-1:i;
+    const law=s.topic?.rules[index];
+    const label=law?String(index+1):row[0];
+    const name=law?ruleHeading(s.topic,law,index)[1]:row[1];
     const note=law?schemeSpec(law)?.note:row[5];
     const paper=s.rulePaper||sourceForLaw(s,law);
     const btn=document.createElement('button');

@@ -5,7 +5,7 @@ const ruleFamilies=(()=>{
     ['clifford','Clifford','qubit real qutrit prime comfort pauli graphs'],
     ['extensions','Clifford extensions','ct cs realch tofhad integral qutritT quditT cyclotomic'],
     ['discrete','Reversible and phase circuits','rev cnotcat tofcat mixedtoffoli cnot cxr affine0 affine lafont iwama permutations'],
-    ['angles','Continuous angles','exactqc projectiveqc isometries ancillak channelk allzx rotations synthesis matchgates'],
+    ['angles','Continuous angles','exactqc projectiveqc isometries ancillak channelk rotations synthesis matchgates'],
     ['control','Controlled circuits','sumtypes cqc aqcclean polycontrol hqc rigcontrol rigdiscrete rigmodal pureqml pbscontrol colouredpbs'],
     ['optics','Continuous variables','cvpassiveminimal cvvacuum cvfinitephoton cvgaussian cvlagrangian cvdiscard cvqpath cvzwlifting']
   ];
@@ -27,7 +27,7 @@ const ruleFamilies=(()=>{
     rotations:'Phase gadgets and Pauli rotations',synthesis:'Controlled rotations and synthesis',matchgates:'Matchgates',
     cyclotomic:'Other Clifford extensions',cvzwlifting:'Fock space and infinite ZW',
     prime:'Qudit Clifford',cs:'Clifford+CS',rev:'Reversible circuits',rigdiscrete:'Discrete gates under control',
-    exactqc:'Unitary circuits',projectiveqc:'Unitaries up to phase',allzx:'Qubit ZX calculus',
+    exactqc:'Unitary circuits',projectiveqc:'Unitaries up to phase',
     cvqpath:'Path & QPath',iwama:'Boolean oracles',comfort:'Real stabilizers with ancillas'
   };
   const labels={
@@ -45,7 +45,6 @@ const ruleFamilies=(()=>{
     prime:'Complete at every width in each odd prime dimension. Each rule uses at most three wires.',
     cs:'The two signatures use different scalars. Each completeness result applies to its own gate set.',
     rigdiscrete:'Derivations may pass through a larger language with binary controls.',
-    allzx:'Intermediate diagrams may use the full ZX calculus.',
     cvqpath:'Path covers complex mode matrices. QPath covers closed experiments with number states.'
   };
   // Explicit claims stay tied to the presentation, including its width limit.
@@ -86,7 +85,7 @@ const ruleFamilies=(()=>{
     }
   }
   const mainResult=s=>!s.role&&(!s.topic||s.topic.status==='complete');
-  for(const s of catalogueEntries){
+  for(const s of circuitRuleEntries){
     if(!mainResult(s)&&!s.rows.length)continue;
     ruleScopes[s.id]??=s.scope;
     const key=s.paper==='lafont'?'lafont':s.owner||owner[s.id]||familyKey(s.id)||selectedFamily[s.family];

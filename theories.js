@@ -111,9 +111,12 @@ function theoriesPage(topic){
 function sourceForLaw(t,rule){
   return (typeof ruleSources!=='undefined'&&ruleSources.get(rule))||t.paper;
 }
-function theoryTable(t,index=-1,prefix=''){
+function theoryTable(t,index=-1,prefix='',selection){
   const record=byPresentation.get(t.id);
-  const rows=t.rules.map((r,i)=>{
+  // Use the source indices even when only circuit equations are shown.
+  const indices=selection?selection.rows.map(row=>Number(row[0])-1):t.rules.map((_,i)=>i);
+  const rows=indices.map((i,position)=>{
+    const r=t.rules[i];
     const [label,name]=ruleHeading(t,r,i);
     const diagram=schemeDrawing(t,r);
     const paper=sourceForLaw(t,r);
@@ -127,24 +130,27 @@ function theoryTable(t,index=-1,prefix=''){
     let note=basic?'':esc(r[3]);
     if((t.id==='alternativeqc'&&label==='E′')||(t.id==='projectiveqc'&&label==='Euler'))
       note=note.replace('QC rule E','<a href="#theory/exactqc/9">QC rule E</a>');
-    return ruleRow(prefix+'eq-'+(i+1),label,name,theoryURL(t)+'/'+(i+1),
+    const href=selection?catalogueLink(selection,selection.rows[position]):theoryURL(t)+'/'+(i+1);
+    return ruleRow(prefix+'eq-'+(i+1),label,name,href,
       diagram+formula+(note?'<p>'+note+'</p>':''),
       refLink(paper,r[5]||t.page,citation+' ↗'),index===i);
   });
+  if(selection)return resultRules('Selected circuit equations',rows);
   const illustration=record?.explanation?'<p class="law-note">'+esc(record.explanation)+'</p>':'';
   const heading=t.id==='cvfinitephoton'?'Illustrated rule families':record?.full?'Equations':record?'Selected equations':'Examples';
   return rows.length?resultRules(heading,rows,illustration,prefix):'';
 }
-function theoryPage(id,number){
+function theoryPage(id,number,selection){
   const t=theoryById(id);
   if(!t){theoriesPage();return}
   const b=branches[t.branch],index=Number(number)-1;
-  const selected=Number.isInteger(index)&&index>=0&&index<t.rules.length;
+  const selected=Number.isInteger(index)&&index>=0&&index<t.rules.length&&
+    (!selection||selection.rows.some(row=>row[0]===String(index+1)));
   const [claim,...conditions]=resultNotes[id]||[t.result,t.model,t.semantics,t.limits];
   el.innerHTML=`<article class="sub research theory-detail result-page t-${t.branch}">
-    <div class="crumb"><a href="${branchURL(t.branch)}">← ${b.name}</a></div>
-    ${resultIntro(t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions,t.id)}
-    ${theoryTable(t,index)}
+    <div class="crumb"><a href="${selection?'#sets':branchURL(t.branch)}">← ${selection?'Rule sets':b.name}</a></div>
+    ${resultIntro(selection?.name||t.name,t.paper,refLink(t.paper,t.page,t.theorem+' ↗'),claim,conditions,t.id,!selection)}
+    ${theoryTable(t,index,'',selection)}
     <details class="study-more"><summary>Notation and proof details</summary>
       <p>${esc(t.model)}</p><p>${esc(t.semantics)}</p><p>${esc(t.result)}</p><p>${esc(t.limits)}</p>
       <div class="refs study-links">
@@ -155,6 +161,6 @@ function theoryPage(id,number){
       </div>
     </details>
   </article>`;
-  enableArtwork({id:t.id,name:t.name,paper:t.paper,page:t.page,topic:t});
+  enableArtwork(selection||{id:t.id,name:t.name,paper:t.paper,page:t.page,topic:t});
   return bindResultRules(selected?'eq-'+(index+1):null);
 }

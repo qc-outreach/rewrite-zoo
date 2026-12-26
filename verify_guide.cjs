@@ -140,12 +140,17 @@ noCarousel('#explore/rev');
 noCarousel('#explore/search');
 navigate('#home');assert(!$('#hero').hidden);
 noCarousel('#families/tree');
-// The gallery keeps every diagram and reports matches only while searching or filtering.
+// The gallery keeps every circuit diagram and reports matches only while searching or filtering.
 const landing=navigate('#rules');
-assert(landing.includes('<h1>Illustrated rules</h1>')&&landing.includes('href="#rules/families"'));
+const browse=landing.split('<h1>Illustrated rules</h1>')[1].split('</div>')[0];
+assert(browse.includes('href="#rules/families">By circuit family</a>'));
+assert(browse.includes('href="#sets">By rule set</a>'));
+assert(!landing.includes('← Circuit families'));
 assert.equal(location.hash,'#rules/all');
+assert(navigate('#rules/allzx').includes('Linear symbolic angles'));
+assert.equal(location.hash,'#families/results/allzx');
 const directory=navigate('#rules/families');
-for(const page of [landing,directory])assert.doesNotMatch(page,/href="#sets"|Rule set index/);
+assert.doesNotMatch(directory,/href="#sets"|Rule set index/);
 assert(directory.includes('<h1>Rewrite rules</h1>')&&directory.includes('href="#rules/all"'));
 assert(directory.includes('Browse all diagrams</a>'));
 assert(!directory.includes('rules-example')&&!directory.includes('href="#rule/'));
@@ -190,11 +195,11 @@ checkFilterLabels(gallery);
 assert(!gallery.includes('<legend>Diagram coverage</legend>')&&!gallery.includes('data-key="coverage"'));
 for(const key of ['family','dim','result'])assert(gallery.includes('data-key="'+key+'"'));
 const cards=$('#results').innerHTML;
-assert.equal(cards.split('class="card small ').length-1,catalogueRowCount);
-assert.equal(cards.split('class="grid"').length-1,catalogueEntries.filter(s=>s.rows.length).length);
+assert.equal(cards.split('class="card small ').length-1,circuitRowCount);
+assert.equal(cards.split('class="grid"').length-1,circuitRuleEntries.filter(s=>s.rows.length).length);
 assert(!cards.includes('class="more-rules"'));
 assert.equal(cards.split('class="textbtn rules-toggle" aria-expanded="true"').length-1,
-  catalogueEntries.filter(s=>s.rows.length>3).length);
+  circuitRuleEntries.filter(s=>s.rows.length>3).length);
 const searchFor=value=>$('input[type=search]').oninput({target:{value}});
 const selectFamily=checked=>$('aside').onchange({target:{value:String(values.family.indexOf(getSet('real').family)),dataset:{key:'family'},checked}});
 function checkMatchCount(){
@@ -239,8 +244,10 @@ assert.deepEqual([...keepers.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<[/]a>/g)].
 assert.doesNotMatch(about,/diagram count|examples and derived equations|counts three times|one instance of a general rule/i);
 assert(about.includes('Reading a circuit diagram')&&about.includes('Read circuits from left to right.'));
 const setsPage=navigate('#sets');
+assert(setsPage.split('<h1>Rule sets</h1>')[1].trimStart().startsWith('<p class="rules-note">A rule set need not be complete. See <a href="#map/papers">Completeness</a> for known results.</p>'));
+assert.equal(document.title,'Rule sets | Quantum Circuit Rewrite Zoo');
 checkFilterLabels(setsPage);
-assert.equal($('#total').textContent,catalogueEntries.length+' rule sets');
+assert.equal($('#total').textContent,circuitRuleEntries.length+' rule sets');
 assert(!$('#total').hidden);
 assert.doesNotMatch(setsPage,/catalogue-guide|How are diagrams counted/);
 assert(!setsPage.includes('rules-gallery')&&setsPage.includes('data-key="coverage"'));
@@ -390,7 +397,7 @@ vm.runInContext(String.raw`{
   // Rule sets also include presentations without diagrams.
   visit('#sets?result=Formal+evidence');
   const cards=[...$('#results').innerHTML.matchAll(/class="card catalogue-entry [^"]+" href="([^"]+)"/g)];
-  assert.deepEqual(cards.map(m=>m[1]),catalogueEntries.filter(s=>verified(proofStatus.forEntry(s.id))).map(s=>s.href));
+  assert.deepEqual(cards.map(m=>m[1]),circuitRuleEntries.filter(s=>verified(proofStatus.forEntry(s.id))).map(s=>s.href));
 }`,loadSite(html));
 console.log('Family tree and Explore without the carousel, six Rules links and old bookmarks passed.');
 const preview=fs.readFileSync('preview/index.html','utf8');
@@ -426,7 +433,8 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
       location.hash=hash;route();
       assert.equal(location.hash,hasGuide?'#rules/all':'#rules');
       assert.equal(current,'rules');
-      assert(!el.innerHTML.includes('href="#sets"'));
+      assert(el.innerHTML.includes('href="#sets">By rule set</a>'));
+      assert(el.innerHTML.includes('href="'+(hasGuide?'':'../')+'#rules/families">By circuit family</a>'));
       assert.doesNotMatch(el.innerHTML,/catalogue-guide|How are diagrams counted|Fully illustrated/);
       assert($('#total').hidden);
       if(!hasGuide)assert(!$('#stats').innerHTML.includes('<b>'+catalogueRowCount+'</b>'));

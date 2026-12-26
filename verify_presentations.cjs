@@ -129,15 +129,62 @@ for(const s of catalogueEntries){
   }
 }
 assert.equal(links.size,catalogueRowCount);
+// Keep the full source inventory above. Only the Rules views select circuit equations.
+const visibleLinks=new Set();
+const circuitById=new Map(circuitRuleEntries.map(s=>[s.id,s]));
+for(const original of catalogueEntries){
+  const s=circuitById.get(original.id);
+  if(['linearzx','allzx'].includes(original.id)){
+    assert(!s);
+    location.hash=original.href+'/1';route();
+    assert(el.innerHTML.includes('id="eq-1" data-selected="true"'));
+    continue;
+  }
+  const expected=original.rows.filter(([code])=>{
+    if(original.id==='cvonemode')return ![8,9,14,15,18].includes(+code);
+    if(original.id==='cvzxgaussian')return [2,3,4,25].includes(+code);
+    if(original.id==='cvfockapplications')return code==='3';
+    return true;
+  });
+  assert.deepEqual(s.rows,expected,original.id);
+  if(expected.length===original.rows.length)assert.equal(s,original);
+  else{
+    assert(!s.full&&s.role&&s.coverage==='Partially illustrated',s.id);
+    location.hash=s.href;route();
+    assert(el.innerHTML.includes('Selected circuit equations'));
+    assert(el.innerHTML.includes('<h1>'+s.name+'</h1>')&&document.title.startsWith(s.name));
+    assert(!el.innerHTML.includes('data-proof-id='));
+    assert.equal(el.innerHTML.split('class="scheme"').length-1,s.rows.length);
+    for(const row of original.rows)
+      assert.equal(el.innerHTML.includes('id="eq-'+row[0]+'"'),expected.includes(row),s.id+' '+row[0]);
+    location.hash=catalogueLink(s,s.rows.at(-1));route();
+    assert(el.innerHTML.includes('id="eq-'+s.rows.at(-1)[0]+'" data-selected="true"'));
+  }
+  for(const row of expected)visibleLinks.add(catalogueLink(s,row));
+}
+assert.equal(visibleLinks.size,circuitRowCount);
+for(const hash of ['#sets','#rules/all','#sets?view=table']){
+  location.hash=hash;route();
+  assert.doesNotMatch($('#results').innerHTML,/#theory[/](allzx|linearzx)/);
+  assert($('#results').innerHTML.includes('#presentation/comfort'));
+  assert($('#results').innerHTML.includes('#presentation/moves190203178'));
+}
+for(const query of ['Conditional+phase+relation','Copy+an+unlabelled+X+state','Fuse+position+weights']){
+  location.hash='#rules/all?q='+query;route();
+  assert.equal($('#total').textContent,'0 matches');
+}
+location.hash='#rules/all?q=Odd-count+event';route();
+assert($('#results').innerHTML.includes('#theory/cvfockapplications/3?view=circuit'));
+assert.equal($('#total').textContent,'1 match');
 for(const label of coverageLabels){
   location.hash='#sets?coverage='+encodeURIComponent(label);
   route();
   const got=$('#results').innerHTML;
-  for(const s of catalogueEntries)assert.equal(got.includes('href="'+s.href+'"'),s.coverage===label,s.id);
+  for(const s of circuitRuleEntries)assert.equal(got.includes('href="'+s.href+'"'),s.coverage===label,s.id);
 }
 location.hash='#sets?view=table';route();
 valid($('#results').innerHTML,'table');
-assert.equal($('#results').innerHTML.split('<tr>').length-2,catalogueEntries.length);
+assert.equal($('#results').innerHTML.split('<tr>').length-2,circuitRuleEntries.length);
 for(const [term,href] of [['Toffoli-Hadamard','#presentation/tofhad'],['Real Clifford+CH','#theory/realch'],
   ['Selinger','#presentation/selinger'],['vacuum','#theory/cvvacuum'],['CNOT','#presentation/cnotcat']]){
   location.hash='#sets?q='+encodeURIComponent(term);route();
@@ -145,6 +192,7 @@ for(const [term,href] of [['Toffoli-Hadamard','#presentation/tofhad'],['Real Cli
 }
 location.hash='#rules/families';route();
 const directory=$('#rf-index-list').innerHTML;
+assert(!directory.includes('#rules/allzx')&&!ruleFamilies.byId.has('allzx'));
 valid(directory,'families');
 const grouped=new Set();
 let diagramTotal=0;
@@ -189,8 +237,8 @@ for(const g of ruleFamilies.byId.values()){
   diagramTotal+=g.diagrams;
 }
 // All editions, including the seven Lafont presentations, have a family.
-assert.deepEqual(catalogueEntries.filter(s=>!grouped.has(s.id)).map(s=>s.id),[]);
-assert.equal(diagramTotal,catalogueRowCount);
+assert.deepEqual(grouped,new Set(circuitById.keys()));
+assert.equal(diagramTotal,circuitRowCount);
 for(const [id,ids] of Object.entries({qubit:'selinger qubit makqubit orderedQ',real:'stabilizer real makreal orderedR',
   qutrit:'li qutrit',prime:'prime',cxr:'dyadic',cnot:'acr cnot dyadicx'})){
   assert.deepEqual(ruleFamilies.byId.get(id).sets.filter(s=>!s.role).map(s=>s.id),ids.split(' '));
@@ -204,7 +252,8 @@ console.log(ruleFamilies.byId.size,'families, one home per presentation, scoped 
 location.hash='#rules/all';route();
 const gallery=$('#results').innerHTML;
 valid(gallery,'gallery');
-for(const href of links)assert(gallery.includes('href="'+href+'"'),href);
+for(const href of new Set([...links,...visibleLinks]))
+  assert.equal(gallery.includes('href="'+href+'"'),visibleLinks.has(href),href);
 for(const id of ['tofhad','bst','cnotcat','affcubic']){
   const s=byPresentation.get(id);
   location.hash=catalogueLink(s,s.rows.at(-1));route();
@@ -253,8 +302,8 @@ for(const c of coverageLabels)console.log(c,catalogueEntries.filter(s=>s.coverag
   location.hash='#rules/all';route();
   const first=groups.flatMap(g=>g.boxes).filter(b=>b.innerHTML).length;
   assert(first>0&&first<=18,'Keep first-draw work bounded');
-  assert.equal(groups.flatMap(g=>g.boxes).length,catalogueRowCount);
-  for(const href of links)assert(root.innerHTML.includes('href="'+href+'"'),href);
+  assert.equal(groups.flatMap(g=>g.boxes).length,circuitRowCount);
+  for(const href of visibleLinks)assert(root.innerHTML.includes('href="'+href+'"'),href);
   const keydown=listeners.get('keydown');
   keydown({key:'End',target:{closest:()=>true}});
   assert(groups.every(g=>!g.style.contentVisibility));
