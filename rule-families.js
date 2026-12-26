@@ -222,10 +222,8 @@ const ruleFamilies=(()=>{
     controlledonewire:['1','2','7'],thesisextensions:['3','4','5'],ancillabounded:['2','3','5'],
     channelbounded:['2','6','7']
   };
-  function detail(g){
-    const main=g.sets.filter(mainResult);
+  function illustrations(g,shared=false){
     const rendered=g.sets.filter(s=>s.rows.length);
-    const info=introductions[g.id];
     const seen=new Set();
     const groups=rendered.map(s=>{
       const caption=mainResult(s)?label(s):ruleScopes[s.id];
@@ -239,8 +237,24 @@ const ruleFamilies=(()=>{
         ids.push(row[0]);
         if(ids.length===3)break;
       }
-      return catalogueRules(s,s.rows,true,caption,ids.length?ids:[s.rows[0][0]]);
+      return catalogueRules(s,s.rows,true,caption,ids.length?ids:[s.rows[0][0]],Infinity,shared&&mainResult(s));
     }).join('');
+    return groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2></div><div id="rf-diagrams">'+groups+'</div></section>':'';
+  }
+  // An ID match alone is insufficient. A directory can collect different
+  // signatures (e.g. the two CS conventions), or only circuit extracts.
+  function sharedGroup(id){
+    const group=byId.get(id),family=circuitFamilies.get(id);
+    if(!group||!family?.items.length||group.sets.some(s=>s.circuitOnly))return null;
+    const ids=family.items.map(k=>familyEdition(k==='cvheurtel'?k+'-'+id:k)?.id||k);
+    const primary=group.sets.filter(mainResult);
+    return primary.length && primary.every(s=>ids.includes(s.id)) &&
+      group.sets.every(s=>mainResult(s)||!ids.includes(s.id))?group:null;
+  }
+  function detail(g){
+    if(sharedGroup(g.id))return familyLanding(g.id,directoryHash);
+    const main=g.sets.filter(mainResult),info=introductions[g.id];
+    const groups=illustrations(g);
     el.innerHTML=`<article class="rules-gallery rf-detail">
       <div class="rules-banner"><div class="wrap rf-title">
         <div><a class="rf-back" href="${esc(directoryHash)}">← Circuit families</a><h1>${esc(g.name)}</h1></div>
@@ -253,7 +267,7 @@ const ruleFamilies=(()=>{
           ${table(g,main)}
           ${independence(g)}
         </section>`:''}
-        ${groups?'<section class="rf-illustrations"><div class="heading"><h2>Illustrated rules <span>'+g.diagrams+' diagrams</span></h2></div><div id="rf-diagrams">'+groups+'</div></section>':''}
+        ${groups}
       </div></article>`;
     if(groups)$('#rf-diagrams').onclick=toggleRules;
   }
@@ -272,5 +286,5 @@ const ruleFamilies=(()=>{
     return (!params.has('topic')&&!params.has('search'))||
       ['q','family','dim','result','coverage'].some(k=>params.has(k));
   }
-  return {render,isGallery,byId};
+  return {render,isGallery,byId,sharedGroup,illustrations,independence};
 })();
