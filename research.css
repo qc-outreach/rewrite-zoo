@@ -183,6 +183,11 @@ a.btn{text-decoration:none;display:inline-flex}
 .bibliography .record .authors,.publication .authors{font-weight:450;color:var(--muted)}
 .bibliography .record .authors a,.publication .authors a{white-space:nowrap}
 .bibliography .record .refs{padding:10px 0 0}
+.research .problem .authors a,.research .question-sources a{white-space:normal}
+.research .direction-heading{margin:36px 0 12px}
+.research .question-sources{margin:12px 0 22px}
+.research .question-sources p{margin:5px 0;font-size:.96rem}
+.research .problem h1{line-height:1.24}
 .record-more{width:100%;margin-top:12px}
 .record-more summary,.filter-options summary{
   cursor:pointer;color:var(--accent);font-weight:550;font-size:.95rem;

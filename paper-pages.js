@@ -183,6 +183,7 @@ const paperPages=(()=>{
       ${list.length===1?`<div class="paper-context"><p>${esc(p.note)}</p><p>${esc(p.scope)}</p></div>`:''}
       <div class="refs record-actions">
         ${typeof normalForms==='undefined'?'':normalForms.forPaper(key)}
+        ${problems.some(p=>citesPaper(p,key))?'<a href="#open?paper='+key+'">Questions from this paper</a>':''}
         <a href="#contribute/correction/${key}">Suggest a correction</a></div>
     </article>`;
     for(const s of list)enableArtwork(s,$('#result-'+s.id));

@@ -9,11 +9,6 @@ function selectField(name,label,options,value,all='All'){
   return `<label class="choice">${esc(label)}<select name="${esc(name)}">
     <option value="">${esc(all)}</option>${options.map(v=>'<option '+(value===v?'selected ':'')+'value="'+esc(v)+'">'+esc(v)+'</option>').join('')}</select></label>`;
 }
-const problems=[
-  ['ct','Completeness',3,'Which equations suffice for Clifford+T on three or more qubits?','Blake’s list covers one and two qubits. Use H, T, CX and the scalar ω₈ = exp(iπ/4), without ancillas.'],
-  ['cs','Completeness',4,'Which equations suffice for Clifford+CS+ω₈ beyond three qubits?','The known presentation uses H, S, CS and the scalar ω₈ = exp(iπ/4).'],
-  ['bscs','Completeness',4,'Which equations suffice for Clifford+CS with scalar i on four qubits?','Use the scaled Hadamard K, S and adjacent CS gates. The scalar is i, so the result for the ω₈ extension does not transfer directly.']
-];
 const paperCards=new Map();
 function paperCard(key){
   if(paperCards.has(key))return paperCards.get(key);
@@ -30,74 +25,115 @@ function paperCard(key){
   paperCards.set(key,card);
   return card;
 }
-function problemCard(item,full=false) {
-  const [id,kind,width,title,detail]=item;
-  const row=id==='independence'?'rev':id, m=LANDSCAPE.find(x=>x.id===row);
-  const path='#map/'+row+'/'+width+(id==='independence'?'?claim=minimal':'');
-  if(!full)return `<section class="record"><h2><a href="#open/${id}">${title}</a></h2><p>${detail}</p></section>`;
-  return `<section class="record"><div class="overline">${kind} · ${width}${id==='independence'?'':'+'} wires</div>
-    <h1>${title}</h1><p>${detail}</p>
-    <div class="refs">${refLink('equa',row==='rev'?13:12,PAPERS.equa.short+(row==='rev'?' · §6':' · Figure 6'))}
-    <a href="${path}">Width map</a>${m.set?'<a href="#set/'+row+'">Equations</a>':'<a href="#papers/'+m.paper+'">Source paper</a>'}</div>
-    <div class="refs record-actions"><a href="#contribute/update/${id}">Report progress</a></div>
-    </section>`;
+function questionType(item){
+  return ({direction:'Research direction',conjecture:'Conjecture'})[item.type]||'Open question';
 }
+function problemSource([key,page,where,url]){
+  const p=PAPERS[key];
+  return ext(url||pageURL(key,page),esc(p.short+' ('+p.year+') · '+where+' ↗'));
+}
+function problemCard(item,full=false,query=''){
+  const {id,kind,width,title,detail,sources}=item;
+  const tag=kind+(item.type?' · '+questionType(item):'');
+  if(!full)return `<section class="record problem">
+    <h2><a href="#open/${id}${query}">${esc(title)}</a></h2>
+    <p class="authors">${esc(tag)} · ${problemSource(sources[0])}</p>
+  </section>`;
+  const m=width&&LANDSCAPE.find(x=>x.id===id);
+  const related=m?`<a href="#map/${id}/${width}">Width map</a>${m.set?'<a href="#set/'+id+'">Equations</a>':'<a href="#papers/'+m.paper+'">Presentation</a>'}`:
+    width?`<a href="#fragment/${id}">Circuit family</a>`:'';
+  return `<section class="record problem">
+    <div class="overline">${esc(questionType(item))} · ${esc(kind)}</div>
+    <h1>${esc(title)}</h1><p>${esc(detail)}</p>
+    <div class="question-sources">${sources.map(source=>`<p>${problemSource(source)} <a href="#papers/${source[0]}">Paper entry</a></p>`).join('')}</div>
+    <div class="refs record-actions">${related}<a href="#contribute/update/${id}">Report progress</a></div>
+  </section>`;
+}
+const citesPaper=(item,key)=>item.sources.some(([source])=>source===key);
+function problemKeywords(item){
+  const words=[item.title,item.detail,item.kind,questionType(item)];
+  if(item.width)words.push(item.width+' wires',item.width+' qubits',item.width+(item.id==='fullreal'?'':'+'));
+  for(const [key,,where] of item.sources){
+    const p=PAPERS[key];
+    words.push(p.authors,p.title,p.short,p.year,p.id,where);
+  }
+  return words;
+}
+function questionList(hits,query){
+  const suffix=query.size?'?'+esc(query.toString()):'';
+  const cards=list=>list.map(x=>problemCard(x,false,suffix)).join('');
+  const questions=hits.filter(x=>x.type!=='direction');
+  const directions=hits.filter(x=>x.type==='direction');
+  return cards(questions)+(directions.length?`<h2 class="direction-heading">Research directions</h2>${cards(directions)}`:'');
+}
+
 function libraryPage(page,id) {
   const papers=page==='papers', heading=papers?'Papers':'Open problems';
-  const record=!papers&&problems.find(p=>p[0]===id);
-  const flag=`<p class="muted">Open in the cited sources as of ${ZOO_REVIEW}.</p>`;
+  const record=!papers&&problems.find(p=>p.id===id);
+  const flag='<p class="muted">These questions were open in the cited papers. Later work may have resolved some of them.</p>';
   if(record){
-    el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#${page}">← All ${heading.toLowerCase()}</a></div>
-      ${problemCard(record,true)+flag}</article>`;
+    const back=hashParams().toString();
+    el.innerHTML=`<article class="sub research single-record publication"><div class="crumb"><a href="#open${back?'?'+esc(back):''}">← ${back?'Search results':'All open problems'}</a></div>
+      ${problemCard(record,true)+(record.type==='direction'?'':'<p class="muted">Status follows the cited source. Later work may have resolved this question.</p>')}</article>`;
     return;
   }
   const params=hashParams();
   const items=papers?Object.keys(PAPERS).sort((a,b)=>PAPERS[b].year-PAPERS[a].year):problems;
-  const topic=x=>papers?PAPERS[x].topic:x[1];
+  const topic=x=>papers?PAPERS[x].topic:x.kind;
   const options=[...new Set(items.map(topic))];
   const showFilters=papers||options.length>1;
-  const active=params.get('topic')||params.get('evidence');
+  const paper=!papers&&paperKey(params.get('paper'));
+  const active=params.get('topic')||params.get(papers?'evidence':'type');
+  const sourceFilter=paper?`<p class="authors">From <a href="#papers/${paper}">${esc(PAPERS[paper].title)}</a></p>`:'';
   el.innerHTML=`<article class="sub research bibliography">
-    <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${papers?'':flag}
+    <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${papers?'':flag+sourceFilter}
     <div class="collection">
-      <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
+      <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, author, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
       ${showFilters?`<details class="filter-options"${active?' open':''}><summary>Filters</summary>
         <div class="research-filters">
-        ${selectField('topic',papers?'Topic':'Question',options,params.get('topic'))}
-        ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries','Other references'],params.get('evidence')):''}
+        ${selectField('topic','Topic',options,params.get('topic'))}
+        ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries','Other references'],params.get('evidence')):selectField('type','Type',['Open question','Conjecture','Research direction'],params.get('type'))}
         </div>
       </details>`:''}<button class="textbtn" data-clear>Clear</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div></article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll('select')];
   function draw(){
     const query=new URLSearchParams();
+    if(paper)query.set('paper',paper);
     if(search.value)query.set('q',search.value);
     filters.forEach(f=>{if(f.value)query.set(f.name,f.value)});
     saveHash(page,query);
     const words=norm(search.value.trim()).split(/\s+/);
     const hits=items.filter(x=>{
       if(filters[0]?.value&&filters[0].value!==topic(x))return false;
-      const evidence=filters[1]?.value;
+      if(paper&&!citesPaper(x,paper))return false;
+      const selection=filters[1]?.value;
+      if(!papers&&selection&&selection!==questionType(x))return false;
+      const evidence=papers&&selection;
       if(evidence==='Other references'&&catalogueSources.has(x))return false;
       if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x))return false;
       if(evidence==='Formal evidence'&&!paperPages.hasEvidence(x))return false;
       if(evidence==='Corrections'&&!paperPages.hasCorrections(x))return false;
       if(evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
       if(!words[0])return true;
-      const hay=papers?[...Object.values(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:[...x,x[2]+' wires',x[2]+'+',PAPERS.equa.short];
+      const hay=papers?[...Object.values(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });
     const activeFilters=filters.filter(f=>f.value).length;
-    const searching=!!search.value||activeFilters>0;
+    const searching=!!search.value||activeFilters>0||!!paper;
     $('[data-clear]').hidden=!searching;
     if(showFilters)$('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
     const total=items.length+' '+heading.toLowerCase();
-    $('.index-count').textContent=searching?hits.length+' of '+total:(papers?total:'');
-    $('.records').innerHTML=hits.length?hits.map(x=>papers?paperCard(x):problemCard(x)).join(''):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
+    const counts=papers?null:['Open question','Conjecture','Research direction'].map(label=>{
+      const n=hits.filter(x=>questionType(x)===label).length;
+      return n?n+' '+label.toLowerCase()+(n===1?'':'s'):'';
+    }).filter(Boolean).join(' · ');
+    $('.index-count').textContent=papers?(searching?hits.length+' of '+total:total):counts;
+    $('.records').innerHTML=hits.length?(papers?hits.map(paperCard).join(''):questionList(hits,query)):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
   }
   search.oninput=draw;filters.forEach(f=>f.onchange=draw);
-  $('[data-clear]').onclick=()=>{search.value='';filters.forEach(f=>f.value='');draw();search.focus()};
+  $('[data-clear]').onclick=()=>{if(paper){location.hash='#open';return}search.value='';filters.forEach(f=>f.value='');draw();search.focus()};
   draw();
 }
 function contributePage(kind,key){
@@ -111,9 +147,9 @@ function contributePage(kind,key){
     proof:'Which result does the proof establish? Mention any assumptions about gates, width, phases or ancillas.'
   };
   const paper=['correction','diagrams'].includes(kind)&&paperKey(key)?PAPERS[key]:null;
-  const issue=kind==='update'&&problems.find(p=>p[0]===key);
-  const context=paper?paper.title:issue?issue[3]:'';
-  const url=paper?articleURL(paper):issue?'https://qc-outreach.github.io/rewrite-zoo/#open/'+issue[0]:'';
+  const issue=kind==='update'&&problems.find(p=>p.id===key);
+  const context=paper?paper.title:issue?issue.title:'';
+  const url=paper?articleURL(paper):issue?'https://qc-outreach.github.io/rewrite-zoo/#open/'+issue.id:'';
   el.innerHTML=`<article class="sub research single-record"><h1>Contribute to the Zoo</h1>
     <p class="lede">You can suggest a paper, correct an entry, or share a circuit diagram or proof. You can also propose an open problem or report progress on one.</p>
     <form class="suggest" action="${REPO}/issues/new" method="get" target="_blank" rel="noopener noreferrer">

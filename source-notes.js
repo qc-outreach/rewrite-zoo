@@ -7,6 +7,20 @@ const opticalPhaseNote = {
   basis: "In LOᵥ the phase factor is exp(iφ), so a full turn must act as the identity. Use a phase-space rotation on each polarisation mode. The two-mode encoding of each port is unchanged. The mixing diagrams containing tan(θ) require separate treatment when cos(θ) = 0.",
   links: [["https://arxiv.org/pdf/2403.10479#page=16", "Booth et al. · §5.6"], ["https://arxiv.org/pdf/2403.10479#page=7", "Symplectic phases"], ["https://arxiv.org/pdf/2204.11787#page=5", "Clément et al. · Table 1"]],
 };
+const pairedHadamardCorrections = [
+  {
+    label: "(33) · Toffoli conjugation",
+    issue: "In Figure 4 the final swap uses wires 0 and 2. At matrix entry (1,1) the two sides then give 1 and 0.",
+    basis: "Both swaps must exchange wires 1 and 2. Conjugation then moves the target to the correct wire. Matrix indices here and below start at zero.",
+    links: [["https://arxiv.org/pdf/2407.11152#page=8", "Figure 4 · (33)"], ["https://arxiv.org/pdf/2612.27300#page=25", "EquaCert · Table 2"]],
+  },
+  {
+    label: "(97) and (100) · Four-level Hadamard blocks",
+    issue: "In (97) the second exchange repeats levels 0 and 1, giving opposite signs at entry (1,1). In (100) the two overlapping blocks are treated as commuting, but entry (0,3) gives 0 and ½.",
+    basis: "Use X[13] after K[0123] in (97). In (100) the right-hand side is K[2345] K[0124] in the paper’s factor order. The corrected products agree on all eight basis columns.",
+    links: [["https://arxiv.org/pdf/2407.11152#page=12", "Figure 7 · (97) and (100)"], ["https://arxiv.org/pdf/2612.27300#page=25", "EquaCert · Table 2"]],
+  },
+];
 const sourceNotes = {
   qubit: {summary:"Correction notes", entries:[
     {
@@ -60,15 +74,16 @@ const sourceNotes = {
     {
       label: "Scope of the Boolean model",
       issue: "The journal abstract describes a CNOT-based model. The name CNOT alone does not specify the permitted control sets.",
-      basis: "The gate and workspace conventions here follow the companion DAC paper. Its Definitions 1–3 allow multiple controls and require restoration of auxiliary bits. The journal full text was unavailable for a line-by-line comparison.",
-      links: [["https://doi.org/10.1006/spmi.2002.1039", "Journal article"], ["https://www.cecs.uci.edu/~papers/compendium94-03/papers/2002/dac02/pdffiles/28_4.pdf#page=2", "DAC · Definitions 1–3"]],
+      basis: "The gate and workspace conventions here follow the companion DAC paper. Its Definitions 1–4 allow multiple controls and require restoration of auxiliary bits. The journal full text was unavailable for a line-by-line comparison.",
+      links: [["https://doi.org/10.1006/spmi.2002.1039", "Journal article"], ["https://www.cecs.uci.edu/~papers/compendium94-03/papers/2002/dac02/pdffiles/28_4.pdf#page=2", "DAC · Definitions 1–4"]],
     },
   ]},
   integral: {summary:"Correction notes", entries:[
+    ...pairedHadamardCorrections,
     {
       label: "r_K · Splitting a Hadamard pair",
       issue: "Theorem 5.2 of Amy, Ross and Wesley uses Figures 4 and 7. Their equation r_K in §5.5 was omitted from that list.",
-      basis: "The two controlled gates apply K = H ⊗ H on complementary halves of the basis. EquaCert shows that the other relations do not imply r_K. The repair concerns the extended generators of O₈(ℤ[1/2]), which include CCZ and a negatively controlled K. The earlier W(E₈) presentation in §4 is unaffected.",
+      basis: "The two controlled gates apply K = H ⊗ H on complementary halves of the basis. EquaCert shows that the other relations do not imply r_K. The repair concerns the extended generators of O₈(ℤ[1/2]), which include CCZ and a negatively controlled K. The W(E₈) presentation in §4 needs the corrected (33) but does not use r_K.",
       links: [["https://arxiv.org/pdf/2407.11152#page=12", "Amy, Ross and Wesley · §5.5–5.6"], ["https://arxiv.org/pdf/2612.27300#page=13", "EquaCert · §5.1"], ["https://arxiv.org/pdf/2612.27300#page=24", "Separating model"]],
     },
   ]},
@@ -79,18 +94,7 @@ const sourceNotes = {
       basis: "The two complementary controlled operations apply H ⊗ H on disjoint halves of the basis. Together they act on every basis vector. EquaCert exhibits a model of the other relations in which r_K fails, so the paired-Hadamard presentation includes it explicitly.",
       links: [["https://arxiv.org/pdf/2407.11152#page=12", "Amy, Ross and Wesley · §5.5–5.6"], ["https://arxiv.org/pdf/2612.27300#page=13", "EquaCert · §5.1"], ["https://arxiv.org/pdf/2612.27300#page=24", "Separating model"]],
     },
-    {
-      label: "(33) · Toffoli conjugation",
-      issue: "In Figure 4 the final swap uses wires 0 and 2. At matrix entry (1,1) the two sides then give 1 and 0.",
-      basis: "Both swaps must exchange wires 1 and 2. Conjugation then moves the target to the correct wire. Matrix indices here and below start at zero.",
-      links: [["https://arxiv.org/pdf/2407.11152#page=8", "Figure 4 · (33)"], ["https://arxiv.org/pdf/2612.27300#page=25", "EquaCert · Table 2"]],
-    },
-    {
-      label: "(97) and (100) · Four-level Hadamard blocks",
-      issue: "In (97) the second exchange repeats levels 0 and 1, giving opposite signs at entry (1,1). In (100) the two overlapping blocks are treated as commuting, but entry (0,3) gives 0 and ½.",
-      basis: "Use X[13] after K[0123] in (97). In (100) the right-hand side is K[2345] K[0124] in the paper’s factor order. The corrected products agree on all eight basis columns.",
-      links: [["https://arxiv.org/pdf/2407.11152#page=12", "Figure 7 · (97) and (100)"], ["https://arxiv.org/pdf/2612.27300#page=25", "EquaCert · Table 2"]],
-    },
+    ...pairedHadamardCorrections,
     {
       label: "Basis labels and control conventions",
       issue: "Sections 5.5–5.7 contain inconsistent control labels and expansions. In particular, the printed M[0] expansion negates the wrong basis state.",
@@ -361,8 +365,8 @@ const sourceNotes = {
   rigv: {summary:"Source notes", entries:[
     {
       label: "The intended square root of NOT",
-      issue: "The abstract order-four equation alone does not select a computationally universal interpretation.",
-      basis: "Theorem 27 uses the specific matrix H diag(1,i) H. The paper also exhibits an order-four interpretation by S whose controlled gates generate only monomial matrices.",
+      issue: "Computational universality in Theorem 27 does not imply equational completeness.",
+      basis: "For V = H diag(1,i) H the authors explicitly describe the interpretation as nonfaithful after Theorem 27. Some equal matrices therefore have no derivation from these laws.",
       links: [["https://arxiv.org/pdf/2510.05032#page=14", "Theorem 27"], ["https://arxiv.org/pdf/2510.05032#page=15", "Interpretation and discussion"]],
     },
   ]},

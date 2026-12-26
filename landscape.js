@@ -58,8 +58,8 @@ function mapNote(m,w,mode) {
 }
 function mapInfo(m,w,mode) {
   const status=mapStatus(m,w,mode),s=m.set;
-  const question=mode==='minimal'?'independence':m.id;
-  const listed=status==='open'&&problems.some(([id])=>id===question);
+  const question=m.id;
+  const listed=mode==='complete'&&status==='open'&&problems.some(p=>p.id===question&&p.width<=w);
   const label=mode==='complete'?'Completeness':'Minimality';
   const scope=s?.paper==='blake' && mode==='minimal'?refLink('blake',16,'Theorem 37 & Figure 8'):refLink(m.paper,m.page,m.theorem);
   const splitWidths=m.id==='tofhad'||m.id==='bscs';

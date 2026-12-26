@@ -159,7 +159,7 @@ const resultNotes = {
     'Gaussian Clifford+T uses S, K = ω⁻¹H, X, CX and CCX. The completeness claim applies to the specified fragments only.'
   ],
   rigv: [
-    'The paper’s square root V of NOT with nested controls is computationally universal. The paper leaves open which additional relations give equational completeness.',
+    'For V = HSH, nested controls give computational universality. The order-four presentation is incomplete for these matrices. The paper leaves open which additional relations suffice.',
     'Take V = H diag(1,i) H, so V² = X and V⁴ = I. The universality claim concerns computation. Exact synthesis of every unitary is outside its scope.'
   ],
   rigperm: [
@@ -271,7 +271,7 @@ const resultNotes = {
     'Splitting, merging and complex weights describe single-particle transfer matrices. Parallel composition is direct sum. Photon sources and detectors require QPath.'
   ],
   cvzwlifting: [
-    'Two ZW∞ diagrams agree exactly if and only if, for every input bound n, their projected truncations are provably equal in ZXW for all sufficiently large dimensions d.',
+    'On finite-support inputs, two ZW∞ diagrams agree iff for each n their truncations projected to total input photon number < n are provably equal in ZXW for every sufficiently large d. The threshold may depend on n.',
     'Inputs are finite linear combinations of number states. Pₙ keeps total photon number below n. The threshold for d may depend on n, so one cutoff cannot certify the identity.',
     'The three illustrations are examples. Section 3.2 gives partial ZW∞ axioms whose soundness is proved separately in Theorem 4.5.'
   ]

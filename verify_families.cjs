@@ -35,6 +35,21 @@ assert(!integralRows[0].includes('data-proof-id="integral"')&&!integralRows[0].i
 assert(integralRows[1].includes('CCZ, NK')&&integralRows[1].includes('O₈(ℤ[1/2])'));
 assert(integralRows[1].includes('r_K')&&integralRows[1].includes('data-proof-id="integral"'));
 assert.equal(el.innerHTML.split('data-proof-id="integral"').length,2);
+assert.match(integralRows[0],/Σ_D.*\\(33\\)/);
+assert.match(integralRows[1],/\\(97\\).*\\(100\\).*r_K/);
+assert.match(integralRows[1],/wires 1 and 2 when wire 0 is 0/);
+for(const [id,expect] of Object.entries({
+  rigv:/incomplete for these matrices/,cnot:/ω₈, X, T, CX/,qutrit:/corrected Euler scalar in \\(E\\) is ω₁₂/,
+  cvvacuum:/19 equations/,cvzwlifting:/threshold may depend on n/,
+  aqcclean:/\\(ca\\) of unbounded width/,bscs:/iK = ω₈H/,affine:/degree 3 for primes p ≥ 5/
+})){
+  familyLanding(id);
+  assert.match(el.innerHTML,expect,id);
+}
+for(const id of ['fullreal','superg','imaginary','gaussian']){
+  familyLanding(id);
+  assert(!el.innerHTML.includes('pv-none'),id);
+}
 const crown=gateTree.markup('qubit');
 const leaves=[...circuitFamilies.keys()];
 assert.equal(crown.split('data-key="').length-1,leaves.length);
@@ -285,7 +300,7 @@ for(const e of every.edges){
 }
 const aliases={ch:'realch',feng:'mixedtoffoli',minimal:'exactqc',projective:'projectiveqc',ancilla:'ancillak',iso:'isometries',discard:'channelk',control:'cqc',poly:'polycontrol'};
 for(const m of LANDSCAPE)assert(allKeys.includes(familyKey(aliases[m.id]||m.id)),m.id);
-for(const [id] of problems)assert(allKeys.includes(id==='independence'?'rev':id),id);
+for(const {id,width} of problems)if(width)assert(allKeys.includes(id),id);
 for(const chapter of Object.values(familyViews)){
   for(const e of chapter.edges)assert(every.records.some(r=>r.type===e.type&&
     ((e.a===r.a&&e.b===r.b)||(e.type==='comparison'&&e.a===r.b&&e.b===r.a))),e.a+' / '+e.b);

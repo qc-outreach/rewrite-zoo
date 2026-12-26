@@ -252,7 +252,7 @@ const CONTROL_THEORIES = [
     theorem: 'Figure 3 · Theorem 27 and discussion on p. 15', page: 14, status: 'partial',
     model: 'Generate circuits from V with V⁴ = I and binary control, taking x = V². The intended V has diagonal entries (1+i)/2 and off-diagonal entries (1−i)/2.',
     semantics: 'The interpretation includes V, controlled V and iterated controls. The theorem concerns computational universality.',
-    result: 'V² gives X, and controlling V gives a computationally universal model. The same abstract order relation permits other interpretations and does not fix all equations of the intended matrix model.',
+    result: 'V² gives X, and controlling V gives a computationally universal model. The interpretation is not faithful, so the order-four equations are incomplete for these matrices.',
     limits: 'The authors leave the additional relations for completeness of controlled V open here. Theorem 29 uses extra generators and different target fragments.',
     related: ['control','ch'],
     rules: [

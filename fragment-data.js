@@ -59,15 +59,15 @@ const FRAGMENTS = {
     name:'Imaginary', gates:'F, Z, CZ, CCZ', kind:'matrix',
     group:'Uₙ(𝔻[i√2])', generators:'(−1)[a], F[a,b]',
     status:'Not treated', href:'#fragment/imaginary',
-    circuit:'Figure 6 gives no circuit completeness result for this family at any width.',
+    circuit:'F = (H + iI)/√2. Figure 6 leaves the circuit case untreated.',
     matrix:'Figure 2 lists generators for this unitary group. Figure 6 does not assess completeness of their relations.',
-    note:'F = (H + iI)/√2. The group label describes an exact synthesis result. It does not settle which equations suffice to derive every circuit identity.'
+    note:'The group label describes an exact synthesis result. It does not settle which equations suffice to derive every circuit identity.'
   },
   integral: {
     name:'Integral', gates:'X, CX, CCX, H ⊗ H', kind:'matrix',
     group:'Oₙ(𝔻)', generators:'(−1)[a], X[a,b], (H ⊗ H)[a,b,c,d]',
     status:'3 qubits only', href:'#fragment/integral',
-    circuit:'On three qubits X, CX, CCX and K = H ⊗ H generate the finite group W(E₈). Adding CCZ and a negatively controlled K gives O₈(ℤ[1/2]). EquaCert checks this extended presentation with r_K.',
+    circuit:'On three qubits X, CX, CCX and K = H ⊗ H generate the finite group W(E₈). Adding CCZ and a negatively controlled K gives O₈(ℤ[1/2]). Use (33) as corrected for W(E₈). The extended presentation also needs corrections to (97) and (100) and the missing relation r_K.',
     matrix:'EquaCert checks a presentation of the orthogonal group over the dyadic fractions at every dimension n.',
     note:'In the extended language, r_K splits K into two copies controlled on opposite values of the third wire. Figure 6 leaves widths one and two untreated and lists four or more as open.'
   },
@@ -75,7 +75,7 @@ const FRAGMENTS = {
     name:'Real', gates:'H, Z, CZ, CCZ, CH', kind:'matrix',
     group:'Oₙ(𝔻[√2])', generators:'(−1)[a], X[a,b], H[a,b]',
     status:'1–2 qubits', href:'#fragment/fullreal',
-    circuit:'EquaCert checks widths one and two. Figure 6 marks width three as open and does not treat larger widths.',
+    circuit:'Figure 6 reports EquaCert checks at widths 1–2 and marks width 3 as open. Larger widths are outside that survey entry.',
     matrix:'EquaCert checks the matrix presentation at every dimension n. Section 5.1 explains how the proof was repaired using Clément’s case analysis.',
     note:'The generator list includes both CCZ and CH. A proof for Real Clifford+CH alone uses a different set of gates.'
   },
@@ -83,7 +83,7 @@ const FRAGMENTS = {
     name:'Gaussian', gates:'ωH, S, CZ, CCZ', kind:'matrix',
     group:'Uₙ(𝔻[i])', generators:'i[a], X[a,b], (ω⁻¹H)[a,b]',
     status:'Open from 4 qubits', href:'#fragment/gaussian',
-    circuit:'Figure 6 does not treat widths one to three. It lists circuit completeness from four qubits onwards as open.',
+    circuit:'The generator is ωH with ω = exp(iπ/4). Figure 6 leaves widths 1–3 untreated and lists widths ≥ 4 as open.',
     matrix:'EquaCert checks a presentation of the unitary group over the Gaussian dyadic numbers for every dimension n.',
     note:'Gaussian here refers to entries a + bi with dyadic a and b. The wires carry qubits. Gaussian optics uses a different model with bosonic modes.'
   },
@@ -91,7 +91,7 @@ const FRAGMENTS = {
     name:'Super-Gaussian', gates:'H, S, CZ, CCZ', kind:'matrix',
     group:'⟨ωIₙ⟩ Uₙ(𝔻[i])', generators:'i[a], (ωH)[a,b], ωIₙ',
     status:'1–2 qubits', href:'#fragment/superg',
-    circuit:'EquaCert checks widths one and two. Figure 6 does not treat three qubits and lists four or more as open.',
+    circuit:'Figure 6 reports EquaCert checks at widths 1–2, leaves width 3 untreated and lists widths ≥ 4 as open.',
     matrix:'The group consists of unitary matrices M / 2^(q/2) with Gaussian integer M and a common nonnegative integer exponent q. Figure 6 does not assess a presentation for this group.',
     note:'The circuit gates include H in place of the Gaussian family’s ωH. At the matrix level, adjoining ωIₙ supplies the extra scalar phases.'
   }

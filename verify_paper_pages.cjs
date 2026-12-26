@@ -17,7 +17,7 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -25,7 +25,7 @@ const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
-  const {matrixLibrary,proofStatus,sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {matrixLibrary,proofStatus,sourceNotes,PAPERS,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
 
   assert.equal(PAPERS.equa.short,'Bian, Li et al.');
@@ -77,9 +77,54 @@ for(const base of ['','preview/']){
     assert.deepEqual([...links(panel)].filter(h=>h.startsWith('#open/')),kept?[target]:[],path);
   }
 
+  // Check all citations, detail routes and contribution contexts, including
+  // questions that concern matrix dimensions or algorithmic cost, not widths.
+  assert.equal(new Set(problems.map(p=>p.id)).size,problems.length);
+  assert.equal(new Set(problems.map(p=>p.title)).size,problems.length);
+  const papersWithQuestions=new Set();
+  for(const entry of problems){
+    const {id,title,detail,kind,sources,type}=entry;
+    assert.match(id,/^[a-z0-9-]+$/);
+    assert(listed.has('#open/'+id)&&kind&&sources.length,id);
+    assert([undefined,'conjecture','direction'].includes(type),id);
+    assert.doesNotMatch(title+' '+detail,/Toffoli(?:\+|–|-)H|seven (?:reversible |Boolean )?rules|Clifford\s+\+/i,id);
+    const page=navigate('#open/'+id);
+    assert(page.includes(esc(title))&&page.includes(esc(detail)),id);
+    assert(links(page).has('#contribute/update/'+id),id);
+    assert.doesNotMatch(page,/undefined|NaN|\[object Object\]/,id);
+    for(const [key,num,where,url] of sources){
+      assert(Object.hasOwn(PAPERS,key)&&where&&Number.isInteger(num)&&num>=0,id);
+      const target=url||pageURL(key,num);
+      assert.match(target,/^https:\/\//);
+      if(num)assert(target.endsWith('#page='+num),id);
+      assert(links(page).has(esc(target))&&links(page).has('#papers/'+key),id);
+      papersWithQuestions.add(key);
+    }
+  }
+  for(const key of papersWithQuestions){
+    navigate('#open?paper='+key);
+    const shown=links($('.records').innerHTML);
+    for(const {id,sources} of problems){
+      assert.equal(shown.has('#open/'+id+'?paper='+key),sources.some(([k])=>k===key),id);
+    }
+  }
+  assert(links(navigate('#open/ct?paper=equa')).has('#open?paper=equa'));
+  navigate('#open');
+  const search=$('input');
+  search.value='Blake Clifford + T';
+  search.oninput();
+  assert.match($('.records').innerHTML,/#open\/ct-independence\?/);
+  search.value='__unmatched__';
+  search.oninput();
+  assert.match($('.records').innerHTML,/No matches/);
+  $('[data-clear]').onclick();
+  assert.deepEqual(links($('.records').innerHTML),listed);
+  console.log(base+'index.html:',problems.length,'questions and directions across',papersWithQuestions.size,'sources passed.');
+
   let total=0,drawings=0;
   for(const [key,paper] of Object.entries(PAPERS)){
     const path='#papers/'+key,html=navigate(path),shown=visible(html);
+    assert.equal(links(html).has('#open?paper='+key),papersWithQuestions.has(key),path);
     assert.doesNotMatch(html,/paper-extras|Related presentation/,path);
     assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/,path);
     assert(shown.includes(esc(paper.title)),path);
