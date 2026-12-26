@@ -223,8 +223,9 @@ function familyEntry(group,key){
 }
 
 
-function familyRow(g,key){
+function familyRow(g,key,group){
   const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
+  const matching=group?.sets.find(s=>s.id===(ed?.id||key)&&s.paper===row.paper);
   const primary=ed?.href||row.href;
   const label=primary==='#papers/'+row.paper?esc(row.label):`<a href="${primary}">${esc(row.label)}</a>`;
   const extra=ed&&row.href!==primary&&!row.href.startsWith('#papers/')?
@@ -236,12 +237,19 @@ function familyRow(g,key){
   const surveyOnly=['imaginary','gaussian'].includes(key);
   const reported=['fullreal','superg'].includes(key)&&proofStatus.state(key)==='none';
   const proof=surveyOnly?'':reported?'<small>Proof link pending</small>':proofStatus.mark(proofKey,'complete',0,g.items.length>1);
-  const source=`<a href="#papers/${row.paper}">${esc(p.short)} · ${esc(citationYear(p))}</a>${proof}${where?'<small>'+where+'</small>':''}${widthSource}`;
+  const detail=matching?'<a href="#papers/'+row.paper+'/'+matching.id+'">'+esc(row.theorem||'Result')+'</a>':'';
+  const locator=detail&&!row.page?detail:where;
+  const size=matching&&matching.rows.length&&!/\b\d+ (?:rules|relations|schemata)\b/.test(row.label)
+    ? '<a class="fr-alt" href="'+matching.href+'">'+matching.rows.length+(matching.paper==='makary'?' rules':' diagrams')+' →</a>':'';
+  const clifford=['qubit','real'].includes(g.id);
+  const property=clifford&&matching&&['qubit','real','makqubit','makreal','orderedQ','orderedR'].includes(key)
+    ? proofStatus.mark(key,key===g.id?'minimal':'minimum',0,true):'';
+  const source=`<a href="#papers/${row.paper}${row.page&&matching?'/'+matching.id:''}">${esc(p.short)} · ${esc(citationYear(p))}</a>${proof}${locator?'<small>'+locator+'</small>':''}${widthSource}`;
   if(g.items.length===1)return `<section class="fr-single">
-    <h2>${label}</h2><p>${esc(row.claim)}</p>
+    <${group?'h3':'h2'}>${label}${size}</${group?'h3':'h2'}><p>${esc(row.claim)}</p>
     <div class="fr-source">${source}${extra}</div></section>`;
-  return `<tr><th scope="row">${label}${extra}</th>
-    <td>${esc(row.claim)}</td><td class="fr-source">${source}</td></tr>`;
+  return `<tr><th scope="row">${label}${size}${extra}</th>
+    <td>${esc(row.claim)}${property}</td><td class="fr-source">${source}</td></tr>`;
 }
 const noteKinds={rigv:'Theorem 27 and discussion',cvzwlifting:'Lifting theorem',cvfockapplications:'Applications'};
 function familyNote(k){
@@ -251,7 +259,32 @@ function familyNote(k){
   return `<li><div><strong>${esc(noteKinds[k])}</strong> · ${esc(p.short)} ${citationYear(p)}</div>
     <a href="${f.href}">${esc(f.name)} →</a><p>${esc(text)}</p>${ed?'<a href="'+ed.href+'">Presentation →</a>':''}</li>`;
 }
-function familyLanding(id){
+// The counts come from the published blocks, not from matches between pictures.
+// Blake, Definition 14 and Figs. 1, 3–5. The arrows refer to rule additions.
+function phaseHierarchy(){
+  const nodes=affineArt.map(({id,rules,ruleGroups},i)=>{
+    const name=ruleGroups[0].title,added=ruleGroups[0].rules.length;
+    return `<li>${i?'<span class="phase-add" aria-label="Add '+added+' rules">+'+added+'</span>':''}
+      <a href="#presentation/${id}">${esc(name)} · ${rules.length} rules</a></li>`;
+  }).join('');
+  return `<figure class="phase-chain">
+    <ol aria-label="Rule sets from affine to cubic">${nodes}</ol>
+    <figcaption>All four layers for prime <i>d</i> &gt; 3.<br>${refLink('affine',8,'Blake · Def. 14 ↗')}</figcaption></figure>`;
+}
+function presentationObservation(id){
+  if(id!=='qubit'&&id!=='real')return '';
+  const count=id==='real'?'ten':'eight';
+  return `<section class="fr-observation">
+    <h3>Observation</h3>
+    <p>Can a <em>minimal</em> presentation have more rules than the <em>minimum</em>?
+    Every one of ${refLink('blake',15,'Blake’s '+count+' rules')} is indispensable in that list.
+    Yet ${refLink('makary',12,'Makary proves that seven suffice')} for the same family, even with CX.
+    Both results allow structural swaps, keep exact phases and use no ancillas.</p>
+    </section>`;
+}
+
+function familyLanding(id,directory=''){
+  const group=typeof ruleFamilies==='undefined'?null:ruleFamilies.sharedGroup(id);
   const g=circuitFamilies.get(id);
   const params=hashParams(),source=params.get('from'),layout=params.get('layout');
   const viewId=Object.hasOwn(allFamilyViews,source)&&Object.hasOwn(allFamilyViews[source].positions,id)?source:'all';
@@ -269,21 +302,41 @@ function familyLanding(id){
   // Put the clicked result first without changing the order for other visitors.
   const selected=forestLink?.result;
   const items=g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
-  const rows=items.map(key=>familyRow(g,key)).join('');
+  const rows=items.map(key=>familyRow(g,key,group)).join('');
   const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
-  el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
-    <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
-    <h1>${esc(g.name)}</h1>
+  const table=g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
+      <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
+      <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes;
+  const diagrams=group?ruleFamilies.illustrations(group,true):'';
+  const jump=diagrams?`<button class="textbtn" id="fr-jump" type="button" aria-controls="${directory?'fr-results':'fr-rules'}">${directory?'Completeness':'Illustrated rules'} ↓</button>`:'';
+  const rules=diagrams?`<div id="fr-rules" tabindex="-1">${diagrams}</div>`:'';
+  const statements=`<div id="fr-results" tabindex="-1">
+    ${group?'<h2>Completeness</h2>':''}
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
     ${g.items.length>1?proofStatus.legend('Completeness checks'):''}
-    ${g.items.length>1?`<table class="fr-table" aria-label="${esc(g.name)} completeness results">
-      <thead><tr><th scope="col">Presentation</th><th scope="col">Completeness and scope</th><th scope="col">Source</th></tr></thead>
-      <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
+    ${id==='affine'?'<div class="phase-layout">'+phaseHierarchy()+table+'</div>':table}
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}
     ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
     ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
+    ${presentationObservation(id)}
+    ${group&&!['qubit','real'].includes(id)?ruleFamilies.independence(group):''}
+  </div>`;
+  // Both entry points show the same sections. Put the reader's chosen one first.
+  el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
+    <div class="fr-top"><a href="${directory?esc(directory):back}">← ${directory?'Circuit families':esc(backName)}</a>${jump}</div>
+    <h1>${esc(g.name)}</h1>
+    ${directory?rules+statements:statements+rules}
+    ${group?'<a class="fr-gallery" href="#rules/all">Browse all diagrams</a>':''}
   </article>`;
+  if(diagrams){
+    $('#rf-diagrams').onclick=toggleRules;
+    $('#fr-jump').onclick=()=>{
+      const section=$(directory?'#fr-results':'#fr-rules');
+      section.focus({preventScroll:true});
+      section.scrollIntoView({block:'start'});
+    };
+  }
 }
 
 function familySubtitle(id){
