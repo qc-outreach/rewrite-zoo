@@ -17,7 +17,7 @@ function load(base){
   for(const [,file] of shell.matchAll(/<script defer src="(.+?)\?/g)){
     vm.runInContext(fs.readFileSync(base+file,'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
+  return vm.runInContext('({matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,'+
     'catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate(hash){location.hash=hash;route();return el.innerHTML}})',ctx);
 }
 
@@ -25,7 +25,7 @@ const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
 const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
-  const {matrixLibrary,proofStatus,sourceNotes,PAPERS,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
+  const {matrixLibrary,proofStatus,sourceNotes,PAPERS,citationYear,problems,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
 
   assert.equal(PAPERS.equa.short,'Bian, Li et al.');
@@ -78,24 +78,40 @@ for(const base of ['','preview/']){
   const openIndex=navigate('#open');
   assert(links(openIndex).has('#contribute/update'));
   assert.match(openIndex,/Literature last reviewed on/);
-  // Every visible question keeps its own link. Only adjacent matches share a citation.
+  // Match each rendered question to the closest topic, paper and locator.
   function checkGroups(entries){
+    const markup=$('.records').innerHTML;
     const ordered=[...entries.filter(x=>x.type!=='direction'),...entries.filter(x=>x.type==='direction')];
-    const records=[...$('.records').innerHTML.matchAll(/<section class="record problem">([\s\S]*?)<\/section>/g)];
-    let i=0;
-    for(const [,html] of records){
-      const first=ordered[i], [key,page,where,url]=first.sources[0];
-      const refs=citations(html).filter(([href])=>!href.startsWith('#open/'));
-      assert.equal(refs.length,1,first.id);
-      assert.equal(refs[0][0],esc(url||pageURL(key,page)),first.id);
-      assert(refs[0][1].includes(esc(where))&&html.includes(esc(first.kind)),first.id);
-      const start=i++;
-      while(i<ordered.length&&first.kind===ordered[i].kind&&first.type===ordered[i].type&&
-        first.sources[0].join('|')===ordered[i].sources[0].join('|'))i++;
-      const ids=citations(html).filter(([href])=>href.startsWith('#open/')).map(([href])=>href.slice(6).split('?')[0]);
-      assert.deepEqual(ids,ordered.slice(start,i).map(x=>x.id),first.id);
+    const headings=[],papers=[];
+    const blocks=[...markup.matchAll(/<div class="problem-paper">([\s\S]*?)<\/div>/g)];
+    for(const [i,item] of ordered.entries()){
+      const prev=ordered[i-1],directions=item.type==='direction';
+      const topic=!prev||item.kind!==prev.kind||directions!==(prev.type==='direction');
+      if(topic)headings.push(esc(item.kind));
+      if(topic||item.sources[0][0]!==prev.sources[0][0])papers.push([]);
+      papers.at(-1).push(item);
     }
-    assert.equal(i,ordered.length);
+    assert.deepEqual([...markup.matchAll(/class="topic-heading">([^<]+)</g)].map(m=>m[1]),headings);
+    assert.equal(markup.includes('class="direction-heading"'),ordered.some(x=>x.type==='direction'));
+    assert.doesNotMatch(markup,/\bResearch direction\b/);
+    assert.equal(blocks.length,papers.length);
+    for(const [index,[,block]] of blocks.entries()){
+      const group=papers[index],paper=PAPERS[group[0].sources[0][0]];
+      const heading=block.match(/<p class="problem-source">(.*?)<\/p>/)[1];
+      assert(heading.includes(esc(paper.short+' ('+citationYear(paper)+')')),group[0].id);
+      const rows=[...block.matchAll(/<li>(.*?)<\/li>/g)];
+      assert.equal(rows.length,group.length);
+      for(const [j,{id,type,sources}] of group.entries()){
+        const row=rows[j][1], [key,page,where,url]=sources[0];
+        assert.equal(row.match(/href="#open\/([^"?]+)/)[1],id);
+        assert.equal(row.includes('class="problem-conjecture">Conjecture</span>'),type==='conjecture',id);
+        assert(links(heading+row).has(esc(url||pageURL(key,page))),id);
+        for(const part of where.split(' · ')){
+          const shared=group.every(p=>p.sources[0][2].split(' · ').includes(part));
+          assert((shared?heading:row).includes(esc(part)),id+' '+part);
+        }
+      }
+    }
   }
   checkGroups(problems);
   const listed=links($('.records').innerHTML);

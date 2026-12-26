@@ -32,20 +32,41 @@ function problemSource([key,page,where,url]){
   const p=PAPERS[key];
   return ext(url||pageURL(key,page),esc(p.short+' ('+citationYear(p)+') · '+where+' ↗'));
 }
-function problemGroup(items,query){
-  const first=items[0];
-  const tag=esc(first.kind+(first.type?' · '+questionType(first):''));
-  const source=problemSource(first.sources[0]);
-  const link=item=>`<a href="#open/${item.id}${query}">${esc(item.title)}</a>`;
-  if(items.length===1)return `<section class="record problem">
-    <h2>${link(first)}</h2>
-    <p class="authors">${tag} · ${source}</p>
-  </section>`;
-  return `<section class="record problem">
-    <h2>${tag}</h2>
-    <p class="authors">${source}</p>
-    <ul class="problem-list">${items.map(item=>'<li>'+link(item)+'</li>').join('')}</ul>
-  </section>`;
+function adjacentProblems(items,key){
+  const groups=[];
+  let previous;
+  for(const item of items){
+    const value=key(item);
+    if(value!==previous)groups.push([]);
+    groups[groups.length-1].push(item);
+    previous=value;
+  }
+  return groups;
+}
+function problemPaper(items,query){
+  const paper=PAPERS[items[0].sources[0][0]];
+  const refs=items.map(({sources})=>{
+    const [key,page,where,url]=sources[0];
+    return {href:url||pageURL(key,page),parts:where.split(' · ')};
+  });
+  // Share whole locator components only. Figure 8 and Figure 8(e) are distinct.
+  const sameTarget=refs.every(ref=>ref.href===refs[0].href);
+  const common=refs[0].parts.filter(part=>refs.every(ref=>ref.parts.includes(part)));
+  const heading=[paper.short+' ('+citationYear(paper)+')',...common].join(' · ');
+  const source=ext(sameTarget?refs[0].href:articleURL(paper),esc(heading)+' ↗');
+  const questions=items.map((item,i)=>{
+    const {parts,href}=refs[i];
+    const unique=parts.filter(part=>!common.includes(part));
+    // Distinct PDF pages must remain reachable even if their printed labels match.
+    const locator=(unique.length||sameTarget?unique:parts).join(' · ');
+    const ref=locator?` <span class="problem-locator">${ext(href,esc(locator)+' ↗')}</span>`:'';
+    const mark=item.type==='conjecture'?'<span class="problem-conjecture">Conjecture</span> ':'';
+    return `<li>${mark}<a class="problem-title" href="#open/${item.id}${query}">${esc(item.title)}</a>${ref}</li>`;
+  });
+  return `<div class="problem-paper">
+    <p class="problem-source">${source}</p>
+    <ul class="problem-list">${questions.join('')}</ul>
+  </div>`;
 }
 function problemDetail(item){
   const {id,kind,width,title,detail,sources,followUp}=item;
@@ -73,21 +94,18 @@ function problemKeywords(item){
 }
 function questionList(hits,query){
   const suffix=query.size?'?'+esc(query.toString()):'';
-  function cards(list){
-    // Compare adjacent visible entries by their displayed category and primary citation.
-    const groups=[];
-    let previous;
-    for(const item of list){
-      const key=JSON.stringify([item.kind,item.type,item.sources[0]]);
-      if(key!==previous)groups.push([]);
-      groups[groups.length-1].push(item);
-      previous=key;
-    }
-    return groups.map(group=>problemGroup(group,suffix)).join('');
+  function topics(list,tag){
+    return adjacentProblems(list,item=>item.kind).map(topic=>{
+      const papers=adjacentProblems(topic,item=>item.sources[0][0]);
+      return `<section class="problem-topic">
+        <${tag} class="topic-heading">${esc(topic[0].kind)}</${tag}>
+        ${papers.map(paper=>problemPaper(paper,suffix)).join('')}
+      </section>`;
+    }).join('');
   }
   const questions=hits.filter(x=>x.type!=='direction');
   const directions=hits.filter(x=>x.type==='direction');
-  return cards(questions)+(directions.length?`<h2 class="direction-heading">Research directions</h2>${cards(directions)}`:'');
+  return topics(questions,'h2')+(directions.length?`<h2 class="direction-heading">Research directions</h2>${topics(directions,'h3')}`:'');
 }
 
 function libraryPage(page,id) {
