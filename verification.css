@@ -1,6 +1,6 @@
 /* Verification of the formal proof, independent of publication status. */
 .pv-none{--pv-ink:#616c76;--pv-tint:#f0f3f5}
-.pv-machine{--pv-ink:#155cb1;--pv-tint:#e9f2ff}
+.pv-machine{--pv-ink:#0743b5;--pv-tint:#e9f2ff}
 .pv-human{--pv-ink:#006c3a;--pv-tint:#e1f6e9}
 .pv-key,.pv-key>span,.pv-mark,.pv-count,.pv-status,.pv-links{
   display:inline-flex;align-items:center;gap:6px;vertical-align:middle
@@ -22,7 +22,8 @@
 .pv-mark:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .pv-mark svg,.pv-key svg,.pv-status svg,.pv-count svg{flex:none;padding:0;margin:0;display:block;width:18px;height:18px}
 /* Reserve the solid badge for human review, including icon-only rows. */
-.pv-machine>svg{width:20px;height:20px;stroke-width:2.1}
+.pv-machine{font-weight:600}
+.pv-machine>svg{width:20px;height:20px;stroke-width:2.45}
 .pv-human{font-weight:650}
 .pv-human>svg{
   width:20px;height:20px;padding:2px;border-radius:6px;
