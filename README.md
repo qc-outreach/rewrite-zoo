@@ -24,7 +24,9 @@ To add a result, edit `normal-data.js`. Keep the original category and ID stable
 
 ## Reading a result
 
-[Completeness by paper](https://qc-outreach.github.io/rewrite-zoo/#map/papers) lists papers with indexed results, including related work and limits of completeness. Search by author, title, gate or theorem. Select a paper to read its results and illustrated rules together. The links above the results jump to individual theorems on the same page. [By circuit width](https://qc-outreach.github.io/rewrite-zoo/#map) opens the completeness and minimality matrix.
+Completeness opens on [Circuit presentations](https://qc-outreach.github.io/rewrite-zoo/#map), where you can compare completeness and minimality by circuit width. [Matrix presentations](https://qc-outreach.github.io/rewrite-zoo/#map/matrix) lists matrix groups, generators and relations by dimension.
+
+[Browse by paper](https://qc-outreach.github.io/rewrite-zoo/#map/papers) covers both kinds of presentation, including related work and limits of completeness. Search by author, title, gate or theorem. Select a paper to read its results and illustrated rules together. The links above the results jump to individual theorems on the same page.
 
 The paper pages use the same claims, diagrams, corrections and source links as individual presentations. Each result in a paper has a link of the form `#papers/<key>/<result>`. Run `node verify_paper_pages.cjs` to check the index, matrix, citations and illustrated tables in both site layouts.
 
@@ -80,7 +82,7 @@ A result describes one theorem or a group of closely related theorems with a sha
 
 ## Explore
 
-- [Landscape](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
+- [Completeness](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
 - [Papers](https://qc-outreach.github.io/rewrite-zoo/index.html#papers) records research scope, corrections and links to proof developments. The browser does not run Agda or Lean.
 - [Open problems](https://qc-outreach.github.io/rewrite-zoo/index.html#open) and [contributions](https://qc-outreach.github.io/rewrite-zoo/index.html#contribute) connect research questions to sources and public GitHub issue drafts.
 

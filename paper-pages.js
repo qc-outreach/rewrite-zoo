@@ -11,12 +11,16 @@ const paperPages=(()=>{
     return [...fixed,...editions,...topics];
   }
 
-  function views(byPaper){
-    const matrix=byPaper==='matrix';
-    return `<div class="paper-views" role="navigation" aria-label="Browse completeness">
-      <a href="#map/papers"${byPaper===true?' aria-current="page"':''}>By paper</a>
-      <a href="#map"${byPaper===false?' aria-current="page"':''}>By circuit width</a>
-      <a href="#map/matrix"${matrix?' aria-current="page"':''}>By matrix dimension</a>
+  // The paper index spans both kinds of presentation.
+  function views(view){
+    const active=key=>view===key?' aria-current="page"':'';
+    return `<div class="completeness-head">
+      <h1 id="mapHeading">Completeness</h1>
+      <div class="paper-views" role="navigation" aria-label="Presentation type">
+        <a href="#map"${active('circuit')}>Circuit presentations</a>
+        <a href="#map/matrix"${active('matrix')}>Matrix presentations</a>
+      </div>
+      <a class="paper-browse" href="#map/papers"${active('papers')}>Browse by paper<span aria-hidden="true">→</span></a>
     </div>`;
   }
   const link=key=>'#papers/'+key;
@@ -52,13 +56,10 @@ const paperPages=(()=>{
     const topics=[...new Set(items.map(item=>item.topic))].sort();
     const params=hashParams();
     el.innerHTML=`<article class="sub research paper-index" id="map/papers">
-      <h1>Completeness</h1>
-      <div class="paper-tools">
-        ${views(true)}
-        <div class="paper-filters">
-          <select aria-label="Filter papers by topic" id="paper-topic"><option value="">All topics</option>${topics.map(t=>'<option>'+esc(t)+'</option>').join('')}</select>
-          <label class="search">${icon('search')}<input type="search" id="paper-query" aria-label="Search by paper, author, gate or theorem" placeholder="Paper, author or gate"></label>
-        </div>
+      ${views('papers')}
+      <div class="paper-filters">
+        <select aria-label="Filter papers by topic" id="paper-topic"><option value="">All topics</option>${topics.map(t=>'<option>'+esc(t)+'</option>').join('')}</select>
+        <label class="search">${icon('search')}<input type="search" id="paper-query" aria-label="Search by paper, author, gate or theorem" placeholder="Paper, author or gate"></label>
       </div>
       ${proofStatus.legend('Completeness results by verification status')}
       <div class="paper-count"><span id="paper-total" role="status"></span><button class="textbtn" id="paper-clear">Clear filters</button></div>
@@ -158,7 +159,7 @@ const paperPages=(()=>{
       <strong>${all.length} results</strong>
       ${all.map(s=>`<a href="${link(key)}/${s.id}">${esc(s.name)}</a>`).join('')}
     </div>`:'';
-    const back=resultsFor(key).length?'<a href="#map/papers">← Completeness</a>':'';
+    const back=resultsFor(key).length?'<a href="#map/papers">← Browse by paper</a>':'';
     const proof=formal[key]?`<details class="record-more"><summary>Formal verification</summary>${formalDetails(key)}</details>`:'';
     el.innerHTML=`<article class="sub research theory-detail result-page publication paper-page" id="papers/${key}">
       <div class="crumb">${back}${matrixPages.back(key)}<a href="#papers">${back?'All papers':'← All papers'}</a></div>

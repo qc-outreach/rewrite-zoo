@@ -100,7 +100,6 @@ function rulesHeading(){
 function rulesBanner(){
   return `<div class="rules-banner"><div class="wrap rf-title">
     ${rulesHeading()}
-    <a class="rf-back" href="#map/matrix">Matrix presentations →</a>
   </div></div>`;
 }
 function toggleRules(e){
@@ -147,7 +146,7 @@ function controls(resume){
   </article>`:`<article class="sub catalogue browse-rules">
     <div class="research-title">
       ${rules?rulesHeading():`<div>${galleryBackLink()}<h1>Rule sets</h1>
-        <p class="rules-note">A rule set need not be complete. See <a href="${hasGuide?'':'../'}#map/papers">Completeness</a> for known results.</p></div>`}
+        <p class="rules-note">A rule set need not be complete. See <a href="${hasGuide?'':'../'}#map">Completeness</a> for known results.</p></div>`}
     </div>
     ${toolbar}
     ${sidebar}
@@ -360,7 +359,7 @@ function setPage(s){
 function aboutPage(){
   el.innerHTML=`<article class="sub reading"><h1>About the Zoo</h1>
     <p>Is there a complete set of rewrite rules for a particular gate set? Can we get away with fewer rules? What if we go from qubits to qutrits to qudits? These are questions we keep asking ourselves. Inspired by ${ext('https://zx-outreach.github.io/rewrite-zoo/index.html','ZX Rewrite Zoo')}, we decided to put together one for quantum circuits!</p>
-    <p>Here we collect <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map/papers">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
+    <p>Here we collect <a href="${hasGuide?'#rules/all':'#rules'}">rewrite rules</a>, <a href="${hasGuide?'#normal-forms':'../#normal-forms'}">normal forms</a>, and <a href="#map">completeness and minimality results</a> across different <a href="${hasGuide?'#families/forest':'#families'}">circuit families</a>, along with references and machine-checked proofs where available. We hope you’ll find it useful, and perhaps stumble upon an interesting <a href="#open">open problem</a> along the way!</p>
     <p>The zookeepers are <a href="https://www.mathstat.dal.ca/~xbian/" target="_blank" rel="noopener noreferrer" title="Xiaoning Bian" aria-label="Xiaoning Bian (personal website, opens in a new tab)">Xiaoning Bian</a>, <a href="https://sarahmengli.com/" target="_blank" rel="noopener noreferrer" title="Sarah Meng Li" aria-label="Sarah Meng Li (personal website, opens in a new tab)">Sarah Meng Li</a>, and <a href="https://vdwetering.name/" target="_blank" rel="noopener noreferrer" title="John van de Wetering" aria-label="John van de Wetering (personal website, opens in a new tab)">John van de Wetering</a>.</p>
     <section><h2>Reading a result</h2>
       <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
@@ -504,9 +503,6 @@ function route(){
     const active=hasGuide&&page==='sets'&&a.closest('.zg-links') ? a.hash==='#rules/all'
       : hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery?'#rules/all':'#rules/families')
-      : hasGuide&&page==='map'
-      ? (a.closest('.zg-links') ? a.hash==='#map/papers'
-        : a.hash==='#map'&&id!=='papers'&&id!=='matrix')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
@@ -549,15 +545,20 @@ function route(){
   }
   else if(page==='map'&&id==='papers'){
     paperPages.index();
-    // The paper index has no width panel to focus when leaving a family.
     page='paper-index';
     titles[page]='Completeness by paper';
   }
   else if(page==='map'&&id==='matrix'){
     matrixPages.index();
-    titles.map='Completeness by matrix dimension';
+    page='matrix-index';
+    titles[page]='Matrix presentations | Completeness';
   }
-  else if(page==='map')mapPage(id,label);
+  else if(page==='map'){
+    mapPage(id,label);
+    // Only explicit circuit deep links should focus a result when leaving a family.
+    if(!id)page='circuit-index';
+    titles[page]='Circuit presentations | Completeness';
+  }
   else if(page==='papers'&&paperKey(id)){
     titles.papers=PAPERS[id].title;
     atTarget=paperPages.render(id,label);
