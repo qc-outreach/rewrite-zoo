@@ -34,6 +34,7 @@ const matrixPages=(()=>{
       'm-level multi-level operators matrix matrices',s.existing?'single photon optics':''].join(' ');
   }
   const keywords=key=>all.filter(s=>s.paper===key).map(indexed).join(' ');
+  const citation=p=>p.short+' ('+citationYear(p)+')';
   function presentations(hits,search){
     const category=s=>s.category||'Dyadic and cyclotomic matrices';
     return [...new Set(hits.map(category))].map(group=>{
@@ -41,7 +42,7 @@ const matrixPages=(()=>{
       return `<section class="ml-group"><h2>${esc(group)}</h2>
         <div class="ml-grid ml-head" aria-hidden="true"><span>Matrix group</span><span>Dimension</span><span>Generators</span><span>Source</span><span>Proof</span></div>
         ${list.map(s=>{
-          const p=PAPERS[s.paper],ref=p.short+' ('+citationYear(p)+')';
+          const ref=citation(PAPERS[s.paper]);
           return `<div class="ml-line">
             <a class="ml-grid" href="${href(s)+search}">
               <span class="ml-group-name"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></span>
@@ -120,8 +121,7 @@ const matrixPages=(()=>{
   }
   const math=text=>esc(text).replace(/([a-zA-ZωΣ]′?)\[([^\]]+)\]/gu,'<span class="ml-op">$1<sub>[$2]</sub></span>');
   function ruleCitation(s){
-    const author=PAPERS[s.paper].short+' ('+citationYear(s.paper)+')';
-    return `<div class="paper-locator">${esc(s.range)} · <a href="${href(s)}">${esc(author)}</a></div>`;
+    return `<div class="paper-locator">${esc(s.range)} · <a href="${href(s)}">${esc(citation(PAPERS[s.paper]))}</a></div>`;
   }
   function ruleSet(s){
     if(!s.existing)return section(s,false,true);

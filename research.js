@@ -14,7 +14,7 @@ function paperCard(key){
   if(paperCards.has(key))return paperCards.get(key);
   const p=PAPERS[key];
   const sets=SETS.filter(s=>s.paper===key);
-  const links=matrixPages.links(key)+(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
+  const links=matrixPages.links(key)+(typeof normalForms==='undefined'?'':normalForms.forPaper(key))+(typeof synthesisData==='undefined'?'':synthesisData.forPaper(key))+paperPresentations(key)+sets.map(s=>'<a href="#set/'+s.id+'">'+esc(s.name)+'</a>').join('')+theoryLinks(key);
   const source=ext(articleURL(p),p.id?'arXiv ↗':'Source ↗');
   const citation=esc(p.authors)+' ('+citationYear(p)+')';
   const card=`<section class="record">
@@ -146,7 +146,9 @@ function libraryPage(page,id) {
     saveHash(page,query);
     const words=norm(search.value.trim()).split(/\s+/);
     const hits=items.filter(x=>{
-      if(filters[0]?.value&&filters[0].value!==topic(x))return false;
+      const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
+      const topicFilter=filters[0]?.value;
+      if(topicFilter&&topicFilter!==topic(x)&&!(topicFilter==='Synthesis'&&synthesis))return false;
       if(paper&&!citesPaper(x,paper))return false;
       const selection=filters[1]?.value;
       if(!papers&&selection&&selection!==questionType(x))return false;
@@ -157,7 +159,7 @@ function libraryPage(page,id) {
       if(evidence==='Corrections'&&!paperPages.hasCorrections(x))return false;
       if(evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
       if(!words[0])return true;
-      const hay=papers?[...Object.values(PAPERS[x]),citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
+      const hay=papers?[...Object.values(PAPERS[x]),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });

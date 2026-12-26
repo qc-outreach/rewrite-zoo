@@ -256,6 +256,7 @@ for(const base of ['','preview/']){
   assert.doesNotMatch(rulesPage,/By circuit family|By rule set|href="#map[^"]*" aria-current/);
   const ruleTables=()=>visible($('#ml-list').innerHTML);
   const tables=ruleTables();
+  assert.doesNotMatch(tables,/\bundefined\b|\(null\)/);
   const sections=Array.from(tables.matchAll(/\sid="result-([^"]+)"/g));
   const ids=Array.from(tables.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs in matrix rules');
@@ -263,6 +264,9 @@ for(const base of ['','preview/']){
   for(const [i,start] of sections.entries()){
     const id=start[1],s=matrixLibrary.all.find(entry=>entry.id===id);
     const body=tables.slice(start.index,sections[i+1]?.index);
+    const paper=PAPERS[s.paper],year=citationYear(paper);
+    assert.match(year,/^[0-9]{4}[a-z]?$/,id);
+    assert(body.includes('href="#papers/'+s.paper+'/'+id+'">'+esc(paper.short+' ('+year+')')+'</a>'),id);
     if(s.existing){
       const t=theories.find(entry=>entry.id===id);
       assert.equal((body.match(/<tr class="scheme"/g)||[]).length,t.rules.length,id);
