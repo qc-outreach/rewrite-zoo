@@ -165,7 +165,14 @@ const about=navigate('#about');
 assert(about.includes('<h1>About the Zoo</h1>'));
 const overview=about.split('<section>')[0];
 assert(overview.includes('What if we go from qubits to qutrits to qudits?'));
-assert(about.includes('href="#map">Width</a>'));
+assert(about.includes('href="#map">Circuit width</a>'));
+assert(about.includes('href="#map/matrix">Matrix dimension</a>')&&about.includes('4 × 4 matrix'));
+const key=about.split('<dl class="pv-guide">')[1].split('</dl>')[0];
+for(const label of ['Unverified','Machine verified','Human reviewed']){
+  assert(key.includes('</svg>'+label+'</dt><dd>'),label);
+}
+assert(key.includes('awaits human approval')&&key.includes('reviewed and published'));
+assert(about.includes('href="#contribute/update"')&&about.includes('href="#contribute"'));
 for(const link of ['#rules/all','#normal-forms','#map/papers','#families/forest','#open','https://zx-outreach.github.io/rewrite-zoo/index.html']){
   assert(overview.includes('href="'+link+'"'), link);
 }
@@ -315,6 +322,8 @@ for(const [shell,base] of [[html,''],[preview,'preview/']]){
   }
   const site=loadSite(shell,base,'#lab');
   vm.runInContext(`
+    location.hash='#contribute/update';route();
+    assert(el.innerHTML.includes('<option value="update" selected>Research update</option>'));
     location.hash='#contribute/correction/equa';route();
     assert(el.innerHTML.includes('<h1>Contribute to the Zoo</h1>'));
     assert(el.innerHTML.includes('value="'+esc(PAPERS.equa.title)+'"'));

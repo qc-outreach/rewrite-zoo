@@ -288,7 +288,10 @@ function aboutPage(){
     <section><h2>Reading a result</h2>
       <p><strong>Soundness</strong> means each rule preserves the operation. <strong>Completeness</strong> means the rules derive every valid equality in the specified circuit family.</p>
       <p><strong>Minimality</strong> means no rule follows from the others. <strong>Minimum size</strong> is the smallest number of rules in any complete presentation with the same gates and conventions.</p>
-      <p><strong><a href="#map">Width</a></strong> counts wires. A result at a given width depends on which gates, phases and auxiliary wires the proof allows.</p>
+      <p><strong><a href="#map">Circuit width</a></strong> counts wires. <strong><a href="#map/matrix">Matrix dimension</a></strong> counts the rows of a square matrix. A two-qubit unitary acts on two wires and has a 4 × 4 matrix.</p>
+      <p>A result at a given width depends on which gates, phases and auxiliary wires the proof allows.</p>
+      <p>Select the verification icon beside a result to see the exact claim and, where available, its formal proof.</p>
+      ${proofStatus.aboutKey?.() ?? proofStatus.legend()}
     </section>
     <details class="study-more"><summary>Reading a circuit diagram</summary>
       <p>Read circuits from left to right. An equation works in either direction. Follow a rewrite arrow from left to right. A filled control tests for 1, an open control for 0. A circled plus flips a qubit or adds modulo the qudit dimension.</p>
@@ -300,6 +303,7 @@ function aboutPage(){
       <p>The ${ext(REPO+'/blob/main/verify_rules.py','numerical tests')} check the original discrete rules on all basis inputs, retaining phase. Prime-dimensional instances use p = 3, 5 and 7.</p>
       <div class="refs"><a href="#papers?evidence=Formal+evidence">Formal proofs</a><a href="#papers?evidence=Corrections">Corrections</a></div>
     </details>
+    <p>We collect open questions, conjectures and research directions from the literature. If you know of progress on any of them, <a href="#contribute/update">we’d love to hear from you</a>!</p>
     <p><a href="#contribute">Suggest a paper, proof, problem or correction</a></p></article>`;
 }
 function showRule(s,r){

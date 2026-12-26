@@ -70,6 +70,16 @@ const proofStatus=(()=>{
     return '<div class="pv-key"><strong>'+esc(caption)+'</strong>'+
       Object.keys(labels).map(k=>'<span class="pv-'+k+'" title="'+esc(meanings[k])+'">'+icon(k)+labels[k]+(k==='machine'?' · pending approval':'')+'</span>').join('')+'</div>';
   }
+  function aboutKey(){
+    const descriptions={
+      none:meanings.none,
+      machine:'The formal proof has passed machine checking and awaits human approval.',
+      human:'The machine-checked formalisation has been reviewed and published.'
+    };
+    return '<dl class="pv-guide">'+Object.keys(labels).map(k=>
+      '<dt class="pv-status pv-'+k+'">'+icon(k)+labels[k]+'</dt><dd>'+descriptions[k]+'</dd>'
+    ).join('')+'</dl>';
+  }
   function mark(id,kind='complete',w=0,compact=false){
     const status=state(id,kind,w);
     const label=w?terms[kind]:scope(id,kind);
@@ -183,5 +193,5 @@ const proofStatus=(()=>{
       view.showModal();
     });
   }
-  return {legend,mark,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
+  return {legend,aboutKey,mark,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
 })();
