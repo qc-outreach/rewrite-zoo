@@ -319,9 +319,9 @@ function presentationCitation(s){
   const independencePage=['qubit','real','qutrit'].includes(s.id)?15:16;
   return source+' · '+refLink(s.paper,independencePage,'Theorem 37 ↗');
 }
-function resultIntro(title,key,sourceLink,claim,definitions,id){
+function resultIntro(title,key,sourceLink,claim,definitions,id,showProof=true){
   const p=PAPERS[key];
-  return '<h1>'+esc(presentationTitles[id]||title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+citationYear(p)+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+proofStatus.forEntry(id)+'</div>'+
+  return '<h1>'+esc(presentationTitles[id]||title)+'</h1><div class="result-source"><a href="#papers/'+key+'">'+esc(p.authors)+' ('+citationYear(p)+')</a>'+ (sourceLink?' <span aria-hidden="true">·</span> '+sourceLink:'')+(showProof?proofStatus.forEntry(id):'')+'</div>'+
     resultText(claim,definitions,id)+sourceDisclosure(id);
 }
 // Search and comparison views use plain text. Link only the credited

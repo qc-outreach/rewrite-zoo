@@ -124,6 +124,12 @@
 .theory-line .who {margin:3px 0 6px;font-size:.92rem}
 .theory-line p {margin:0;color:var(--body);line-height:1.5}
 .sub.browse-rules {display:block;max-width:1050px}
+.rules-browse {display:flex;align-items:center;gap:.65em;margin-top:8px;font-size:1rem;font-weight:580}
+.rules-browse span {color:var(--muted)}
+.rules-browse a {text-decoration:none}
+.rules-browse a:hover {text-decoration:underline}
+.browse-rules .rules-note {margin:8px 0 0;color:var(--body);line-height:1.5}
+.browse-rules .rules-note a {font-weight:580}
 .browse-rules .toolbar {margin:20px 0 10px}
 .browse-rules #mobile {display:flex;white-space:nowrap;min-height:44px}
 .browse-rules .toggle {flex:none}
