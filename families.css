@@ -64,13 +64,15 @@
 .fg-shared,.fg-angles{--fg-color:var(--accent);--fg-fill:var(--wash);--fg-border:#9aaff2}
 .fg-finite,.fg-paper{--fg-color:var(--umber);--fg-fill:var(--sand);--fg-border:#e5b27b}
 .fg-control{--fg-color:var(--plum);--fg-fill:var(--lilac);--fg-border:#b7a3ed}
+/* Topic diagrams use colour only while tracing. The group diagram has its own key. */
+.fg-node:is(.fg-fixed,.fg-cv,.fg-paper,.fg-control,.fg-angles){--fg-border:var(--edge);--fg-fill:white;--fg-count:var(--muted)}
 .fg-key{position:absolute;left:4.7%;top:3.9%;display:grid;gap:.56cqw;font-size:1.23cqw;color:var(--body);line-height:1.3}
 .fg-key span{display:flex;align-items:center;gap:.78cqw}
 .fg-key span:before{content:'';display:block;width:1.3cqw;height:.95cqw;border:1px solid var(--fg-border);background:var(--fg-fill);border-radius:2px}
 .fg-node{position:absolute;transform:translate(-50%,-50%);width:19.285714%;height:7.142857cqw;display:grid;grid-template-columns:minmax(0,1fr);align-content:stretch;grid-template-rows:2.85cqw 1fr 2.12cqw;align-items:center;text-align:center;border-radius:.65cqw;box-shadow:0 2px 3px #17263d09;background:white;border:1.35px solid var(--fg-border);color:var(--ink);line-height:1.1;transition:opacity .15s,box-shadow .15s;white-space:nowrap}
 .fg-name{font:600 1.44cqw/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.023em;color:var(--deep);align-self:end;padding-bottom:.27cqw}
 .fg-gates{align-self:start;padding-top:.12cqw;font:480 1.26cqw/1.1 var(--sans);color:var(--body);overflow:hidden;text-overflow:ellipsis;margin-inline:.5cqw}
-.fg-foot{display:flex;justify-content:center;align-items:center;height:100%;background:var(--fg-fill);border-radius:0 0 .56cqw .56cqw;font-size:1.2cqw;line-height:1;color:var(--fg-color);font-variant-numeric:tabular-nums;font-weight:580}
+.fg-foot{display:flex;justify-content:center;align-items:center;height:100%;background:var(--fg-fill);border-radius:0 0 .56cqw .56cqw;font-size:1.2cqw;line-height:1;color:var(--fg-count,var(--fg-color));font-variant-numeric:tabular-nums;font-weight:580}
 .fg-node.is-hot,.fg-node:focus-visible,.fg-node:hover{border-color:var(--fg-color);box-shadow:0 0 0 2px var(--fg-color),0 4px 12px #17263d18}
 .fg-node.is-hot .fg-foot{background:var(--fg-color);color:white}
 .fg-node.is-near:not(.is-hot){border-color:var(--fg-color)}
