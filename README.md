@@ -1,16 +1,18 @@
 # Quantum Circuit Rewrite Zoo
 
-[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Find a circuit family](https://qc-outreach.github.io/rewrite-zoo/index.html#explore) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
+[Home](https://qc-outreach.github.io/rewrite-zoo/index.html) · [Search the Zoo](https://qc-outreach.github.io/rewrite-zoo/#explore/search) · [Full catalogue](https://qc-outreach.github.io/rewrite-zoo/index.html#sets)
 
 Explore quantum circuit equations, compare the widths covered by completeness and minimality theorems, and follow references to papers and formal proofs. This independent catalogue takes inspiration from the [ZX Rewrite Zoo](https://zx-outreach.github.io/rewrite-zoo/index.html).
 
 ## Homepage and search
 
-The header links directly to **Circuit families**, **Completeness**, **Rules**, **Normal forms**, **Open problems**, **Papers** and **About**. The Rules page shows counts for individual rule sets. Use **Search** or press `/` to look up a family, gate or author. **More** opens a list of additional tools, including the circuit family graph, rule sets and comparisons.
+Choose **Search** in the header to search across circuit families, completeness results, rewrite rules, rule sets, normal forms, open problems, papers and site pages. Type a keyword or pick a suggestion with the arrow keys and Enter. Press Escape to dismiss suggestions. Select a category to see all its matches. The URL keeps your query, category and page.
+
+Try [CNOT cancellation](https://qc-outreach.github.io/rewrite-zoo/#explore?q=CNOT+cancellation) to open the two rules directly, or [Clifford+T](https://qc-outreach.github.io/rewrite-zoo/#explore?q=Clifford%2BT) to compare categories. The **Rewrite rules** page keeps its own search and filters. **More** links to the circuit family graph and contribution form.
 
 On the homepage, choose **Explore circuit families** to open the circuit family forest. Older bookmarks for the simple homepage open the same illustrated home. Existing result links still open directly.
 
-The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` after adding presentations or changing the navigation. The check covers search, exercise choices, the links for every diagram and the separate artwork preview.
+The guide resolves the diagrams and their links from the catalogue at runtime. Run `node verify_guide.cjs` and `node verify_site_search.cjs` after adding presentations or changing the navigation. These checks cover search, exercise choices, the links for every diagram and the separate artwork preview.
 
 ## Normal forms
 
