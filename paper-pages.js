@@ -67,7 +67,7 @@ const paperPages=(()=>{
           <label class="search">${icon('search')}<input type="search" id="paper-query" aria-label="Search by paper, author, gate or theorem" placeholder="Paper, author or gate"></label>
         </div>
       </div>
-      ${proofStatus.legend('Completeness checks')}
+      ${proofStatus.legend('Completeness results by verification status')}
       <div class="paper-count"><span id="paper-total" role="status"></span><button class="textbtn" id="paper-clear">Clear filters</button></div>
       <div class="paper-list"></div></article>`;
     const search=$('#paper-query'),topic=$('#paper-topic'),clear=$('#paper-clear');

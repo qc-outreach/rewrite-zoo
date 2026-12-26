@@ -292,8 +292,15 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   const rows=Array.from(circuitFamilies.keys()).flatMap(id=>marks(navigate(familyResultsURL(id))));
   const checked=rows.filter(tag=>!/pv-none/.test(tag)).map(tag=>tag.match(/data-proof-id="([^"]+)"/)[1]);
   assert.deepEqual([...new Set(checked)].sort(),Object.keys(proofRecords.results).sort());
-  navigate('#map/papers');
+  assert(navigate('#map/papers').includes('<strong>Completeness results by verification status</strong>'));
   const summary=$('.paper-list').innerHTML;
+  for(const [tag,k] of summary.matchAll(/<span class="pv-count pv-(\w+)"[^>]*>/g)){
+    const [,label,n]=tag.match(/aria-label="((\d+) [^"]+)"/);
+    const status={none:'unverified',machine:'machine-verified',human:'human-reviewed'}[k];
+    assert.equal(label,n+' '+status+' completeness '+(n==='1'?'result':'results')+
+      (k==='machine'?' awaiting human approval':''));
+    assert(tag.includes('title="'+label+'"'));
+  }
   const counts={human:0,machine:0};
   for(const [,state,n] of summary.matchAll(/class="pv-count pv-(machine|human)"[^>]+aria-label="(\d+) /g)){
     counts[state]+=Number(n);

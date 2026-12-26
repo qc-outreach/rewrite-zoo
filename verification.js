@@ -106,6 +106,7 @@ const proofStatus=(()=>{
     const claim=completenessId(id);
     return claim===null?'':mark(claim,'complete',0,compact);
   }
+  const countLabels={none:'unverified',machine:'machine-verified',human:'human-reviewed'};
   function summary(list){
     // A paper can contain several results in different review states.
     const counts={};
@@ -115,7 +116,11 @@ const proofStatus=(()=>{
       const k=state(claim);
       counts[k]=(counts[k]||0)+1;
     }
-    return Object.entries(counts).map(([k,n])=>'<span class="pv-count pv-'+k+'" role="img" aria-label="'+n+' '+labels[k]+'" title="'+n+' '+labels[k]+'">'+icon(k)+n+'</span>').join('');
+    return Object.entries(counts).map(([k,n])=>{
+      const text=n+' '+countLabels[k]+' completeness '+(n===1?'result':'results')+
+        (k==='machine'?' awaiting human approval':'');
+      return '<span class="pv-count pv-'+k+'" role="img" aria-label="'+text+'" title="'+text+'">'+icon(k)+n+'</span>';
+    }).join('');
   }
   const source=(url,text)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+' ↗</a>';
   function evidence(id,kind,w){
