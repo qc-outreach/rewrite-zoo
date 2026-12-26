@@ -58,8 +58,10 @@ function graphPath(pts){
   };
   return 'M'+pts[0]+pts.slice(1,-1).map((p,i)=>'L'+near(p,pts[i])+'Q'+p+' '+near(p,pts[i+2])).join('')+'L'+pts.at(-1);
 }
+// Stretch the compact connectors and the HTML boxes by the same amount.
+const compactGraphScale=2.1;
 function graphConnectors(view,compact=false){
-  const scale=compact?3.35:1, suffix=compact?'-small':'',m=compact?22:10;
+  const scale=compact?compactGraphScale:1, suffix=compact?'-small':'',m=compact?18:10;
 
   const paths=view.edges.map((e,i)=>{
     const points=graphPorts(view,e).map(([x,y])=>[x,y*scale]);
@@ -111,7 +113,7 @@ function graphLegend(view){
 }
 function graphDrawing(view,mode){
   return `<div class="fg-viewport" tabindex="0" role="region" aria-label="Scroll through the circuit graph">
-    <div class="fg-board" style="--fg-height:${view.height}">
+    <div class="fg-board" style="--fg-height:${view.height};--fg-stretch:${compactGraphScale}">
     ${graphConnectors(view)}${graphConnectors(view,true)}${graphLegend(view)}
     ${Object.keys(view.positions).map(id=>graphBox(id,view,mode)).join('')}
     </div></div>`;
@@ -230,7 +232,7 @@ function bindDiagram(view,focus){
   const zoom=$('#fg-zoom');
   if(zoom)zoom.onclick=()=>{
     const large=port.classList.toggle('zoomed');
-    zoom.textContent=large?'Fit graph':'Enlarge';
+    zoom.textContent=large?'Reset':'Enlarge';
     zoom.setAttribute('aria-pressed',large);
     if(locked)board.querySelector('[data-key="'+locked+'"]')?.scrollIntoView({block:'nearest',inline:'center'});
   };
