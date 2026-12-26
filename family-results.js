@@ -270,6 +270,7 @@ function familyLanding(id){
   const selected=forestLink?.result;
   const items=g.items.includes(selected)?[selected,...g.items.filter(k=>k!==selected)]:g.items;
   const rows=items.map(key=>familyRow(g,key)).join('');
+  const showCompare=g.compare&&g.items.length>1&&(showTheoryComparisonLinks||!g.compare.startsWith('#contrast/'));
   const notes=!rows&&g.notes.length?'<ul class="fr-notes">'+g.notes.map(familyNote).join('')+'</ul>':'';
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">
     <div class="fr-top"><a href="${back}">← ${esc(backName)}</a></div>
@@ -281,7 +282,7 @@ function familyLanding(id){
       <tbody>${rows}</tbody></table>`:rows||'<h2>Partial results</h2>'+notes}
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}
     ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
-    ${g.compare&&g.items.length>1?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
+    ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
   </article>`;
 }
 

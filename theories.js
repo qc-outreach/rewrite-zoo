@@ -14,6 +14,8 @@ const theories=[...CONTINUOUS_THEORIES.map(t=>({...t,branch:'angles'})),...CONTR
 const theoryById=id=>theories.find(t=>t.id===id);
 const theoryURL=t=>'#theory/'+t.id;
 const branchURL=id=>'#theories'+(id?'/'+id:'');
+// Keep saved #contrast URLs usable while their navigation links are hidden.
+const showTheoryComparisonLinks=false;
 const figurePages={
   exactqc:[5,'QC · Fig. 3'],projectiveqc:[2,'Phase-free QC · Fig. 1'],alternativeqc:[9,'QC′ · §5'],
   qcoriginal:[4,'Unitary axioms · Fig. 3'],qcsimplified:[6,'Unitary axioms · Fig. 2'],
@@ -68,7 +70,9 @@ function theoriesPage(topic){
   if(list.some(t=>independentSets.has(t.id)))options.splice(1,0,'Minimality');
   let examples=params.get('view')==='examples';
   el.innerHTML=`<article class="sub research theory-index t-${id}">
-    <div class="research-title"><h1>${b?b.name:'Circuit theories'}</h1><a class="btn" href="#contrast/${({control:'polycontrol/hqc',angles:'exactqc/projectiveqc',cv:'cvgaussian/cvzxgaussian'})[id]||'qcwidth/cqc'}">Compare theories ⇄</a></div>
+    <div class="research-title"><h1>${b?b.name:'Circuit theories'}</h1>
+      ${showTheoryComparisonLinks?`<a class="btn" href="#contrast/${({control:'polycontrol/hqc',angles:'exactqc/projectiveqc',cv:'cvgaussian/cvzxgaussian'})[id]||'qcwidth/cqc'}">Compare theories ⇄</a>`:''}
+    </div>
     ${theoryTabs(id)}
     ${id?`<details class="topic-demo"><summary>Interactive example · ${esc(demonstrations[id].title||b.name)}</summary>${demoPanel(id)}${id==='control'?controlledGallery():''}</details>`:''}
     <div class="research-filters collection">

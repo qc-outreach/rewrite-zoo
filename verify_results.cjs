@@ -169,6 +169,7 @@ assert.equal(LANDSCAPE.find(s=>s.id==='ancilla').sem,'Isometry');
 assert(corrections.stabilizer===25);
 for(const id of ['',...Object.keys(branches)]){
   location.hash=branchURL(id);route();
+  assert.doesNotMatch(el.innerHTML,/href="#contrast|Compare theories/,id);
   const match=theories.filter(t=>!id||id===t.branch);
   for(const t of match)assert($('#theoryList').innerHTML.includes(theoryURL(t)),t.id);
 }

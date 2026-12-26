@@ -71,7 +71,8 @@ The source records live in fragment-data.js and family-data.js. Register the fam
 - [Continuous angles](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/angles) covers exact and projective unitaries, ancillas, isometries, channels, measurement, axiom width and symbolic parameters.
 - [Controlled circuits](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/control) distinguishes fixed controlled gates, structural control, value controls, generalised control, coherent branching and routing.
 - [Continuous variables](https://qc-outreach.github.io/rewrite-zoo/index.html#theories/cv) covers Gaussian theories, single-photon optics, finite-support sources, bosonic amplitudes and infinite-dimensional lifting.
-- [Compare the hypotheses](https://qc-outreach.github.io/rewrite-zoo/index.html#contrast/qcwidth/cqc) of any two results. Each topic has a live phase example. The example uses its stated convention.
+
+Each topic has a live phase example. The example uses its stated convention.
 
 A result describes one theorem or a group of closely related theorems with a shared scope. Completeness and minimality refer to the presentations in the cited sources. Some pages give a full list of equations, others give selected examples or specialisations. Entries repeated under different presentations count separately. A diagram can specialise the number of wires. See the accompanying caption and the original source for quantifiers and side conditions.
 

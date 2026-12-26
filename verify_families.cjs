@@ -289,6 +289,8 @@ for(const tree of [classicalTree,anglesTree,quditTree,opticsTree]){
 const covered=new Set(),coveredCatalogue=new Set();
 for(const [id,g] of circuitFamilies){
   familyLanding(id);
+  assert(!el.innerHTML.includes('href="#contrast'),id);
+  if(g.compare.startsWith('#compare/')&&g.items.length>1)assert(el.innerHTML.includes('href="'+g.compare+'"'),id);
   for(const s of catalogueEntries)if(el.innerHTML.includes('href="'+s.href+'"'))coveredCatalogue.add(s.id);
   assert.doesNotMatch(el.innerHTML,/NaN|undefined|<script|Related results|<summary>Connections/,id);
   if(!g.items.length)assert(el.innerHTML.includes('<h2>Partial results</h2>'),id);
