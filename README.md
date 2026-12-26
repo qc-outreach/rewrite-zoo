@@ -79,7 +79,6 @@ A result describes one theorem or a group of closely related theorems with a sha
 ## Explore
 
 - [Landscape](https://qc-outreach.github.io/rewrite-zoo/index.html#map) compares theorems by width, dimension, semantics, available operations and auxiliary wires. A blank in the literature index carries no mathematical claim.
-- [Compare presentations](https://qc-outreach.github.io/rewrite-zoo/index.html#compare) distinguishes independence from a minimum rule count and translates conventions at dimension three.
 - [Papers](https://qc-outreach.github.io/rewrite-zoo/index.html#papers) records research scope, corrections and links to proof developments. The browser does not run Agda or Lean.
 - [Open problems](https://qc-outreach.github.io/rewrite-zoo/index.html#open) and [contributions](https://qc-outreach.github.io/rewrite-zoo/index.html#contribute) connect research questions to sources and public GitHub issue drafts.
 
