@@ -6,7 +6,8 @@ const html=fs.readFileSync('index.html','utf8');
 const button={querySelectorAll:()=>[]};
 const sandbox=vm.createContext({assert,console,URLSearchParams,
   ext:(url,label)=>'<a href="'+url+'">'+label+'</a>',
-  location:{hash:''},el:{},norm:s=>s.toLowerCase(),$:()=>button,icon:()=>''});
+  location:{hash:''},el:{},norm:s=>s.toLowerCase(),
+  source:s=>s.paper,ruleHref:(s,r)=>'#rule/'+s.id+'/'+encodeURIComponent(r[0]),toggleRules:()=>{},$:()=>button,icon:()=>''});
 for(const [,file] of html.matchAll(/<script defer src="(.+?)\?/g)){
   if(file!=='app.js')vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 }
@@ -292,7 +293,8 @@ for(const [id,g] of circuitFamilies){
   familyLanding(id);
   assert(!el.innerHTML.includes('href="#contrast'),id);
   assert(!el.innerHTML.includes('href="#compare'),id);
-  for(const s of catalogueEntries)if(el.innerHTML.includes('href="'+s.href+'"'))coveredCatalogue.add(s.id);
+  const claims=el.innerHTML.split('id="fr-rules"')[0];
+  for(const s of catalogueEntries)if(claims.includes('href="'+s.href+'"'))coveredCatalogue.add(s.id);
   assert.doesNotMatch(el.innerHTML,/NaN|undefined|<script|Related results|<summary>Connections/,id);
   if(!g.items.length)assert(el.innerHTML.includes('<h2>Partial results</h2>'),id);
   if(id==='exactqc')assert(el.innerHTML.includes('Theorem 4.5 ↗'));
