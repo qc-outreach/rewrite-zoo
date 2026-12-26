@@ -16,7 +16,13 @@ for(const [,file] of fs.readFileSync('index.html','utf8').matchAll(/<script defe
   vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 }
 vm.runInContext(`
-const rs=ruleSuggestions, items=rs.choices(catalogueEntries);
+const rs=ruleSuggestions, items=rs.choices(circuitRuleEntries);
+for(const item of items){
+  assert(circuitRuleEntries.some(s=>s.rows.some(row=>rs.labelFor[item.kind](s,row)===item.label)),item.label);
+}
+const excluded=catalogueEntries.filter(s=>['linearzx','allzx'].includes(s.id));
+assert(excluded.every(s=>!items.some(x=>x.kind==='set'&&x.label===s.name)));
+assert(items.some(x=>x.kind==='set'&&x.label==='One-mode Gaussian gates'));
 const names=q=>rs.suggest(items,q).map(x=>x.label);
 const input=$('input[type=search]'),list=$('#rule-choices'),count=$('#total');
 assert(el.innerHTML.includes('role="combobox"'));
@@ -44,6 +50,10 @@ assert(!/rs-size|[0-9]+ (rules?|matches?)[< ]/.test(list.innerHTML));
 assert(list.innerHTML.includes('rs-type')&&list.innerHTML.includes('rs-label'));
 assert(!items.some(x=>Object.hasOwn(x,'count')));
 assert.equal(location.hash,'#rules/all');
+const hiddenSet=excluded[0];
+assert(hiddenSet);
+input.value=hiddenSet.name; input.onfocus();
+assert(!list.innerHTML.includes('>'+esc(hiddenSet.name)+'<'));
 type('Mak');
 assert(list.innerHTML.includes('CNOT-dihedral')&&list.innerHTML.includes('Clifford'));
 assert(list.innerHTML.includes('Makary (2026a)')&&list.innerHTML.includes('Makary (2026b)'));
