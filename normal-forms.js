@@ -3,6 +3,58 @@ const normalForms=(()=>{
   const {forms,topics,classes}=normalData;
   // Keep the published paper links stable even when a form has several uses.
   const permanent=f=>'#normal-forms/'+f.category+'/'+f.id;
+  // Only connect a presentation to forms actually used in its proof. The
+  // same circuit family may have other forms, e.g. for depth optimisation.
+  // A step can cover just a fragment or be an almost-normal reduction.
+  // Omit the PDF page when the cited step is on the page already linked
+  // in the result heading. The reverse links use the same records.
+  const proofs=new Map();
+  function proof(id,formIds,label,where,page,step=''){
+    const used=formIds.split(' ').map(key=>forms.find(f=>f.id===key));
+    proofs.set(id,{used,label,where,page,step});
+  }
+  proof('selinger','qubit','Clifford with adjacent CZ','Prop. 5.5',8);
+  proof('stabilizer','real','Real Clifford with adjacent CZ','Prop. 4.15',7);
+  proof('li','qutrit','Qutrit Clifford with CZ','Prop. 4.3',14);
+  proof('prime','qudit','Odd-prime Clifford','Abstract',1,'modulo Paulis');
+  proof('realch','real-one','Real Clifford+CH','Lemma 7.1',9,'one-qubit case');
+  proof('lafontAffine','affine','Affine permutations','Fig. 41',29);
+  proof('acr','dihedral affine','CNOT-dihedral','Prop. 6.4',11);
+  proof('mixedtoffoli','mixed','Mixed-polarity Toffoli','Thm. 3');
+  proof('cnotcat','clausal','CNOT with ancillas','Thm. C.19',31,'domain tests');
+  proof('tofcat','poly','Toffoli with ancillas','Prop. 9.8',11,'domain tests');
+  proof('dyadic','dyadic','Linear','Thm. 8.4',12);
+  proof('dyadicx','dyadic','Affine','Thm. 8.4',12);
+  proof('afflinear','phase-affine','Linear','Lemma 15 & Prop. 1');
+  proof('affquadratic','phase-affine','Quadratic','Lemma 15 & Prop. 1');
+  proof('affcubic','phase-affine','Cubic','Lemma 15 & Prop. 1');
+  proof('bst','pauli-standard','Two-qubit Clifford+T','§4.3',8,'reduction');
+  proof('bscs','cs-three','Three-qubit Clifford+CS','§4.3',9,'reduction');
+  proof('exactqc','euler','Exact QC','Prop. 3.5',6,'one-qubit case');
+  proof('colouredpbs','pbs','Coloured PBS','Thm. 18');
+  proof('cvpprs','triangle','Passive interferometers','Thm. 25',10);
+  proof('cvvacuum','triangle','LOᵥ with vacuum','§5',11,'fixed polarisation');
+  proof('cvfinitephoton','photon','Finite-photon optics','§4.4',17);
+
+  function proofLink(id){
+    const record=proofs.get(id);
+    if(!record)return '';
+    const {used,where,page,step}=record;
+    const links=used.map(f=>`<a href="${permanent(f)}">${esc(f.name)}</a>`).join(' and ');
+    const source=page?' · '+refLink(byPresentation.get(id).paper,page,where+' ↗'):'';
+    const text=step?`In the proof · ${links} (${esc(step)})`:`Proof via ${links}`;
+    return `<p class="proof-form">${text}${source}</p>`;
+  }
+  function usedIn(f){
+    const links=[];
+    for(const [id,record] of proofs){
+      if(!record.used.includes(f))continue;
+      const {href,name}=byPresentation.get(id);
+      links.push(`<a href="${esc(href)}" title="${esc(name+' · '+record.where)}">${esc(record.label)}</a>${record.step?' ('+esc(record.step)+')':''}`);
+    }
+    const label=links.length===1?'Completeness proof':'Completeness proofs';
+    return links.length?`<span class="nf-uses">${label} · ${links.join(' · ')}</span>`:'';
+  }
   const labels={
     completeness:'Completeness',optimisation:'Optimisation',synthesis:'Synthesis',
     sampling:'Sampling',classification:'Classification',structure:'Structure',
@@ -95,7 +147,7 @@ const normalForms=(()=>{
           ${single?diagram(f,false):normalCircuit(f)}
         </button></h3>
         <figcaption>${esc(f.legend)}</figcaption></figure>
-      <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span></p>
+      <p class="nf-purpose"><b>Purpose</b>${purposes.get(f).map(k=>esc(labels[k])).join(' · ')}<span>${esc(f.purpose)}</span>${single?usedIn(f):''}</p>
       <p class="nf-guarantee"><b>Guarantees</b>${esc(f.guarantee)}</p>
       ${sources(f)}
       ${more(f,expanded)}${correction(f)}
@@ -227,6 +279,7 @@ const normalForms=(()=>{
         <h2 id="nf-detail-name">${esc(f.name)}</h2>
         <figure>${diagram(f,true)}<figcaption>${esc(f.legend)}</figcaption></figure>
         <p><b>Purpose</b>${esc(f.purpose)}</p><p><b>Guarantees</b>${esc(f.guarantee)}</p>
+        ${usedIn(f)}
         ${more(f,button.closest?.('article')?.querySelector('.nf-reading')?.open)}${correction(f)}
         <div class="nf-modal-foot">${sources(f)}<a class="nf-perma" href="${permanent(f)}">Link to this form</a></div>`;
       zoom.querySelector('button').onclick=()=>zoom.close();
@@ -241,5 +294,5 @@ const normalForms=(()=>{
     refresh();
     return focus?focus.name+' | Normal forms':'Normal forms';
   }
-  return {render,forPaper,searchText,permanent};
+  return {render,forPaper,searchText,permanent,proofLink};
 })();
