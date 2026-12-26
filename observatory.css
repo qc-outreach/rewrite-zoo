@@ -99,14 +99,11 @@ header.zg .zg-plain[aria-label="Search"]{justify-content:center;min-width:40px}
   }
 }
 @media(max-width:43rem){
-  .dawn-view{--zg-top-height:52px;--zg-links-height:88px}
+  .dawn-view{--zg-top-height:52px;--zg-links-height:44px}
   header.zg .zg-links{
-    display:grid;grid-template-columns:repeat(4,auto);
-    gap:0;font-size:clamp(.83rem,3.8vw,.94rem);
+    justify-content:space-around;flex-wrap:wrap;
+    row-gap:0;font-size:clamp(.83rem,3.8vw,.94rem);
   }
-  /* Keep three links above four. */
-  header.zg .zg-links a[href="#rules/all"]{grid-column:span 2}
-  header.zg .zg-links a{justify-self:center;gap:.23rem}
   header.zg .zg-links a:is(:hover,[aria-current])::after{bottom:4px}
   header.zg .zg-top{gap:.45rem}
 }
