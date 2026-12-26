@@ -19,7 +19,7 @@ const ruleSuggestions=(()=>{
     }
     for(const s of entries){
       if(!s.rows.length)continue;
-      add('family',s.family);
+      for(const family of s.families||[s.family])add('family',family);
       add('set',s.name);
       add('paper',paperName(s),s.family,PAPERS[s.paper].authors);
       for(const row of s.rows)add('rule',row[1]);
@@ -60,7 +60,7 @@ const ruleSuggestions=(()=>{
       a.item.label.localeCompare(b.item.label,'en'));
     return ranked.slice(0,5).map(x=>x.item);
   }
-  function bind(input,list,pick,allowed){
+  function bind(input,list,pick,getEntries){
     let items,visible=[],index=-1;
     function close(){
       if(index>=0)input.removeAttribute('aria-activedescendant');
@@ -69,7 +69,7 @@ const ruleSuggestions=(()=>{
       input.setAttribute('aria-expanded','false');
     }
     function open(){
-      items??=choices(circuitRuleEntries.filter(allowed));
+      items??=choices(getEntries());
       visible=suggest(items,input.value);
       if(!visible.length){close();return}
       if(index>=0)input.removeAttribute('aria-activedescendant');
