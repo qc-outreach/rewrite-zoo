@@ -43,10 +43,20 @@ const filterEntries=circuitRuleEntries.map(s=>{
   const dimensions=overrides?[s.dim,...Object.values(overrides)]:[s.dim];
   return {...s,families,dimensions,overrides};
 });
+// Put specific dimensions before wider scopes, then keep related models together.
+const dimensionOrder=[
+  'Qubits','Qutrits','Primes above three','Odd prime qudits','Prime qudits','Finite qudits',
+  'Binary field','Bits','Wires',
+  'Optical modes','Optical paths','Real variables',
+  'Coherent branches','Measurement terms','Sum types','Typed isometries'
+];
+const availableDimensions=[...new Set(filterEntries.flatMap(s=>s.dimensions))];
 const values={
  coverage:coverageLabels,
  family:[...new Set(filterEntries.flatMap(s=>s.families))],
- dim:[...new Set(filterEntries.flatMap(s=>s.dimensions))]
+ // New labels stay visible even before they have a preferred position.
+ dim:dimensionOrder.filter(d=>availableDimensions.includes(d))
+   .concat(availableDimensions.filter(d=>!dimensionOrder.includes(d)).sort())
 };
 // Walk from the selected dimensions to ranges that cover every one of them.
 const broaderDimension={
