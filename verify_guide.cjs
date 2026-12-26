@@ -460,30 +460,62 @@ vm.runInContext(String.raw`{
   const corrected=Object.keys(PAPERS).filter(key=>visit('#papers/'+key).includes('<summary>Correction notes</summary>'));
   assert(checked.length&&corrected.length);
 
-  const filters=[{name:'topic',value:''},{name:'evidence',value:''}];
-  el.querySelectorAll=selector=>selector==='select'?filters:[];
+  const topics=['Rewrite rules','Normal forms','Synthesis','Completeness','Minimality','Formal verification','Open problems'];
+  const boxes=topics.map(value=>({name:'topic',value,checked:false}));
+  el.querySelectorAll=selector=>{
+    if(selector!=='input[name="topic"]')return [];
+    const inputs=[...el.innerHTML.matchAll(/<input type="checkbox" name="topic" value="([^"]+)"( checked)?>/g)];
+    assert.deepEqual(inputs.map(m=>m[1]),topics);
+    boxes.forEach((b,i)=>b.checked=!!inputs[i][2]);
+    return boxes;
+  };
   const search=$('input');
   search.value='';
-  location.hash='#papers';
-  route();
+  const rendered=visit('#papers');
+  assert.doesNotMatch(rendered,/<select|>Evidence</);
   const total=Object.keys(PAPERS).length+' papers';
+  const found=()=>[...$('.records').innerHTML.matchAll(/<h2><a href="#papers\/([^"]+)"/g)].map(m=>m[1]);
+  const select=(...list)=>{
+    boxes.forEach(b=>b.checked=list.includes(b.value));
+    boxes[0].onchange();
+    const keys=found();
+    assert.equal(new Set(keys).size,keys.length);
+    return keys.sort();
+  };
+  const ids=Object.keys(PAPERS);
   assert.equal($('.index-count').textContent,total);
   search.value='__no_matching_paper__';
   search.oninput();
   assert.equal($('.index-count').textContent,'0 of '+total);
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
-  filters[0].value='Synthesis';
-  filters[0].onchange();
-  assert.equal($('.index-count').textContent,'56 of '+total);
-  filters[0].value='';
-  for(const [label,keys] of [['Formal evidence',checked],['Corrections',corrected]]){
-    filters[1].value=label;
-    filters[1].onchange();
-    const found=[...$('.records').innerHTML.matchAll(/<h2><a href="#papers\/([^"]+)"/g)].map(m=>m[1]);
-    assert.deepEqual(found.sort(),keys.sort(),label);
-    assert.equal($('.index-count').textContent,keys.length+' of '+total);
-  }
+  const normal=ids.filter(k=>normalForms.forPaper(k));
+  const synthesis=ids.filter(k=>synthesisData.keywords(k));
+  assert(normal.includes('prime'));
+  assert.deepEqual(select('Normal forms'),normal.sort());
+  assert.deepEqual(select('Synthesis'),synthesis.sort());
+  assert.deepEqual(select('Normal forms','Synthesis'),[...new Set([...normal,...synthesis])].sort());
+  assert.equal(location.hash,'#papers?topic=Normal+forms&topic=Synthesis');
+  const joint=found();
+  visit(location.hash);
+  assert.deepEqual(found(),joint);
+  assert.deepEqual(select('Formal verification'),checked.sort());
+  assert.deepEqual(select('Open problems'),ids.filter(k=>problems.some(p=>citesPaper(p,k))).sort());
+  const ruleSources=[...circuitRuleEntries,...matrixLibrary.all].map(s=>s.paper);
+  assert.deepEqual(select('Rewrite rules'),[...new Set(ruleSources)].sort());
+  const completeness=select('Completeness');
+  assert(completeness.includes('prime')&&completeness.includes('greylyn')&&!completeness.includes('ding'));
+  const minimality=select('Minimality');
+  assert(minimality.includes('blake')&&minimality.includes('dyadic')&&!minimality.includes('prime'));
+  assert.deepEqual(select(...topics),ids.sort());
+  visit('#papers?evidence=Formal+evidence');
+  assert.equal(location.hash,'#papers?topic=Formal+verification');
+  assert.deepEqual(found().sort(),checked);
+  visit('#papers?evidence=Corrections');
+  assert.deepEqual(found().sort(),corrected.sort());
+  $('[data-clear]').onclick();
+  assert.equal(location.hash,'#papers');
+  assert.equal($('.index-count').textContent,total);
 
   const groups=()=>[...$('#results').innerHTML.matchAll(/<h3><a href="([^"]+)">(.*?)<\/h3>/gs)];
   // A result must apply throughout the selected range. Nested filters never duplicate a group.
