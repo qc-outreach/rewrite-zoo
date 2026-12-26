@@ -108,6 +108,55 @@ function questionList(hits,query){
   return topics(questions,'h2')+(directions.length?`<h2 class="direction-heading">Research directions</h2>${topics(directions,'h3')}`:'');
 }
 
+// Build the index only after all of the site catalogues have loaded. A paper
+// can contribute to several sections, but appears only once in the results.
+function paperTopicIndex(){
+  const papers=Object.keys(PAPERS);
+  const sources=rows=>new Set(rows.map(s=>s.paper));
+  const matrices=sources(matrixLibrary.all);
+  const rules=sources(circuitRuleEntries);
+  const complete=sources(catalogueEntries.filter(s=>!s.role&&s.kind!=='topic'));
+  const minimal=sources(catalogueEntries.filter(s=>s.minimal||independentSets.has(s.id)||lowerBounds[s.id]));
+  for(const key of matrices){rules.add(key);complete.add(key)}
+  // Include negative and conditional results. Sound examples alone do not qualify.
+  const related=new Set(['measuredterms','mixedtransfer','cvclassical','cvpaths','cvzwlifting','rigv']);
+  for(const t of theories){
+    if(t.status==='complete'||t.status==='obstruction'||related.has(t.id))complete.add(t.paper);
+    if(independentSets.has(t.id))minimal.add(t.paper);
+  }
+  // Axiom counts, independence checks, and redundancy results outside the width table.
+  // These are subjects of the paper, not claims that a whole presentation is minimal.
+  for(const key of ['makary','dyadic','equa','thesis','universal','generalized','rig','eqcd'])minimal.add(key);
+  const normal=new Set();
+  for(const f of normalData.forms)for(const r of f.refs.concat(f.related||[]))normal.add(r.key);
+  const topics=new Map([['Rewrite rules',rules],['Normal forms',normal]]);
+  if(typeof synthesisData!=='undefined')topics.set('Synthesis',new Set(papers.filter(k=>synthesisData.forPaper(k))));
+  topics.set('Completeness',complete);
+  topics.set('Minimality',minimal);
+  topics.set('Formal verification',new Set(papers.filter(paperPages.hasEvidence)));
+  topics.set('Open problems',new Set(problems.flatMap(p=>p.sources.map(([key])=>key))));
+  return topics;
+}
+
+// Keep old bookmarks and the About page's Corrections link usable. Show any
+// legacy restriction beside the count so it is visible and can be cleared.
+function paperScopes(params,topics){
+  const scopes=[];
+  const old=params.get('topic'),evidence=params.get('evidence');
+  if(old&&!topics.has(old)&&Object.values(PAPERS).some(p=>p.topic===old)){
+    scopes.push({name:'topic',label:old,match:k=>PAPERS[k].topic===old});
+  }
+  const prior=new Map([
+    ['Formal evidence',paperPages.hasEvidence],['Corrections',paperPages.hasCorrections],
+    ['Illustrated sets',k=>catalogueEntries.some(s=>s.paper===k&&s.rows.length)],
+    ['Theory entries',k=>theories.some(t=>t.paper===k)],['Other references',k=>!catalogueSources.has(k)]
+  ]);
+  if(evidence==='Formal evidence'&&!old){
+    params.set('topic','Formal verification');
+  }else if(prior.has(evidence))scopes.push({name:'evidence',label:evidence,match:prior.get(evidence)});
+  return scopes;
+}
+
 function libraryPage(page,id) {
   const papers=page==='papers', heading=papers?'Papers':'Open problems';
   const record=!papers&&problems.find(p=>p.id===id);
@@ -120,63 +169,71 @@ function libraryPage(page,id) {
   }
   const params=hashParams();
   const items=papers?Object.keys(PAPERS).sort((a,b)=>PAPERS[b].year-PAPERS[a].year):problems;
-  const topic=x=>papers?PAPERS[x].topic:x.kind;
-  const options=[...new Set(items.map(topic))];
+  const topics=papers?paperTopicIndex():null;
+  const scopes=papers?paperScopes(params,topics):[];
+  const options=papers?[...topics.keys()]:[...new Set(items.map(x=>x.kind))];
+  const selected=new Set(params.getAll('topic'));
   const showFilters=papers||options.length>1;
   const paper=!papers&&paperKey(params.get('paper'));
-  const active=params.get('topic')||params.get(papers?'evidence':'type');
+  const active=papers?options.some(t=>selected.has(t)):params.get('topic')||params.get('type');
+  const fields=papers?options.map(t=>
+    '<label><input type="checkbox" name="topic" value="'+esc(t)+'"'+(selected.has(t)?' checked':'')+'>'+esc(t)+'</label>'
+  ).join(''):selectField('topic','Topic',options,params.get('topic'))+
+    selectField('type','Type',['Open question','Conjecture','Research direction'],params.get('type'));
   const sourceFilter=paper?`<p class="authors">From <a href="#papers/${paper}">${esc(PAPERS[paper].title)}</a></p>`:'';
   el.innerHTML=`<article class="sub research bibliography">
     <div class="research-title"><h1>${heading}</h1><a href="#contribute/${papers?'paper':'problem'}">Suggest ${papers?'a paper':'a question'}</a></div>${sourceFilter}
     <div class="collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, author, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
-      ${showFilters?`<details class="filter-options"${active?' open':''}><summary>Filters</summary>
-        <div class="research-filters">
-        ${selectField('topic','Topic',options,params.get('topic'))}
-        ${papers?selectField('evidence','Evidence',['Formal evidence','Corrections','Illustrated sets','Theory entries','Other references'],params.get('evidence')):selectField('type','Type',['Open question','Conjecture','Research direction'],params.get('type'))}
-        </div>
+      ${showFilters?`<details class="filter-options"${active?' open':''}><summary>${papers?'Topic':'Filters'}</summary>
+        <div class="research-filters${papers?' paper-topics':''}"${papers?' role="group" aria-label="Match any selected topic"':''}>${fields}</div>
       </details>`:''}<button class="textbtn" data-clear>Clear</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div>${papers?'':review}</article>`;
-  const search=el.querySelector('input'),filters=[...el.querySelectorAll('select')];
+  const search=el.querySelector('input'),filters=[...el.querySelectorAll(papers?'input[name="topic"]':'select')];
   function draw(){
     const query=new URLSearchParams();
     if(paper)query.set('paper',paper);
     if(search.value)query.set('q',search.value);
-    filters.forEach(f=>{if(f.value)query.set(f.name,f.value)});
+    for(const s of scopes)query.append(s.name,s.label);
+    const chosen=filters.filter(f=>papers?f.checked:f.value);
+    for(const f of chosen)query.append(f.name,f.value);
     saveHash(page,query);
     const words=norm(search.value.trim()).split(/\s+/);
     const hits=items.filter(x=>{
-      const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
-      const topicFilter=filters[0]?.value;
-      if(topicFilter&&topicFilter!==topic(x)&&!(topicFilter==='Synthesis'&&synthesis))return false;
-      if(paper&&!citesPaper(x,paper))return false;
-      const selection=filters[1]?.value;
-      if(!papers&&selection&&selection!==questionType(x))return false;
-      const evidence=papers&&selection;
-      if(evidence==='Other references'&&catalogueSources.has(x))return false;
-      if(evidence==='Theory entries'&&!theories.some(t=>t.paper===x))return false;
-      if(evidence==='Formal evidence'&&!paperPages.hasEvidence(x))return false;
-      if(evidence==='Corrections'&&!paperPages.hasCorrections(x))return false;
-      if(evidence==='Illustrated sets'&&!catalogueEntries.some(s=>s.paper===x&&s.rows.length))return false;
+      if(papers){
+        if(!scopes.every(s=>s.match(x)))return false;
+        if(chosen.length&&!chosen.some(f=>topics.get(f.value).has(x)))return false;
+      }else{
+        if(paper&&!citesPaper(x,paper))return false;
+        if(filters[0]?.value&&filters[0].value!==x.kind)return false;
+        if(filters[1]?.value&&filters[1].value!==questionType(x))return false;
+      }
       if(!words[0])return true;
+      const synthesis=papers&&typeof synthesisData!=='undefined'?synthesisData.keywords(x):'';
       const hay=papers?[...Object.values(PAPERS[x]),synthesis,citationYear(PAPERS[x]),matrixPages.keywords(x),formal[x]||'',...catalogueEntries.filter(s=>s.paper===x).map(s=>s.name+' '+s.gates)]:problemKeywords(x);
       const haystack=norm(hay.join(' '));
       return words.every(w=>haystack.includes(w));
     });
-    const activeFilters=filters.filter(f=>f.value).length;
-    const searching=!!search.value||activeFilters>0||!!paper;
+    const searching=!!search.value||chosen.length>0||!!paper||scopes.length>0;
     $('[data-clear]').hidden=!searching;
-    if(showFilters)$('.filter-options summary').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
+    const label=papers?'Topic':'Filters';
+    if(showFilters)$('.filter-options summary').textContent=label+(chosen.length?' ('+chosen.length+')':'');
+    const context=scopes.map(s=>s.label+' · ').join('');
     const total=items.length+' '+heading.toLowerCase();
     const counts=papers?null:['Open question','Conjecture','Research direction'].map(label=>{
       const n=hits.filter(x=>questionType(x)===label).length;
       return n?n+' '+label.toLowerCase()+(n===1?'':'s'):'';
     }).filter(Boolean).join(' · ');
-    $('.index-count').textContent=papers?(searching?hits.length+' of '+total:total):counts;
+    $('.index-count').textContent=papers?context+(searching?hits.length+' of '+total:total):counts;
     $('.records').innerHTML=hits.length?(papers?hits.map(paperCard).join(''):questionList(hits,query)):'<div class="empty"><h2>No matches</h2><p>Change your search or clear the filters.</p></div>';
   }
   search.oninput=draw;filters.forEach(f=>f.onchange=draw);
-  $('[data-clear]').onclick=()=>{if(paper){location.hash='#open';return}search.value='';filters.forEach(f=>f.value='');draw();search.focus()};
+  $('[data-clear]').onclick=()=>{
+    if(paper){location.hash='#open';return}
+    search.value='';scopes.length=0;
+    for(const f of filters){if(papers)f.checked=false;else f.value=''}
+    draw();search.focus();
+  };
   draw();
 }
 function contributePage(kind,key){
