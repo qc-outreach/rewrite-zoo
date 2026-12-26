@@ -219,6 +219,15 @@ a.btn{text-decoration:none;display:inline-flex}
 .bibliography .record-more summary{font-size:.91rem;padding:7px 0}
 .bibliography .record-more[open]{padding-bottom:8px}
 .bibliography .filter-options .research-filters{margin:0 12px 12px 0;padding:0;border:0;background:none}
+.bibliography .filter-options .paper-topics{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));
+  gap:2px 14px;align-items:stretch
+}
+.bibliography .paper-topics label{min-height:36px;gap:8px;overflow-wrap:anywhere}
+@media(max-width:650px){
+  .bibliography .filter-options .paper-topics{margin-right:0;gap:0 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bibliography .paper-topics label{min-height:44px}
+}
 .publication .record-more + .record-more{margin-top:0}
 .publication .record-more .formal-note{margin:5px 0 12px}
 .publication .record-more .refs,.width-overview .record-more .refs{margin-top:8px}
