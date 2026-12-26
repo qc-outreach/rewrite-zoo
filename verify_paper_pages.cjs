@@ -23,6 +23,7 @@ function load(base){
 
 const visible=html=>html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
 const links=html=>new Set(Array.from(html.matchAll(/\shref="([^"]+)"/g),m=>m[1]));
+const citations=html=>Array.from(html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
 for(const base of ['','preview/']){
   const {matrixLibrary,proofStatus,sourceNotes,PAPERS,LANDSCAPE,FRAGMENTS,scopedFamilySource,catalogueEntries,theories,discreteResults,editionNotes,resultNotes,
     catalogueLink,discreteSource,sourceForLaw,pageURL,esc,$,navigate}=load(base);
@@ -117,14 +118,32 @@ for(const base of ['','preview/']){
       assert.equal((body.match(/<table class="law-table"/g)||[]).length,Number(rows.length>0),target);
       const rendered=Array.from(body.matchAll(/<tr class="scheme"[^>]*>[\s\S]*?<\/tr>/g),m=>m[0]);
       assert.equal(rendered.length,rows.length,target);
+      // Check the precise figure or equation, even for citations on the same PDF page.
+      const sources=Array.from(rows,row=>{
+        if(s.kind==='legacy'){
+          const {url,figure}=discreteSource(s,row);
+          return [esc(url),'Fig. '+esc(figure)+' ↗'];
+        }
+        if(s.kind==='edition'){
+          const page=row[6]||s.page;
+          return [esc(pageURL(key,page)),'p. '+page+' ↗'];
+        }
+        const paper=sourceForLaw(s,row);
+        const label=(paper===key?'':PAPERS[paper].short+' · ')+row[4];
+        return [esc(pageURL(paper,row[5]||s.page)),esc(label)+' ↗'];
+      });
+      const shared=sources.length>1 && sources.every(([url,label])=>url===sources[0][0] && label===sources[0][1]);
+      if(rows.length){
+        const heading=body.match(/<h3 id="[^"]+-laws-title">([\s\S]*?)<\/h3>/);
+        assert(heading,target);
+        assert.deepEqual(citations(heading[1]),shared?[sources[0]]:[],target);
+      }
       for(const [j,row] of rows.entries()){
         const href=s.kind?catalogueLink(s,row):'#theory/'+id+'/'+(j+1);
-        // Some rows come from an earlier paper, or from a different figure.
-        const source=s.kind==='legacy'?discreteSource(s,row).url:s.kind==='edition'
-          ?pageURL(key,row[6]||s.page):pageURL(sourceForLaw(s,row),row[5]||s.page);
-        const rowLinks=links(rendered[j]);
-        assert(rowLinks.has(esc(href)),'Missing link to '+href);
-        assert(rowLinks.has(esc(source)),'Missing source for '+href);
+        assert(links(rendered[j]).has(esc(href)),'Missing link to '+href);
+        const refs=rendered[j].match(/<div class="refs">([\s\S]*?)<\/div>/);
+        assert(refs,'Missing SVG download container for '+href);
+        assert.deepEqual(citations(refs[1]),shared?[]:[sources[j]],href);
         assert.match(rendered[j],/<svg\b[^>]*role="img"/,href);
       }
       drawings+=rendered.length;
