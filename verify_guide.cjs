@@ -8,13 +8,17 @@ assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
   ['Circuit families','Completeness','Rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
-const exploreMenu=html.split('<summary>Explore</summary>')[1].split('</details>')[0];
-assert(exploreMenu.includes('href="#sets">Rule sets'));
+assert.match(html,/<button [^>]*id="zg-open"[^>]*><span>More<\/span>/);
+const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
+assert(menu.includes('<h2 id="zg-heading">More</h2>'));
+assert.doesNotMatch(menu,/<details\b|<summary\b|All tools/);
+assert.deepEqual([...menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([,href,label])=>[href,label]),[
+  ['#families','Circuit family graph'],['#sets','Rule sets'],['#rules/families','Rules by circuit family'],
+  ['#theories','Theories'],['#map','Completeness by width'],['#compare','Compare presentations'],
+  ['#contribute','Contribute a result or correction']
+]);
 for(const asset of ['observatory.svg','observatory-dawn.webp','observatory-dawn-4k.avif','observatory-portrait.webp','observatory-portrait-hd.avif']){
   assert(html.includes('preview/'+asset)&&fs.existsSync('preview/'+asset),asset);
-}
-for(const k of ['sets','rules/all','rules/families','theories','families','map','compare','papers','open','about','contribute']){
-  assert(html.split('</dialog>')[0].includes('href="#'+k+'"'),k);
 }
 for(const shell of [html,fs.readFileSync('preview/index.html','utf8')]){
   const header=shell.split('<header')[1].split('</header>')[0];
@@ -44,10 +48,6 @@ assert(intro.includes('>Explore circuit families</a>'));
 assert(!intro.includes('Can rewrite rules prove every circuit equality?'));
 assert(!html.includes('href="#explore/start"')&&!html.includes('Simple homepage'));
 assert(!html.includes('id="stats"'));
-const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
-for(const [route,label] of [['#sets','Rule sets'],['#rules/all','All diagrams'],['#theories','Theories'],['#papers','Papers']]){
-  assert(menu.includes('href="'+route+'">'+label+'</a>'),label);
-}
 function loadSite(source,base='',hash=''){
   const elements=new Map(),location={hash};
   const get=key=>{
@@ -72,6 +72,22 @@ vm.runInContext(`
 const navigate=hash=>{location.hash=hash;route();return el.innerHTML};
 assert.equal(el.innerHTML,'');
 assert(!$('#hero').hidden);
+{
+  const headerLink=(hash,main)=>({hash,closest:()=>main,
+    setAttribute(name,value){this[name]=value},removeAttribute(name){delete this[name]}});
+  const tab=headerLink('#map/papers',true),width=headerLink('#map',false);
+  const queryAll=document.querySelectorAll;
+  document.querySelectorAll=sel=>sel==='#sections a, .zg-links a'?[tab,width]:queryAll(sel);
+  for(const hash of ['#map/papers','#map','#map/ct/2','#map/matrix']){
+    const page=navigate(hash);
+    assert.equal(tab['aria-current'],'page',hash);
+    assert.equal(width['aria-current'],['#map','#map/ct/2'].includes(hash)?'page':undefined,hash);
+    const views=page.split('class="paper-views"')[1].split('</div>')[0];
+    assert.deepEqual([...views.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\\/a>/g)].map(([,href,label])=>[href,label]),
+      [['#map/papers','By paper'],['#map','By circuit width'],['#map/matrix','By matrix dimension']]);
+  }
+  document.querySelectorAll=queryAll;
+}
 assert(navigate('#families/all').includes('fm-board'));
 assert($('#hero').hidden);
 const noCarousel=hash=>{

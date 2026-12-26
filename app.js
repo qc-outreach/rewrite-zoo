@@ -393,7 +393,8 @@ function route(){
     const active=hasGuide&&page==='rules'
       ? a.hash===(a.closest('.zg-links')||rulesGallery?'#rules/all':'#rules/families')
       : hasGuide&&page==='map'
-      ? a.hash===(id==='papers'||a.closest('.zg-links')?'#map/papers':'#map')
+      ? (a.closest('.zg-links') ? a.hash==='#map/papers'
+        : a.hash==='#map'&&id!=='papers'&&id!=='matrix')
       : a.hash==='#'+section||(section==='families'&&a.hash==='#families/all');
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
