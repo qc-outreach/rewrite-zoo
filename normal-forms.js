@@ -241,5 +241,5 @@ const normalForms=(()=>{
     refresh();
     return focus?focus.name+' | Normal forms':'Normal forms';
   }
-  return {render,forPaper};
+  return {render,forPaper,searchText,permanent};
 })();
