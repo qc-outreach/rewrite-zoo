@@ -4,9 +4,9 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const shortcuts=html.split('class="zg-links"')[1].split('</div>')[0];
 assert.deepEqual([...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-  ['#families/forest','#map','#rules/all','#normal-forms','#open','#papers','#about']);
+  ['#families/forest','#synthesis','#map','#rules/all','#normal-forms','#open','#papers','#about']);
 assert.deepEqual([...shortcuts.matchAll(/<a [^>]+>(.*?)<\/a>/gs)].map(m=>m[1].trim()),
-  ['Circuit families','Completeness','Rewrite rules','Normal forms','Open problems','Papers','About']);
+  ['Circuit families','Synthesis','Completeness','Rewrite rules','Normal forms','Open problems','Papers','About']);
 assert(html.includes('class="dawn-view"'));
 assert.match(html,/<button [^>]*id="zg-open"[^>]*><span>More<\/span>/);
 const menu=html.split('<dialog id="zg-menu"')[1].split('</dialog>')[0];
@@ -135,6 +135,45 @@ assert(forest.includes('The four views overlap. Explore how the models connect a
 for(const t of ['qudits','angles','optics'])assert(noCarousel('#families/forest/'+t).includes('<circuit-tree'));
 assert(noCarousel('#families/tree').includes('<circuit-tree'));
 assert(el.innerHTML.includes('href="#families/all"'));
+{
+  const ids=new Set(),size=markup=>markup.split('scope="row"').length-1;
+  for(const [mode,count] of [['',75],['/exact',50],['/approximate',25]]){
+    const base='#synthesis'+mode,all=navigate(base);
+    assert.equal(size(all),count);
+    const unitary=navigate(base+'?target=unitary'),beyond=navigate(base+'?target=beyond');
+    assert.equal(size(unitary)+size(beyond),count);
+    assert(!unitary.includes('Isometry synthesis'));
+    assert(beyond.includes('Isometry synthesis'));
+    const groups=[...all.matchAll(/<h2 id="sy-([^"]+)">/g)];
+    assert(groups.length>=8);
+    navigate(base);
+    for(const [,slug] of groups){
+      $('#sy-filter').onchange({target:{value:slug}});
+      assert.equal(location.hash,base+'?family='+slug);
+      const group=navigate(location.hash);
+      assert.equal(group.split('class="sy-family"').length,2);
+      assert(group.includes('id="sy-'+slug+'"'));
+      for(const m of ['exact','approximate'])assert(group.includes('href="#synthesis/'+m+'?family='+slug+'"'));
+      for(const row of group.split('class="sy-sources">').slice(1)){
+        const links=[...row.split('</td>')[0].matchAll(/href="https:\\/\\/arxiv[.]org\\/pdf\\/([^#"]+)#page=[1-9][0-9]*"/g)];
+        assert(links.length);
+        for(const [,id] of links){
+          const keys=Object.keys(PAPERS).filter(key=>PAPERS[key].id===id);
+          assert.equal(keys.length,1,id);
+          assert(synthesisData.forPaper(keys[0]).includes('family='+slug+'&amp;target='));
+          ids.add(id);
+        }
+      }
+    }
+  }
+  assert.equal(ids.size,56);
+  assert.equal(navigate('#synthesis?family=bogus&target=constructor'),navigate('#synthesis'));
+  const iso=navigate('#synthesis/exact?family=clifford-t&target=isometry');
+  assert(iso.includes('Schönnenbeck')&&iso.includes('#synthesis/approximate?family=clifford-t&amp;target=isometry'));
+  assert(navigate('#synthesis/approximate?family=clifford-t&target=isometry').includes('per column'));
+  assert(navigate('#synthesis/approximate?family=clifford-v&target=beyond').includes('Show all gate sets'));
+  for(const href of synthesisData.searchIndex.keys())assert(size(navigate(href))>0,href);
+}
 navigate('#normal-forms');assert($('#nf-list').innerHTML.includes('Recursive Clifford form'));
 navigate('#normal-forms/optimisation');assert($('#nf-list').innerHTML.includes('Matsumoto–Amano form'));
 navigate('#normal-forms/others');assert($('#nf-list').innerHTML.includes('Bloch–Messiah decomposition'));
@@ -408,6 +447,10 @@ vm.runInContext(String.raw`{
   assert.equal($('.index-count').textContent,'0 of '+total);
   $('[data-clear]').onclick();
   assert.equal($('.index-count').textContent,total);
+  filters[0].value='Synthesis';
+  filters[0].onchange();
+  assert.equal($('.index-count').textContent,'56 of '+total);
+  filters[0].value='';
   for(const [label,keys] of [['Formal evidence',checked],['Corrections',corrected]]){
     filters[1].value=label;
     filters[1].onchange();
