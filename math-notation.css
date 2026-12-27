@@ -1,0 +1,69 @@
+/* Formulas and mathematical glyphs in prose share one resource. OFL notices in fonts/. */
+@font-face{
+  font-family:"Libertinus Math";font-display:swap;
+  src:url("fonts/libertinus-math.woff2") format("woff2")
+}
+@font-face{
+  font-family:"Zoo Symbols";font-display:swap;size-adjust:111%;
+  src:url("fonts/libertinus-math.woff2") format("woff2");
+  unicode-range:U+00B1-00B3,U+00B9,U+00D7,U+00F7,U+0370-03FF,U+2032-2034,U+2044,U+2070-209F,U+2100-214F,U+2150-215F,U+2194,U+21A6,U+21D2,U+21D4,U+2200-22FF,U+2308-230B,U+27E6-27EF,U+2A00-2AFF,U+1D400-1D7FF
+}
+@font-face{
+  font-family:"Zoo Math Indices";font-display:swap;
+  src:url("fonts/noto-math-indices.woff2") format("woff2");
+  unicode-range:U+1D00-1DBF,U+2C7C-2C7D
+}
+:root{
+  --math:"Libertinus Math","Zoo Math Indices","Cambria Math","STIX Two Math",serif;
+  --sans:"Zoo Symbols","Zoo Math Indices","DM Sans","Helvetica Neue",Helvetica,Arial,sans-serif
+}
+svg[font-family^="DM Sans"],svg g[font-family^="DM Sans"]{font-family:var(--sans)}
+.math,.ff-info .ff-math,.ml-equation,.ml-block,.ml-group-name strong,.ml-identity strong,
+.ml-reference>span:first-child,.ml-range,.mn-symbol,.mn-term,.mn-body .ml-op{
+  font-family:var(--math);font-weight:400;letter-spacing:normal;font-synthesis:none
+}
+.math,.law-table .law-content .math,.scheme-svg ~ .math{font-size:clamp(1.17rem,1rem + .38vw,1.3rem);line-height:1.55}
+.math :is(b,strong){font-weight:400}
+.ml-group-name strong,.ml-identity strong{font-size:1.28rem}
+.ml-block,.mn-body .ml-op{font-size:1.19rem}
+.ml-defs .ml-op,.fr-related .ml-op,.fg-groups .ml-op{font:1.13em/1.35 var(--math)}
+.ml-range,.ml-grid .ml-range,.ml-reference>span:first-child{font-size:1.1rem}
+.ml-range small{font-family:var(--sans)}
+.ml-equation{font-size:clamp(1.14rem,1.06rem + .3vw,1.26rem);line-height:1.75}
+.ml-op sub{font-size:.8em;vertical-align:-.26em}
+main :is(sup,sub):not(.ml-op sub){font-size:.8em;line-height:0}
+
+.mn-guide{color:var(--body);margin:16px 0 18px;font:1rem/1.55 var(--sans)}
+.mn-guide>summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content;padding:4px 0}
+.mn-guide>summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.mn-guide>summary:focus-visible,.mn-term:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mn-body{padding:10px 0 14px;border-bottom:1px solid var(--line);max-width:58rem}
+.ml-index .mn-body p{margin:0;max-width:79ch;font-size:1rem;line-height:1.55}
+.mn-examples{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;margin:14px 0}
+.mn-examples dl{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px 20px;flex:1 1 28rem}
+.mn-examples dt,.mn-examples dd{margin:0}
+.mn-examples dt,.mn-body .ml-op{color:var(--deep)}
+.mn-examples figure{margin:0;max-width:16rem;text-align:center}
+.mn-examples .ml-block{justify-content:center}
+.mn-examples figcaption,.ml-index .mn-body p.mn-hint{margin-top:8px;color:var(--muted);font-size:.93rem}
+.mn-term{
+  background:none;color:var(--deep);font-size:1.18rem;line-height:1.35;position:relative;z-index:1;
+  vertical-align:baseline;cursor:help;border:0;border-bottom:1px dotted var(--accent);
+  padding:0 2px;min-width:1.55rem;min-height:1.7rem;border-radius:0
+}
+.mn-term:is(:hover,:focus-visible,[data-showing]){background:var(--wash);color:var(--accent)}
+.mn-tip{
+  position:fixed;z-index:1200;max-width:min(20rem,100vw - 24px);
+  background:var(--deep);color:#fff;padding:10px 14px;border-radius:7px;
+  font:400 .96rem/1.5 var(--sans);box-shadow:0 3px 14px #18383824;overflow-wrap:anywhere
+}
+@media(max-width:760px){
+  .mn-examples figure{margin-inline:auto}
+  .mn-examples dl{gap:9px 14px}
+  .mn-body .ml-op{font-size:1.1rem}
+  .mn-term{min-height:2rem;min-width:1.85rem}
+}
+@media(max-width:410px){
+  .mn-examples dl{display:block}
+  .mn-examples dd+dt{margin-top:6px}
+}

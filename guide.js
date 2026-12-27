@@ -11,7 +11,7 @@ const zooGuide=(()=>{
   let data,menuDialog;
   const link=(href,name,cls='zg-text')=>'<a class="'+cls+'" href="'+esc(href)+'">'+esc(name)+'</a>';
   const fold=(title,body)=>'<details name="zg-reading"><summary>'+esc(title)+'</summary>'+body+'</details>';
-  const paragraph=x=>x?'<p>'+esc(x)+'</p>':'';
+  const paragraph=x=>x?'<p>'+inlineNotation(x)+'</p>':'';
   const line=(href,name,sub='')=>'<a class="zg-result-row" href="'+esc(href)+'"><span><b>'+esc(name)+'</b>'+
     (sub?'<small>'+esc(sub)+'</small>':'')+'</span></a>';
   const trail=([href,name])=>'<div class="zg-trail" role="navigation" aria-label="Location">'+link(href,'← '+name,'')+'</div>';

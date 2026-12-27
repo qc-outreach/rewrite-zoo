@@ -11,11 +11,22 @@ function gateLabel(type) {
 function scalar(token,id){
   if(token.startsWith('#'))return token.slice(1);
   const omega = id==='qutrit'?'ω₁₂':id==='li'?'ω':'ω₈';
-  if(token==='sign')return '(−1)⁽ᵖ⁻¹⁾ᐟ²';
+  if(token==='sign')return '(−1)^((p−1)/2)';
   if(token==='np')return '(−ω)²ᵖ';
   if(!/^[wmn]\d*$/.test(token))return '';
   return ({w:omega,m:token.length>1?'(−1)':'−1',n:'(−ω)'})[token[0]]+power(token.slice(1));
 }
+// Keep powers readable in plain-text descriptions and raise the whole
+// exponent in SVG. Allow a grouped numerator such as (p−1)/2.
+const circuitPower=/\^\(((?:[^()]|\([^()]*\))+)\)/g;
+// Apply only to text nodes containing mathematical notation.
+function inlineNotation(value){
+  return esc(value).replace(circuitPower,'<sup>$1</sup>')
+    .replace(/𝔽_d\b/gu,'𝔽<sub>d</sub>')
+    .replace(/\ba_([yz])(?=[YZ]|\b)/g,'a<sub>$1</sub>');
+}
+const labelLength=str=>str.replace(circuitPower,'$1').length;
+const labelSVG=str=>esc(str).replace(circuitPower,'<tspan font-size="75%" baseline-shift="6">$1</tspan>');
 function layout(word,id,n){
   if(word.startsWith('#graph/')){
     const graph=ruleGraphs.get(word);
@@ -49,7 +60,7 @@ function layout(word,id,n){
     if(/[ₕᵥ]/.test(label))label=label.replaceAll('ₕ','h').replaceAll('ᵥ','v');
     if(type==='effect'&&!['Tr','drop','discard'].includes(label))label='⟨'+label+'|';
     if(type==='state')label='|'+label+'⟩';
-    const w=Math.max(54,34+label.length*10);
+    const w=Math.max(54,34+labelLength(label)*10);
     let c=cols.at(-1);
     if(!c||c.items.some(a=>lo<=a.hi&&hi>=a.lo)){
       c={w:0,items:[]}; cols.push(c);
@@ -58,7 +69,7 @@ function layout(word,id,n){
     c.items.push({type,wires,lo,hi,label,times});
   }
   if(!n&&!factors.length)factors.push('1');
-  const factor=factors.join(' · '), pad=factor?factor.length*11+16:0;
+  const factor=factors.join(' · '), pad=factor?labelLength(factor)*11+16:0;
   return {cols,factor,pad,hidden,loops,width:pad+(n>hidden.size?Math.max(78,cols.reduce((a,c)=>a+c.w,0)+24):0)};
 }
 // Horizontal wires and vertical connectors both stop at the edge of a symbol.
@@ -66,7 +77,7 @@ function layout(word,id,n){
 function gateSymbols({type,label,wires,lo,hi}){
   const symbol=(kind,i,dx,dy=dx,end=i)=>({kind,lo:i,hi:end,dx,dy});
   const control=(i,open=false)=>open?symbol('open',i,5.1):symbol('dot',i,0);
-  const box=(i,end=i)=>symbol('box',i,Math.max(34,label.length*10+14)/2,17,end);
+  const box=(i,end=i)=>symbol('box',i,Math.max(34,labelLength(label)*10+14)/2,17,end);
   if(type==='W')return [symbol('swap',lo,16,0,hi)];
   if(label==='f⊗I')return [control(lo),box(lo+1,hi)];
   if(['state','effect','block','divide','merge','splitter'].includes(type))return [box(lo,hi)];
@@ -87,7 +98,7 @@ function equation(id,row,variant='full',emphasizeFrom=Infinity,directed=false){
   const h=Math.max(Math.max(1,n)*54+18+(a.loops.size||b.loops.size?26:0),a.graph?.height||0,b.graph?.height||0), mid=h/2;
   const Y=i=>36+54*i;
   const line=(x,y,r,s)=>'<path d="M'+x+' '+y+' L'+r+' '+s+'"/>';
-  const text=(x,y,str,size)=>'<text x="'+x+'" y="'+(y+size*.355)+'" fill="'+INK+'" stroke="none" font-size="'+size+'">'+esc(str)+'</text>';
+  const text=(x,y,str,size)=>'<text x="'+x+'" y="'+(y+size*.355)+'" fill="'+INK+'" stroke="none" font-size="'+size+'">'+labelSVG(str)+'</text>';
   const circle=(x,y,r,fill='none')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"'+(fill===INK?' stroke="none"':'')+'/>';
   function draw(side,start){
     if(side.graph)return '<g transform="translate('+start+' '+(mid-side.graph.height/2)+')">'+side.graph.body+'</g>';

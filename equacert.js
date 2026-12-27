@@ -76,7 +76,7 @@ const equaCert = (() => {
         </section>
         <section class="ec-source">${badge(src?'Agda · archived declaration':'Agda · teaching notation')}
           ${src?snippet(src.path,src.rows[row[0]]):code(EC_EVIDENCE.encode(id,row))}
-          <p>${src?order+' Wire 0 is at the bottom.':esc(EC_EVIDENCE.caption(id))}</p>
+          <p>${src?order+' Wire 0 is at the bottom.':inlineNotation(EC_EVIDENCE.caption(id))}</p>
           <p>${src?'This is a rule declaration. The theorem concerns the full set.':'See the Agda proof linked above for completeness. The minimum-size lower bound is a separate paper result.'}</p>
         </section></div>
       <div class="actions">${src?btn('run/'+id,'Reproduce locally',true):btn('start/'+id,'Start a project',true)}

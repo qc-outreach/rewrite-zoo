@@ -359,7 +359,7 @@ function claimHTML(id,claim){
 function resultText(claim,definitions,id,fullResult=true){
   return '<p class="result-claim">'+claimHTML(id,claim)+'</p>'+
     (fullResult && typeof normalForms!=='undefined' ? normalForms.proofLink(id) : '')+
-    (definitions.length?'<div class="result-defs">'+definitions.filter(Boolean).map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'');
+    (definitions.length?'<div class="result-defs">'+definitions.filter(Boolean).map(d=>'<p>'+inlineNotation(d)+'</p>').join('')+'</div>':'');
 }
 // Keep a bookmarked equation visible in its original table.
 function ruleRow(id,label,name,href,body,source='',selected=false){

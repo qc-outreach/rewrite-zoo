@@ -5,8 +5,13 @@ const matrixPages=(()=>{
   const href=s=>'#papers/'+s.paper+'/'+s.id;
   const link=s=>'<a href="'+href(s)+'">'+esc(s.name)+'</a>';
   const links=key=>forPaper(key).map(link).join('');
-  const mode=id=>all.some(s=>s.existing&&s.id===id)?
-    '<p class="ml-mode">Mode matrices · Uₙ(ℂ) for n ≥ 1. On the single-photon space, parallel composition is direct sum. P acts on one coordinate and B on two adjacent coordinates.</p>':'';
+  const {math,guide,generators}=matrixNotation;
+  function mode(id){
+    const s=all.find(s=>s.existing&&s.id===id);
+    return s?'<p class="ml-mode">Mode matrices · Uₙ(ℂ) for n ≥ 1. On the single-photon space, parallel composition is direct sum. '+
+      matrixNotation.term(s,'P')+' acts on one coordinate and '+matrixNotation.term(s,'B')+' on two adjacent coordinates.'+
+      (s.gates.includes('swaps')?' Wire '+matrixNotation.term(s,'swaps')+' are structural.':'')+'</p>':'';
+  }
   const family=id=>{
     const ids={ct:['mlgrey'],integral:['mlorth'],tofhad:['mlscaled'],fullreal:['mlpi','mlclem'],gaussian:['mlgauss']}[id];
     return ids?'<div class="refs">'+rows.filter(s=>ids.includes(s.id)).map(s=>'<a href="'+href(s)+'">'+
@@ -48,11 +53,11 @@ const matrixPages=(()=>{
         ${list.map(s=>{
           const ref=citation(PAPERS[s.paper]);
           return `<div class="ml-line">
-            <a class="ml-grid" href="${href(s)+search}">
-              <span class="ml-group-name"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></span>
+            <div class="ml-grid">
+              <a class="ml-group-name" href="${href(s)+search}"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></a>
               <span class="ml-range">${esc(s.range)}${s.restriction?'<small>'+esc(s.restriction)+'</small>':''}</span>
-              <span class="ml-letters">${esc(s.gates)}</span><span class="ml-ref">${esc(ref)} ↗</span>
-            </a>${proofStatus.mark(s.id,'complete',0,true)}</div>`;
+              <span class="ml-letters">${generators(s)}</span><span class="ml-ref">${esc(ref)} ↗</span>
+            </div>${proofStatus.mark(s.id,'complete',0,true)}</div>`;
         }).join('')}`);
   }
 
@@ -60,6 +65,7 @@ const matrixPages=(()=>{
   // Search whole rule sets so no condition or inherited relation is lost.
   function browse(asRules){
     const params=hashParams();
+    const notation=guide(block('example'));
     const controls=`
       <div class="paper-filters">
         <label class="ml-input">Dimension n
@@ -71,12 +77,13 @@ const matrixPages=(()=>{
     el.innerHTML=asRules?`<article class="rules-gallery matrix-rules">
       ${rulesBanner(true)}
       <div class="wrap research ml-index paper-page theory-detail">
-        <p class="ml-intro">An <i>m</i>-level operator acts on <i>m</i> of the <i>n</i> basis vectors and fixes the rest.</p>
+        ${notation}
         ${controls}${list}
       </div>
     </article>`:`<article class="sub research paper-index ml-index">
       ${paperPages.views('matrix')}
-      <p class="ml-intro">An <i>m</i>-level operator acts on <i>m</i> of the <i>n</i> basis vectors and fixes the rest. Completeness here concerns exact matrix products. A circuit presentation requires a separate proof.</p>
+      <p class="ml-intro">Completeness here concerns exact matrix products. A circuit presentation requires a separate proof.</p>
+      ${notation}
       ${controls}
       ${proofStatus.legend('Matrix completeness')}
       ${list}
@@ -124,6 +131,7 @@ const matrixPages=(()=>{
   // Local blocks act in the indicated basis order. The untouched coordinates
   // are omitted. Each block exposes its rows to assistive technology.
   const blocks={
+    example:['X[1,3] =','0 0 1 0','0 1 0 0','1 0 0 0','0 0 0 1'],
     X:['X','0 1','1 0'],
     H:['H = 1/√2 ×','1 1','1 −1'],
     G:['K = 1/(1+i) ×','1 1','1 −1'],
@@ -133,10 +141,9 @@ const matrixPages=(()=>{
   };
   function block(k){
     const [label,...lines]=blocks[k];
-    return '<span class="ml-block" role="img" aria-label="'+esc(label+' matrix, rows '+lines.join(', '))+'"><span>'+esc(label)+'</span>'+
+    return '<span class="ml-block" role="img" aria-label="'+esc(label+' matrix, rows '+lines.join(', '))+'"><span>'+math(label)+'</span>'+
       '<span class="ml-bracket" aria-hidden="true">'+lines.map(line=>'<span>'+line.split(' ').map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>').join('')+'</span></span>';
   }
-  const math=text=>esc(text).replace(/([a-zA-ZωΣ]′?)\[([^\]]+)\]/gu,'<span class="ml-op">$1<sub>[$2]</sub></span>');
   function ruleSet(s,open){
     return `<details class="ml-set" id="result-${s.id}"${open?' open':''}>
       <summary>
@@ -158,15 +165,15 @@ const matrixPages=(()=>{
       ${sourceDisclosure(id)}${theoryTable(t,-1,id+'-')}`;
   }
   function relations(s){
-    const {id,paper,name,claim,gates,table,rules,defs}=s;
+    const {id,paper,name,claim,table,rules,defs}=s;
     const source=s.url||pageURL(paper,s.at);
     const [summary,label,issue,basis,refs]=s.note||[];
     const notes=s.note?sourceDisclosure(id,{summary,entries:[{label,issue,basis,links:refs}]}):'';
     const base=rows.find(x=>x.id===s.inherit);
-    return `<p class="result-claim">${esc(claim)}</p>
-      <p class="ml-generators"><strong>Generators</strong> ${math(gates)}</p>
+    return `<p class="result-claim">${inlineNotation(claim)}</p>
+      <p class="ml-generators"><strong>Generators</strong> ${generators(s)}</p>
       <div class="ml-blocks">${[...s.blocks].map(block).join('')}</div>
-      <div class="ml-defs">${defs.map(x=>'<p>'+esc(x)+'</p>').join('')}</div>
+      <div class="ml-defs">${defs.map(x=>'<p>'+math(x)+'</p>').join('')}</div>
       ${notes}
       <div class="law-list"><h3>Relations <span>${ext(source,esc(table)+' ↗')}</span></h3>
       ${base?'<p>Include every relation in <a href="'+href(base)+'">Table 1</a>, together with the following.</p>':''}
@@ -182,7 +189,7 @@ const matrixPages=(()=>{
     const {id,paper,group,name,where,page,range}=s;
     const locator=where==='Agda development'?ext(s.url||pageURL(paper,s.at),where+' ↗'):refLink(paper,page,where+' ↗');
     return `<section class="paper-result ml-result" id="result-${id}" tabindex="-1" aria-labelledby="ml-title-${id}">
-      <h2 id="ml-title-${id}">${esc(group)} · ${esc(name)}</h2>
+      <h2 id="ml-title-${id}"><span class="mn-symbol">${esc(group)}</span> · ${esc(name)}</h2>
       <div class="paper-locator">${esc(range)} · ${locator} ${proofStatus.mark(id)}</div>
       ${relations(s)}
       <div class="paper-return">${back(paper)}${many?'<a href="#papers/'+paper+'">Back to results ↑</a>':''}</div>

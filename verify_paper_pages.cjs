@@ -204,7 +204,8 @@ for(const base of ['','preview/']){
       const id=start[1],s=expected.find(r=>r.id===id),target=path+'/'+id;
       const body=shown.slice(start.index,starts[i+1]?.index);
       const claim=s.group&&s.claim?s.claim:s.kind==='legacy'?discreteResults[id]:s.kind==='edition'?editionNotes[id][1]:resultNotes[id][0];
-      assert(body.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1').includes(esc(claim)),'Missing claim at '+target);
+      const expectedClaim=esc(claim).replace('(√2)^(q)','(√2)<sup>q</sup>');
+      assert(body.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1').includes(expectedClaim),'Missing claim at '+target);
       if(expected.length>1)assert(shown.includes('href="'+target+'"'),'Missing jump to '+target);
       if(matrixLibrary.rows.includes(s)){
         assert.equal((body.match(/<th scope="row">/g)||[]).length,s.rules.length,target);
@@ -252,6 +253,13 @@ for(const base of ['','preview/']){
   // Rewrite rules exposes the relations themselves, including the two optical
   // tables. Compare by position because some source numbers occur twice.
   const rulesPage=navigate('#rules/matrix');
+  const notation=html=>html.match(/<details class="mn-guide">[\s\S]*?<\/details>/g)||[];
+  const guide=notation(rulesPage);
+  assert.equal(guide.length,1);
+  assert(guide[0].includes('How to read matrix notation'));
+  assert(guide[0].includes('0 0 1 0, 0 1 0 0, 1 0 0 0, 0 0 0 1'));
+  const terms=html=>Array.from(html.matchAll(/<button type="button" class="mn-term" aria-description="([^"]+)">([\s\S]+?)<\/button>/g),
+    ([,description,label])=>[label.replace(/<[^>]+>/g,''),description]);
   assert.match(rulesPage,/<a [^>]*href="#rules\/matrix"[^>]*aria-current="page"/);
   assert.doesNotMatch(rulesPage,/By circuit family|By rule set|href="#map[^"]*" aria-current/);
   const ruleTables=()=>$('#ml-list').innerHTML;
@@ -271,6 +279,12 @@ for(const base of ['','preview/']){
     assert.doesNotMatch(summary[1],/<(?:a|button|input|select)\b/,id);
     const body=panel.slice(summary[0].length).split('</details>')[0];
     const paper=PAPERS[s.paper],year=citationYear(paper);
+    const buttons=terms(body);
+    assert.deepEqual(buttons.map(([label])=>label),s.gates.split(', ').map(g=>g.split(' if ')[0]),id);
+    if(id==='mlorth')assert.match(buttons[0][1],/sign of coordinate a/);
+    if(id==='mlwreath')assert.match(buttons[0][1],/exp\(2πi\/r\)/);
+    if(s.blocks?.includes('G'))assert.match(buttons.find(([g])=>g.startsWith('K['))[1],/exp\(−iπ\/4\)/);
+    if(s.blocks?.includes('T'))assert.match(buttons.find(([g])=>g.startsWith('K['))[1],/H ⊗ H/);
     assert.match(year,/^[0-9]{4}[a-z]?$/,id);
     for(const text of [s.group,s.name,s.range,paper.short+' ('+year+')']){
       assert(summary[1].replace(/<[^>]+>/g,'').includes(esc(text)),id+' '+text);
@@ -333,6 +347,10 @@ for(const base of ['','preview/']){
   assert(index.has('#map/matrix'));
   assert(links(navigate('#map')).has('#map/matrix'));
   const all=navigate('#map/matrix');
+  assert.deepEqual(notation(all),guide);
+  const presentationList=$('#ml-list').innerHTML;
+  assert.deepEqual(terms(presentationList),terms(tables));
+  for(const [a] of presentationList.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g))assert.doesNotMatch(a,/mn-term/);
   assert.match(all,/href="#map\/matrix" aria-current="page"/);
   assert.doesNotMatch(all+$('#ml-list').innerHTML,/<details\b[^>]*\bml-set\b/);
   const items=links($('#ml-list').innerHTML);

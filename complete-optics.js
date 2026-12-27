@@ -232,8 +232,8 @@
       weightedSquare('W','W',['F[cⁿ]','F[sⁿ]','F[(−s)ⁿ]','F[cⁿ]']),
       weightedSquare('Z','X',['M(c)','M(s)','M(−s)','M(c)']),
       'Set c = cos θ and s = sin θ. Each Fock weight raises the signed coefficient to the photon number.','Beam-Splitter'],
-    ['Triforce','π⁻¹ᐟ⁴ W triangle','Z[exp(x²/2)]₂→₁',4,
-      '#π⁻¹ᐟ⁴ >+W@01 >+W@32 <cap@12 <−W@03','<−Z[exp(x²/2)]@01 _@23',
+    ['Triforce','π^(−1/4) W triangle','Z[exp(x²/2)]₂→₁',4,
+      '#π^(−1/4) >+W@01 >+W@32 <cap@12 <−W@03','<−Z[exp(x²/2)]@01 _@23',
       'The cap contracts one leg from each W split. Feed the two remaining legs to the third W node.','Triforce']
   ]);
   extendRules('cvzxgaussian',[

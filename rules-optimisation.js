@@ -36,7 +36,7 @@ const normalAdd=(()=>{
   add('nf150104944','Clifford–cyclotomic · axis changes',ext,'Clifford, Uₚ(π/n)','1 qubit',6,
     'Equations (10)–(13) move Cliffords past rotations and shorten powers.',
     'n is positive and even. Uₚ(t) = exp(it(I−P)/2) for a signed Pauli P. Set θ = π/n and ζ = exp(iθ).',[
-    ['10','Reach a Clifford',1,'Uₚ(θ)ⁿᐟ²@0','Uₚ(π/2)@0'],
+    ['10','Reach a Clifford',1,'Uₚ(θ)^(n/2)@0','Uₚ(π/2)@0'],
     ['11','Conjugate the axis',1,'Uₚ(aθ)@0 C@0','C@0 U(Q,aθ)@0','C is Clifford and Q = CPC†.'],
     ['12','Pair opposite axes',1,'U₋ₚ(aθ)@0 Uₚ(aθ)@0','#ζᵃ','a is an integer.',7],
     ['13','Complement the exponent',1,'Uₚ(aθ)@0','#ζ⁻ᵇ U₋ₚ(bθ)@0 Uₚ(π/2)@0','b = n/2 − a.',7]
@@ -154,7 +154,7 @@ const normalAdd=(()=>{
     ['13a','Commute X on the target',2,'X1 CX01','CX01 X1'],
     ['13b','Commute T on the control',2,'T0 CX01','CX01 T0'],
     ['14','Propagate X from the control',2,'CX01 X0 CX01','X0 X1'],
-    ['15','Propagate Z from the target',2,'CX01 Z1 CX01','Z0 Z1','Here Z = diag(1,−1). Z = Tᵐᐟ² when m is even.'],
+    ['15','Propagate Z from the target',2,'CX01 Z1 CX01','Z0 Z1','Here Z = diag(1,−1). Z = T^(m/2) when m is even.'],
     ['16','Transfer a phase through two CNOTs',2,'CX10 CX01 T1','T0 CX10 CX01']
   ]);
   add('nf13032042','CNOT+T · merge phases on equal parities',phase,'CX, T, T†, S, SWAP','4 qubits',6,
@@ -256,7 +256,7 @@ const normalAdd=(()=>{
   ]);
   add('nf0407010','Uniformly controlled rotations · Gray code',cont,'CX, arbitrary-axis rotations','Uniform control',2,
     'Equation (3) gives a Gray-code expansion when the rotation axis is perpendicular to X. These are the first two nontrivial widths.',
-    'R(t) = exp(itA/2) for A = aᵧY + a_zZ with aᵧ² + a_z² = 1. Fₖ rotates the last wire with one angle per binary control value. Angles on the right are determined by those on the left.',[
+    'R(t) = exp(itA/2) for A = a_yY + a_zZ with a_y² + a_z² = 1. Fₖ rotates the last wire with one angle per binary control value. Angles on the right are determined by those on the left.',[
     ['3a','One control',2,'&F₁(a,b)@01','R(u)@1 CX01 R(v)@1 CX01','u = (a+b)/2 and v = (a−b)/2.'],
     ['3b','Two controls',3,'&F₂(a,b,c,d)@012','R(u)@2 CX12 R(v)@2 CX02 R(w)@2 CX12 R(t)@2 CX02','Control order 00, 01, 10, 11. Multiply u,v,w,t by four to obtain a+b+c+d, a−b+c−d, a−b−c+d, a+b−c−d respectively.']
   ]);
@@ -371,7 +371,7 @@ const finalNF = [
   {id:'moves250107939',paper:'nf250107939',name:'One-qudit hierarchy · collecting shifts and phases',
    family:'Clifford extensions',dim:'Odd prime qudits',scope:'1 qudit',gates:'X, Z, affine permutations, diagonal phases',page:7,full:false,
    note:'The Weyl relations in Eqs. (1) and (5) and the conjugations in Lemmas 6–8 move shifts through the factors of a normal form.',
-   notation:'Work modulo an odd prime d with ω = exp(2πi/d). X increments j and Z has phase ωʲ. W(p,q) = ω^(−pq/2) ZᵖXᑫ. The affine permutation P maps j to aj + b with a nonzero.',
+   notation:'Work modulo an odd prime d with ω = exp(2πi/d). X increments j and Z has phase ωʲ. W(p,q) = ω^(−pq/2) Z^(p)X^(q). The affine permutation P maps j to aj + b with a nonzero.',
    rules:[['1','Exchange shift and clock',1,'X0 Z0','#ω Z0 X0','',3],['5','Exchange two Weyl operators',1,'W(r,s)@0 W(p,q)@0','#ω^(ps−rq) W(p,q)@0 W(r,s)@0','All scalar powers are computed modulo d.',3],['23','Conjugate a shift by a permutation',1,'P†@0 Xᶜ@0 P@0','X^(ac)@0','The translation b cancels.',7],['25','Collect the diagonal correction',1,'D†@0 Xᶜ@0 D@0','Xᶜ@0 D′@0','For diagonal D with entries d(j), D′ has entries d(j) divided by d(j−c), with cyclic indices.',7]]},
   {id:'moves231106133',paper:'nf231106133',name:'Clifford channels · deferring classical control',
    family:'Clifford',dim:'Qubits',scope:'2 qubits',gates:'Dephasing, controlled Pauli',page:7,full:false,

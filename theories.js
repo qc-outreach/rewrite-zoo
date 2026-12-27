@@ -60,7 +60,7 @@ function theorySummary(t){
 }
 function schemeSummary(t,r,i){
   return `<a href="${theoryURL(t)}/${i+1}" class="scheme-row t-${t.branch}"><div><span class="overline">${esc(t.name)}</span><h2>${esc(r[0])}</h2></div>
-    <div class="math">${esc(r[1])} <strong>=</strong> ${esc(r[2])}</div><span aria-hidden="true">→</span></a>`;
+    <div class="math">${inlineNotation(r[1])} <strong>=</strong> ${inlineNotation(r[2])}</div><span aria-hidden="true">→</span></a>`;
 }
 function theoriesPage(topic){
   const id=Object.hasOwn(branches,topic)?topic:'',b=branches[id];
@@ -124,7 +124,7 @@ function theoryTable(t,index=-1,prefix='',selection){
     // Keep the general identity beside a drawing that illustrates a special case.
     // Literal drawings already carry the full equation in their accessible title.
     const formula=!diagram||schemeSpec(r)?.note?
-      '<div class="math">'+esc(r[1])+(t.id==='cvpprs'?' → ':' = ')+esc(r[2])+'</div>':'';
+      '<div class="math">'+inlineNotation(r[1])+(t.id==='cvpprs'?' → ':' = ')+inlineNotation(r[2])+'</div>':'';
     const basic=['exactqc','alternativeqc','projectiveqc'].includes(t.id)
       && ['S₂π','S₊','H²','P₀','C','B','CZ','P₊'].includes(label);
     let note=basic?'':esc(r[3]);

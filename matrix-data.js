@@ -109,7 +109,7 @@ const matrixLibrary=(()=>{
   },{
     id:'mlscaled',paper:'dyadicorthogonal',group:'Lₙ',name:'Scaled integral orthogonal matrices',range:'Even n ≥ 2',even:true,min:2,
     gates:'D[a], X[a,b], K[a,b,c,d], J',blocks:'XT',where:'Theorem 5.7',page:9,table:'Table 2',at:9,
-    claim:'Lₙ consists of orthogonal matrices M/(√2)ᑫ with integral M and one common integer q ≥ 0. In even dimension add J = Iₙ⁄₂ ⊗ H to the dyadic presentation.',
+    claim:'Lₙ consists of orthogonal matrices M/(√2)^(q) with integral M and one common integer q ≥ 0. In even dimension add J = Iₙ⁄₂ ⊗ H to the dyadic presentation.',
     defs:[...liDefs,'J acts on all adjacent pairs (1, 2), (3, 4), … simultaneously. For odd n the group reduces to Oₙ(𝔻), so use Table 1 alone.'],
     inherit:'mlorth',rules:[['7a','J² = I'],['7b','J K[1,2,3,4] J = K[1,2,3,4]','n ≥ 4'],['7c','J D[1] J = D[1] X[1,2] D[1]'],
       ['7d','J X[a,a+1] J = D[a+1]','1 ≤ a < n, a odd'],

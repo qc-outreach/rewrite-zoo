@@ -175,7 +175,7 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
 function editionTable(s,idx=-1,prefix=''){
   const rows=s.rows.map((r,i)=>{
     return ruleRow(prefix+'law-'+i,r[0],r[1],catalogueLink(s,r),
-      lawDrawing(equation(s.name,r))+(r[5]?'<p>'+esc(r[5])+'</p>':'')+
+      lawDrawing(equation(s.name,r))+(r[5]?'<p>'+inlineNotation(r[5])+'</p>':'')+
       (idx===i?ruleOccurrences(s.id,r[0]):''),
       refLink(s.rulePaper||s.paper,r[6]||s.page,'p. '+(r[6]||s.page)+' ↗'),idx===i);
   });
@@ -202,7 +202,7 @@ function presentationPage(s,label){
     resultIntro(s.name,s.paper,(s.role?esc(s.role)+' · ':'')+citation,claim,editionDefinitions(s,meaning),s.id)+
     editionTable(s,idx)+
     (s.id==='iwama'?companionLinks('iwama'):'')+
-    '<details class="study-more"><summary>Notation and sources</summary><p>'+esc(s.notation||PAPERS[s.paper].note)+'</p>'+
+    '<details class="study-more"><summary>Notation and sources</summary><p>'+inlineNotation(s.notation||PAPERS[s.paper].note)+'</p>'+
     (s.notation&&s.note!==claim?'<p>'+esc(s.note)+'</p>':'')+
     '<div class="refs study-links"><a href="#papers/'+s.paper+'">Source record</a>'+proofLinks(s.paper)+
     (s.id==='tofhad'?'<a href="#equacert/cases/tofhad">Proof repair</a>':'')+
