@@ -246,6 +246,57 @@ assert(el.innerHTML.includes('href="#families/all"'));
   assert(legacy.includes('href="#synthesis/approximate?target=beyond"'));
   assert(legacy.includes('href="#synthesis/approximate?family=clifford-v"'));
   assert(legacy.includes('Show all gate sets')&&legacy.includes('Show all targets'));
+
+  // Local dimension is independent of the target, precision and family.
+  assert(home.includes('<legend>Dimension</legend>'));
+  const dimensions={qubit:[60,40,20,38,22],qutrit:[17,14,3,12,5],qudit:[13,9,4,8,5]};
+  const dimensionKey=(url,d)=>url+(url.includes('?')?'&':'?')+'dim='+d;
+  for(const [d,counts] of Object.entries(dimensions)){
+    const views=['#synthesis','#synthesis/exact','#synthesis/approximate','#synthesis?target=unitary','#synthesis?target=beyond'];
+    assert.deepEqual(views.map(url=>size(navigate(dimensionKey(url,d)))),counts);
+  }
+  assert.equal(navigate('#synthesis?dim=bogus'),home);
+  const mark='#synthesis/exact?family=cyclotomic&target=unitary&dim=qudit';
+  const linear='Linear phase · order pᵏ, odd prime p';
+  const paper=navigate(mark);
+  assert.equal(size(paper),1);
+  assert(paper.includes(linear)&&paper.includes('Deaconu')&&paper.includes('/2612.11384#page=3'));
+  assert(navigate(mark.replace('dim=qudit','dim=qutrit')).includes(linear));
+  assert(!navigate(mark.replace('dim=qudit','dim=qubit')).includes(linear));
+  assert(!navigate('#synthesis?dim=qutrit').includes('prime p ≥ 5'));
+  const shared=navigate(mark.replace('family=cyclotomic','family=cyclotomic&family=qudit-t'));
+  assert.equal(shared.split(linear).length,2);
+  assert.equal(size(shared),size(navigate(mark.replace('family=cyclotomic','family=qudit-t'))));
+  assert.equal(size(navigate('#synthesis?target=state&dim=qudit')),1);
+  assert(navigate('#synthesis?target=state&dim=qudit').includes('Pure state on n qudits'));
+  assert(navigate('#synthesis?family=clifford-t&dim=qudit').includes('Show all dimensions'));
+  const choose=(name,value)=>$('#sy-filters').onchange({target:{name,value,checked:true}});
+  for(const order of [['dim','target','family'],['target','family','dim'],['family','dim','target']]){
+    navigate('#synthesis/exact');
+    for(const axis of order)choose('sy-'+axis,{target:'unitary',family:'cyclotomic',dim:'qudit'}[axis]);
+    assert.equal(location.hash,mark);
+    assert.equal(size($('#sy-list').innerHTML),1);
+    assert($('#sy-list').innerHTML.includes('Deaconu'));
+    assert($('#sy-tabs').innerHTML.includes('dim=qudit'));
+    assert($('#sy-summary').innerHTML.includes('Qudits'));
+    assert(input($('#sy-options').innerHTML,'beyond').includes('disabled'));
+  }
+  for(const mode of ['','/exact','/approximate']){
+    for(const t of targetKeys){
+      for(const f of ['',...families]){
+        const base=query(mode,f,t),html=navigate(base);
+        if(!size(html))continue;
+        for(const d of Object.keys(dimensions)){
+          const dimPage=navigate(dimensionKey(base,d));
+          assert.equal(input(html,d).includes('disabled'),!size(dimPage),base+' '+d);
+          if(!size(dimPage))continue;
+          for(const [,url] of dimPage.split('id="sy-tabs"')[1].split('</div>')[0].matchAll(/href="([^"]+)"/g)){
+            assert(url.includes('dim='+d)&&size(navigate(url.replaceAll('&amp;','&')))>0,url);
+          }
+        }
+      }
+    }
+  }
 }
 navigate('#normal-forms');assert($('#nf-list').innerHTML.includes('Recursive Clifford form'));
 navigate('#normal-forms/optimisation');assert($('#nf-list').innerHTML.includes('Matsumoto–Amano form'));
