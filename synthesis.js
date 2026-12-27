@@ -9,7 +9,7 @@ const synthesisData=(()=>{
     ['toffoli-hadamard','Toffoli–Hadamard','Exact results use X, CX, CCX and H. All four matrices are real.'],
     ['cnot-dihedral','CNOT-dihedral','X, CX and P<sub>m</sub> = diag(1, ζ<sub>m</sub>), up to global phase unless specified. The usual T gate has m = 8.'],
     ['qutrit-t','Qutrit Clifford+T','T = diag(1, ζ₉, ζ₉⁻¹). For exact matrices the choice of Clifford scalars matters.'],
-    ['qudit-t','Qudit Clifford+T','The cubic gate uses pth roots. The linear phase gate uses higher roots. Check which T a result assumes.']
+    ['qudit-t','Qudit Clifford+T','The cubic phase gate uses pth roots of unity. The linear phase gate uses roots of order p<sup>k</sup>.']
   ];
   // Local dimension of each wire, independent of circuit width and auxiliary probes.
   // A result covering d = 2, 3 and higher dimensions belongs to all three views.
@@ -41,10 +41,26 @@ const synthesisData=(()=>{
     'cyclotomic':[
       [["One qubit · phase order m","Ring criterion for m = 8, 12, 16, 24"],'1 qubit','Use ζ₈H and P<sub>m</sub>, with 4 dividing m and m ≥ 8. For m = 8, 12, 16, 24 the unitaries over R<sub>m</sub> are exactly attainable.','No ancillas. For other such m the group has infinite index even among ring unitaries with det U ∈ μ<sub>m</sub>.',['1501.04944',12,'Thm 5.1'],['1903.09497',2,'Thm 1.3']],
       [["One qubit · 4 divides m","Minimum phase-gate count up to phase"],'1 qubit','A representable input, 4 dividing m. The paper uses n = m/2.','The canonical decomposition minimises the P<sub>m</sub> count up to global phase with free Cliffords.',['1501.04944',10,'Def. 2.1 & Cor. 4.2']],
-      [["Recursive construction · order 2ᵏ, k ≥ 3","≤ k − 2 ancillas, or ≤ k − 3 for k ≥ 4"],'n qubits','m = 2<sup>k</sup>, k ≥ 3. Exactly the unitaries over R<sub>m</sub> with clean workspace.','Recursive constructions use at most k − 2 ancillas, improved to k − 3 for k ≥ 4.',['2311.07741',6,'Thm 1'],['2508.14674',9,'Cor. 6.4']],
-      [["Existence theorem · order 2ᵏ, k ≥ 3","One clean ancilla suffices"],'n qubits','m = 2<sup>k</sup>, k ≥ 3. For n ≥ 2 without ancillas, require entries in R<sub>m</sub> and det U ∈ μ<sub>r</sub> with r = 2<sup>max(k+1−n,0)</sup>.','These conditions are necessary and sufficient. One clean ancilla removes the determinant condition for every n ≥ 1. This characterisation gives no efficient compiler.',['2612.11384',3,'Thms 1.1–1.2 · preprint']],
-      [["Qubits · order 3 · 2<sup>k</sup>, k ≥ 3","≤ k − 1 ancillas"],'n qubits','m = 3 · 2<sup>k</sup>, k ≥ 3. Entries in R<sub>m</sub> are necessary and sufficient with workspace.','A constructive bound is k − 1 ancillas.',['2508.14674',12,'Cor. 7.8']],
-      [["Qutrits · order 3<sup>k</sup>, k ≥ 2","≤ k + 1 ancillas recursively, one by characterisation",{dims:['qutrit']}],'n qutrits','Add the phase |x⟩ ↦ ζ<sub>3ᵏ</sub><sup>x</sup>|x⟩, k ≥ 2. Exactly the unitaries over ℤ[1/3, ζ<sub>3ᵏ</sub>] with workspace.','The recursive construction uses at most k + 1 ancillas. The newer prime-dimensional result needs only one clean ancilla.',['2405.08136',10,'Thm 6.3'],['2612.11384',3,'Thm 1.2 · preprint']]
+      [["Qubits · phase order 2<sup>k</sup>, k ≥ 3","Recursive construction with ≤ k − 2 ancillas"],'n qubits','Let m = 2<sup>k</sup>. With clean ancillas, we can implement U exactly if and only if every entry of U lies in R<sub>m</sub>.','The first construction uses at most k − 2 ancillas. For k ≥ 4, the second reduces this to k − 3.',['2311.07741',6,'Thm 1'],['2508.14674',9,'Cor. 6.4']],
+      [
+        ["Prime-dimensional qudits · phase order p<sup>k</sup>","One clean ancilla suffices",{
+          dims:anyDimension,also:[['qudit-t','qutrit','qudit'],['qutrit-t','qutrit']],
+          note:'A clean ancilla starts and ends in |0⟩. We use the Clifford phases in §7.1. For odd p, the allowed scalars λ satisfy λ<sup>2p</sup> = 1.'
+        }],
+        'n qudits of prime dimension p',
+        'Add the phase gate T<sub>p,k</sub>|x⟩ = ζ<sup>x</sup>|x⟩ to the Clifford gates. Its order is m = p<sup>k</sup>, where ζ = exp(2πi/m). Take k ≥ 3 for qubits and k ≥ 2 for odd primes.',
+        [
+          ['With one clean ancilla (n ≥ 1).','We can implement a unitary U exactly if and only if every entry of U lies in R = ℤ[1/p, ζ].'],
+          ['Without ancillas (n ≥ 2).','We can implement U exactly if and only if its entries lie in R and its determinant passes the following test.'],
+          ['Qubits (p = 2).','Require (det U)<sup>r</sup> = 1, where r = 2<sup>max(k + 1 − n, 0)</sup>.'],
+          ['Odd-prime qudits.','Require (det U)<sup>r</sup> = ±1, where r = p<sup>max(k − n, 0)</sup>.'],
+          ['Qutrit example.','For p = 3 and k = 2, the gate differs from the usual T gate by a Clifford. For n ≥ 2, the test reduces to det U = ±1.'],
+          ['','Some unitaries over R need an ancilla, except on one qubit with m = 8 or 16. For n ≥ 2, the ancilla-free group has finite index in the unitary group over R.']
+        ],
+        ['2612.11384',3,'Thms 1.1–1.2 · preprint']
+      ],
+      [["Qubits · phase order 3 × 2<sup>k</sup>, k ≥ 3","At most k − 1 ancillas"],'n qubits','Let m = 3 × 2<sup>k</sup>. With clean ancillas, we can implement U exactly if and only if every entry of U lies in R<sub>m</sub>.','The construction uses at most k − 1 ancillas.',['2508.14674',12,'Cor. 7.8']],
+      [["Qutrits · phase order 3<sup>k</sup>, k ≥ 2","Recursive construction with ≤ k + 1 ancillas",{dims:['qutrit'],note:'Here ζ = exp(2πi/3<sup>k</sup>).'}],'n qutrits','Add the phase gate |x⟩ ↦ ζ<sup>x</sup>|x⟩ to the qutrit Clifford gates.','The recursive construction implements any unitary with entries in ℤ[1/3, ζ] using at most k + 1 ancillary qutrits.',['2405.08136',10,'Thm 6.3']]
     ],
     'toffoli-hadamard':[
       [["Orthogonal matrices · common denominator (√2)ᵏ","One clean ancilla suffices"],'n qubits','Exactly the orthogonal matrices U = M/(√2)<sup>k</sup> for one integer matrix M and a common integer k ≥ 0.','One clean ancilla suffices.',['1908.06076',12,'Cor. 5.11']],
@@ -60,14 +76,12 @@ const synthesisData=(()=>{
       [["One qutrit · denominator exponent k","O(k) reduction steps"],'1 qutrit','Given a unitary over ℤ[1/3, ζ₉], test membership in the paper’s single-qutrit group. The authors use diag(ζ₉, 1, ζ₉⁻¹), Clifford-conjugate to our T.','Denominator reduction constructs a word or rejects the input in O(k) steps for least denominator exponent k.',['1803.03228',14,'Exact synthesis']],
       [["One qutrit · canonical word with t T gates","O(t) arithmetic operations"],'1 qutrit','A representable SU(3) target with the authors’ determinant-one Clifford generators.','Recover the unique T-optimal canonical word in O(t) arithmetic operations for T-count t.',['1803.05047',14,'Cor. 4.22 & Prop. 4.23']],
       [["One qutrit · no ancillas","Ring membership alone is insufficient"],'1 qutrit','Without ancillas, ring membership alone is insufficient even up to phase.','The projective group has infinite index in the ambient arithmetic group.',['2401.16120',12,'Thm 3.8']],
-      [["n qutrits · catalytic construction","≤ 2 ancillary qutrits"],'n qutrits','Exactly the unitaries over ℤ[1/3, ζ₉] with workspace.','A catalytic construction uses at most two ancillary qutrits, including the catalyst.',['2405.08147',14,'Thm 2']],
-      [["n qutrits · Clifford scalars μ₆","One clean qutrit suffices"],'n qutrits','Over ℤ[1/3, ζ₉], with Clifford scalars μ₆. For n ≥ 2, synthesis without ancillas is possible exactly when det U = ±1.','One clean qutrit suffices for all n ≥ 1. The paper’s order-nine phase differs from T by a Clifford.',['2612.11384',3,'Thms 1.1–1.2 & §7.1 · preprint']],
+      [["n qutrits · catalytic construction","≤ 2 ancillary qutrits"],'n qutrits','With ancillary qutrits, we can implement U exactly if and only if every entry of U lies in ℤ[1/3, ζ₉].','The construction uses at most two ancillary qutrits, including the catalyst.',['2405.08147',14,'Thm 2']],
       [["Metaplectic reflection","≤ 39 T gates with one borrowed qutrit"],'Reflection','R = diag(1, 1, −1).','An explicit circuit uses 39 T gates and one borrowed qutrit returned unchanged. This is an upper bound.',['2202.09235',9,'Thm 22']]
     ],
     'qudit-t':[
       [["Cubic T · one qudit, prime p ≥ 5","Conditional synthesis and T-optimality"],'1 qudit','Prime p ≥ 5. T|x⟩ = ζ<sub>p</sub><sup>x³/6</sup>|x⟩, with division modulo p. Each nonzero power of T costs one.','Circuit normalisation is proved. Matrix synthesis assumes Conjecture 1. T-optimality relies on the conjectured uniqueness of the normal form.',['2011.07970',14,'§6, Conj. 1']],
-      [["Cubic phase · n ≥ 3, prime p ≥ 5","No ancillas under ring and determinant conditions"],'n ≥ 3 qudits','Prime p ≥ 5. Add the cubic phase Θ|x⟩ = ζ<sub>p</sub><sup>x³</sup>|x⟩. Use the paper’s Gauss-normalised Fourier gate and scalars μ<sub>2p</sub>.','Without ancillas, precisely the unitaries over ℤ[1/p, ζ<sub>p</sub>] with determinant ±1.',['2612.11384',33,'Cor. 7.3 · preprint']],
-      [["Linear phase · order pᵏ, odd prime p, k ≥ 2","One clean ancilla suffices",{dims:['qutrit','qudit'],also:['cyclotomic']}],'n qudits','Odd prime p, k ≥ 2. Add T<sub>p,k</sub>|x⟩ = ζ<sub>pᵏ</sub><sup>x</sup>|x⟩ to the paper’s Clifford group with scalars μ<sub>2p</sub>.','Over ℤ[1/p, ζ<sub>pᵏ</sub>] one clean ancilla suffices for all n. Without it, n ≥ 2 also requires det U ∈ ±μ<sub>r</sub>, r = p<sup>max(k−n,0)</sup>. These conditions are exact.',['2612.11384',3,'Thms 1.1–1.2 · preprint']]
+      [["Cubic phase · n ≥ 3, prime p ≥ 5","No ancillas under ring and determinant conditions"],'n ≥ 3 qudits','Prime p ≥ 5. Add the cubic phase Θ|x⟩ = ζ<sub>p</sub><sup>x³</sup>|x⟩. Use the paper’s Gauss-normalised Fourier gate and scalars μ<sub>2p</sub>.','Without ancillas, we can implement U exactly if and only if all its entries lie in ℤ[1/p, ζ<sub>p</sub>] and det U = ±1.',['2612.11384',33,'Cor. 7.3 · preprint']],
     ]
   };
 
@@ -203,24 +217,39 @@ const synthesisData=(()=>{
   const keys=new Map(Object.keys(PAPERS).map(k=>[PAPERS[k].id,k]));
   const uses=new Map(),entries=[],searchIndex=new Map();
   const isUnitary=kind=>kind==='unitary'||kind==='oracle';
-  // Gate sets and target types are independent. Every result has one home.
+  // An additional family may be a slug or [slug, ...applicable dimensions].
   const kinds=new Map();
   for(const [mode,slug,kind,...row] of extra){
     (modes[mode][slug]??=[]).push(row);
     kinds.set(row,kind);
   }
-  // Synthesis references share the paper index without adding proof badges.
-  for(const [slug,name,description] of families){
+  // Some gate sets cover just one case of a theorem. Keep a single result
+  // and index it under each applicable family for search and paper links.
+  const familyBySlug=new Map(families.map(f=>[f[0],f]));
+  const resultText=result=>Array.isArray(result)?result.flat().join(' '):result;
+  for(const [slug,,description] of families){
     for(const [mode,groups] of Object.entries(modes)){
       for(const row of groups[slug]||[]){
-        const [[nameOfCase,cost,{dims=defaults[slug],also=[]}={}],scope,condition,result,...refs]=row;
+        const [[nameOfCase,cost,{dims=defaults[slug],also=[],note}={}],scope,condition,result,...refs]=row;
         const kind=kinds.get(row)||'unitary';
-        entries.push({slug,mode,kind,row,dims,gates:[slug,...also],description});
-        const terms=[...dims.map(d=>dimensions[d]),...also.map(s=>families.find(f=>f[0]===s)[1])];
-        const href=route(mode,slug,kind);
-        if(!searchIndex.has(href))searchIndex.set(href,{href,title:name+' · '+targets[kind],sub:titles[mode],words:[description]});
-        const {words}=searchIndex.get(href);
-        words.push(nameOfCase,cost,scope,condition,result,...terms);
+        const gates=new Map([[slug,dims]]);
+        for(const tag of also){
+          const [s,ds]=Array.isArray(tag)?[tag[0],tag.slice(1)]:[tag,dims];
+          if(!familyBySlug.has(s)||gates.has(s)||!ds.length||ds.some(d=>!dims.includes(d)))
+            throw new Error('Invalid synthesis family for '+nameOfCase);
+          gates.set(s,ds);
+        }
+        entries.push({slug,mode,kind,row,dims,gates,description});
+        const terms=[nameOfCase,cost,scope,condition,resultText(result)];
+        const routes=Array.from(gates,([s,ds])=>{
+          const [,name,info]=familyBySlug.get(s);
+          const href=route(mode,s,kind);
+          if(!searchIndex.has(href))searchIndex.set(href,{href,title:name+' · '+targets[kind],sub:titles[mode],words:[info]});
+          const {words}=searchIndex.get(href);
+          words.push(...terms,...ds.map(d=>dimensions[d]));
+          if(note)words.push(note);
+          return {href,name,words};
+        });
         for(const [id,,where] of refs){
           if(!keys.has(id)){
             const [title,authors,short,year]=bibliography[id];
@@ -229,12 +258,14 @@ const synthesisData=(()=>{
             keys.set(id,key);
           }
           const key=keys.get(id);
-          words.push(PAPERS[key].authors,id,where);
           if(!uses.has(key))uses.set(key,{links:new Map(),places:new Set(),terms:[]});
           const use=uses.get(key);
-          use.links.set(href,(mode==='exact'?'Exact':'Approximate')+' · '+targets[kind]+' · '+name);
+          for(const {href,name,words} of routes){
+            words.push(PAPERS[key].authors,id,where);
+            use.links.set(href,(mode==='exact'?'Exact':'Approximate')+' · '+targets[kind]+' · '+name);
+          }
           use.places.add(where);
-          use.terms.push(name,titles[mode],targets[kind],scope,condition,result,...terms);
+          use.terms.push(...routes.map(r=>r.name),...dims.map(d=>dimensions[d]),titles[mode],targets[kind],...terms);
         }
       }
     }
@@ -254,8 +285,10 @@ const synthesisData=(()=>{
     return `<a href="${esc(pageURL(key,page))}" title="${esc(p.title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)}) ↗<span>${esc(where)}</span></a>`;
   }
   function itemHTML({kind,row,description}){
-    const [[name,cost],scope,conditions,result,...sources]=row;
-    const text=conditions+' '+result;
+    const [[name,cost,{note}={}],scope,conditions,result,...sources]=row;
+    const paragraphs=Array.isArray(result)?result:[['',result]];
+    const body=paragraphs.map(([label,line])=>'<p>'+(label?'<strong>'+math(label)+'</strong> ':'')+math(line)+'</p>').join('');
+    const text=conditions+' '+resultText(result);
     const notes=[description];
     if((description+text).includes('ζ'))notes.push('ζ<sub>m</sub> = exp(2πi/m).');
     if(text.includes('μ'))notes.push('μ<sub>m</sub> denotes the mth roots of unity.');
@@ -266,8 +299,8 @@ const synthesisData=(()=>{
       <summary><span>${math(name)}</span><span>${math(cost)}</span></summary>
       <div class="sy-body">
         <p class="sy-scope">${esc(targets[kind])} · ${math(scope)}</p>
-        <p>${math(conditions)}</p><p>${math(result)}</p>
-        <p class="sy-note">${math(notes.join(' '))}</p>
+        <p>${math(conditions)}</p>${body}
+        <p class="sy-note">${math(note??notes.join(' '))}</p>
         <div class="sy-sources">${sources.map(citation).join('')}</div>
       </div>
     </details>`;
@@ -303,12 +336,17 @@ const synthesisData=(()=>{
     const title=()=>[titles[mode]||'Synthesis',...labels()].join(' · ');
     // Each axis narrows the union of selected gate sets. A shared result appears once.
     function results(m,t,slugs,d=dim){
-      return entries.filter(item=>(m==='all'||m===item.mode)&&matches(item.kind,t)
-        &&(d==='all'||item.dims.includes(d))&&(!slugs.size||item.gates.some(g=>slugs.has(g))));
+      const rows=[];
+      for(const item of entries){
+        if((m!=='all'&&m!==item.mode)||!matches(item.kind,t))continue;
+        const gates=[...item.gates.keys()].filter(g=>d==='all'||item.gates.get(g).includes(d));
+        const slug=slugs.size?gates.find(g=>slugs.has(g)):gates[0];
+        if(slug)rows.push({...item,slug,gates});
+      }
+      return rows;
     }
     function view(){
-      const rows=results(mode,target,chosen).map(item=>!chosen.size||chosen.has(item.slug)?item:
-        {...item,slug:item.gates.find(g=>chosen.has(g))});
+      const rows=results(mode,target,chosen);
       const available=new Set(results(mode,target,new Set()).flatMap(item=>item.gates));
       const missing=selected().filter(([s])=>!available.has(s)).map(f=>f[1]);
       const canChoose=t=>results(mode,t,chosen).length>0;
