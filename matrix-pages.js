@@ -49,15 +49,15 @@ const matrixPages=(()=>{
   }
   function presentations(hits,search){
     return grouped(hits,list=>`
-        <div class="ml-grid ml-head" aria-hidden="true"><span>Matrix group</span><span>Dimension</span><span>Generators</span><span>Source</span><span>Proof</span></div>
+        <div class="ml-grid ml-head" aria-hidden="true"><span>Matrix group</span><span>Dimension</span><span>Generators</span><span>Source</span></div>
         ${list.map(s=>{
           const ref=citation(PAPERS[s.paper]);
           return `<div class="ml-line">
             <div class="ml-grid">
               <a class="ml-group-name" href="${href(s)+search}"><strong>${esc(s.group)}</strong><small>${esc(s.name)}</small></a>
-              <span class="ml-range">${esc(s.range)}${s.restriction?'<small>'+esc(s.restriction)+'</small>':''}</span>
+              <span class="ml-range">${esc(s.range)}${proofStatus.mark(s.id,'complete',0,true)}${s.restriction?'<small>'+esc(s.restriction)+'</small>':''}</span>
               <span class="ml-letters">${generators(s)}</span><span class="ml-ref">${esc(ref)} ↗</span>
-            </div>${proofStatus.mark(s.id,'complete',0,true)}</div>`;
+            </div></div>`;
         }).join('')}`);
   }
 
@@ -164,13 +164,20 @@ const matrixPages=(()=>{
       <div class="ml-defs">${definitions.map(x=>'<p>'+esc(x)+'</p>').join('')}</div>
       ${sourceDisclosure(id)}${theoryTable(t,-1,id+'-')}`;
   }
+  // Keep the marker on matrix completeness, before remarks about normal
+  // forms, notation or separately checked reductions.
+  const claimEnds={
+    mlgrey:'dimensions 1 to 4.',mlreverse:'Hadamard-Π presentation.',
+    mlpairs:'N ≥ 8.',mlfour:'the two-qubit proof.',mleight:'to 48 relations.',
+    mlwreath:'r-th roots of unity.',mlmono:'their nonzero entries.'
+  };
   function relations(s){
     const {id,paper,name,claim,table,rules,defs}=s;
     const source=s.url||pageURL(paper,s.at);
     const [summary,label,issue,basis,refs]=s.note||[];
     const notes=s.note?sourceDisclosure(id,{summary,entries:[{label,issue,basis,links:refs}]}):'';
     const base=rows.find(x=>x.id===s.inherit);
-    return `<p class="result-claim">${inlineNotation(claim)}</p>
+    return `<p class="result-claim">${proofStatus.after(inlineNotation(claim),proofStatus.mark(id,'complete',0,true),claimEnds[id])}</p>
       <p class="ml-generators"><strong>Generators</strong> ${generators(s)}</p>
       <div class="ml-blocks">${[...s.blocks].map(block).join('')}</div>
       <div class="ml-defs">${defs.map(x=>'<p>'+math(x)+'</p>').join('')}</div>
@@ -190,7 +197,7 @@ const matrixPages=(()=>{
     const locator=where==='Agda development'?ext(s.url||pageURL(paper,s.at),where+' ↗'):refLink(paper,page,where+' ↗');
     return `<section class="paper-result ml-result" id="result-${id}" tabindex="-1" aria-labelledby="ml-title-${id}">
       <h2 id="ml-title-${id}"><span class="mn-symbol">${esc(group)}</span> · ${esc(name)}</h2>
-      <div class="paper-locator">${esc(range)} · ${locator} ${proofStatus.mark(id)}</div>
+      <div class="paper-locator">${esc(range)} · ${locator}</div>
       ${relations(s)}
       <div class="paper-return">${back(paper)}${many?'<a href="#papers/'+paper+'">Back to results ↑</a>':''}</div>
     </section>`;
