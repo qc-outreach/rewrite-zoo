@@ -27,7 +27,7 @@ const EC_EVIDENCE = (() => {
   blake('real',3,8,
     'Ten equations use H, Z, CX and the sign −1. Wire permutations are structural. Check the orientation of CX in CZr.',
     'Compare real orthogonal matrices entry by entry. Negating the full matrix changes the result.',
-    'These ten equations are complete and independent at arbitrary width.',
+    'These ten equations are complete at arbitrary width. Each equation is independent at arbitrary width.',
     'Independence is relative to this list. The seven-rule CZ presentation has a separate minimum-size proof.');
   blake('qutrit',4,9,
     'Ten equations use H, S, SUM and ω₁₂. Wire permutations are structural. In E the formalization uses the corrected factor ω₁₂.',
@@ -47,7 +47,7 @@ const EC_EVIDENCE = (() => {
   blake('cnot',7,11,
     'Eleven equations use X, T, CX and ω₈. Wire permutations are structural. The joined squares abbreviate a parity phase on the named wires.',
     'Compare both the permutation of basis states and the phase of each output. A parity phase contributes ω₈ precisely for odd parity.',
-    'The eleven equations are complete and independent for any number of qubits.',
+    'The eleven equations are complete for any number of qubits. All eleven are independent at every width.',
     'The lower bound on the number of rules comes from a separate result. The indexed EquaCert claim concerns this list.');
 
   byId.rev = {
@@ -84,7 +84,7 @@ const EC_EVIDENCE = (() => {
       kind:'paper',status:'Minimum size · paper proof',
       relations:(real?'Select R1–R4 and R* from Figure 1, then B0 and BR from Figure 5.':'Select C1–C4 and C14 from Figure 1, then B0 and BC from Figure 5.')+' Wire permutations are structural.',
       semantics:real?'Use H, Z and CZ with exact real matrices and an explicit sign.':'Use H, S and CZ with exact complex matrices and an explicit eighth root of unity.',
-      theorem:'Makary proves that seven equations suffice and that every complete list for this signature needs at least seven.',
+      theorem:'Makary proves that seven equations suffice. Every complete list for this signature needs at least seven.',
       scope:'All widths, no ancillas. EquaCert v1.0.0 lists other Clifford presentations. Its results do not certify this seven-rule minimum.',
       agda:'',lean:'',
       links:[['Makary · Figure 1',pdf('2612.04550',4)],['Figure 5',pdf('2612.04550',10)],['Theorem 6.3',pdf('2612.04550',12)],table]
