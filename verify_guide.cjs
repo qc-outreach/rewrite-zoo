@@ -545,7 +545,9 @@ vm.runInContext(String.raw`{
   const search=$('input');
   search.value='';
   const rendered=visit('#papers');
-  assert.doesNotMatch(rendered,/<select|>Evidence</);
+  assert.doesNotMatch(rendered,/<select|>Evidence<|Match any selected topic/);
+  assert(rendered.includes('id="paper-topic-hint">Match all selected topics</div>'));
+  assert(rendered.includes('aria-labelledby="paper-topic-hint"'));
   const total=Object.keys(PAPERS).length+' papers';
   const found=()=>[...$('.records').innerHTML.matchAll(/<h2><a href="#papers\/([^"]+)"/g)].map(m=>m[1]);
   const select=(...list)=>{
@@ -567,7 +569,7 @@ vm.runInContext(String.raw`{
   assert(normal.includes('prime'));
   assert.deepEqual(select('Normal forms'),normal.sort());
   assert.deepEqual(select('Synthesis'),synthesis.sort());
-  assert.deepEqual(select('Normal forms','Synthesis'),[...new Set([...normal,...synthesis])].sort());
+  assert.deepEqual(select('Normal forms','Synthesis'),normal.filter(k=>synthesis.includes(k)));
   assert.equal(location.hash,'#papers?topic=Normal+forms&topic=Synthesis');
   const joint=found();
   visit(location.hash);
@@ -580,7 +582,14 @@ vm.runInContext(String.raw`{
   assert(completeness.includes('prime')&&completeness.includes('greylyn')&&!completeness.includes('ding'));
   const minimality=select('Minimality');
   assert(minimality.includes('blake')&&minimality.includes('dyadic')&&!minimality.includes('prime'));
-  assert.deepEqual(select(...topics),ids.sort());
+  assert.deepEqual(select('Normal forms','Completeness'),normal.filter(k=>completeness.includes(k)));
+  const byTopic=new Map(topics.map(t=>[t,new Set(select(t))]));
+  assert(ids.every(k=>topics.some(t=>byTopic.get(t).has(k))));
+  for(let mask=0;mask<(1<<topics.length);mask++){
+    const chosen=topics.filter((t,i)=>mask&(1<<i));
+    const expected=ids.filter(k=>chosen.every(t=>byTopic.get(t).has(k)));
+    assert.deepEqual(select(...chosen),expected.sort(),chosen.join(' AND '));
+  }
   visit('#papers?evidence=Formal+evidence');
   assert.equal(location.hash,'#papers?topic=Formal+verification');
   assert.deepEqual(found().sort(),checked);
@@ -651,8 +660,15 @@ vm.runInContext(String.raw`{
     visit('#rules/all?'+new URLSearchParams({q:family,by:'family'}));
     assert.deepEqual(groups().map(m=>m[1]),matches);
   }
+  // Within a Rewrite rules filter, multiple selections still form a union.
+  const eitherFamily=new Set();
+  for(const name of ['Reversible','Controlled circuits']){
+    visit('#rules/all?'+new URLSearchParams({family:name,dim:'Bits'}));
+    for(const group of groups())eitherFamily.add(group[1]);
+  }
   visit('#rules/all?family=Reversible&family=Controlled+circuits&dim=Bits');
   const shared=groups().map(m=>m[1]);
+  assert.deepEqual(new Set(shared),eitherFamily);
   assert.equal(new Set(shared).size,shared.length);
   const control=byPresentation.get('controlbases');
   visit('#rules/all?q=Finite+qudits');
