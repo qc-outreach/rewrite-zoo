@@ -186,7 +186,8 @@ function libraryPage(page,id) {
     <div class="collection">
       <div class="search">${icon('search')}<input type="search" aria-label="Search ${heading.toLowerCase()}" placeholder="${papers?'Title, author, gate or theorem…':'Gate, author, width or keyword…'}" value="${esc(params.get('q')||'')}"></div>
       ${showFilters?`<details class="filter-options"${active?' open':''}><summary>${papers?'Topic':'Filters'}</summary>
-        <div class="research-filters${papers?' paper-topics':''}"${papers?' role="group" aria-label="Match any selected topic"':''}>${fields}</div>
+        ${papers?'<div class="muted" id="paper-topic-hint">Match all selected topics</div>':''}
+        <div class="research-filters${papers?' paper-topics':''}"${papers?' role="group" aria-labelledby="paper-topic-hint"':''}>${fields}</div>
       </details>`:''}<button class="textbtn" data-clear>Clear</button>
     </div><div class="index-count" aria-live="polite"></div><div class="records"></div>${papers?'':review}</article>`;
   const search=el.querySelector('input'),filters=[...el.querySelectorAll(papers?'input[name="topic"]':'select')];
@@ -202,7 +203,7 @@ function libraryPage(page,id) {
     const hits=items.filter(x=>{
       if(papers){
         if(!scopes.every(s=>s.match(x)))return false;
-        if(chosen.length&&!chosen.some(f=>topics.get(f.value).has(x)))return false;
+        if(!chosen.every(f=>topics.get(f.value).has(x)))return false;
       }else{
         if(paper&&!citesPaper(x,paper))return false;
         if(filters[0]?.value&&filters[0].value!==x.kind)return false;
