@@ -11,13 +11,23 @@ const synthesisData=(()=>{
     ['qutrit-t','Qutrit Clifford+T','T = diag(1, ζ₉, ζ₉⁻¹). For exact matrices the choice of Clifford scalars matters.'],
     ['qudit-t','Qudit Clifford+T','The cubic gate uses pth roots. The linear phase gate uses higher roots. Check which T a result assumes.']
   ];
-  // Each record starts with [case, cost or guarantee], followed by scope, conditions, result and sources.
+  // Local dimension of each wire, independent of circuit width and auxiliary probes.
+  // A result covering d = 2, 3 and higher dimensions belongs to all three views.
+  const dimensions={all:'All dimensions',qubit:'Qubits',qutrit:'Qutrits',qudit:'Qudits'};
+  const anyDimension=['qubit','qutrit','qudit'];
+  const defaults={
+    'clifford':['qubit'],'clifford-t':['qubit'],'clifford-v':['qubit'],'cyclotomic':['qubit'],
+    'toffoli-hadamard':['qubit'],'cnot-dihedral':['qubit'],'qutrit-t':['qutrit'],'qudit-t':['qudit'],
+    'reversible':['qubit'],'local':['qubit'],'qudit-local':anyDimension,'adaptive':['qubit'],'access':['qubit']
+  };
+  // Each record starts with [case, cost or guarantee, optional applicability],
+  // followed by scope, conditions, result and sources.
   const exact={
     'clifford':[
       [["Clifford tableau · all-to-all","O(n²/log n) gates in 11 stages"],'n qubits','Any Clifford, up to global phase. Start with its signed Pauli tableau.','Reduce to 11 stages without ancillas. With unrestricted connectivity, O(n²/log n) gates suffice.',['quant-ph/0406196',9,'Thm 8 & Cor. 9']],
       [["Hadamard-free factorisation","Polynomial compilation time"],'n qubits','Clifford tableau, up to phase.','Compute two Hadamard-free factors, a permutation and one layer of Hadamards in polynomial time.',['2003.09412',4,'Thm 1']],
       [["Three entangling blocks · all-to-all","O(n²/log n) two-qubit gates"],'n qubits','Any Clifford, with one-qubit Cliffords and all-to-all connectivity.','Three blocks of CX or CZ gates interleaved with local layers use O(n²/log n) two-qubit gates.',['2310.10882',1,'Compilation algorithm']],
-      [["n qudits · fixed dimension d","O(n²) one- and two-qudit gates"],'n qudits','Any local dimension d ≥ 2. A symplectic matrix modulo d and compatible phase data specify the Clifford up to phase.','Modular row operations produce O(n²) one- and two-qudit gates for fixed d.',['quant-ph/0408190',4,'§IV']]
+      [["n qudits · fixed dimension d","O(n²) one- and two-qudit gates",{dims:anyDimension}],'n qudits','Any local dimension d ≥ 2. A symplectic matrix modulo d and compatible phase data specify the Clifford up to phase.','Modular row operations produce O(n²) one- and two-qudit gates for fixed d.',['quant-ph/0408190',4,'§IV']]
     ],
     'clifford-t':[
       [["One qubit · denominator reduction","No ancillas"],'1 qubit','Exactly the unitaries with entries in R.','Denominator reduction gives an ancilla-free circuit.',['1206.5236',2,'Thm 1 & Alg. 1']],
@@ -34,7 +44,7 @@ const synthesisData=(()=>{
       [["Recursive construction · order 2ᵏ, k ≥ 3","≤ k − 2 ancillas, or ≤ k − 3 for k ≥ 4"],'n qubits','m = 2<sup>k</sup>, k ≥ 3. Exactly the unitaries over R<sub>m</sub> with clean workspace.','Recursive constructions use at most k − 2 ancillas, improved to k − 3 for k ≥ 4.',['2311.07741',6,'Thm 1'],['2508.14674',9,'Cor. 6.4']],
       [["Existence theorem · order 2ᵏ, k ≥ 3","One clean ancilla suffices"],'n qubits','m = 2<sup>k</sup>, k ≥ 3. For n ≥ 2 without ancillas, require entries in R<sub>m</sub> and det U ∈ μ<sub>r</sub> with r = 2<sup>max(k+1−n,0)</sup>.','These conditions are necessary and sufficient. One clean ancilla removes the determinant condition for every n ≥ 1. This characterisation gives no efficient compiler.',['2612.11384',3,'Thms 1.1–1.2 · preprint']],
       [["Qubits · order 3 · 2<sup>k</sup>, k ≥ 3","≤ k − 1 ancillas"],'n qubits','m = 3 · 2<sup>k</sup>, k ≥ 3. Entries in R<sub>m</sub> are necessary and sufficient with workspace.','A constructive bound is k − 1 ancillas.',['2508.14674',12,'Cor. 7.8']],
-      [["Qutrits · order 3<sup>k</sup>, k ≥ 2","≤ k + 1 ancillas recursively, one by characterisation"],'n qutrits','Add the phase |x⟩ ↦ ζ<sub>3ᵏ</sub><sup>x</sup>|x⟩, k ≥ 2. Exactly the unitaries over ℤ[1/3, ζ<sub>3ᵏ</sub>] with workspace.','The recursive construction uses at most k + 1 ancillas. The newer prime-dimensional result needs only one clean ancilla.',['2405.08136',10,'Thm 6.3'],['2612.11384',3,'Thm 1.2 · preprint']]
+      [["Qutrits · order 3<sup>k</sup>, k ≥ 2","≤ k + 1 ancillas recursively, one by characterisation",{dims:['qutrit']}],'n qutrits','Add the phase |x⟩ ↦ ζ<sub>3ᵏ</sub><sup>x</sup>|x⟩, k ≥ 2. Exactly the unitaries over ℤ[1/3, ζ<sub>3ᵏ</sub>] with workspace.','The recursive construction uses at most k + 1 ancillas. The newer prime-dimensional result needs only one clean ancilla.',['2405.08136',10,'Thm 6.3'],['2612.11384',3,'Thm 1.2 · preprint']]
     ],
     'toffoli-hadamard':[
       [["Orthogonal matrices · common denominator (√2)ᵏ","One clean ancilla suffices"],'n qubits','Exactly the orthogonal matrices U = M/(√2)<sup>k</sup> for one integer matrix M and a common integer k ≥ 0.','One clean ancilla suffices.',['1908.06076',12,'Cor. 5.11']],
@@ -57,13 +67,13 @@ const synthesisData=(()=>{
     'qudit-t':[
       [["Cubic T · one qudit, prime p ≥ 5","Conditional synthesis and T-optimality"],'1 qudit','Prime p ≥ 5. T|x⟩ = ζ<sub>p</sub><sup>x³/6</sup>|x⟩, with division modulo p. Each nonzero power of T costs one.','Circuit normalisation is proved. Matrix synthesis assumes Conjecture 1. T-optimality relies on the conjectured uniqueness of the normal form.',['2011.07970',14,'§6, Conj. 1']],
       [["Cubic phase · n ≥ 3, prime p ≥ 5","No ancillas under ring and determinant conditions"],'n ≥ 3 qudits','Prime p ≥ 5. Add the cubic phase Θ|x⟩ = ζ<sub>p</sub><sup>x³</sup>|x⟩. Use the paper’s Gauss-normalised Fourier gate and scalars μ<sub>2p</sub>.','Without ancillas, precisely the unitaries over ℤ[1/p, ζ<sub>p</sub>] with determinant ±1.',['2612.11384',33,'Cor. 7.3 · preprint']],
-      [["Linear phase · order pᵏ, odd prime p, k ≥ 2","One clean ancilla suffices"],'n qudits','Odd prime p, k ≥ 2. Add T<sub>p,k</sub>|x⟩ = ζ<sub>pᵏ</sub><sup>x</sup>|x⟩ to the paper’s Clifford group with scalars μ<sub>2p</sub>.','Over ℤ[1/p, ζ<sub>pᵏ</sub>] one clean ancilla suffices for all n. Without it, n ≥ 2 also requires det U ∈ ±μ<sub>r</sub>, r = p<sup>max(k−n,0)</sup>. These conditions are exact.',['2612.11384',3,'Thms 1.1–1.2 · preprint']]
+      [["Linear phase · order pᵏ, odd prime p, k ≥ 2","One clean ancilla suffices",{dims:['qutrit','qudit'],also:['cyclotomic']}],'n qudits','Odd prime p, k ≥ 2. Add T<sub>p,k</sub>|x⟩ = ζ<sub>pᵏ</sub><sup>x</sup>|x⟩ to the paper’s Clifford group with scalars μ<sub>2p</sub>.','Over ℤ[1/p, ζ<sub>pᵏ</sub>] one clean ancilla suffices for all n. Without it, n ≥ 2 also requires det U ∈ ±μ<sub>r</sub>, r = p<sup>max(k−n,0)</sup>. These conditions are exact.',['2612.11384',3,'Thms 1.1–1.2 · preprint']]
     ]
   };
 
   const approximate={
     'clifford':[
-      [["Non-Clifford targets · fixed width and dimension","Positive minimum error up to phase"],'Fixed n and d','The Clifford group is finite up to global phase. A tableau specifies only finitely many Pauli images.','Thus a non-Clifford target has positive minimum distance from the group. A coarse tolerance can still admit a Clifford.',['2003.09412',4,'Thm 1'],['quant-ph/0408190',4,'§IV']]
+      [["Non-Clifford targets · fixed width and dimension","Positive minimum error up to phase",{dims:anyDimension}],'Fixed n and d','The Clifford group is finite up to global phase. A tableau specifies only finitely many Pauli images.','Thus a non-Clifford target has positive minimum distance from the group. A coarse tolerance can still admit a Clifford.',['2003.09412',4,'Thm 1'],['quant-ph/0408190',4,'§IV']]
     ],
     'clifford-t':[
       [["Z rotations · no ancillas","Typical estimate ≈ 3 log₂(1/ε) T gates"],'Z rotations','Any R<sub>z</sub>(θ), no ancillas. Operator-norm error ≤ ε, including global phase.','Minimum T-count with a factoring oracle. Under Hypothesis 8.3 without that oracle, the expected count is within O(log log(1/ε)) of the second-best inequivalent solution. Typical estimate of 3 log₂(1/ε) + O(log log(1/ε)).',['1403.2975',14,'Props. 8.2 & 8.8']],
@@ -167,10 +177,10 @@ const synthesisData=(()=>{
     ['exact','qudit-local','state',["Pure state on n qudits · fixed d","O(dⁿ) two-qudit gates"],'n qudits','Any pure state at fixed d. Use one-qudit gates and singly controlled one-qudit Householder reflections.','Zero the amplitudes in sequence and invert the circuit. O(dⁿ) two-qudit gates suffice.',['quant-ph/0509161',5,'§5']],
     ['exact','adaptive','channel',["m → n qubit channel","max(m + 1, n) qubits in total"],'m → n qubits','Any channel. Allow arbitrary one-qubit gates, CX, clean ancillas, discard, adaptive measurements and reset.','The construction uses max(m + 1, n) qubits in total.',['1609.08103',2,'Measured circuit model']],
     ['exact','adaptive','channel',["One-qubit channel · randomness and feedback","1 CX and 4 one-qubit operations per run"],'1 → 1 qubit','Any channel. Randomly choose between two circuits. Use one qubit initialised to |0⟩, readout and a classically controlled correction.','One CX and four arbitrary one-qubit operations per run suffice.',['1305.2783',3,'Prop. 1']],
-    ['exact','adaptive','channel',["Channel of Kraus rank r ≥ 2","⌈log₂ r⌉ adaptive rounds"],'d → d levels','Channel of Kraus rank r ≥ 2. Allow arbitrary joint unitaries, adaptive readout and one resettable probe qubit.','Use ⌈log₂ r⌉ rounds and discard the measurement record. Each round can require many elementary gates.',['1611.03463',3,'§III.B & Fig. 2']],
-    ['exact','adaptive','measurement',["Instrument · M outcomes, maximum Kraus rank r","⌈log₂ M⌉ + ⌈log₂ r⌉ adaptive rounds"],'Instruments','M ≥ 2 outcomes on a d-level system, with Kraus ranks rᵢ. Use one resettable probe qubit and adaptive joint unitaries.','Keep the outcome and the conditional state after ⌈log₂ M⌉ + ⌈log₂ maxᵢ rᵢ⌉ rounds.',['1611.03463',10,'§IV.E & Eq. (12)']],
-    ['exact','adaptive','measurement',["N-outcome POVM","≤ ⌈log₂ N⌉ adaptive rounds"],'POVMs','Any N-outcome POVM in finite dimension. Allow adaptive joint unitaries and one resettable probe qubit.','A binary tree reproduces the outcome statistics in at most ⌈log₂ N⌉ rounds.',['0712.2665',3,'§IV, Eqs. (6a–b)']],
-    ['exact','adaptive','measurement',["POVM with postselection","Success ≥ 1/d without ancillas, ≥ 1/8 with one qubit"],'Postselection','Any finite POVM in dimension d. Randomise projective measurements and keep successful trials.','Exact statistics conditional on success. Success probability 1/d is possible without ancillas. One ancillary qubit permits a dimension-independent guarantee of 1/8.',['1807.08449',3,'Thm 1'],['2501.09339',4,'Result 1']],
+    ['exact','adaptive','channel',["Channel of Kraus rank r ≥ 2","⌈log₂ r⌉ adaptive rounds",{dims:anyDimension}],'d → d levels','Channel of Kraus rank r ≥ 2. Allow arbitrary joint unitaries, adaptive readout and one resettable probe qubit.','Use ⌈log₂ r⌉ rounds and discard the measurement record. Each round can require many elementary gates.',['1611.03463',3,'§III.B & Fig. 2']],
+    ['exact','adaptive','measurement',["Instrument · M outcomes, maximum Kraus rank r","⌈log₂ M⌉ + ⌈log₂ r⌉ adaptive rounds",{dims:anyDimension}],'Instruments','M ≥ 2 outcomes on a d-level system, with Kraus ranks rᵢ. Use one resettable probe qubit and adaptive joint unitaries.','Keep the outcome and the conditional state after ⌈log₂ M⌉ + ⌈log₂ maxᵢ rᵢ⌉ rounds.',['1611.03463',10,'§IV.E & Eq. (12)']],
+    ['exact','adaptive','measurement',["N-outcome POVM","≤ ⌈log₂ N⌉ adaptive rounds",{dims:anyDimension}],'POVMs','Any N-outcome POVM in finite dimension. Allow adaptive joint unitaries and one resettable probe qubit.','A binary tree reproduces the outcome statistics in at most ⌈log₂ N⌉ rounds.',['0712.2665',3,'§IV, Eqs. (6a–b)']],
+    ['exact','adaptive','measurement',["POVM with postselection","Success ≥ 1/d without ancillas, ≥ 1/8 with one qubit",{dims:anyDimension}],'Postselection','Any finite POVM in dimension d. Randomise projective measurements and keep successful trials.','Exact statistics conditional on success. Success probability 1/d is possible without ancillas. One ancillary qubit permits a dimension-independent guarantee of 1/8.',['1807.08449',3,'Thm 1'],['2501.09339',4,'Result 1']],
     ['exact','access','block',["Overlap matrix block encoding","One application each of L† and R"],'Overlaps','Given unitaries L and R preparing ψᵢ and φⱼ respectively from |0⟩<sup>⊗a</sup> and a basis label.','The 00 block of L†R has entries ⟨ψᵢ|φⱼ⟩. It uses a block qubits.',['1806.01838',43,'Lemma 47']],
     ['approximate','clifford-t','state',["Pure n-qubit state","O(√(2ⁿ log(1/ε)) + log(1/ε)) T gates"],'Pure states','Any n-qubit state from zeros. Euclidean vector error ≤ ε and clean ancillas returned exactly. Write L = log(1/ε).','O(√(2ⁿ L) + L) T gates and ancillas suffice. The worst-case T-count is asymptotically tight even with adaptive measurements.',['2411.04790',3,'Thms 1.1 & 4.1']],
     ['approximate','clifford-t','state',["Rank-r mixed state · N = n + ⌈log₂ r⌉","O(√(2<sup>N</sup> log(1/ε)) + log(1/ε)) T gates"],'Mixed states','n-qubit density matrix of rank r. Allow discarding a purifying register. Let N = n + ⌈log₂ r⌉ and L = log(1/ε).','Derived bound. Prepare an N-qubit purification within vector error ε, then discard the extra register. Trace distance is at most ε by contractivity. This uses O(√(2<sup>N</sup> L) + L) T gates.',['2411.04790',3,'From Thm 1.1 by purification']],
@@ -183,10 +193,11 @@ const synthesisData=(()=>{
   const modes={exact,approximate};
   const titles={exact:'Exact synthesis',approximate:'Approximate synthesis'};
   const math=text=>esc(text).replace(/&lt;(\/?su[bp])&gt;/g,'<$1>');
-  const route=(mode,slug,kind)=>{
+  const route=(mode,slug,kind,dim)=>{
     const params=new URLSearchParams();
     for(const s of Array.isArray(slug)?slug:[slug])if(s)params.append('family',s);
     if(kind&&kind!=='all')params.set('target',kind);
+    if(dim&&dim!=='all')params.set('dim',dim);
     return '#synthesis'+(mode&&mode!=='all'?'/'+mode:'')+(params.toString()?'?'+params:'');
   };
   const keys=new Map(Object.keys(PAPERS).map(k=>[PAPERS[k].id,k]));
@@ -202,13 +213,14 @@ const synthesisData=(()=>{
   for(const [slug,name,description] of families){
     for(const [mode,groups] of Object.entries(modes)){
       for(const row of groups[slug]||[]){
-        const [[nameOfCase,cost],scope,condition,result,...refs]=row;
+        const [[nameOfCase,cost,{dims=defaults[slug],also=[]}={}],scope,condition,result,...refs]=row;
         const kind=kinds.get(row)||'unitary';
-        entries.push({slug,mode,kind,row});
+        entries.push({slug,mode,kind,row,dims,gates:[slug,...also],description});
+        const terms=[...dims.map(d=>dimensions[d]),...also.map(s=>families.find(f=>f[0]===s)[1])];
         const href=route(mode,slug,kind);
         if(!searchIndex.has(href))searchIndex.set(href,{href,title:name+' · '+targets[kind],sub:titles[mode],words:[description]});
         const {words}=searchIndex.get(href);
-        words.push(nameOfCase,cost,scope,condition,result);
+        words.push(nameOfCase,cost,scope,condition,result,...terms);
         for(const [id,,where] of refs){
           if(!keys.has(id)){
             const [title,authors,short,year]=bibliography[id];
@@ -222,7 +234,7 @@ const synthesisData=(()=>{
           const use=uses.get(key);
           use.links.set(href,(mode==='exact'?'Exact':'Approximate')+' · '+targets[kind]+' · '+name);
           use.places.add(where);
-          use.terms.push(name,titles[mode],targets[kind],scope,condition,result);
+          use.terms.push(name,titles[mode],targets[kind],scope,condition,result,...terms);
         }
       }
     }
@@ -241,7 +253,7 @@ const synthesisData=(()=>{
     const key=keys.get(source),p=PAPERS[key];
     return `<a href="${esc(pageURL(key,page))}" title="${esc(p.title)}" target="_blank" rel="noopener noreferrer">${esc(p.short)} (${citationYear(p)}) ↗<span>${esc(where)}</span></a>`;
   }
-  function itemHTML({kind,row},description){
+  function itemHTML({kind,row,description}){
     const [[name,cost],scope,conditions,result,...sources]=row;
     const text=conditions+' '+result;
     const notes=[description];
@@ -260,14 +272,14 @@ const synthesisData=(()=>{
       </div>
     </details>`;
   }
-  function section([slug,name,description],items,mode){
+  function section([slug,name],items,mode){
     const group=items.filter(item=>item.slug===slug);
     if(!group.length)return '';
     const blocks=Object.keys(modes).map(m=>{
       const rows=group.filter(item=>item.mode===m);
       if(!rows.length)return '';
       const tag=mode==='all'?`<span>${titles[m]}</span>`:'';
-      return `<h2>${esc(name)}${tag}</h2>`+rows.map(row=>itemHTML(row,description)).join('');
+      return `<h2>${esc(name)}${tag}</h2>`+rows.map(itemHTML).join('');
     });
     return `<section class="sy-family" id="sy-${slug}">${blocks.join('')}</section>`;
   }
@@ -283,19 +295,25 @@ const synthesisData=(()=>{
     const chosen=new Set(families.map(f=>f[0]).filter(s=>requested.includes(s)));
     const value=params.get('target');
     let target=Object.hasOwn(targetNames,value)?value:'all';
+    const dimension=params.get('dim');
+    let dim=Object.hasOwn(dimensions,dimension)?dimension:'all';
     const selected=()=>families.filter(([slug])=>chosen.has(slug));
-    const href=(m,t=target)=>route(m,selected().map(f=>f[0]),t);
-    const title=()=>[titles[mode]||'Synthesis',target!=='all'&&targetNames[target],...selected().map(f=>f[1])].filter(Boolean).join(' · ');
-    // Families are alternatives. Precision and target each narrow their union.
-    function results(m,t,slugs){
-      return entries.filter(item=>(m==='all'||m===item.mode)&&matches(item.kind,t)&&(!slugs.size||slugs.has(item.slug)));
+    const href=(m,t=target,d=dim)=>route(m,selected().map(f=>f[0]),t,d);
+    const labels=()=>[target!=='all'&&targetNames[target],dim!=='all'&&dimensions[dim],...selected().map(f=>f[1])].filter(Boolean);
+    const title=()=>[titles[mode]||'Synthesis',...labels()].join(' · ');
+    // Each axis narrows the union of selected gate sets. A shared result appears once.
+    function results(m,t,slugs,d=dim){
+      return entries.filter(item=>(m==='all'||m===item.mode)&&matches(item.kind,t)
+        &&(d==='all'||item.dims.includes(d))&&(!slugs.size||item.gates.some(g=>slugs.has(g))));
     }
     function view(){
-      const rows=results(mode,target,chosen);
-      const available=new Set(results(mode,target,new Set()).map(row=>row.slug));
+      const rows=results(mode,target,chosen).map(item=>!chosen.size||chosen.has(item.slug)?item:
+        {...item,slug:item.gates.find(g=>chosen.has(g))});
+      const available=new Set(results(mode,target,new Set()).flatMap(item=>item.gates));
       const missing=selected().filter(([s])=>!available.has(s)).map(f=>f[1]);
       const canChoose=t=>results(mode,t,chosen).length>0;
-      const limited=mode!=='all'||chosen.size||target!=='all';
+      const canChooseDimension=d=>results(mode,target,chosen,d).length>0;
+      const limited=mode!=='all'||chosen.size||target!=='all'||dim!=='all';
       const tabs=Object.entries({all:'All',...titles}).map(([m,label])=>{
         const link=m===mode||results(m,target,chosen).length?
           `href="${esc(href(m))}"`:'aria-disabled="true" title="No matching results recorded"';
@@ -309,6 +327,11 @@ const synthesisData=(()=>{
         const children=Object.keys(targets).filter(t=>t!==parent&&matches(t,parent));
         return radio(parent)+(nested?children.map(t=>radio(t,true)).join(''):'');
       }).join('');
+      const dimensionGroup=Object.entries(dimensions).map(([d,label])=>{
+        const attr=dim===d?' checked':!canChooseDimension(d)?' disabled':'';
+        const scope={qubit:'d = 2',qutrit:'d = 3',qudit:'d ≥ 4'}[d];
+        return `<label><input type="radio" name="sy-dim" value="${d}"${attr}><span>${label}${scope?' ('+scope+')':''}</span></label>`;
+      }).join('');
       const groups=(caption,list)=>`<fieldset><legend>${caption}</legend>${list.map(([slug,name])=>{
         const checked=chosen.has(slug);
         // Keep unmatched selections removable if only part of a comparison has results.
@@ -318,22 +341,23 @@ const synthesisData=(()=>{
       }).join('')}</fieldset>`;
       const options=`${limited?'<p class="sy-hint">Greyed out options would leave no results.</p>':''}
         <fieldset class="sy-targets"><legend>Target</legend>${radio('all')}${targetGroup}</fieldset>
+        <fieldset class="sy-dimensions"><legend>Dimension</legend>${dimensionGroup}</fieldset>
         ${groups('Gate sets',families.slice(0,8))}
         ${groups('Other models',families.slice(8))}`;
-      const count=chosen.size+Number(target!=='all');
-      const labels=[target!=='all'&&targetNames[target],...selected().map(f=>f[1])].filter(Boolean);
-      const summary=count?`<span>${esc(labels.join(' · '))} · ${rows.length} ${rows.length===1?'result':'results'}</span><a href="#synthesis">Reset</a>`:'';
+      const count=chosen.size+Number(target!=='all')+Number(dim!=='all');
+      const summary=count?`<span>${esc(labels().join(' · '))} · ${rows.length} ${rows.length===1?'result':'results'}</span><a href="#synthesis">Reset</a>`:'';
       let list=families.map(f=>section(f,rows,mode)).join('');
       if(!rows.length){
         // Older shared links may contain combinations the current controls prevent.
         const fixes=[];
-        if(chosen.size&&available.size)fixes.push([route(mode,null,target),'Show all gate sets']);
+        if(chosen.size&&available.size)fixes.push([route(mode,null,target,dim),'Show all gate sets']);
         if(target!=='all'&&canChoose('all'))fixes.push([href(mode,'all'),'Show all targets']);
+        if(dim!=='all'&&canChooseDimension('all'))fixes.push([href(mode,target,'all'),'Show all dimensions']);
         if(mode!=='all'&&results('all',target,chosen).length)fixes.push([href('all'),'Show both precisions']);
         list=`<p class="sy-empty">No results recorded for this combination.</p>`+
           fixes.map(([url,label])=>`<a href="${esc(url)}">${label}</a>`).join(' · ');
       }else if(missing.length){
-        list=`<p class="sy-empty">No matching results for ${esc(missing.join(', '))}. <a href="${esc(route(mode,selected().map(f=>f[0]).filter(s=>available.has(s)),target))}">Remove unmatched filters</a></p>`+list;
+        list=`<p class="sy-empty">No matching results for ${esc(missing.join(', '))}. <a href="${esc(route(mode,selected().map(f=>f[0]).filter(s=>available.has(s)),target,dim))}">Remove unmatched filters</a></p>`+list;
       }
       return {tabs,options,summary,list,mobile:count?'Filters ('+count+')':'Filters'};
     }
@@ -359,6 +383,7 @@ const synthesisData=(()=>{
     $('#sy-filters').onchange=({target:input})=>{
       if(input.disabled)return;
       if(input.name==='sy-target')target=input.value;
+      else if(input.name==='sy-dim')dim=input.value;
       else if(input.checked)chosen.add(input.value);
       else chosen.delete(input.value);
       history.replaceState(null,'',href(mode));
@@ -370,7 +395,7 @@ const synthesisData=(()=>{
       $('#sy-options').innerHTML=next.options;
       $('#sy-list').innerHTML=next.list;
       $('#sy-toggle span').textContent=next.mobile;
-      $('#sy-options input[value="'+input.value+'"]')?.focus({preventScroll:true});
+      $('#sy-options input[name="'+input.name+'"][value="'+input.value+'"]')?.focus({preventScroll:true});
     };
     $('#sy-toggle').onclick=()=>{
       const open=$('#sy-filters').classList.toggle('open');
