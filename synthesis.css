@@ -68,9 +68,10 @@
   #sy-filters.open{display:block;width:100%;padding:14px;margin:0 0 20px}
   #sy-filters .filtertop{display:none}
   #sy-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  #sy-options .sy-targets,#sy-options .sy-hint{grid-column:1/-1}
-  #sy-options .sy-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  #sy-options .sy-hint{grid-column:1/-1}
+  #sy-options :is(.sy-targets,.sy-dimensions){display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
   #sy-options .sy-targets label:first-of-type{grid-column:1/-1}
+  #sy-options .sy-dimensions label{font-size:.875rem}
   #sy-options .sy-targets label.sy-child{grid-row:auto;grid-column:auto;order:1;padding-left:0}
   #sy-options fieldset,#sy-options .sy-hint{margin:0}
   #sy-options label{align-items:flex-start;font-size:.9rem;gap:7px;min-height:36px}
