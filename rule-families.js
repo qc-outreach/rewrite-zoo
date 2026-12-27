@@ -186,23 +186,31 @@ const ruleFamilies=(()=>{
     const rows=sets.map(s=>{
       const n=s.rows.length;
       const title=n?n+(s.kind==='legacy'||wiring[s.id]?' rules':' diagrams'):'Details';
-      const values=['<a href="#papers/'+s.paper+'/'+s.id+'">'+esc(cite(s))+'</a>'+proofStatus.forEntry(s.id,true),esc(label(s)),
-        esc(sameWiring?wiring[s.id]:ruleScopes[s.id]),'<a class="rf-view" href="'+s.href+'" aria-label="View '+esc(s.name)+' · '+esc(cite(s))+'">'+title+' <span aria-hidden="true">→</span></a>'];
+      const values=['<a href="#papers/'+s.paper+'/'+s.id+'">'+esc(cite(s))+'</a>',esc(label(s)),
+        '<span>'+esc(sameWiring?wiring[s.id]:ruleScopes[s.id])+proofStatus.forEntry(s.id,true)+'</span>','<a class="rf-view" href="'+s.href+'" aria-label="View '+esc(s.name)+' · '+esc(cite(s))+'">'+title+' <span aria-hidden="true">→</span></a>'];
       return '<tr>'+values.map((value,i)=>'<td data-label="'+columns[i]+'">'+value+'</td>').join('')+'</tr>';
     });
     return '<table class="rf-table" aria-label="'+esc(g.name)+' completeness"><thead><tr>'+
       columns.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
   }
-  function independence(g){
-    const claims=g.sets.filter(s=>minimality[s.id]);
+  function independence(g,shared=false){
+    // Shared family rows already separate these claims and their checks.
+    const claims=g.sets.filter(s=>{
+      if(!minimality[s.id])return false;
+      if(!shared)return true;
+      const row=familyEntry(circuitFamilies.get(g.id),proofStatus.edition(s.id));
+      return !row.minimal&&!row.minimum;
+    });
     if(!claims.length)return '';
     const items=claims.map(s=>{
       const independenceClaim=['qubit','real','qutrit','ct','cs','cnot','exactqc','alternativeqc',
         'projectiveqc','ccqc','pbscontrol','colouredpbs','cvpassiveminimal'].includes(s.id);
       const minimum=['makqubit','makreal','orderedQ','orderedR','dyadic','dyadicx','cnot'].includes(s.id);
       const id=proofStatus.edition(s.id);
-      return '<li><a href="'+s.href+'">'+esc(cite(s))+'</a><span>'+esc(minimality[s.id])+
-        (independenceClaim?proofStatus.mark(id,'minimal'):'')+(minimum?proofStatus.mark(id,'minimum'):'')+'</span></li>';
+      const boundary={ct:'for one qubit.',cnot:'independent.'};
+      const text=proofStatus.after(esc(minimality[s.id]),independenceClaim?proofStatus.mark(id,'minimal',0,true):'',boundary[s.id]);
+      return '<li><a href="'+s.href+'">'+esc(cite(s))+'</a><span>'+text+
+        (minimum?proofStatus.mark(id,'minimum',0,true):'')+'</span></li>';
     });
     return `<section class="rf-minimal"><h3>Minimality</h3>
       <ul>${items.join('')}</ul>

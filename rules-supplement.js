@@ -16,10 +16,10 @@ const additionalRules=(()=>{
     reference:'Theorem 5.3',page:4,theoremPage:10,figure:1,
     notation:'CZ acts only on neighbouring wires. The wire order is fixed, swaps must be synthesised and no ancillas are available.'};
   const real={...ordered,id:'orderedR',name:'Real Clifford · minimum with ordered wires',gates:'−1, H, Z, adjacent CZ',
-    note:'Ten equations are necessary and sufficient for exact real Clifford equality at all widths, including the overall sign.',
+    note:'Ten equations suffice for exact real Clifford equality at all widths, including the overall sign. Ten is the minimum.',
     rules:[...pick('stabilizer','R1 R2 R3 R4 R5 R10 R11 R12'),[...RULES.makreal.find(r=>r[0]==='R*'),'',4],...pick('stabilizer','R16')]};
   const complex={...ordered,id:'orderedQ',name:'Qubit Clifford · minimum with ordered wires',gates:'ω₈, H, S, adjacent CZ',
-    note:'Eight equations are necessary and sufficient for exact Clifford equality at all widths, with ω₈ = exp(iπ/4).',
+    note:'Eight equations suffice for exact Clifford equality at all widths, with ω₈ = exp(iπ/4). Eight is the minimum.',
     rules:pick('selinger','C1 C2 C3 C4 C5 C10 C11 C14')};
   const paired=moreSets.find(s=>s.id==='tofhad').rules;
   const integralBase={id:'integralBase',paper:'tofhad',name:'Integral circuits · W(E₈)',

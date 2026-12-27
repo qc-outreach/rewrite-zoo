@@ -519,7 +519,7 @@ for(const [id,d] of Object.entries(data)){
   const markup=navigate('#explore/'+id);
   assert(!/undefined|NaN|\\[object Object\\]/.test(markup),id);
   const lead=markup.match(/<p class="zg-lead">(.*?)<[/]p>/)?.[1];
-  assert.equal(lead?.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1'),esc(d.short),id);
+  assert.equal(lead?.replace(/<button [^>]*data-proof-id=[^]*?<[\/]button>/g,'').replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1'),esc(d.short),id);
   assert(markup.includes('href="'+d.href+'"'),id);
   if(id==='qubit'){
     assert(markup.includes('Qubit Clifford — Eight independent rules'));

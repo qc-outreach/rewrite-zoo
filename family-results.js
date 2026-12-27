@@ -89,7 +89,7 @@ function familyCount(id){
 // Short claims for the comparison table. Sources shared by several families
 // have one scoped row per family.
 const familyScope={
-  cnotcat:['Partial affine isomorphisms','CX, |1⟩ and ⟨1| with wire swaps. Nine laws present partial affine isomorphisms over 𝔽₂, including equality of the domains of successful inputs.','Proposition C.26 · Theorem C.27'],
+  cnotcat:['Partial affine isomorphisms','CX, |1⟩ and ⟨1| with wire swaps. Nine laws present partial affine isomorphisms over 𝔽₂. Equal partial maps have a derivation at all input and output widths.','Proposition C.26 · Theorem C.27'],
   tofcat:['Partial bijections','CCX, |1⟩ and ⟨1| with wire swaps. Seventeen laws present partial bijections between bit registers. Equality includes which inputs pass the tests.','Theorem 10.6'],
   lafont:['Linear circuits · CX, SWAP','Six relations present GL(n, 𝔽₂) at every width. Lafont uses swap and crossed addition, equivalent to SWAP and CX.','Theorem 6 · Figure 15'],
   iwama:['Boolean oracles · multiple controls','The journal reports completeness for its Boolean circuits. In the companion DAC model, gates may have multiple controls and auxiliary bits must start and finish at 0.'],
@@ -98,7 +98,7 @@ const familyScope={
   stabilizer:['Adjacent CZ · 16 relations','Complete at all widths. Appendix A gives an alternative list.','Proposition 5.7'],
   bst:['Two-qubit CZ · 20 relations','Complete on two qubits with H, S, T, CZ and the scalar ω₈.','Theorem 2.1'],
   acr:['ω₈, X, T, CX · 13 rules','Complete at all widths with structural permutations. The normal form is unique.','Propositions 5.5 and 6.4'],
-  dyadic:['Dyadic extension · CX, Rₖ, X, ζ','For k ≥ 2, set ζ = exp(2πi/2ᵏ) and Rₖ = diag(1,ζ). With CX, X, Rₖ and scalar ζ, the all-width minimum is k + 8 equations with structural permutations and no ancillas.','Theorem 1.1'],
+  dyadic:['Dyadic extension · CX, Rₖ, X, ζ','For k ≥ 2, set ζ = exp(2πi/2ᵏ) and Rₖ = diag(1,ζ). With X and scalar ζ, the rules are complete at all widths with structural permutations and no ancillas.','Theorem 1.1'],
   exactqc:['QC · 10 schemata','H, CX, P(θ) and the scalar exp(iθ), θ ∈ ℝ. Ten independent schemata are complete at every width. One schema has unbounded width.'],
   alternativeqc:['QC′ · Euler variant','QC′ has the same gates. Phase addition and a two-angle, one-qubit Euler rule replace two QC axioms. The list is independent and gives completeness at every width.'],
   qcsimplified:['Simplified unitary QC','Eleven schemata suffice at all widths.'],
@@ -168,9 +168,10 @@ function familyEntry(group,key){
     theorem:'§5.1 · Repair of Amy, Ross and Wesley’s Theorem 5.2',page:13};
   if(key==='orderedQ'||key==='orderedR'){
     const real=key==='orderedR';
-    return {paper:'makary',label:'Ordered CZ · '+(real?'10':'8')+' rules',claim:real?
-      '−1, H, Z, adjacent CZ. Ten equations are necessary and sufficient for one all-width presentation with ordered wires and no ancillas.':
-      'ω₈, H, S, adjacent CZ. Eight equations are necessary and sufficient for one all-width presentation with ordered wires and no ancillas.',theorem:'Proposition 3.2 · Theorem 5.3',href:'#presentation/'+key};
+    const n=real?10:8;
+    return {paper:'makary',label:'Ordered CZ · '+n+' rules',
+      claim:(real?'−1, H, Z':'ω₈, H, S')+', adjacent CZ. Complete at all widths without ancillas.',
+      minimum:'The minimum on ordered wires is '+n+' rules.',theorem:'Proposition 3.2 · Theorem 5.3',href:'#presentation/'+key};
   }
   const f=familyNodes.get(key),s=SETS.find(s=>s.id===key),t=theoryById(key);
   if(['affine','affquadratic','affcubic'].includes(key)){
@@ -192,17 +193,23 @@ function familyEntry(group,key){
       li:'The derived swap carries a minus sign.',
       prime:'Each rule uses at most three wires. Equality includes global phase.',
       rev:'No ancillary wires. The paper leaves larger widths open.',
-      qutrit:'The corrected Euler scalar in (E) is ω₁₂. Independent through two qutrits with structural swaps.',
-      ct:'Structural swaps. Independence is proved at one qubit.',
-      cs:'Structural swaps. Independence is proved through two qubits.'
+      qutrit:'The corrected Euler scalar in (E) is ω₁₂.',
+      ct:'The paper leaves independence of the full two-qubit list open.'
     };
-    const convention=conventions[key]||(isMak(s)?'Minimum size with structural swaps.':'Independent with structural swaps.');
-    return {...base,paper:s.paper,theorem:s.paper==='blake'?'Theorems 22 and 37':theoremOf(s)[1],label:(specialised?'p = 3 · ':'')+s.gates+' · '+RULES[key].length+' rules',claim:width+'. '+convention,action:'View rules'};
+    const minimal={
+      qubit:'Independent with structural swaps.',real:'Independent with structural swaps.',
+      cnot:'Independent with structural swaps.',qutrit:'Independent for one and two qutrits with structural swaps.',
+      ct:'Independent on one qubit with structural swaps.',cs:'Independent through two qubits with structural swaps.'
+    }[key];
+    return {...base,paper:s.paper,theorem:s.paper==='blake'?'Theorems 22 and 37':theoremOf(s)[1],label:(specialised?'p = 3 · ':'')+s.gates+' · '+RULES[key].length+' rules',claim:width+'.',
+      note:conventions[key],minimal,
+      minimum:isMak(s)?'Minimum size with structural swaps.':key==='cnot'?'The dyadic bound at k = 3 gives the matching minimum.':'',
+      action:'View rules'};
   }
   const scoped=['thesisextensions','controlledprop','cvheurtel'].includes(key);
   if(scoped||Object.hasOwn(familyScope,key)){
     const [label,claim,theorem]=scoped?scopedFamilySource[id]:familyScope[key];
-    return {...base,paper:t?.paper||key,label,claim,theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
+    return {...base,paper:t?.paper||key,label,claim,minimum:key==='dyadic'?'The minimum is k + 8 equations.':'',theorem:theorem||t?.theorem,action:t?'Theorem':'Source record'};
   }
   if(key==='affine0')return {...base,paper:'affine',theorem:'Theorem 1 · Figure 1',label:'Affine · 8 schemata',claim:'X, CX and M(a) for a ≠ 0 in 𝔽ₚ. Eight schemata are complete for reversible affine maps at every width and every prime p.'};
   if(key==='tofhad'||key==='bscs'){
@@ -216,13 +223,27 @@ function familyEntry(group,key){
     return {...base,paper:m.paper,theorem:m.theorem,label:f.gates,claim:f.circuit||m.detail,action:'By width'};
   }
   if(key==='cxr'||key==='cxt')return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,
-    claim:key==='cxr'?'The minimum is k + 4 equations for each integer k ≥ 2.':'Eight equations suffice for CX and T (k = 3).'};
+    minimum:key==='cxr'?'The minimum is k + 4 equations.':'',
+    claim:key==='cxr'?'Complete at all widths for each integer k ≥ 2.':'Eight equations suffice for CX and T (k = 3).'};
   if(f.paper)return {...base,paper:f.paper,theorem:f.theorem,label:f.gates,claim:f.result};
   if(f.kind==='paper')return {...base,paper:key,label:f.gates,claim:PAPERS[key].scope,action:'Source record'};
   return {...base,paper:'equa',theorem:'Figure 6',label:f.gates,claim:f.circuit,action:'Circuit & matrix'};
 }
 
 
+// The scope of a proof can be narrower than the accompanying discussion.
+const familyClaimEnds={
+  stabilizer:'Complete at all widths.',acr:'with structural permutations.',
+  realch:'no ancillas.',integral:'present O₈(ℤ[1/2]).',affine:'at every prime p.',
+  tofhad:'for Toffoli+H.',bscs:'complete on three qubits.',exactqc:'complete at every width.',
+  projectiveqc:'up to global phase.',isometries:'more outputs than inputs.',
+  pbscontrol:'each input route.',colouredpbs:'accumulated monoid labels.',
+  cvfinitephoton:'sources and effects.',cvonemode:'unitary chains.',
+  cvlagrangian:'including the empty relation.',cvdiscard:'affine coisotropic relations.',
+  cvpaths:'arbitrary complex matrices.',cvqpath:'closed number-state experiments.',
+  channelbounded:'complete for channels.',rigmodal:'GL(2ⁿ, 𝔽₂).',cvgaussian:'ideal quadrature states.',
+  cvzxgaussian:'in the Gaussian fragment.','cvheurtel-cvvacuum':'with vacuum boundaries.'
+};
 function familyRow(g,key,group){
   const row=familyEntry(g,key),p=PAPERS[row.paper],ed=familyEdition(key==='cvheurtel'?key+'-'+g.id:key);
   const matching=group?.sets.find(s=>s.id===(ed?.id||key)&&s.paper===row.paper);
@@ -236,20 +257,24 @@ function familyRow(g,key,group){
   const proofKey=['thesisextensions','controlledprop','cvheurtel'].includes(key)?key+'-'+g.id:key;
   const surveyOnly=['imaginary','gaussian'].includes(key);
   const reported=['fullreal','superg'].includes(key)&&proofStatus.state(key)==='none';
-  const proof=surveyOnly?'':reported?'<small>Proof link pending</small>':proofStatus.mark(proofKey,'complete',0,g.items.length>1);
+  const proof=surveyOnly?'':reported?'<small>Proof link pending</small>':proofStatus.mark(proofKey,'complete',0,true);
   const detail=matching?'<a href="#papers/'+row.paper+'/'+matching.id+'">'+esc(row.theorem||'Result')+'</a>':'';
   const locator=detail&&!row.page?detail:where;
   const size=matching&&matching.rows.length&&!/\b\d+ (?:rules|relations|schemata)\b/.test(row.label)
     ? '<a class="fr-alt" href="'+matching.href+'">'+matching.rows.length+(matching.paper==='makary'?' rules':' diagrams')+' →</a>':'';
-  const clifford=['qubit','real'].includes(g.id);
-  const property=clifford&&matching&&['qubit','real','makqubit','makreal','orderedQ','orderedR'].includes(key)
-    ? proofStatus.mark(key,key===g.id?'minimal':'minimum',0,true):'';
-  const source=`<a href="#papers/${row.paper}${row.page&&matching?'/'+matching.id:''}">${esc(p.short)} · ${esc(citationYear(p))}</a>${proof}${locator?'<small>'+locator+'</small>':''}${widthSource}`;
+  const claim=proofStatus.after(esc(row.claim),proof,familyClaimEnds[proofKey]);
+  const facts=[claim];
+  for(const kind of ['minimal','minimum']){
+    if(row[kind])facts.push(esc(row[kind])+proofStatus.mark(proofKey,kind,0,true));
+  }
+  if(row.note)facts.push(esc(row.note));
+  const content=facts.map(text=>'<span class="pv-fact">'+text+'</span>').join('');
+  const source=`<a href="#papers/${row.paper}${row.page&&matching?'/'+matching.id:''}">${esc(p.short)} · ${esc(citationYear(p))}</a>${locator?'<small>'+locator+'</small>':''}${widthSource}`;
   if(g.items.length===1)return `<section class="fr-single">
-    <${group?'h3':'h2'}>${label}${size}</${group?'h3':'h2'}><p>${esc(row.claim)}</p>
+    <${group?'h3':'h2'}>${label}${size}</${group?'h3':'h2'}><p>${content}</p>
     <div class="fr-source">${source}${extra}</div></section>`;
   return `<tr><th scope="row">${label}${size}${extra}</th>
-    <td>${esc(row.claim)}${property}</td><td class="fr-source">${source}</td></tr>`;
+    <td>${content}</td><td class="fr-source">${source}</td></tr>`;
 }
 const noteKinds={rigv:'Theorem 27 and discussion',cvzwlifting:'Lifting theorem',cvfockapplications:'Applications'};
 function familyNote(k){
@@ -314,13 +339,13 @@ function familyLanding(id,directory=''){
   const statements=`<div id="fr-results" tabindex="-1">
     ${group?'<h2>Completeness</h2>':''}
     ${g.intro?'<p class="fr-lede">'+esc(g.intro)+(introSource?' '+introSource:'')+'</p>':''}
-    ${g.items.length>1?proofStatus.legend('Completeness checks'):''}
+    ${g.items.length>1?proofStatus.legend('Formal verification'):''}
     ${id==='affine'?'<div class="phase-layout">'+phaseHierarchy()+table+'</div>':table}
     ${['integral','qutrit','rigv','iwama'].includes(id)?sourceDisclosure(id):''}
     ${id==='cvvacuum'||id==='cvgaussian'?graphOpticalNote():''}
     ${showCompare?`<div class="refs"><a href="${g.compare}">Compare presentations →</a></div>`: ''}
     ${presentationObservation(id)}
-    ${group&&!['qubit','real'].includes(id)?ruleFamilies.independence(group):''}
+    ${group?ruleFamilies.independence(group,true):''}
   </div>`;
   // Both entry points show the same sections. Put the reader's chosen one first.
   el.innerHTML=`<article class="sub research fr-page" data-topic="${g.topic}">

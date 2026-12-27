@@ -161,7 +161,10 @@ function catalogueRules(s,rows,gallery=false,caption='',samples=null,initial=Inf
   const paper=PAPERS[s.paper];
   const credit='<a class="rules-source" href="#papers/'+s.paper+'" title="'+esc(paper.title)+'">'+esc(source(s))+'</a>';
   const status=inTable||s.circuitOnly?'':proofStatus.forEntry(s.id,true);
-  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> <span>'+(caption?esc(caption):credit)+(s.role||s.exampleKind?' · '+esc(s.role||s.exampleKind):'')+'</span>'+status+'</h3>';
+  // A gallery heading identifies a presentation, not a proof of each diagram.
+  const scope=status?'<span class="pv-scope">Completeness'+status+'</span>':'';
+  const heading='<h3><a href="'+s.href+'">'+esc(caption?source(s):s.name)+'</a> '+(caption?'':scope)+
+    '<span>'+(caption?esc(caption):credit)+(s.role||s.exampleKind?' · '+esc(s.role||s.exampleKind):'')+'</span>'+(caption?scope:'')+'</h3>';
   if(gallery){
     const toggle=cards.length>(samples?samples.length:3)?`<button class="textbtn rules-toggle" aria-expanded="${!caption}" aria-controls="rules-${s.id}">
       <span>Show fewer</span><span>Show ${cards.length-(samples?samples.length:3)} more</span></button>`:'';

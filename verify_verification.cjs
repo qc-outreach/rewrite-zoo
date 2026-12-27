@@ -272,28 +272,59 @@ function checkCatalogue({proofStatus:pv,catalogueEntries,theories}){
 
 function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,circuitFamilies,familyResultsURL},base){
   const marks=html=>html.match(/<button\b[^>]*data-proof-id="[^"]+"[^>]*>/g)||[];
+  const complete=html=>marks(html).filter(tag=>tag.includes('data-proof-kind="complete"'));
+  function checkSources(html,page){
+    // Both inline locators and table cells are citations. Their containers
+    // must stay badge-free even when a paper has several distinct proofs.
+    for(const [source] of html.matchAll(/<(td|div|p) (?:class="(?:fr-source|result-source|paper-locator|zg-cite)"|data-label="Source")[^>]*>[\s\S]*?<\/\1>/g)){
+      assert.equal(marks(source).length,0,page+' verification on citation');
+    }
+    assert(!/class="(?:rules-source|ml-ref)"[^>]*>[^<]*<\/(?:a|span)>\s*(?:<\/(?:span|a)>\s*)?<button[^>]*data-proof-id=/.test(html),page+' verification after citation');
+  }
+  function checkClifford(html,id){
+    // The two green icons can look identical. Verify their actual targets,
+    // claim boundaries and order in the same cell, independently of colour.
+    const cell=Array.from(html.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g),m=>m[1])
+      .find(td=>td.includes('data-proof-id="'+id+'"'));
+    assert(cell,id+' missing claim cell');
+    const tags=marks(cell);
+    assert.equal(tags.length,2,id);
+    checkMark(tags[0],id,'complete',0,pv.state(id));
+    checkMark(tags[1],id,'minimal',0,pv.state(id,'minimal'));
+    const text=cell.replace(/<button\b[^>]*data-proof-id=[\s\S]*?<\/button>/g,' | ')
+      .replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+    assert.equal(text,'Complete at all widths. | Independent with structural swaps. |',id);
+  }
   for(const s of catalogueEntries){
     const html=navigate(s.href);
+    checkSources(html,s.href);
     const id=aliases[s.id]||s.id;
     if(s.role||(s.topic&&s.topic.status!=='complete'))assert.deepEqual(marks(html),[],s.id);
-    else checkMark(html,id,'complete',0,pv.state(id));
+    else checkMark(complete(html).join(''),id,'complete',0,pv.state(id));
   }
   // Papers can contain unverified siblings and results outside the gallery.
   for(const [paper,ids] of Object.entries({
     makary:'makqubit makreal orderedQ orderedR',dyadic:'cxr dyadic',equa:'rev integral',rig:'rigperm'
   })){
-    const tags=marks(navigate('#papers/'+paper)).filter(tag=>!/pv-none/.test(tag));
+    const tags=complete(navigate('#papers/'+paper)).filter(tag=>!/pv-none/.test(tag));
     const original=tags.map(tag=>tag.match(/data-proof-id="([^"]+)"/)[1])
       .filter(id=>!proofRecords.results[id].indexedOnly);
     assert.deepEqual(original.sort(),ids.split(' ').sort(),paper);
-    for(const tag of tags)assert.match(tag,/data-proof-kind="complete"/);
   }
   // The same odd-prime result is also visible at p = 3. Count it once.
-  const rows=Array.from(circuitFamilies.keys()).flatMap(id=>marks(navigate(familyResultsURL(id))));
+  const rows=Array.from(circuitFamilies.keys()).flatMap(id=>{
+    const html=navigate(familyResultsURL(id));
+    checkSources(html,id);
+    if(['qubit','real'].includes(id))checkClifford(html,id);
+    return complete(html);
+  });
   const checked=rows.filter(tag=>!/pv-none/.test(tag)).map(tag=>tag.match(/data-proof-id="([^"]+)"/)[1]);
   assert.deepEqual([...new Set(checked)].sort(),Object.keys(proofRecords.results).sort());
   assert(navigate('#map/papers').includes('<strong>Completeness results by verification status</strong>'));
   const summary=$('.paper-list').innerHTML;
+  for(const [info] of summary.matchAll(/<span class="paper-info">[\s\S]*?<\/span>\s*<\/span>/g)){
+    assert(!info.includes('class="pv-count '),'verification counts belong with results, not author names');
+  }
   for(const [tag,k] of summary.matchAll(/<span class="pv-count pv-(\w+)"[^>]*>/g)){
     const [,label,n]=tag.match(/aria-label="((\d+) [^"]+)"/);
     const status={none:'unverified',machine:'machine-verified',human:'human-reviewed'}[k];
@@ -309,13 +340,22 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   // actual badges on the associated paper pages, including future results.
   const expected={human:0,machine:0};
   for(const [,url] of summary.matchAll(/class="paper-item" href="([^"]+)"/g)){
-    for(const tag of marks(navigate(url))){
+    const html=navigate(url);
+    checkSources(html,url);
+    for(const tag of complete(html)){
       const state=tag.match(/pv-(human|machine)\b/)?.[1];
       if(state)expected[state]++;
     }
   }
   assert.deepEqual(counts,expected);
   assert(counts.human+counts.machine>=30);
+  navigate('#map/matrix');
+  const matrices=$('#ml-list').innerHTML;
+  checkSources(matrices,'matrix index');
+  assert(complete(matrices).length);
+  navigate(base?'#rules':'#rules/all');
+  checkSources($('#results').innerHTML,'rule gallery');
+  if(!base)checkSources(navigate('#explore/qubit'),'search result');
   for(const [path,line] of [['ct/2',244],['cs/3',250]]){
     navigate('#map/'+path+'?claim=minimal');
     const info=$('#mapInfo').innerHTML;
@@ -324,7 +364,10 @@ function checkRoutes({catalogueEntries,navigate,proofStatus:pv,proofRecords,$,ci
   }
   // Only the main site has the by-family Rules directory.
   if(!base)for(const id of Object.keys(independence)){
-    const tags=marks(navigate('#rules/'+id)).filter(tag=>tag.includes('data-proof-kind="minimal"'));
+    const html=navigate('#rules/'+id);
+    checkSources(html,'#rules/'+id);
+    if(['qubit','real'].includes(id))checkClifford(html,id);
+    const tags=marks(html).filter(tag=>tag.includes('data-proof-kind="minimal"'));
     assert.equal(tags.length,1,id);
     checkMark(tags[0],id,'minimal',0,pv.state(id,'minimal'));
   }

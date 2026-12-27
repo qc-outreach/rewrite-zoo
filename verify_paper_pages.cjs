@@ -191,7 +191,7 @@ for(const base of ['','preview/']){
     }
     if(key==='cvheurtel'){
       for(const name of ['cvpassiveminimal','cvvacuum','cvfinitephoton']){
-        assert(shown.includes(esc(scopedFamilySource[name][1])),name);
+        assert(shown.replace(/<button\b[^>]*data-proof-id=[^]*?<\/button>/g,'').includes(esc(scopedFamilySource[name][1])),name);
       }
     }
     if(key==='equa'){
@@ -205,7 +205,7 @@ for(const base of ['','preview/']){
       const body=shown.slice(start.index,starts[i+1]?.index);
       const claim=s.group&&s.claim?s.claim:s.kind==='legacy'?discreteResults[id]:s.kind==='edition'?editionNotes[id][1]:resultNotes[id][0];
       const expectedClaim=esc(claim).replace('(√2)^(q)','(√2)<sup>q</sup>');
-      assert(body.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1').includes(expectedClaim),'Missing claim at '+target);
+      assert(body.replace(/<button\b[^>]*data-proof-id=[^]*?<\/button>/g,'').replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1').includes(expectedClaim),'Missing claim at '+target);
       if(expected.length>1)assert(shown.includes('href="'+target+'"'),'Missing jump to '+target);
       if(matrixLibrary.rows.includes(s)){
         assert.equal((body.match(/<th scope="row">/g)||[]).length,s.rules.length,target);

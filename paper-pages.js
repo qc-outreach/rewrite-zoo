@@ -48,8 +48,8 @@ const paperPages=(()=>{
           ...(resultNotes[s.id]||editionNotes[s.id]||[discreteResults[s.id]])])];
       const row=`<a class="paper-item" href="${link(key)}">
         <span class="paper-year">${citationYear(p)}</span>
-        <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}${proofStatus.summary(list)}</span></span>
-        <span class="paper-total">${related?esc(theoryStatus[list[0].topic.status]):n+' '+(n===1?'result':'results')} <span aria-hidden="true">→</span></span>
+        <span class="paper-info"><strong>${esc(p.title)}</strong><span>${esc(p.short)} · ${esc(p.topic)}</span></span>
+        <span class="paper-total">${related?esc(theoryStatus[list[0].topic.status]):n+' '+(n===1?'result':'results')}${proofStatus.summary(list)} <span aria-hidden="true">→</span></span>
       </a>`;
       return {topic:p.topic,hay:norm(keywords.join(' ')),row};
     });
@@ -112,7 +112,7 @@ const paperPages=(()=>{
     if(paper==='makary'||paper==='dyadic')type='Completeness and minimum size';
     return `<section class="paper-result" id="result-${id}" aria-labelledby="papers/${paper}/${id}" tabindex="-1">
       <h2 id="papers/${paper}/${id}">${esc(s.name)}</h2>
-      <div class="paper-locator">${esc(type)} · ${where}${proof?' · '+proof:''}${proofStatus.forEntry(id)}</div>
+      <div class="paper-locator">${esc(type)} · ${where}${proof?' · '+proof:''}</div>
       ${matrixPages.mode(id)}${resultText(claim,definitions,id)}${sourceDisclosure(id)}
       ${table}
       <div class="paper-return"><a href="${s.href}">View this result separately →</a>

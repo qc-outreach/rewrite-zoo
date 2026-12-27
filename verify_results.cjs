@@ -23,7 +23,7 @@ const checkResult=(hash,n,claim)=>{
   assert.doesNotMatch(html,/undefined|NaN|\[object Object\]|Related results|Related presentations|Related work/,hash);
   assert(html.includes('class="result-source"'),hash);
   const lead=html.match(/<p class="result-claim">(.*?)<[/]p>/)?.[1];
-  assert.equal(lead?.replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1'),esc(claim),hash);
+  assert.equal(lead?.replace(/<button\b[^>]*data-proof-id=[^]*?<[\/]button>/g,'').replace(/<a href="#[^"]+">([^<]+)<[/]a>/g,'$1'),esc(claim),hash);
   assert(html.indexOf('result-claim')<html.indexOf('<details'),hash);
   assert.equal((html.match(/<table class="law-table"/g)||[]).length,n?1:0,hash);
   assert.equal((html.match(/<tr class="scheme"/g)||[]).length,n,hash);

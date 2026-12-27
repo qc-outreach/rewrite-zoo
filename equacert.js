@@ -62,9 +62,16 @@ const equaCert = (() => {
     const row=getRule(s,rule)||getRule(s,id==='rev'?'R2':s.example)||rows[0];
     const target=r=>url('verify/'+id+'/'+encodeURIComponent(r[0]));
     const i=rows.indexOf(row);
+    const completeEnds={
+      qubit:'these eight rules.',real:'complete at arbitrary width.',qutrit:'complete at all widths.',
+      ct:'one or two qubits.',cs:'through three qubits.',cnot:'any number of qubits.',
+      prime:'at all widths.',makqubit:'seven equations suffice.',makreal:'seven equations suffice.'
+    };
+    const theorem=proofStatus.after(esc(v.theorem),proofStatus.forEntry(id,true),completeEnds[id]);
+    const second=isMak(s)?'minimum':['qubit','real','qutrit','ct','cs','cnot'].includes(id)?'minimal':'';
     const order=['li','prime'].includes(id)?'Agda uses operator order here. Read the word from right to left to match the diagram. The scalar ν denotes −ω.':'Read the word from left to right. The symbol • composes gates, ε is the empty circuit and ↑ shifts a gate up one wire.';
     return `<div class="ec-heading"><div>${badge(esc(v.status))}<h1>${esc(s.name)}</h1></div>${selectSet(id)}</div>
-      <p class="ec-lead">${esc(v.theorem)}${proofStatus.forEntry(id)}</p>
+      <p class="ec-lead">${theorem}${second?proofStatus.mark(id,second,0,true):''}</p>
       <p class="ec-meaning"><strong>Equality</strong> ${esc(v.semantics)}</p>
       <div class="ec-compare">
         <section class="ec-drawing">${badge('Paper · Figure '+(isMak(s)&&!row[0].startsWith('B')?1:s.figure))}
