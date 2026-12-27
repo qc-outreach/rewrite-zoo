@@ -45,13 +45,18 @@ const zooGuide=(()=>{
   }
 
   function familyProof(id){
-    return Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id):'';
+    return Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id,'complete',0,true):'';
   }
   function result(d,state){
     const bread=trail(['#explore'+suffix(state),topics[state.topic]||(state.term?'Search results':'Search the Zoo')]);
     const [authors,paper,source]=d.src;
-    const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a>'+
-      (d.presentation?proofStatus.forEntry(d.presentation.id):familyProof(d.id))+'</p>';
+    const citation='<p class="zg-cite"><a href="'+esc(source)+'" title="'+esc(paper)+'">'+esc(authors)+'</a></p>';
+    const key=d.presentation?.id;
+    const shared=key&&(discreteResults[key]||editionNotes[key]?.[1]||resultNotes[key]?.[0]);
+    const endings={bscs:'on three qubits.',tofhad:'for Toffoli+H.',stabilizer:'Complete at all widths.',
+      acr:'with structural permutations.',affcore:'at arbitrary width.'};
+    const lead=d.short===shared?verifiedClaim(key,d.short):
+      proofStatus.after(claimHTML(key||d.id,d.short),key?proofStatus.forEntry(key,true):familyProof(d.id),endings[key]);
     const theory=theoryById(d.id),s=d.presentation;
     // Search results and the catalogue share the same rule tables and links.
     const rules=theory?theoryTable(theory):!d.rules?'':s.kind==='legacy'?discreteTable(s):editionTable(s);
@@ -66,7 +71,7 @@ const zooGuide=(()=>{
     const proof=d.ec?link('#equacert/verify/'+d.id+(d.id==='rev'?'/R2':''),d.id==='prime'?'Algebraic model':'Formal statement'):'';
     const more=(d.href!==source?link(d.href,'View result'):'')+proof;
     const context=scope&&!reading?fold('Scope and assumptions',scope):'';
-    return page(bread+'<h1>'+esc(d.title)+'</h1>'+citation+'<p class="zg-lead">'+claimHTML(s?.id||d.id,d.short)+'</p>'+
+    return page(bread+'<h1>'+esc(d.title)+'</h1>'+citation+'<p class="zg-lead">'+lead+'</p>'+
       (definitions?'<div class="zg-terms">'+definitions+'</div>':'')+(rules?'<div class="theory-detail">'+rules+'</div>':'')+context+
       (more?'<div class="zg-more">'+more+'</div>':''),'zg-result');
   }
