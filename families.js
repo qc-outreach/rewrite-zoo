@@ -17,6 +17,11 @@ function graphNotes(view){
 const graphViewFor=(key)=>Object.keys(allFamilyViews).filter(id=>Object.hasOwn(allFamilyViews[id].positions,key));
 const graphSource=()=>refLink('equa',4,'Figure 2 ↗')+' · '+refLink('equa',12,'Figure 6 ↗');
 const allFamilyViews=groupedDiagrams();
+const fragmentClaimEnds={
+  ct:'one and two qubits.',cs:'through three qubits.',bscs:'the three-qubit presentation.',
+  tofhad:'includes r_K.',cnot:'every width.',makqubit:'every qubit width.',makreal:'every qubit width.',
+  realch:'without ancillas.',integral:'gives O₈(ℤ[1/2]).'
+};
 function familyDetail(id){
   if(Object.hasOwn(mapOfFamilies.subfamilies,id))return subfamilyDetail(id);
   if(!Object.hasOwn(FRAGMENTS,id))return familyPage('fragments');
@@ -28,7 +33,7 @@ function familyDetail(id){
     <h1>${esc(f.name)}</h1>
     <div class="fr-source"><a href="#papers/equa">${esc(PAPERS.equa.short)} (2026)</a> · ${refLink('equa',12,'Figure 6 ↗')}</div>
     <p><strong>Gates</strong> ${esc(f.gates)}</p>
-    <h2>Circuit completeness</h2><p>${esc(f.circuit)}${Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id):''}</p><p>${esc(f.note)}</p>
+    <h2>Circuit completeness</h2><p>${proofStatus.after(esc(f.circuit),Object.hasOwn(proofRecords.results,id)?proofStatus.mark(id,'complete',0,true):'',fragmentClaimEnds[id])}</p><p>${esc(f.note)}</p>
     ${id==='integral'?sourceDisclosure(id):''}
     ${result?'<div class="refs">'+result+'</div>':''}
     ${f.group?`<h2>Matrix presentation</h2>
