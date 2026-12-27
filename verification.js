@@ -89,6 +89,16 @@ const proofStatus=(()=>{
       '" data-proof-width="'+w+'" aria-haspopup="dialog" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
       icon(status)+(compact?'':'<span>'+esc(label)+' · '+labels[status]+'</span>')+'</button>';
   }
+  // For a multi-claim paragraph, the caller supplies the exact last words
+  // of the statement. Never guess a boundary from punctuation or an author.
+  function after(html,badge,ending){
+    if(!badge)return html;
+    if(!ending)return html+badge;
+    const tail=esc(ending),at=html.indexOf(tail);
+    if(at<0)return html;
+    const end=at+tail.length;
+    return html.slice(0,end)+badge+html.slice(end);
+  }
   function byWidth(m,w,mode,compact=false){
     if(mapStatus(m,w,mode)!=='yes')return '';
     return mark(matrix(m.id),mode,w,compact);
@@ -198,5 +208,5 @@ const proofStatus=(()=>{
       view.showModal();
     });
   }
-  return {legend,aboutKey,mark,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
+  return {legend,aboutKey,mark,after,forEntry,byWidth,summary,hasEvidence,partial,details,state,edition};
 })();
