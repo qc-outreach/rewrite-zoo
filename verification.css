@@ -42,7 +42,9 @@
 .fr-table .pv-mark.pv-small,.fr-single .pv-mark.pv-small{vertical-align:middle}
 .pv-count{font-variant-numeric:tabular-nums;gap:4px;margin-left:10px}
 .paper-item .pv-count{margin-left:9px}
-.pv-fact{display:block}
+/* Keep a short conclusion and its status together on narrow screens. */
+.pv-fact{display:block;text-wrap:balance}
+p:has(> .pv-mark.pv-small){text-wrap:pretty}
 .pv-fact+.pv-fact{margin-top:2px}
 .fr-table .pv-fact,.fr-single .pv-fact{line-height:1.55}
 .rules-group-title .pv-scope{font-weight:500;white-space:nowrap}
